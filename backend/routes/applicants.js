@@ -1,0 +1,111 @@
+const express = require('express');
+const router = express.Router();
+const Applicant = require('../models/Applicant');
+const ActivityLog = require('../models/ActivityLog');
+const { protect } = require('../middleware/auth');
+
+// GET /api/applicants
+router.get('/', protect, async (req, res) => {
+  try {
+    const { programType, mobilityType, status, search, partnerId } = req.query;
+    const filter = {};
+    if (programType && programType !== 'All') filter.programType = programType;
+    if (mobilityType && mobilityType !== 'All') filter.mobilityType = mobilityType;
+    if (status && status !== 'All') filter.status = status;
+    if (search) filter.studentName = { $regex: search, $options: 'i' };
+    if (partnerId) filter.partnerInstitution = partnerId;
+
+    const applicants = await Applicant.find(filter)
+      .populate('partnerInstitution', 'institutionName country region collabType mouStatus')
+      .sort({ createdAt: -1 });
+    res.json(applicants);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/applicants/stats
+router.get('/stats', protect, async (req, res) => {
+  try {
+    const total = await Applicant.countDocuments();
+    const inbound = await Applicant.countDocuments({ mobilityType: 'Inbound' });
+    const outbound = await Applicant.countDocuments({ mobilityType: 'Outbound' });
+    const accepted = await Applicant.countDocuments({ status: 'Accepted' });
+    const pending = await Applicant.countDocuments({ status: 'Under Review' });
+    const awardQualifiers = await Applicant.countDocuments({
+      globalMobilityAwardQualifier: true,
+    });
+    res.json({ total, inbound, outbound, accepted, pending, awardQualifiers });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/applicants/:id
+router.get('/:id', protect, async (req, res) => {
+  try {
+    const applicant = await Applicant.findById(req.params.id)
+      .populate('partnerInstitution', 'institutionName country region collabType mouStatus');
+    if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
+    res.json(applicant);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/applicants
+router.post('/', protect, async (req, res) => {
+  try {
+    const applicant = await Applicant.create(req.body);
+    await ActivityLog.create({
+      action: 'Application Received',
+      description: `New application from ${applicant.studentName} for ${applicant.programType}`,
+      performedBy: req.user._id,
+      performedByName: req.user.name,
+      relatedTo: applicant.studentName,
+      category: 'User Action',
+    });
+    res.status(201).json(applicant);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// PUT /api/applicants/:id
+router.put('/:id', protect, async (req, res) => {
+  try {
+    const applicant = await Applicant.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+    if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
+
+    if (req.body.status === 'Accepted') {
+      await ActivityLog.create({
+        action: 'Application Approved',
+        description: `Approved application for ${applicant.studentName}`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: applicant.studentName,
+        category: 'Application Approved',
+      });
+    }
+    res.json(applicant);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// DELETE /api/applicants/:id
+router.delete('/:id', protect, async (req, res) => {
+  try {
+    const applicant = await Applicant.findByIdAndDelete(req.params.id);
+    if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
+    res.json({ message: 'Applicant deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+module.exports = router;

@@ -1,0 +1,604 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import api from '../api/axios';
+import { ViewBtn, EditBtn, DeleteBtn } from '../components/TableActions';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
+import CloseIcon from '@mui/icons-material/Close';
+import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import './Applicants.css';
+import '../components/MultiStepModal.css';
+
+const statusBadge = (s) => {
+  const map = {
+    New: 'badge-new',
+    'Under Review': 'badge-review',
+    Accepted: 'badge-accepted',
+    Rejected: 'badge-rejected',
+  };
+  return <span className={`badge ${map[s] || ''}`}>{s}</span>;
+};
+
+// Compact compliance summary — shows only ticked items as small badges
+const complianceSummary = (a) => {
+  const checks = [
+    a.narrativeReport      && 'NR',
+    a.evaluation           && 'Eval',
+    a.socialMediaChecklist && 'SM',
+    a.chedIASRegistration  && 'IAS',
+    a.chedR02Submission    && 'R02',
+    a.chedEndorsement      && 'End',
+  ].filter(Boolean);
+  if (!checks.length) return <span style={{ color: '#d1d5db' }}>—</span>;
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+      {checks.map(c => (
+        <span key={c} style={{
+          background: '#dcfce7', color: '#16a34a',
+          fontSize: 10, fontWeight: 700, padding: '1px 5px', borderRadius: 6,
+        }}>{c}</span>
+      ))}
+    </div>
+  );
+};
+
+// Badge for mobility type
+const mobilityBadge = (t) => {
+  const map = {
+    'Outbound Filipino Students': { bg: '#fef9c3', color: '#a16207', short: 'Outbound' },
+    'Inbound Foreign Students':   { bg: '#dcfce7', color: '#16a34a', short: 'Inbound' },
+    'IZN Involvement of Faculty': { bg: '#dbeafe', color: '#1d4ed8', short: 'Faculty' },
+    'Foreign Visitors':           { bg: '#f3e8ff', color: '#7c3aed', short: 'Visitor' },
+  };
+  const s = map[t] || { bg: '#f3f4f6', color: '#6b7280', short: t || '—' };
+  return (
+    <span title={t} style={{
+      background: s.bg, color: s.color,
+      fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10, whiteSpace: 'nowrap',
+    }}>{s.short}</span>
+  );
+};
+
+// Normalized EMPTY_FORM — removed redundant fields:
+// - removed: submittedDate (= createdAt), isFaculty/isForeignVisitor (= mobilityType),
+//   preMobility/duringMobility/afterMobility/mobilityRequirement/filesSubmitted/filesRequired/summaryPerPerson (never shown in UI)
+const EMPTY_FORM = {
+  studentName: '', courseAndYear: '', studentLeadership: '',
+  school: '', schoolYear: '',
+  mobilityType: 'Outbound Filipino Students',
+  programType: '', dateOfActivity: '',
+  natureOfInvolvement: '', platform: '',
+  activityType: '', activityStatus: 'Planned',
+  activityStartDate: '', activityEndDate: '',
+  partnerInstitution: '', partnerInstitutionName: '',
+  sendingInstitution: '',
+  awardReceived: '', iznAwardReceived: '',
+  status: 'New',
+  narrativeReport: false, evaluation: false,
+  socialMediaChecklist: false, socialMediaLink: '',
+  chedIASRegistration: false, chedR02Submission: false,
+  chedEndorsement: false,
+  globalMobilityAwardQualifier: false,
+  notes: '',
+};
+
+export default function Applicants() {
+  const navigate = useNavigate();
+  const [applicants, setApplicants] = useState([]);
+  const [partners,   setPartners]   = useState([]);
+  const [stats,      setStats]      = useState({
+    total: 0, inbound: 0, outbound: 0, accepted: 0, pending: 0, awardQualifiers: 0,
+  });
+  const [loading,    setLoading]    = useState(true);
+  const [search,     setSearch]     = useState('');
+  const [mobility,   setMobility]   = useState('All');
+  const [showModal,  setShowModal]  = useState(false);
+  const [editTarget, setEditTarget] = useState(null);
+  const [form,       setForm]       = useState(EMPTY_FORM);
+  const [saving,     setSaving]     = useState(false);
+  const [step,       setStep]       = useState(1);
+  const [stepErrors, setStepErrors] = useState({});
+
+  useEffect(() => {
+    api.get('/partners').then(r => setPartners(r.data)).catch(() => {});
+  }, []);
+
+  const fetchAll = async () => {
+    setLoading(true);
+    try {
+      const params = {};
+      if (mobility !== 'All') params.mobilityType = mobility;
+      if (search)             params.search = search;
+      const [appRes, statsRes] = await Promise.all([
+        api.get('/applicants', { params }),
+        api.get('/applicants/stats'),
+      ]);
+      setApplicants(appRes.data);
+      setStats(statsRes.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchAll(); }, [mobility]);
+
+  const openAdd = () => {
+    setEditTarget(null);
+    setForm(EMPTY_FORM);
+    setStep(1);
+    setStepErrors({});
+    setShowModal(true);
+  };
+
+  const openEdit = (a) => {
+    setEditTarget(a);
+    setForm({
+      ...EMPTY_FORM,
+      ...a,
+      partnerInstitution:     a.partnerInstitution?._id || a.partnerInstitution || '',
+      partnerInstitutionName: a.partnerInstitution?.institutionName || a.partnerInstitutionName || '',
+      activityStartDate: a.activityStartDate ? a.activityStartDate.slice(0, 10) : '',
+      activityEndDate:   a.activityEndDate   ? a.activityEndDate.slice(0, 10)   : '',
+    });
+    setStep(1);
+    setStepErrors({});
+    setShowModal(true);
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      if (editTarget) {
+        await api.put(`/applicants/${editTarget._id}`, form);
+      } else {
+        await api.post('/applicants', form);
+      }
+      setShowModal(false);
+      setStep(1);
+      fetchAll();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this participant?')) return;
+    await api.delete(`/applicants/${id}`);
+    fetchAll();
+  };
+
+  const statCards = [
+    { label: 'Total Participants', value: stats.total    },
+    { label: 'Outbound',           value: stats.outbound },
+    { label: 'Inbound',            value: stats.inbound  },
+    { label: 'Pending Review',     value: stats.pending  },
+  ];
+
+  const isInbound = form.mobilityType === 'Inbound Foreign Students';
+
+  const APPLICANT_STEPS = [
+    'Participant Identity',
+    'Activity & Partner',
+    'Awards & Status',
+    'Compliance',
+  ];
+
+  const validateApplicantStep = (s) => {
+    const errs = {};
+    if (s === 1) {
+      if (!form.studentName.trim()) errs.studentName = 'Full name is required';
+    }
+    if (s === 2) {
+      if (!form.programType.trim())       errs.programType = 'Activity / Program name is required';
+      if (!form.partnerInstitution)       errs.partnerInstitution = 'Partner institution is required';
+    }
+    return errs;
+  };
+
+  const handleApplicantNext = () => {
+    const errs = validateApplicantStep(step);
+    if (Object.keys(errs).length) { setStepErrors(errs); return; }
+    setStepErrors({});
+    setStep(s => s + 1);
+  };
+
+  return (
+    <div className="applicants-page">
+      {/* Stat Cards */}
+      <div className="stat-grid">
+        {statCards.map((s) => (
+          <div className="stat-card" key={s.label}>
+            <div className="stat-label">{s.label}</div>
+            <div className="stat-value">{s.value}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Toolbar */}
+      <div className="applicants-toolbar">
+        <div className="app-filters">
+          <div className="app-search">
+            <SearchOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
+            <input
+              placeholder="Search participant name…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && fetchAll()}
+            />
+          </div>
+          <select value={mobility} onChange={(e) => setMobility(e.target.value)}>
+            <option value="All">Mobility: All</option>
+            <option>Outbound Filipino Students</option>
+            <option>Inbound Foreign Students</option>
+            <option>IZN Involvement of Faculty</option>
+            <option>Foreign Visitors</option>
+          </select>
+        </div>
+        <div className="app-actions">
+          <button className="btn btn-outline">
+            <NotificationsOutlinedIcon sx={{ fontSize: 15 }} /> Send Bulk Notification
+          </button>
+          <button className="btn btn-primary" onClick={openAdd}>
+            <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Participant
+          </button>
+        </div>
+      </div>
+
+      {/* Table — 11 columns (normalized from 17) */}
+      <div className="card">
+        <div className="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Course & School</th>
+                <th>Mobility</th>
+                <th>Activity / Program</th>
+                <th>Partner Institution</th>
+                <th>Platform</th>
+                <th>Activity Status</th>
+                <th>Award</th>
+                <th>Compliance</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={11} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
+              ) : applicants.length === 0 ? (
+                <tr><td colSpan={11} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No participants found</td></tr>
+              ) : (
+                applicants.map((a) => (
+                  <tr key={a._id}>
+                    <td className="app-name">{a.studentName}</td>
+                    <td>
+                      <div style={{ fontWeight: 500, fontSize: 13 }}>{a.courseAndYear || '—'}</div>
+                      <div style={{ fontSize: 11, color: '#6b7280' }}>{a.school || ''}</div>
+                    </td>
+                    <td>{mobilityBadge(a.mobilityType)}</td>
+                    <td>
+                      <div style={{ fontSize: 13 }}>{a.programType}</div>
+                      {a.dateOfActivity && <div style={{ fontSize: 11, color: '#9ca3af' }}>{a.dateOfActivity}</div>}
+                    </td>
+                    <td className="app-institution">
+                      {a.partnerInstitution ? (
+                        <button className="partner-link"
+                          onClick={() => navigate(`/partners?highlight=${a.partnerInstitution._id || a.partnerInstitution}`)}>
+                          {a.partnerInstitutionName || a.partnerInstitution?.institutionName || '—'}
+                        </button>
+                      ) : (a.partnerInstitutionName || '—')}
+                    </td>
+                    <td>{a.platform || '—'}</td>
+                    <td>
+                      {a.activityStatus ? (
+                        <span style={{
+                          background: a.activityStatus === 'Ongoing' ? '#dcfce7' : a.activityStatus === 'Completed' ? '#f3f4f6' : '#dbeafe',
+                          color: a.activityStatus === 'Ongoing' ? '#16a34a' : a.activityStatus === 'Completed' ? '#6b7280' : '#1d4ed8',
+                          fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10,
+                        }}>{a.activityStatus}</span>
+                      ) : '—'}
+                    </td>
+                    <td style={{ fontSize: 12 }}>{a.awardReceived || '—'}</td>
+                    <td>{complianceSummary(a)}</td>
+                    <td>{statusBadge(a.status)}</td>
+                    <td>
+                      <div className="row-actions">
+                        <ViewBtn  onClick={() => openEdit(a)} />
+                        <EditBtn  onClick={() => openEdit(a)} />
+                        <DeleteBtn onClick={() => handleDelete(a._id)} />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ── Add / Edit Modal (Multi-Step) ── */}
+      {showModal && (
+        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+
+            {/* Header */}
+            <div className="modal-header">
+              <div>
+                <h3>{editTarget ? 'Edit Participant' : 'Add Participant'}</h3>
+                <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
+                  Track a participant's mobility activity
+                </p>
+              </div>
+              <button className="modal-close" onClick={() => setShowModal(false)}>
+                <CloseIcon sx={{ fontSize: 18 }} />
+              </button>
+            </div>
+
+            {/* Progress bar */}
+            <div className="msw-progress">
+              {APPLICANT_STEPS.map((_, i) => (
+                <div key={i} className={`msw-seg${step > i + 1 ? ' done' : step === i + 1 ? ' active' : ''}`} />
+              ))}
+            </div>
+
+            {/* Step meta */}
+            <div className="msw-meta">
+              <span>Step {step} of {APPLICANT_STEPS.length}</span>
+              <span className="msw-step-name">{APPLICANT_STEPS[step - 1]}</span>
+            </div>
+
+            {/* Step body */}
+            <div className="msw-modal-body" style={{ paddingBottom: 4 }}>
+
+              {/* ── Step 1: Participant Identity ── */}
+              {step === 1 && (
+                <>
+                  <div className="msw-title">1. Participant Identity</div>
+                  <div className="form-grid">
+                    <div className={`form-group form-full${stepErrors.studentName ? ' msw-input-error' : ''}`}>
+                      <label>Full Name *</label>
+                      <input placeholder="Enter full name" value={form.studentName}
+                        onChange={e => setForm({ ...form, studentName: e.target.value })} />
+                      {stepErrors.studentName && <span className="msw-field-error">{stepErrors.studentName}</span>}
+                    </div>
+                    <div className="form-group">
+                      <label>Course & Year</label>
+                      <input placeholder="e.g. BS CS 3rd Year" value={form.courseAndYear}
+                        onChange={e => setForm({ ...form, courseAndYear: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                      <label>School / College</label>
+                      <select value={form.school} onChange={e => setForm({ ...form, school: e.target.value })}>
+                        <option value="">— Select —</option>
+                        <option>SAB</option><option>STEH</option>
+                        <option>SEAIT</option><option>SHANS</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>School Year</label>
+                      <input placeholder="e.g. 2024–2025" value={form.schoolYear}
+                        onChange={e => setForm({ ...form, schoolYear: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                      <label>Student Leadership Involvement</label>
+                      <input value={form.studentLeadership}
+                        onChange={e => setForm({ ...form, studentLeadership: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                      <label>Mobility Type</label>
+                      <select value={form.mobilityType} onChange={e => setForm({ ...form, mobilityType: e.target.value })}>
+                        <option>Outbound Filipino Students</option>
+                        <option>Inbound Foreign Students</option>
+                        <option>IZN Involvement of Faculty</option>
+                        <option>Foreign Visitors</option>
+                      </select>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* ── Step 2: Activity & Partner ── */}
+              {step === 2 && (
+                <>
+                  <div className="msw-title">2. Activity & Partner</div>
+                  <div className="form-grid">
+                    <div className={`form-group form-full${stepErrors.programType ? ' msw-input-error' : ''}`}>
+                      <label>Activity / Program Name *</label>
+                      <input placeholder="e.g. SEA Teacher Project Batch 10" value={form.programType}
+                        onChange={e => setForm({ ...form, programType: e.target.value })} />
+                      {stepErrors.programType && <span className="msw-field-error">{stepErrors.programType}</span>}
+                    </div>
+                    <div className={`form-group form-full${stepErrors.partnerInstitution ? ' msw-input-error' : ''}`}>
+                      <label>Venue / Partner Institution *</label>
+                      <select
+                        value={form.partnerInstitution || ''}
+                        onChange={e => {
+                          const p = partners.find(x => x._id === e.target.value);
+                          setForm({ ...form, partnerInstitution: p?._id || '', partnerInstitutionName: p?.institutionName || '' });
+                        }}
+                      >
+                        <option value="">— Select Partner Institution —</option>
+                        {partners.map(p => (
+                          <option key={p._id} value={p._id}>{p.institutionName} ({p.country})</option>
+                        ))}
+                      </select>
+                      {stepErrors.partnerInstitution && <span className="msw-field-error">{stepErrors.partnerInstitution}</span>}
+                    </div>
+                    {form.mobilityType === 'Inbound Foreign Students' && (
+                      <div className="form-group form-full">
+                        <label>Sending Institution</label>
+                        <input placeholder="Home institution of the inbound student"
+                          value={form.sendingInstitution}
+                          onChange={e => setForm({ ...form, sendingInstitution: e.target.value })} />
+                      </div>
+                    )}
+                    <div className="form-group">
+                      <label>Nature of Involvement</label>
+                      <select value={form.natureOfInvolvement}
+                        onChange={e => setForm({ ...form, natureOfInvolvement: e.target.value })}>
+                        <option value="">— Select —</option>
+                        <option>Student Participant</option>
+                        <option>Student Exchange</option>
+                        <option>Participant</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Activity Type</label>
+                      <select value={form.activityType || ''}
+                        onChange={e => setForm({ ...form, activityType: e.target.value })}>
+                        <option value="">— Select —</option>
+                        <option>Student Exchange</option><option>Faculty Exchange</option>
+                        <option>Research</option><option>Internship / Practicum</option>
+                        <option>Dual Degree</option><option>Joint Program</option>
+                        <option>Conference / Event</option><option>Other</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Activity Status</label>
+                      <select value={form.activityStatus || 'Planned'}
+                        onChange={e => setForm({ ...form, activityStatus: e.target.value })}>
+                        <option>Planned</option><option>Ongoing</option><option>Completed</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Platform</label>
+                      <select value={form.platform} onChange={e => setForm({ ...form, platform: e.target.value })}>
+                        <option value="">— Select —</option>
+                        <option>Physical</option><option>Online Course</option><option>Online</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Start Date</label>
+                      <input type="date" value={form.activityStartDate || ''}
+                        onChange={e => setForm({ ...form, activityStartDate: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                      <label>End Date</label>
+                      <input type="date" value={form.activityEndDate || ''}
+                        onChange={e => setForm({ ...form, activityEndDate: e.target.value })} />
+                    </div>
+                    <div className="form-group form-full">
+                      <label>Date of Activity <span style={{ fontSize: 11, color: '#9ca3af' }}>(free-text range)</span></label>
+                      <input placeholder="e.g. Jan. 30–Feb. 10, 2023" value={form.dateOfActivity}
+                        onChange={e => setForm({ ...form, dateOfActivity: e.target.value })} />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* ── Step 3: Awards & Status ── */}
+              {step === 3 && (
+                <>
+                  <div className="msw-title">3. Awards & Status</div>
+                  <div className="form-grid">
+                    <div className="form-group">
+                      <label>Award Received</label>
+                      <input placeholder="e.g. Gold Prize, Top 8" value={form.awardReceived}
+                        onChange={e => setForm({ ...form, awardReceived: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                      <label>IZN Award Received</label>
+                      <input placeholder="e.g. July 2025" value={form.iznAwardReceived}
+                        onChange={e => setForm({ ...form, iznAwardReceived: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                      <label>Application Status</label>
+                      <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
+                        <option>New</option><option>Under Review</option>
+                        <option>Accepted</option><option>Rejected</option>
+                      </select>
+                    </div>
+                    <div className="form-group form-full">
+                      <label>Notes</label>
+                      <textarea rows={3} value={form.notes}
+                        onChange={e => setForm({ ...form, notes: e.target.value })} />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* ── Step 4: Compliance ── */}
+              {step === 4 && (
+                <>
+                  <div className="msw-title">4. Compliance Checklists</div>
+                  <div className="form-grid">
+                    <div className="form-group form-full">
+                      <label>Social Media Link</label>
+                      <input type="url" placeholder="https://..." value={form.socialMediaLink}
+                        onChange={e => setForm({ ...form, socialMediaLink: e.target.value })} />
+                    </div>
+                    <div className="form-group form-full">
+                      <label style={{ marginBottom: 8 }}>Document Compliance</label>
+                      <div className="msw-checkbox-grid">
+                        <label className="msw-checkbox-label">
+                          <input type="checkbox" checked={form.narrativeReport}
+                            onChange={e => setForm({ ...form, narrativeReport: e.target.checked })} />
+                          Narrative Report
+                        </label>
+                        <label className="msw-checkbox-label">
+                          <input type="checkbox" checked={form.evaluation}
+                            onChange={e => setForm({ ...form, evaluation: e.target.checked })} />
+                          Evaluation
+                        </label>
+                        <label className="msw-checkbox-label">
+                          <input type="checkbox" checked={form.socialMediaChecklist}
+                            onChange={e => setForm({ ...form, socialMediaChecklist: e.target.checked })} />
+                          Social Media Post
+                        </label>
+                        <label className="msw-checkbox-label">
+                          <input type="checkbox" checked={form.chedIASRegistration}
+                            onChange={e => setForm({ ...form, chedIASRegistration: e.target.checked })} />
+                          CHED IAS Registration
+                        </label>
+                        <label className="msw-checkbox-label">
+                          <input type="checkbox" checked={form.chedR02Submission}
+                            onChange={e => setForm({ ...form, chedR02Submission: e.target.checked })} />
+                          CHED R02 Submission
+                        </label>
+                        <label className="msw-checkbox-label">
+                          <input type="checkbox" checked={form.chedEndorsement}
+                            onChange={e => setForm({ ...form, chedEndorsement: e.target.checked })} />
+                          CHED Endorsement
+                        </label>
+                        <label className="msw-checkbox-label">
+                          <input type="checkbox" checked={form.globalMobilityAwardQualifier}
+                            onChange={e => setForm({ ...form, globalMobilityAwardQualifier: e.target.checked })} />
+                          Global Mobility Award Qualifier
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Footer navigation */}
+            <div className="msw-footer">
+              {step > 1 && (
+                <button className="msw-back" type="button"
+                  onClick={() => { setStep(s => s - 1); setStepErrors({}); }}>
+                  ← Back
+                </button>
+              )}
+              {step < APPLICANT_STEPS.length ? (
+                <button className="msw-next" type="button" onClick={handleApplicantNext}>
+                  Next Step →
+                </button>
+              ) : (
+                <button className="msw-submit" type="button" disabled={saving} onClick={handleSave}>
+                  {saving ? 'Saving…' : editTarget ? 'Update Participant' : 'Add Participant'}
+                </button>
+              )}
+            </div>
+
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

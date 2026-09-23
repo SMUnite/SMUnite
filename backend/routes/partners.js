@@ -1,0 +1,234 @@
+const express = require('express');
+const router = express.Router();
+const https = require('https');
+const http = require('http');
+const Partner = require('../models/Partner');
+const Applicant = require('../models/Applicant');
+const Document = require('../models/Document');
+const ActivityLog = require('../models/ActivityLog');
+const { protect } = require('../middleware/auth');
+
+// Parse lat/lng from a full Google Maps URL
+const parseGoogleMapsLink = (url) => {
+  if (!url) return null;
+  // @lat,lng,zoom pattern
+  let m = url.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+  if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
+  // ?q=lat,lng pattern
+  m = url.match(/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+  if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
+  return null;
+};
+
+// Follow redirects (for short links like maps.app.goo.gl) and return final URL
+const resolveRedirect = (url) =>
+  new Promise((resolve) => {
+    try {
+      const lib = url.startsWith('https') ? https : http;
+      lib.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (res) => {
+        if (res.headers.location) {
+          resolve(res.headers.location);
+        } else {
+          resolve(url);
+        }
+        res.destroy();
+      }).on('error', () => resolve(url));
+    } catch {
+      resolve(url);
+    }
+  });
+
+// Resolve a Google Maps link (short or full) to coordinates
+const resolveCoords = async (url) => {
+  if (!url) return null;
+  // Try parsing directly first
+  let coords = parseGoogleMapsLink(url);
+  if (coords) return coords;
+  // If it's a short link, follow the redirect
+  if (url.includes('goo.gl') || url.includes('maps.app')) {
+    const resolved = await resolveRedirect(url);
+    coords = parseGoogleMapsLink(resolved);
+    if (coords) return coords;
+  }
+  return null;
+};
+
+// Helper: compute effective status based on expiration date
+const effectiveStatus = (partner) => {
+  if (partner.expirationDate && new Date(partner.expirationDate) < new Date()) {
+    return 'Expired';
+  }
+  return partner.mouStatus;
+};
+
+// Attach computed status to every partner object
+const withEffectiveStatus = (partners) =>
+  partners.map(p => {
+    const obj = p.toJSON();
+    obj.mouStatus = effectiveStatus(p);
+    return obj;
+  });
+
+// GET /api/partners
+router.get('/', protect, async (req, res) => {
+  try {
+    const { region, collabType, mouStatus, search } = req.query;
+    const filter = {};
+    if (region && region !== 'All') filter.region = region;
+    if (collabType && collabType !== 'All') filter.collabType = collabType;
+    if (search) filter.institutionName = { $regex: search, $options: 'i' };
+
+    let partners = await Partner.find(filter).sort({ createdAt: -1 });
+
+    // Compute effective status
+    let result = withEffectiveStatus(partners);
+
+    // Filter by effective status after computation
+    if (mouStatus && mouStatus !== 'All') {
+      result = result.filter(p => p.mouStatus === mouStatus);
+    }
+
+    // Attach applicant counts using a single aggregation
+    const counts = await Applicant.aggregate([
+      { $match: { partnerInstitution: { $in: partners.map(p => p._id) } } },
+      { $group: { _id: '$partnerInstitution', count: { $sum: 1 } } },
+    ]);
+    const countMap = {};
+    counts.forEach(c => { countMap[c._id.toString()] = c.count; });
+    result = result.map(p => ({
+      ...p,
+      applicantCount: countMap[p._id?.toString() || p.id] || 0,
+    }));
+
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/partners/stats
+router.get('/stats', protect, async (req, res) => {
+  try {
+    const total = await Partner.countDocuments();
+    const all = await Partner.find();
+    const now = new Date();
+
+    let active = 0, pending = 0, expired = 0;
+    const regionMap = {};
+
+    all.forEach(p => {
+      const status = (p.expirationDate && new Date(p.expirationDate) < now)
+        ? 'Expired'
+        : p.mouStatus;
+      if (status === 'Active') active++;
+      else if (status === 'Pending') pending++;
+      else expired++;
+      regionMap[p.region] = (regionMap[p.region] || 0) + 1;
+    });
+
+    const byRegion = Object.entries(regionMap).map(([_id, count]) => ({ _id, count }));
+    res.json({ total, active, pending, expired, byRegion });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/partners/:id/documents — all documents linked to this partner
+router.get('/:id/documents', protect, async (req, res) => {
+  try {
+    const docs = await Document.find({ partner: req.params.id }).sort({ createdAt: -1 });
+    res.json(docs);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/partners/:id/applicants — all participants linked to this partner
+router.get('/:id/applicants', protect, async (req, res) => {
+  try {
+    const applicants = await Applicant.find({ partnerInstitution: req.params.id })
+      .sort({ createdAt: -1 });
+    res.json(applicants);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/partners/:id
+router.get('/:id', protect, async (req, res) => {
+  try {
+    const partner = await Partner.findById(req.params.id);
+    if (!partner) return res.status(404).json({ message: 'Partner not found' });
+    res.json(partner);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/partners
+router.post('/', protect, async (req, res) => {
+  try {
+    const data = { ...req.body };
+    // Auto-parse coordinates from Google Maps link if provided
+    if (data.googleMapsLink) {
+      const coords = await resolveCoords(data.googleMapsLink);
+      if (coords) {
+        data.latitude  = coords.latitude;
+        data.longitude = coords.longitude;
+      }
+    }
+    const partner = await Partner.create(data);
+    await ActivityLog.create({
+      action: 'Partner Added',
+      description: `Created initial partner profile for ${partner.institutionName}`,
+      performedBy: req.user._id,
+      performedByName: req.user.name,
+      relatedTo: partner.institutionName,
+      category: 'Partner Added',
+    });
+    res.status(201).json(partner);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// PUT /api/partners/:id
+router.put('/:id', protect, async (req, res) => {
+  try {
+    const data = { ...req.body };
+    // Auto-parse coordinates from Google Maps link if provided
+    if (data.googleMapsLink) {
+      const coords = await resolveCoords(data.googleMapsLink);
+      if (coords) {
+        data.latitude  = coords.latitude;
+        data.longitude = coords.longitude;
+      }
+    }
+    const partner = await Partner.findByIdAndUpdate(req.params.id, data, { new: true });
+    if (!partner) return res.status(404).json({ message: 'Partner not found' });
+    await ActivityLog.create({
+      action: 'Partner Updated',
+      description: `Updated partner profile for ${partner.institutionName}`,
+      performedBy: req.user._id,
+      performedByName: req.user.name,
+      relatedTo: partner.institutionName,
+      category: 'Partner Updated',
+    });
+    res.json(partner);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// DELETE /api/partners/:id
+router.delete('/:id', protect, async (req, res) => {
+  try {
+    const partner = await Partner.findByIdAndDelete(req.params.id);
+    if (!partner) return res.status(404).json({ message: 'Partner not found' });
+    res.json({ message: 'Partner deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+module.exports = router;

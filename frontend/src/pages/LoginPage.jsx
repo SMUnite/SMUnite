@@ -1,0 +1,176 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import LanguageIcon from '@mui/icons-material/Language';
+import './LoginPage.css';
+
+export default function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [remember, setRemember] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [liveStats, setLiveStats] = useState({ partners: null, applicants: null, documents: null });
+
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/stats`)
+      .then(r => r.json())
+      .then(data => setLiveStats(data))
+      .catch(() => {}); // fail silently — fallback values shown
+  }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await login(email, password, remember);
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Login failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="login-root">
+      {/* Left Panel */}
+      <div className="login-left">
+        <div className="login-left-top">
+          <div className="brand">
+            <div className="brand-icon">
+              <LanguageIcon sx={{ fontSize: 22, color: '#fff' }} />
+            </div>
+            <div>
+              <div className="brand-name">SMUnite</div>
+              <div className="brand-sub">INTERNATIONALIZATION HUB</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="login-hero">
+          <h2 className="hero-title">Streamline Your Global<br />Partnerships</h2>
+          <p className="hero-desc">
+            Centralizing partner institution records, student exchange
+            tracking, and international agreements. Empowering global
+            education through data-driven academic synergy.
+          </p>
+        </div>
+
+        <div className="login-stats">
+          <div className="login-stat-label">CONNECTED GLOBAL ECOSYSTEM</div>
+          <div className="login-stats-row">
+            <div className="login-stat">
+              <div className="login-stat-value">
+                {liveStats.partners !== null ? liveStats.partners : '—'}
+              </div>
+              <div className="login-stat-name">PARTNER INSTITUTIONS</div>
+            </div>
+            <div className="login-stat">
+              <div className="login-stat-value">
+                {liveStats.applicants !== null ? liveStats.applicants : '—'}
+              </div>
+              <div className="login-stat-name">TOTAL APPLICANTS</div>
+            </div>
+            <div className="login-stat">
+              <div className="login-stat-value">
+                {liveStats.documents !== null ? liveStats.documents : '—'}
+              </div>
+              <div className="login-stat-name">DOCUMENTS ON RECORD</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="login-left-footer">
+          <span>Office of Internationalization &amp; Linkages</span>
+          <span>v2.4.1</span>
+        </div>
+      </div>
+
+      {/* Right Panel */}
+      <div className="login-right">
+        <div className="login-card">
+          <h1 className="login-title">Sign In</h1>
+          <p className="login-subtitle">Enter your credentials to access the SMUnite portal.</p>
+
+          {error && <div className="login-error">{error}</div>}
+
+          <form onSubmit={handleSubmit} className="login-form">
+            <div className="form-group">
+              <label>University Email Address</label>
+              <div className="input-wrap">
+                <EmailOutlinedIcon sx={{ fontSize: 17, color: '#9ca3af' }} />
+                <input
+                  type="email"
+                  placeholder="name@smu.edu"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label>Security Password</label>
+              <div className="input-wrap">
+                <LockOutlinedIcon sx={{ fontSize: 17, color: '#9ca3af' }} />
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  placeholder="••••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="toggle-pass"
+                  onClick={() => setShowPass(!showPass)}
+                  tabIndex={-1}
+                >
+                  {showPass
+                    ? <VisibilityOffOutlinedIcon sx={{ fontSize: 18, color: '#9ca3af' }} />
+                    : <VisibilityOutlinedIcon sx={{ fontSize: 18, color: '#9ca3af' }} />
+                  }
+                </button>
+              </div>
+            </div>
+
+            <div className="login-options">
+              <label className="remember-label">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                />
+                <span>Keep me signed in</span>
+              </label>
+              <a href="#" className="forgot-link">Forgot Password?</a>
+            </div>
+
+            <button type="submit" className="btn-signin" disabled={loading}>
+              {loading ? 'Signing in…' : 'Sign In to Dashboard'}
+            </button>
+          </form>
+        </div>
+
+        <div className="login-footer">
+          <a href="#">Terms of Service</a>
+          <span>•</span>
+          <a href="#">Privacy Policy</a>
+          <span>•</span>
+          <span className="status-ok">&#9679; System Status: Operational</span>
+        </div>
+      </div>
+    </div>
+  );
+}

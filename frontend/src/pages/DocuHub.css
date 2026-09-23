@@ -1,0 +1,253 @@
+.docuhub { height: 100%; display: flex; flex-direction: column; }
+
+.docuhub-body {
+  display: flex;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.docuhub-sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: #fff;
+  border-right: 1px solid #e5e7eb;
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+}
+
+.dh-section { padding: 0 16px; }
+
+.dh-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.dir-list { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+
+.dir-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: #374151;
+  transition: background 0.15s;
+}
+
+.dir-item:hover { background: #f3f4f6; }
+.dir-item.active { background: #eff6ff; color: #2563eb; font-weight: 600; }
+
+.dir-icon { font-size: 14px; }
+.dir-name { flex: 1; }
+.dir-count { font-size: 12px; font-weight: 600; color: #9ca3af; }
+.dir-item.active .dir-count { color: #2563eb; }
+
+.storage-info { display: flex; flex-direction: column; gap: 6px; }
+.storage-text { font-size: 12px; color: #6b7280; }
+.storage-bar { height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; }
+.storage-fill { height: 100%; background: #2563eb; border-radius: 3px; }
+.storage-pct { font-size: 12px; font-weight: 600; color: #2563eb; text-align: right; }
+
+/* Main */
+.docuhub-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+}
+
+.dh-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dh-filters {
+  display: flex;
+  gap: 10px;
+}
+
+.dh-filters select {
+  padding: 7px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+}
+
+.dh-actions { display: flex; gap: 8px; }
+
+.docuhub-main .table-wrapper { flex: 1; overflow-y: auto; }
+
+.doc-name { font-weight: 600; color: #111827; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-partner { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6b7280; }
+.doc-type { font-size: 13px; color: #2563eb; font-weight: 500; }
+
+.mobility-tag {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.mobility-inbound  { background: #dcfce7; color: #16a34a; }
+.mobility-outbound { background: #fef9c3; color: #a16207; }
+.mobility-n\/a     { background: #f3f4f6; color: #9ca3af; }
+
+.form-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* ── Upload modal compact layout ── */
+.dh-modal {
+  max-width: 440px;
+  width: calc(100% - 48px);
+  padding: 20px 28px 20px 28px !important;
+  box-sizing: border-box;
+}
+
+.dh-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin-bottom: 4px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dh-full { grid-column: 1 / -1; }
+
+/* Compact inputs inside dh-form-grid */
+.dh-form-grid .form-group {
+  margin-bottom: 0;
+  gap: 3px;
+}
+
+.dh-form-grid .form-group label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.dh-form-grid .form-group input,
+.dh-form-grid .form-group select {
+  padding: 5px 8px;
+  font-size: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dh-linked {
+  font-size: 10.5px;
+  color: #16a34a;
+  margin-top: 2px;
+}
+
+/* Drag & drop zone */
+.dh-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 2px dashed #e5e7eb;
+  border-radius: 8px;
+  padding: 12px 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: #f9fafb;
+  text-align: center;
+  min-height: 70px;
+  position: relative;
+}
+
+.dh-dropzone:hover,
+.dh-dropzone.drag-over {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.dh-dropzone.has-file {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.dh-drop-icon { font-size: 18px; line-height: 1; }
+.dh-drop-label { font-size: 11.5px; color: #6b7280; }
+.dh-drop-browse { color: #2563eb; font-weight: 600; text-decoration: underline; }
+.dh-drop-hint { font-size: 11px; color: #9ca3af; }
+.dh-drop-name { font-size: 12.5px; font-weight: 600; color: #111827; }
+.dh-drop-size { font-size: 11px; color: #6b7280; }
+.dh-drop-remove {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.dh-drop-remove:hover { color: #dc2626; }
+
+/* Accomplishment checkbox row */
+.dh-checkbox-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.dh-checkbox-row input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+  margin: 0;
+}
+
+.dh-checkbox-row label {
+  font-size: 12px;
+  font-weight: 400;
+  color: #374151;
+  cursor: pointer;
+  white-space: nowrap;
+  margin: 0;
+}

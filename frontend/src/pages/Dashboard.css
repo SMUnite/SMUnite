@@ -1,0 +1,291 @@
+/* ── Root: fill page-body, no scroll ── */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: calc(100vh - 108px); /* 60px topbar + 24px*2 padding */
+}
+
+/* ── Header ── */
+.dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.dash-welcome  { font-size: 17px; font-weight: 700; color: #111827; }
+.dash-subtitle { font-size: 12px; color: #6b7280; margin-top: 1px; }
+
+/* ── Stat cards ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  flex-shrink: 0;
+}
+.stat-card { padding: 12px 16px; gap: 3px; }
+.stat-card .stat-label  { font-size: 11px; }
+.stat-card .stat-value  { font-size: 22px; }
+.stat-card .stat-change { font-size: 11px; }
+
+/* ─────────────────────────────────────────────
+   MAIN CONTENT AREA
+   Left  (~60%): Globe
+   Right (~40%): stacked — Region chart on top,
+                 then Activity + Quick Actions side-by-side below
+   ───────────────────────────────────────────── */
+.dash-mid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;   /* ~60% / ~40% */
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* LEFT card — Globe */
+.dash-map-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px 14px;
+}
+
+/* RIGHT column — stacks Region chart on top, row on bottom */
+.dash-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* TOP RIGHT — Active Partners by Region */
+.dash-region-card {
+  flex: 1;                   /* takes ~half the right column height */
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px 14px;
+}
+
+/* BOTTOM RIGHT — Activity + Quick Actions side by side */
+.dash-bottom-right {
+  display: grid;
+  grid-template-columns: 3fr 2fr;   /* Activity wider, Quick Actions narrower */
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.dash-activity-card,
+.dash-quick-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px 14px;
+}
+
+/* ── Shared card title ── */
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+/* ── Globe ── */
+.dash-globe-wrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0f172a;
+}
+.dash-globe-container {
+  width: 100%;
+  height: 100%;
+}
+.dash-globe-container canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.dash-globe-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ── Region chart fills its card ── */
+.dash-region-card .recharts-responsive-container {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Chart + side legend layout */
+.region-chart-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  overflow: hidden;
+}
+
+/* Side legend list */
+.region-legend {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.region-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.region-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.region-legend-name {
+  font-size: 12px;
+  color: #374151;
+  font-weight: 500;
+  flex: 1;
+}
+
+.region-legend-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.empty-chart {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+/* ── Activity list ── */
+.activity-list {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #2563eb;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.activity-body  { flex: 1; min-width: 0; }
+.activity-action { font-size: 12px; font-weight: 600; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-desc   { font-size: 11px; color: #6b7280; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-time   { font-size: 10.5px; color: #9ca3af; white-space: nowrap; flex-shrink: 0; }
+.empty-text { font-size: 12px; color: #9ca3af; padding: 8px 0; }
+
+/* ── Quick actions ── */
+.quick-actions { display: flex; flex-direction: column; gap: 8px; }
+.quick-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid #e5e7eb;
+  color: #374151;
+  background: #fff;
+  transition: background 0.15s;
+  text-decoration: none;
+}
+.quick-action:hover { background: #f3f4f6; }
+.quick-action.primary {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+.quick-action.primary:hover { background: #dbeafe; }
+
+/* ── Loading ── */
+.page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1280px) {
+  .dash-mid              { grid-template-columns: 3fr 2fr; }
+  .dash-bottom-right     { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1024px) {
+  .stat-grid             { grid-template-columns: repeat(2, 1fr); }
+  .dash-mid              { grid-template-columns: 1fr; }
+  .dash-bottom-right     { grid-template-columns: 1fr 1fr; }
+  .dashboard             { height: auto; }
+}
+
+/* ── Dashboard Search Bar ── */
+.dash-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 7px 12px;
+  flex: 1;
+  max-width: 320px;
+}
+.dash-search-bar input {
+  border: none;
+  outline: none;
+  font-size: 13px;
+  color: #374151;
+  background: transparent;
+  width: 100%;
+}
+.dash-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
