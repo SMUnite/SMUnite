@@ -1,0 +1,505 @@
+.partners-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+/* The card containing the main table fills remaining space */
+.partners-page > .card.partners-table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Table wrapper scrolls, not the page */
+.partners-page > .card.partners-table-card .table-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.partners-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.partners-title { font-size: 20px; font-weight: 700; color: #111827; }
+.partners-sub { font-size: 13px; color: #6b7280; margin-top: 2px; }
+
+.partners-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.partners-filters { padding: 12px 16px; }
+
+.filter-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-search {
+  flex: 1;
+  min-width: 180px;
+  padding: 7px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+}
+
+.filter-row select {
+  padding: 7px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+}
+
+.filter-count {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 8px;
+  text-align: right;
+}
+
+.td-name {
+  font-weight: 600;
+  color: #111827;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.td-name-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-weight: 600;
+  color: #2563eb;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s;
+}
+
+.td-name-link:hover {
+  color: #1d4ed8;
+}
+
+.expiry-warn { color: #dc2626; font-weight: 700; }
+
+.row-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.action-btn {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.action-btn:hover { background: #f3f4f6; }
+.action-btn.danger:hover { background: #fee2e2; }
+
+.table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px 4px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.table-count { font-size: 12.5px; color: #6b7280; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.form-full { grid-column: 1 / -1; }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Wider modal for applicants drill-down */
+.modal-wide {
+  max-width: 860px;
+  width: 95vw;
+}
+
+/* Participant count button in table */
+.applicant-count-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2563eb;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.applicant-count-btn:hover {
+  background: #dbeafe;
+}
+
+/* ── Tag pills for documents / areas in table and details ── */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag-blue  { background: #dbeafe; color: #1d4ed8; }
+.tag-green { background: #dcfce7; color: #16a34a; }
+.tag-grey  { background: #f3f4f6; color: #6b7280; }
+.tag-lg    { font-size: 12px; padding: 3px 10px; }
+
+/* ── Form section labels (visual separator) ── */
+.form-section-label {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #9ca3af;
+  padding: 12px 0 4px;
+  border-top: 1px solid #f3f4f6;
+  margin-top: 4px;
+}
+
+.form-section-label:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+/* ── Partner Details modal sections ── */
+.detail-section {
+  padding: 14px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.detail-section:last-of-type {
+  border-bottom: none;
+}
+
+.detail-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #6b7280;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-count {
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #111827;
+}
+
+.detail-row span:first-child {
+  font-size: 12px;
+  color: #6b7280;
+  min-width: 100px;
+  flex-shrink: 0;
+}
+
+.detail-empty {
+  font-size: 13px;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* ── View button ── */
+.view-btn { color: #6b7280; }
+.view-btn:hover { color: #2563eb; background: #eff6ff; }
+
+/* ── checkboxes row ── */
+.checkboxes-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.checkboxes-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ── Multi-contact persons UI ── */
+.contact-persons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.contact-person-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  position: relative;
+}
+
+.contact-person-index {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  background: #2563eb;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.contact-person-fields {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Phone sits alone on the second row but stays compact */
+.contact-person-fields .contact-person-field-group:nth-child(3) {
+  grid-column: 1 / -1;
+  max-width: calc(50% - 4px);
+}
+
+.contact-person-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contact-person-field-group label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.contact-person-field-group input {
+  padding: 6px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+  transition: border-color 0.15s;
+}
+
+.contact-person-field-group input:focus {
+  border-color: #2563eb;
+}
+
+.contact-remove-btn {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 4px;
+  border-radius: 4px;
+  color: #9ca3af;
+  cursor: pointer;
+  margin-top: 18px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.contact-remove-btn:hover {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.contact-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px dashed #93c5fd;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  width: 100%;
+  justify-content: center;
+}
+
+.contact-add-btn:hover {
+  background: #dbeafe;
+  border-color: #2563eb;
+}
+
+/* Pills for multi-contact display in table */
+.contact-name-pill {
+  display: inline-block;
+  background: #f3f4f6;
+  color: #374151;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  margin: 1px 2px;
+  white-space: nowrap;
+}
+
+/* Stacked values in detail modal */
+.detail-contact-pill {
+  display: inline-block;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  margin: 1px 2px;
+}
+
+.detail-contact-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+/* ── Details modal header action buttons (edit, delete, close) ── */
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* ── Partners table column widths ── */
+.partners-table-card table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.partners-table-card thead th:nth-child(1)  { width: 150px; } /* Institution Name */
+.partners-table-card thead th:nth-child(2)  { width: 110px; } /* Country */
+.partners-table-card thead th:nth-child(3)  { width: 80px;  } /* Region */
+.partners-table-card thead th:nth-child(4)  { width: 140px; } /* Documents */
+.partners-table-card thead th:nth-child(5)  { width: 130px; } /* Areas */
+.partners-table-card thead th:nth-child(6)  { width: 110px; } /* Status */
+.partners-table-card thead th:nth-child(7)  { width: 95px;  } /* Expiry Date */
+.partners-table-card thead th:nth-child(8)  { width: 85px;  } /* Days to Expiry */
+.partners-table-card thead th:nth-child(9)  { width: 95px;  } /* Participants */
+.partners-table-card thead th:nth-child(10) { width: 130px; } /* Contact Person */
+.partners-table-card thead th:nth-child(11) { width: 140px; } /* Website */
+
+/* Prevent overflow in fixed cells */
+.partners-table-card tbody td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tag cells should wrap, not truncate */
+.partners-table-card tbody td .tag-list {
+  white-space: normal;
+  overflow: visible;
+}
+
+/* ── Website link in table ── */
+.website-link {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  max-width: 100%;
+}
+
+.website-link:hover {
+  color: #1d4ed8;
+}
