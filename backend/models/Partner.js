@@ -54,11 +54,20 @@ const partnerSchema = new mongoose.Schema(
     dateSigned:     { type: Date },
     expirationDate: { type: Date },
 
-    // ── Contact ──
+    // ── Contact (legacy single-value fields kept for backwards compat) ──
     contactPerson: { type: String },
     contactEmail:  { type: String },
     contactPhone:  { type: String },
 
+    // ── Contact persons (multiple) ──
+    contactPersons: [
+      {
+        name:  { type: String },
+        email: { type: String },
+        phone: { type: String },
+        _id:   false,
+      },
+    ],
     // ── Areas of Collaboration (multi-select) ──
     areasOfCollaboration: [{ type: String }],   // values from COLLAB_AREAS
     areasOther: { type: String },               // custom value when 'Other' is checked
@@ -81,6 +90,7 @@ const partnerSchema = new mongoose.Schema(
     longitude: { type: Number },
 
     notes: { type: String },
+    website: { type: String },
   },
   { timestamps: true }
 );
