@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
-import { ViewBtn, EditBtn, DeleteBtn } from '../components/TableActions';
+import { EditBtn, DeleteBtn } from '../components/TableActions';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -99,6 +99,10 @@ export default function Applicants() {
   const [step,       setStep]       = useState(1);
   const [stepErrors, setStepErrors] = useState({});
 
+  // Participant details view modal
+  const [showDetails,    setShowDetails]    = useState(false);
+  const [detailApplicant, setDetailApplicant] = useState(null);
+
   useEffect(() => {
     api.get('/partners').then(r => setPartners(r.data)).catch(() => {});
   }, []);
@@ -130,6 +134,11 @@ export default function Applicants() {
     setStep(1);
     setStepErrors({});
     setShowModal(true);
+  };
+
+  const openDetails = (a) => {
+    setDetailApplicant(a);
+    setShowDetails(true);
   };
 
   const openEdit = (a) => {
@@ -264,18 +273,21 @@ export default function Applicants() {
                 <th>Award</th>
                 <th>Compliance</th>
                 <th>Status</th>
-                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={11} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
+                <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
               ) : applicants.length === 0 ? (
-                <tr><td colSpan={11} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No participants found</td></tr>
+                <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No participants found</td></tr>
               ) : (
                 applicants.map((a) => (
                   <tr key={a._id}>
-                    <td className="app-name">{a.studentName}</td>
+                    <td className="app-name">
+                      <button className="td-name-link" onClick={() => openDetails(a)} title="View details">
+                        {a.studentName}
+                      </button>
+                    </td>
                     <td>
                       <div style={{ fontWeight: 500, fontSize: 13 }}>{a.courseAndYear || '—'}</div>
                       <div style={{ fontSize: 11, color: '#6b7280' }}>{a.school || ''}</div>
@@ -306,13 +318,6 @@ export default function Applicants() {
                     <td style={{ fontSize: 12 }}>{a.awardReceived || '—'}</td>
                     <td>{complianceSummary(a)}</td>
                     <td>{statusBadge(a.status)}</td>
-                    <td>
-                      <div className="row-actions">
-                        <ViewBtn  onClick={() => openEdit(a)} />
-                        <EditBtn  onClick={() => openEdit(a)} />
-                        <DeleteBtn onClick={() => handleDelete(a._id)} />
-                      </div>
-                    </td>
                   </tr>
                 ))
               )}
@@ -320,6 +325,145 @@ export default function Applicants() {
           </table>
         </div>
       </div>
+
+      {/* ── Participant Details Modal ── */}
+      {showDetails && detailApplicant && (
+        <div className="modal-overlay" onClick={() => setShowDetails(false)}>
+          <div className="modal modal-applicant-details" onClick={e => e.stopPropagation()}>
+
+            {/* Header */}
+            <div className="modal-header" style={{ padding: '20px 24px 16px', flexShrink: 0 }}>
+              <div>
+                <h3>{detailApplicant.studentName}</h3>
+                <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
+                  {detailApplicant.mobilityType}
+                  {detailApplicant.school ? ` · ${detailApplicant.school}` : ''}
+                  {detailApplicant.schoolYear ? ` · ${detailApplicant.schoolYear}` : ''}
+                </p>
+              </div>
+              <div className="modal-header-actions">
+                <EditBtn onClick={() => { setShowDetails(false); openEdit(detailApplicant); }} />
+                <DeleteBtn onClick={() => { handleDelete(detailApplicant._id); setShowDetails(false); }} />
+              </div>
+            </div>
+
+            <div className="modal-scrollable-body">
+
+            {/* Identity */}
+            <section className="detail-section">
+              <div className="detail-section-title">Participant Information</div>
+              <div className="detail-grid">
+                <div className="detail-row"><span>Full Name</span>{detailApplicant.studentName || '—'}</div>
+                <div className="detail-row"><span>Course & Year</span>{detailApplicant.courseAndYear || '—'}</div>
+                <div className="detail-row"><span>School</span>{detailApplicant.school || '—'}</div>
+                <div className="detail-row"><span>School Year</span>{detailApplicant.schoolYear || '—'}</div>
+                <div className="detail-row"><span>Mobility Type</span>{mobilityBadge(detailApplicant.mobilityType)}</div>
+                <div className="detail-row"><span>App. Status</span>{statusBadge(detailApplicant.status)}</div>
+                {detailApplicant.studentLeadership && (
+                  <div className="detail-row"><span>Leadership</span>{detailApplicant.studentLeadership}</div>
+                )}
+              </div>
+            </section>
+
+            {/* Activity */}
+            <section className="detail-section">
+              <div className="detail-section-title">Activity & Partner</div>
+              <div className="detail-grid">
+                <div className="detail-row"><span>Program / Activity</span>{detailApplicant.programType || '—'}</div>
+                <div className="detail-row"><span>Activity Type</span>{detailApplicant.activityType || '—'}</div>
+                <div className="detail-row"><span>Nature of Involvement</span>{detailApplicant.natureOfInvolvement || '—'}</div>
+                <div className="detail-row"><span>Platform</span>{detailApplicant.platform || '—'}</div>
+                <div className="detail-row">
+                  <span>Activity Status</span>
+                  {detailApplicant.activityStatus ? (
+                    <span style={{
+                      background: detailApplicant.activityStatus === 'Ongoing' ? '#dcfce7' : detailApplicant.activityStatus === 'Completed' ? '#f3f4f6' : '#dbeafe',
+                      color: detailApplicant.activityStatus === 'Ongoing' ? '#16a34a' : detailApplicant.activityStatus === 'Completed' ? '#6b7280' : '#1d4ed8',
+                      fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10,
+                    }}>{detailApplicant.activityStatus}</span>
+                  ) : '—'}
+                </div>
+                <div className="detail-row">
+                  <span>Partner Institution</span>
+                  {detailApplicant.partnerInstitutionName || detailApplicant.partnerInstitution?.institutionName || '—'}
+                </div>
+                {detailApplicant.sendingInstitution && (
+                  <div className="detail-row"><span>Sending Institution</span>{detailApplicant.sendingInstitution}</div>
+                )}
+                <div className="detail-row">
+                  <span>Start Date</span>
+                  {detailApplicant.activityStartDate ? detailApplicant.activityStartDate.slice(0, 10) : (detailApplicant.dateOfActivity || '—')}
+                </div>
+                <div className="detail-row">
+                  <span>End Date</span>
+                  {detailApplicant.activityEndDate ? detailApplicant.activityEndDate.slice(0, 10) : '—'}
+                </div>
+              </div>
+            </section>
+
+            {/* Awards */}
+            <section className="detail-section">
+              <div className="detail-section-title">Awards</div>
+              <div className="detail-grid">
+                <div className="detail-row"><span>Award Received</span>{detailApplicant.awardReceived || '—'}</div>
+                <div className="detail-row"><span>IZN Award</span>{detailApplicant.iznAwardReceived || '—'}</div>
+                <div className="detail-row">
+                  <span>Global Mobility Qualifier</span>
+                  {detailApplicant.globalMobilityAwardQualifier ? (
+                    <span style={{ background: '#dcfce7', color: '#16a34a', fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10 }}>Yes</span>
+                  ) : '—'}
+                </div>
+              </div>
+            </section>
+
+            {/* Compliance */}
+            <section className="detail-section">
+              <div className="detail-section-title">Compliance</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: detailApplicant.socialMediaLink ? 10 : 0 }}>
+                {[
+                  [detailApplicant.narrativeReport,      'Narrative Report'],
+                  [detailApplicant.evaluation,           'Evaluation'],
+                  [detailApplicant.socialMediaChecklist, 'Social Media Post'],
+                  [detailApplicant.chedIASRegistration,  'CHED IAS Registration'],
+                  [detailApplicant.chedR02Submission,    'CHED R02 Submission'],
+                  [detailApplicant.chedEndorsement,      'CHED Endorsement'],
+                ].map(([checked, label]) => (
+                  <span key={label} style={{
+                    background: checked ? '#dcfce7' : '#f3f4f6',
+                    color: checked ? '#16a34a' : '#9ca3af',
+                    fontSize: 12, fontWeight: 600,
+                    padding: '3px 10px', borderRadius: 10,
+                    border: `1px solid ${checked ? '#bbf7d0' : '#e5e7eb'}`,
+                  }}>{label}</span>
+                ))}
+              </div>
+              {detailApplicant.socialMediaLink && (
+                <div className="detail-row" style={{ marginTop: 8 }}>
+                  <span>Social Media</span>
+                  <a href={detailApplicant.socialMediaLink} target="_blank" rel="noopener noreferrer"
+                    style={{ color: '#2563eb', fontSize: 13, textDecoration: 'underline' }}>
+                    {detailApplicant.socialMediaLink}
+                  </a>
+                </div>
+              )}
+            </section>
+
+            {/* Notes */}
+            {detailApplicant.notes && (
+              <section className="detail-section">
+                <div className="detail-section-title">Notes</div>
+                <p style={{ fontSize: 13, color: '#374151', lineHeight: 1.6 }}>{detailApplicant.notes}</p>
+              </section>
+            )}
+
+            </div>{/* end modal-scrollable-body */}
+
+            <div className="modal-actions" style={{ padding: '16px 24px', flexShrink: 0 }}>
+              <button className="btn btn-primary" onClick={() => setShowDetails(false)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Add / Edit Modal (Multi-Step) ── */}
       {showModal && (

@@ -152,3 +152,92 @@
   width: 100%;
   color: #374151;
 }
+
+/* Clickable participant name in table — mirrors Partners td-name-link */
+.td-name-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #111827;
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.td-name-link:hover {
+  color: #2563eb;
+  text-decoration-color: #2563eb;
+}
+
+/* ── Participant Details modal ── */
+.detail-section {
+  padding: 14px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+.detail-section:last-of-type {
+  border-bottom: none;
+}
+.detail-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #6b7280;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px 24px;
+}
+.detail-row {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0;
+  font-size: 13px;
+  color: #111827;
+  flex-wrap: wrap;
+}
+.detail-row span:first-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.detail-row span:first-child::after {
+  content: ':\00a0';
+}
+.detail-empty {
+  font-size: 13px;
+  color: #9ca3af;
+  font-style: italic;
+}
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Wide applicant details modal — wider than modal-wide, fits all fields without scrolling */
+.modal-applicant-details {
+  max-width: 1100px;
+  width: 96vw;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-applicant-details .modal-scrollable-body {
+  overflow-y: auto;
+  flex: 1;
+  padding: 0 24px;
+}
