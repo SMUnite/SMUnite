@@ -6,6 +6,7 @@ const Partner = require('../models/Partner');
 const Applicant = require('../models/Applicant');
 const Document = require('../models/Document');
 const ActivityLog = require('../models/ActivityLog');
+const RenewalHistory = require('../models/RenewalHistory');
 const { protect } = require('../middleware/auth');
 
 // Parse lat/lng from a full Google Maps URL
@@ -154,7 +155,65 @@ router.get('/:id/applicants', protect, async (req, res) => {
   }
 });
 
-// GET /api/partners/:id
+// GET /api/partners/:id/renewals — all renewal records for a partner (newest first)
+router.get('/:id/renewals', protect, async (req, res) => {
+  try {
+    const renewals = await RenewalHistory.find({ partner: req.params.id })
+      .sort({ dateSigned: -1, createdAt: -1 });
+    res.json(renewals);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/partners/:id/renewals — log a new renewal record
+router.post('/:id/renewals', protect, async (req, res) => {
+  try {
+    const partner = await Partner.findById(req.params.id);
+    if (!partner) return res.status(404).json({ message: 'Partner not found' });
+
+    const renewal = await RenewalHistory.create({
+      partner:          req.params.id,
+      titleOfAgreement: req.body.titleOfAgreement || partner.titleOfAgreement,
+      documents:        req.body.documents        || partner.documents,
+      mouStatus:        req.body.mouStatus        || partner.mouStatus,
+      dateSigned:       req.body.dateSigned       || partner.dateSigned,
+      expirationDate:   req.body.expirationDate   || partner.expirationDate,
+      notes:            req.body.notes            || '',
+      renewedBy:        req.user._id,
+      renewedByName:    req.user.name,
+    });
+
+    await ActivityLog.create({
+      action: 'Renewal Logged',
+      description: `Logged renewal for ${partner.institutionName}`,
+      performedBy: req.user._id,
+      performedByName: req.user.name,
+      relatedTo: partner.institutionName,
+      category: 'Partner Updated',
+    });
+
+    res.status(201).json(renewal);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// DELETE /api/partners/:id/renewals/:renewalId — remove a renewal record
+router.delete('/:id/renewals/:renewalId', protect, async (req, res) => {
+  try {
+    const renewal = await RenewalHistory.findOneAndDelete({
+      _id: req.params.renewalId,
+      partner: req.params.id,
+    });
+    if (!renewal) return res.status(404).json({ message: 'Renewal record not found' });
+    res.json({ message: 'Renewal record deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/partners/:id — single partner by ID
 router.get('/:id', protect, async (req, res) => {
   try {
     const partner = await Partner.findById(req.params.id);

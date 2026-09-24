@@ -10,16 +10,20 @@ import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import LanguageIcon from '@mui/icons-material/Language';
+import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
+import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import './Sidebar.css';
 
 const navItems = [
-  { path: '/dashboard',    label: 'Dashboard',    Icon: DashboardOutlinedIcon },
-  { path: '/globalmap',    label: 'GlobalMap',    Icon: PublicOutlinedIcon },
-  { path: '/partners',     label: 'Partners',     Icon: HandshakeOutlinedIcon },
-  { path: '/applicants',   label: 'Applicants',   Icon: PeopleOutlinedIcon },
-  { path: '/docuhub',      label: 'DocuHub',      Icon: FolderOutlinedIcon },
-  { path: '/activitylogs', label: 'ActivityLogs', Icon: AssignmentOutlinedIcon },
-  { path: '/reports',      label: 'Reports',      Icon: BarChartOutlinedIcon },
+  { path: '/dashboard',       label: 'Dashboard',       Icon: DashboardOutlinedIcon },
+  { path: '/globalmap',       label: 'GlobalMap',       Icon: PublicOutlinedIcon },
+  { path: '/partners',        label: 'Partners',        Icon: HandshakeOutlinedIcon },
+  { path: '/applicants',      label: 'Applicants',      Icon: PeopleOutlinedIcon },
+  { path: '/events',          label: 'Events',          Icon: EventOutlinedIcon },
+  { path: '/partnerhistory',  label: 'Partner History', Icon: HistoryOutlinedIcon },
+  { path: '/docuhub',         label: 'DocuHub',         Icon: FolderOutlinedIcon },
+  { path: '/activitylogs',    label: 'ActivityLogs',    Icon: AssignmentOutlinedIcon },
+  { path: '/reports',         label: 'Reports',         Icon: BarChartOutlinedIcon },
 ];
 
 export default function Sidebar() {

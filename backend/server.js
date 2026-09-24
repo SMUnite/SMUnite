@@ -26,7 +26,8 @@ app.use('/api/partners', require('./routes/partners'));
 app.use('/api/documents', require('./routes/documents'));
 app.use('/api/applicants', require('./routes/applicants'));
 app.use('/api/activitylogs', require('./routes/activitylogs'));
-app.use('/api/reports', require('./routes/reports'));
+app.use('/api/reports',      require('./routes/reports'));
+app.use('/api/events',       require('./routes/events'));
 
 // Health check
 app.get('/api/health', (req, res) => {

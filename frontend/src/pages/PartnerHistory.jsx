@@ -1,0 +1,396 @@
+import React, { useEffect, useState } from 'react';
+import api from '../api/axios';
+import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import CloseIcon from '@mui/icons-material/Close';
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
+import './PartnerHistory.css';
+
+// ── Helpers ──────────────────────────────────────────────────────────────
+const statusBadge = (s) => {
+  const map = {
+    Active:         'badge-active',
+    Pending:        'badge-pending',
+    Expired:        'badge-expired',
+    'No Agreement': 'badge-expired',
+    'No Activity':  'badge-pending',
+  };
+  return <span className={`badge ${map[s] || ''}`}>{s || '—'}</span>;
+};
+
+const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—');
+
+const dotClass = (status) => {
+  if (status === 'Expired' || status === 'No Agreement') return 'ph-tl-dot expired';
+  if (status === 'Pending' || status === 'No Activity') return 'ph-tl-dot pending';
+  return 'ph-tl-dot';
+};
+
+const EMPTY_RENEWAL = {
+  titleOfAgreement: '',
+  mouStatus: 'Active',
+  dateSigned: '',
+  expirationDate: '',
+  notes: '',
+};
+
+// ── Component ─────────────────────────────────────────────────────────────
+export default function PartnerHistory() {
+  const [partners,  setPartners]  = useState([]);
+  const [loading,   setLoading]   = useState(true);
+  const [search,    setSearch]    = useState('');
+  const [region,    setRegion]    = useState('All');
+
+  // Timeline modal
+  const [selected,       setSelected]       = useState(null);   // partner object
+  const [renewals,       setRenewals]       = useState([]);
+  const [renewalLoading, setRenewalLoading] = useState(false);
+
+  // Log-renewal inline form
+  const [showForm,  setShowForm]  = useState(false);
+  const [form,      setForm]      = useState(EMPTY_RENEWAL);
+  const [saving,    setSaving]    = useState(false);
+  const [formError, setFormError] = useState('');
+
+  // ── Fetch all partners ──
+  const fetchPartners = async () => {
+    setLoading(true);
+    try {
+      const params = {};
+      if (region !== 'All') params.region = region;
+      if (search) params.search = search;
+      const res = await api.get('/partners', { params });
+      setPartners(res.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchPartners(); }, [region]);
+
+  // ── Fetch renewals for a partner ──
+  const openTimeline = async (partner) => {
+    setSelected(partner);
+    setRenewals([]);
+    setShowForm(false);
+    setForm(EMPTY_RENEWAL);
+    setFormError('');
+    setRenewalLoading(true);
+    try {
+      const res = await api.get(`/partners/${partner._id}/renewals`);
+      setRenewals(res.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setRenewalLoading(false);
+    }
+  };
+
+  const closeTimeline = () => {
+    setSelected(null);
+    setRenewals([]);
+    setShowForm(false);
+    setForm(EMPTY_RENEWAL);
+    setFormError('');
+  };
+
+  // ── Pre-fill form with partner's current agreement when opening ──
+  const handleOpenForm = () => {
+    setForm({
+      titleOfAgreement: selected.titleOfAgreement || '',
+      mouStatus:        selected.mouStatus        || 'Active',
+      dateSigned:       selected.dateSigned       ? selected.dateSigned.slice(0, 10) : '',
+      expirationDate:   selected.expirationDate   ? selected.expirationDate.slice(0, 10) : '',
+      notes:            '',
+    });
+    setFormError('');
+    setShowForm(true);
+  };
+
+  // ── Save renewal ──
+  const handleSaveRenewal = async () => {
+    if (!form.dateSigned && !form.expirationDate) {
+      setFormError('Please enter at least a Date Signed or Expiration Date.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await api.post(`/partners/${selected._id}/renewals`, form);
+      setRenewals([res.data, ...renewals]);
+      setShowForm(false);
+      setForm(EMPTY_RENEWAL);
+      setFormError('');
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ── Delete renewal ──
+  const handleDeleteRenewal = async (renewalId) => {
+    if (!window.confirm('Delete this renewal record?')) return;
+    try {
+      await api.delete(`/partners/${selected._id}/renewals/${renewalId}`);
+      setRenewals(renewals.filter(r => r._id !== renewalId));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // ── Filtered partners list ──
+  const filtered = partners.filter(p =>
+    !search || p.institutionName.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="ph-page">
+
+      {/* ── Page Header ── */}
+      <div className="ph-header">
+        <div>
+          <h2 className="ph-title">Partner Renewal History</h2>
+          <p className="ph-sub">Track agreement cycles and renewal timelines for every partner institution.</p>
+        </div>
+      </div>
+
+      {/* ── Toolbar ── */}
+      <div className="ph-toolbar">
+        <div className="ph-search">
+          <SearchOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
+          <input
+            placeholder="Search institution…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && fetchPartners()}
+          />
+        </div>
+        <select value={region} onChange={e => setRegion(e.target.value)}>
+          <option value="All">Region: All</option>
+          <option>Asia</option>
+          <option>Europe</option>
+          <option>Americas</option>
+          <option>Africa</option>
+          <option>Oceania</option>
+        </select>
+        <span className="ph-count">{filtered.length} partners</span>
+      </div>
+
+      {/* ── Card Grid ── */}
+      {loading ? (
+        <div className="ph-loading">Loading partners…</div>
+      ) : filtered.length === 0 ? (
+        <div className="ph-empty">No partners found.</div>
+      ) : (
+        <div className="ph-grid">
+          {filtered.map(p => (
+            <div className="ph-card" key={p._id} onClick={() => openTimeline(p)}>
+              <div className="ph-card-top">
+                <div>
+                  <div className="ph-card-name">{p.institutionName}</div>
+                  <div className="ph-card-country">{p.country} · {p.region}</div>
+                </div>
+                <span className={`ph-renewal-count${!p.renewalCount ? ' zero' : ''}`}>
+                  {p.renewalCount ?? 0} renewal{(p.renewalCount ?? 0) !== 1 ? 's' : ''}
+                </span>
+              </div>
+
+              <div className="ph-card-meta">
+                <div className="ph-card-meta-row">
+                  <span className="ph-card-meta-label">Status</span>
+                  {statusBadge(p.mouStatus)}
+                </div>
+                <div className="ph-card-meta-row">
+                  <span className="ph-card-meta-label">Signed</span>
+                  {fmt(p.dateSigned)}
+                </div>
+                <div className="ph-card-meta-row">
+                  <span className="ph-card-meta-label">Expires</span>
+                  {fmt(p.expirationDate)}
+                </div>
+              </div>
+
+              <div className="ph-card-footer">
+                <span>
+                  <HistoryOutlinedIcon sx={{ fontSize: 12, verticalAlign: 'middle', marginRight: 3 }} />
+                  View Timeline
+                </span>
+                <span className="ph-view-link">Open →</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Timeline Modal ── */}
+      {selected && (
+        <div className="ph-modal-overlay" onClick={closeTimeline}>
+          <div className="ph-modal" onClick={e => e.stopPropagation()}>
+
+            {/* Modal Header */}
+            <div className="ph-modal-header">
+              <div>
+                <h3>{selected.institutionName}</h3>
+                <p>{selected.country} · {selected.region} · Current status: {selected.mouStatus}</p>
+              </div>
+              <button className="ph-modal-close" onClick={closeTimeline}>
+                <CloseIcon sx={{ fontSize: 18 }} />
+              </button>
+            </div>
+
+            <div className="ph-modal-body">
+
+              {/* ── Log New Renewal ── */}
+              {!showForm ? (
+                <button
+                  className="btn btn-primary"
+                  style={{ marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  onClick={handleOpenForm}
+                >
+                  <AddOutlinedIcon sx={{ fontSize: 15 }} /> Log Renewal
+                </button>
+              ) : (
+                <div className="ph-log-form">
+                  <div className="ph-log-form-title">Log a Renewal</div>
+                  {formError && (
+                    <p style={{ color: '#dc2626', fontSize: 12, marginBottom: 10 }}>{formError}</p>
+                  )}
+                  <div className="ph-log-grid">
+                    <div className="ph-log-group ph-log-full">
+                      <label>Title of Agreement</label>
+                      <input
+                        placeholder="e.g. MOU between SMU and…"
+                        value={form.titleOfAgreement}
+                        onChange={e => setForm({ ...form, titleOfAgreement: e.target.value })}
+                      />
+                    </div>
+                    <div className="ph-log-group">
+                      <label>Status</label>
+                      <select value={form.mouStatus} onChange={e => setForm({ ...form, mouStatus: e.target.value })}>
+                        <option>Active</option>
+                        <option>Pending</option>
+                        <option>Expired</option>
+                        <option>No Agreement</option>
+                        <option>No Activity</option>
+                      </select>
+                    </div>
+                    <div className="ph-log-group" />
+                    <div className="ph-log-group">
+                      <label>Date Signed</label>
+                      <input
+                        type="date"
+                        value={form.dateSigned}
+                        onChange={e => setForm({ ...form, dateSigned: e.target.value })}
+                      />
+                    </div>
+                    <div className="ph-log-group">
+                      <label>Expiration Date</label>
+                      <input
+                        type="date"
+                        value={form.expirationDate}
+                        onChange={e => setForm({ ...form, expirationDate: e.target.value })}
+                      />
+                    </div>
+                    <div className="ph-log-group ph-log-full">
+                      <label>Notes</label>
+                      <textarea
+                        placeholder="Optional notes about this renewal…"
+                        value={form.notes}
+                        onChange={e => setForm({ ...form, notes: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div className="ph-log-actions" style={{ gap: 8 }}>
+                    <button
+                      className="btn btn-outline"
+                      onClick={() => { setShowForm(false); setFormError(''); }}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      disabled={saving}
+                      onClick={handleSaveRenewal}
+                    >
+                      {saving ? 'Saving…' : 'Save Renewal'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* ── Timeline ── */}
+              <div className="ph-timeline-label">
+                Renewal History ({renewalLoading ? '…' : renewals.length})
+              </div>
+
+              {renewalLoading ? (
+                <div className="ph-timeline-empty">Loading history…</div>
+              ) : renewals.length === 0 ? (
+                <div className="ph-timeline-empty">
+                  No renewals logged yet. Click "Log Renewal" to add the first entry.
+                </div>
+              ) : (
+                <div className="ph-timeline">
+                  {renewals.map((r, idx) => (
+                    <div className="ph-tl-item" key={r._id}>
+                      <div className={dotClass(r.mouStatus)} />
+                      <div className="ph-tl-card">
+                        <div className="ph-tl-card-top">
+                          <span className="ph-tl-title">
+                            {r.titleOfAgreement || `Renewal #${renewals.length - idx}`}
+                          </span>
+                          {statusBadge(r.mouStatus)}
+                        </div>
+
+                        <div className="ph-tl-meta">
+                          <span><strong>Signed:</strong> {fmt(r.dateSigned)}</span>
+                          <span><strong>Expires:</strong> {fmt(r.expirationDate)}</span>
+                        </div>
+
+                        {(r.documents || []).length > 0 && (
+                          <div className="ph-tl-tags">
+                            {r.documents.map(d => (
+                              <span key={d} className="ph-tl-tag">
+                                {d.replace('Memorandum of ', '').replace(' (MOU)', ' MOU').replace(' (MOA)', ' MOA')}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {r.notes && (
+                          <div className="ph-tl-notes">{r.notes}</div>
+                        )}
+
+                        <div className="ph-tl-footer">
+                          <span>
+                            Logged {fmt(r.createdAt)}
+                            {r.renewedByName ? ` by ${r.renewedByName}` : ''}
+                          </span>
+                          <button
+                            className="ph-tl-delete"
+                            title="Delete this record"
+                            onClick={() => handleDeleteRenewal(r._id)}
+                          >
+                            <DeleteForeverOutlinedIcon sx={{ fontSize: 14 }} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="ph-modal-footer">
+              <button className="btn btn-primary" onClick={closeTimeline}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

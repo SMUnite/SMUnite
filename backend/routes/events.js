@@ -1,0 +1,90 @@
+const express  = require('express');
+const router   = express.Router();
+const Event    = require('../models/Event');
+const ActivityLog = require('../models/ActivityLog');
+const { protect } = require('../middleware/auth');
+
+// ── GET /api/events ─────────────────────────────────────────────────────────
+// Optional query params: status, search, from, to
+router.get('/', protect, async (req, res) => {
+  try {
+    const { status, search, from, to } = req.query;
+    const filter = {};
+    if (status && status !== 'All') filter.status = status;
+    if (search)  filter.eventName = { $regex: search, $options: 'i' };
+    if (from || to) {
+      filter.startDate = {};
+      if (from) filter.startDate.$gte = new Date(from);
+      if (to)   filter.startDate.$lte = new Date(to);
+    }
+    const events = await Event.find(filter).sort({ startDate: 1, createdAt: -1 });
+    res.json(events);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// ── GET /api/events/:id ──────────────────────────────────────────────────────
+router.get('/:id', protect, async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.id);
+    if (!event) return res.status(404).json({ message: 'Event not found' });
+    res.json(event);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// ── POST /api/events ─────────────────────────────────────────────────────────
+router.post('/', protect, async (req, res) => {
+  try {
+    const event = await Event.create({
+      ...req.body,
+      createdBy:     req.user._id,
+      createdByName: req.user.name,
+    });
+    await ActivityLog.create({
+      action: 'Event Created',
+      description: `Created event "${event.eventName}"`,
+      performedBy: req.user._id,
+      performedByName: req.user.name,
+      relatedTo: event.eventName,
+      category: 'Partner Updated',
+    });
+    res.status(201).json(event);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// ── PUT /api/events/:id ──────────────────────────────────────────────────────
+router.put('/:id', protect, async (req, res) => {
+  try {
+    const event = await Event.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!event) return res.status(404).json({ message: 'Event not found' });
+    await ActivityLog.create({
+      action: 'Event Updated',
+      description: `Updated event "${event.eventName}"`,
+      performedBy: req.user._id,
+      performedByName: req.user.name,
+      relatedTo: event.eventName,
+      category: 'Partner Updated',
+    });
+    res.json(event);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// ── DELETE /api/events/:id ───────────────────────────────────────────────────
+router.delete('/:id', protect, async (req, res) => {
+  try {
+    const event = await Event.findByIdAndDelete(req.params.id);
+    if (!event) return res.status(404).json({ message: 'Event not found' });
+    res.json({ message: 'Event deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+module.exports = router;
