@@ -3,6 +3,9 @@ const router = express.Router();
 const Partner = require('../models/Partner');
 const Applicant = require('../models/Applicant');
 const Document = require('../models/Document');
+const Event = require('../models/Event');
+const Membership = require('../models/Membership');
+const ChedActivity = require('../models/ChedActivity');
 const { protect } = require('../middleware/auth');
 
 // Helper: compute effective status (mirrors partners route logic)
@@ -87,6 +90,47 @@ router.get('/summary', protect, async (req, res) => {
       totalPartners: allPartners.length,
       activePartners: statusMap.Active || 0,
       pendingPartners: statusMap.Pending || 0,
+
+      // ── Events ──────────────────────────────────────────────────────────
+      totalEvents:     await Event.countDocuments(),
+      upcomingEvents:  await Event.countDocuments({ status: 'Upcoming' }),
+      ongoingEvents:   await Event.countDocuments({ status: 'Ongoing' }),
+      completedEvents: await Event.countDocuments({ status: 'Completed' }),
+      eventsByStatus:  await Event.aggregate([
+        { $group: { _id: '$status', count: { $sum: 1 } } },
+        { $sort:  { _id: 1 } },
+      ]),
+      recentEvents: await Event.find()
+        .sort({ startDate: -1 })
+        .limit(5)
+        .select('eventName startDate endDate status venue'),
+
+      // ── Memberships ──────────────────────────────────────────────────────
+      totalMemberships:  await Membership.countDocuments(),
+      activeMemberships: await Membership.countDocuments({ membershipStatus: 'Active' }),
+      membershipsByType: await Membership.aggregate([
+        { $group: { _id: '$organizationType', count: { $sum: 1 } } },
+        { $sort:  { count: -1 } },
+      ]),
+      expiringMemberships: await Membership.find({
+        expiryDate: {
+          $gte: new Date(),
+          $lte: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+        },
+      }).select('organizationName acronym expiryDate membershipStatus'),
+
+      // ── CHED Activities ──────────────────────────────────────────────────
+      totalChed:      await ChedActivity.countDocuments(),
+      pendingChed:    await ChedActivity.countDocuments({ status: 'Pending' }),
+      approvedChed:   await ChedActivity.countDocuments({ status: 'Approved' }),
+      submittedChed:  await ChedActivity.countDocuments({ status: 'Submitted' }),
+      chedByType:     await ChedActivity.aggregate([
+        { $group: { _id: '$activityType', count: { $sum: 1 } } },
+        { $sort:  { count: -1 } },
+      ]),
+      chedByStatus:   await ChedActivity.aggregate([
+        { $group: { _id: '$status', count: { $sum: 1 } } },
+      ]),
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -118,6 +162,130 @@ router.get('/dashboard', protect, async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+});
+
+// GET /api/reports/export/partners  — CSV download
+router.get('/export/partners', protect, async (req, res) => {
+  try {
+    const partners = await Partner.find().lean();
+    const rows = [
+      ['Institution Name','Country','Region','Status','Documents','Areas of Collaboration','Date Signed','Expiration Date','Contact Person','Contact Email','Website'],
+      ...partners.map(p => [
+        p.institutionName,
+        p.country,
+        p.region,
+        p.mouStatus,
+        (p.documents || []).join('; '),
+        (p.areasOfCollaboration || []).join('; '),
+        p.dateSigned     ? new Date(p.dateSigned).toISOString().slice(0,10)     : '',
+        p.expirationDate ? new Date(p.expirationDate).toISOString().slice(0,10) : '',
+        p.contactPerson  || (p.contactPersons?.[0]?.name  || ''),
+        p.contactEmail   || (p.contactPersons?.[0]?.email || ''),
+        p.website || '',
+      ]),
+    ];
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="partners.csv"');
+    res.send(csv);
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// GET /api/reports/export/applicants  — CSV download
+router.get('/export/applicants', protect, async (req, res) => {
+  try {
+    const applicants = await Applicant.find().lean();
+    const rows = [
+      ['Full Name','Course & Year','School','School Year','Mobility Type','Program / Activity','Activity Type','Activity Status','Platform','Partner Institution','Start Date','End Date','Award Received','App. Status','Narrative Report','Evaluation','Social Media','CHED IAS','CHED R02','CHED Endorsement'],
+      ...applicants.map(a => [
+        a.studentName, a.courseAndYear, a.school, a.schoolYear,
+        a.mobilityType, a.programType, a.activityType, a.activityStatus, a.platform,
+        a.partnerInstitutionName || '',
+        a.activityStartDate ? new Date(a.activityStartDate).toISOString().slice(0,10) : '',
+        a.activityEndDate   ? new Date(a.activityEndDate).toISOString().slice(0,10)   : '',
+        a.awardReceived || '',
+        a.status,
+        a.narrativeReport      ? 'Yes' : 'No',
+        a.evaluation           ? 'Yes' : 'No',
+        a.socialMediaChecklist ? 'Yes' : 'No',
+        a.chedIASRegistration  ? 'Yes' : 'No',
+        a.chedR02Submission    ? 'Yes' : 'No',
+        a.chedEndorsement      ? 'Yes' : 'No',
+      ]),
+    ];
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="applicants.csv"');
+    res.send(csv);
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// GET /api/reports/export/events  — CSV download
+router.get('/export/events', protect, async (req, res) => {
+  try {
+    const events = await Event.find().lean();
+    const rows = [
+      ['Event Name','Status','Start Date','End Date','Venue','Collaborators','Participants','Notes'],
+      ...events.map(e => [
+        e.eventName, e.status,
+        e.startDate ? new Date(e.startDate).toISOString().slice(0,10) : '',
+        e.endDate   ? new Date(e.endDate).toISOString().slice(0,10)   : '',
+        e.venue || '',
+        (e.collaborators || []).map(c => c.partnerName).join('; '),
+        (e.participants  || []).map(p => p.participantName).join('; '),
+        e.notes || '',
+      ]),
+    ];
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="events.csv"');
+    res.send(csv);
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// GET /api/reports/export/memberships  — CSV download
+router.get('/export/memberships', protect, async (req, res) => {
+  try {
+    const memberships = await Membership.find().lean();
+    const rows = [
+      ['Organization','Acronym','Type','Membership Type','Status','Date Joined','Expiry Date','Focal Person','Focal Email','Annual Fee'],
+      ...memberships.map(m => [
+        m.organizationName, m.acronym || '', m.organizationType,
+        m.membershipType, m.membershipStatus,
+        m.dateJoined  ? new Date(m.dateJoined).toISOString().slice(0,10)  : '',
+        m.expiryDate  ? new Date(m.expiryDate).toISOString().slice(0,10)  : '',
+        m.focalPerson || '', m.focalEmail || '', m.annualFee || '',
+      ]),
+    ];
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="memberships.csv"');
+    res.send(csv);
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// GET /api/reports/export/ched  — CSV download
+router.get('/export/ched', protect, async (req, res) => {
+  try {
+    const activities = await ChedActivity.find().lean();
+    const rows = [
+      ['Activity Name','Type','Status','School Year','Implementing Unit','Reference No.','Deadline','Date Submitted','Date Approved','Related Partner','Related Participant','Remarks'],
+      ...activities.map(a => [
+        a.activityName, a.activityType, a.status,
+        a.schoolYear || '', a.implementingUnit || '', a.referenceNumber || '',
+        a.deadline      ? new Date(a.deadline).toISOString().slice(0,10)      : '',
+        a.dateSubmitted ? new Date(a.dateSubmitted).toISOString().slice(0,10) : '',
+        a.dateApproved  ? new Date(a.dateApproved).toISOString().slice(0,10)  : '',
+        a.relatedPartnerName   || '',
+        a.relatedApplicantName || '',
+        a.remarks || '',
+      ]),
+    ];
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="ched-activities.csv"');
+    res.send(csv);
+  } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
 module.exports = router;

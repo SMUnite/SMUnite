@@ -1,262 +1,461 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar,
+  BarChart, Bar, PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts';
-import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
-import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
-import SummarizeOutlinedIcon from '@mui/icons-material/SummarizeOutlined';
-import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined';
-import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
-import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
+import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
+import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
+import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
+import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlined';
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
 import './Reports.css';
 
-const TEMPLATES = [
-  { name: 'Partnership Summary',  Icon: HandshakeOutlinedIcon, lastGenerated: 'Oct 24, 2024' },
-  { name: 'MOU Status Report',    Icon: SummarizeOutlinedIcon, lastGenerated: 'Oct 19, 2024' },
-  { name: 'Applicant Pipeline',   Icon: PeopleOutlinedIcon,    lastGenerated: 'Oct 22, 2024' },
-  { name: 'Activity Audit',       Icon: VerifiedOutlinedIcon,  lastGenerated: 'Oct 15, 2024' },
-  { name: 'Regional Analysis',    Icon: PublicOutlinedIcon,    lastGenerated: 'Oct 12, 2024' },
+// ── Palette ───────────────────────────────────────────────────────────────
+const COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
+
+const fmt = (d) =>
+  d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+
+// ── Authenticated CSV download ────────────────────────────────────────────
+const downloadCSV = async (endpoint, filename) => {
+  try {
+    const stored = localStorage.getItem('smunite_user') || sessionStorage.getItem('smunite_user');
+    const token  = JSON.parse(stored || 'null')?.token;
+    const res    = await fetch(`http://localhost:5000/api/${endpoint}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Export failed');
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error(err);
+    alert('Export failed. Please try again.');
+  }
+};
+
+// ── Stat tile ─────────────────────────────────────────────────────────────
+const Tile = ({ label, value, color = '#2563eb' }) => (
+  <div className="rpt-tile" style={{ borderTopColor: color }}>
+    <div className="rpt-tile-value" style={{ color }}>{value ?? '—'}</div>
+    <div className="rpt-tile-label">{label}</div>
+  </div>
+);
+
+// ── Empty chart placeholder ───────────────────────────────────────────────
+const Empty = () => (
+  <div className="rpt-empty">No data available yet</div>
+);
+
+// ── Tab definitions ───────────────────────────────────────────────────────
+const TABS = [
+  { key: 'partners',    label: 'Partners',    Icon: HandshakeOutlinedIcon },
+  { key: 'applicants',  label: 'Applicants',  Icon: PeopleOutlinedIcon },
+  { key: 'events',      label: 'Events',      Icon: EventOutlinedIcon },
+  { key: 'memberships', label: 'Memberships', Icon: CardMembershipOutlinedIcon },
+  { key: 'ched',        label: 'CHED',        Icon: FactCheckOutlinedIcon },
 ];
 
-const SCHEDULED = [
-  { name: 'Bimonthly Active Partnerships', freq: 'Weekly',    nextRun: 'Nov 01, 2024', recipients: 12 },
-  { name: 'Global Mobility Intake Sync',   freq: 'Monthly',   nextRun: 'Nov 01, 2024', recipients: 45 },
-  { name: "Director's Summary Brief",      freq: 'Quarterly', nextRun: 'Dec 31, 2024', recipients: 8 },
-];
-
-// Static placeholder growth data — replace with real aggregation later
-const GROWTH_DATA = [
-  { quarter: 'Q1-23', partners: 180 },
-  { quarter: 'Q2-23', partners: 200 },
-  { quarter: 'Q3-23', partners: 210 },
-  { quarter: 'Q4-23', partners: 220 },
-  { quarter: 'Q1-24', partners: 235 },
-  { quarter: 'Q2-24', partners: 248 },
-];
-
+// ── Component ─────────────────────────────────────────────────────────────
 export default function Reports() {
-  const [summary, setSummary] = useState(null);
+  const [data,    setData]    = useState(null);
   const [loading, setLoading] = useState(true);
-  const [dateRange, setDateRange] = useState('This Quarter');
+  const [tab,     setTab]     = useState('partners');
 
   useEffect(() => {
     api.get('/reports/summary')
-      .then((res) => setSummary(res.data))
+      .then(r => setData(r.data))
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
 
-  const programData = summary?.applicantsByProgram?.map((a) => ({
-    name: a._id || 'Other',
-    count: a.count,
-  })) || [];
+  // ── Derived chart datasets ──
+  const regionData     = (data?.partnersByRegion    || []).map(r => ({ name: r._id,  value: r.count }));
+  const statusData     = (data?.partnersByStatus    || []).map(s => ({ name: s._id,  value: s.count }));
+  const mobilityData   = (data?.applicantsByMobility|| []).map(m => ({
+    name: m._id === 'Outbound Filipino Students' ? 'Outbound'
+        : m._id === 'Inbound Foreign Students'   ? 'Inbound'
+        : m._id === 'IZN Involvement of Faculty' ? 'Faculty'
+        : m._id === 'Foreign Visitors'           ? 'Visitors' : (m._id || 'Other'),
+    count: m.count,
+  }));
+  const programData    = (data?.applicantsByProgram  || []).slice(0,8).map(p => ({
+    name:  ((p._id || 'Other').length > 22 ? (p._id || 'Other').slice(0,20)+'…' : (p._id || 'Other')),
+    count: p.count,
+  }));
+  const eventStatusData  = (data?.eventsByStatus     || []).map(e => ({ name: e._id,  count: e.count }));
+  const memberTypeData   = (data?.membershipsByType  || []).map(m => ({ name: m._id,  value: m.count }));
+  const chedTypeData     = (data?.chedByType         || []).map(c => ({ name: c._id,  count: c.count }));
+  const chedStatusData   = (data?.chedByStatus       || []).map(c => ({ name: c._id,  value: c.count }));
 
-  const docData = summary?.documentsByType?.map((d) => ({
-    name: d._id,
-    count: d.count,
-  })) || [];
+  // ── Tab panels ────────────────────────────────────────────────────────
+  const panels = {
 
-  const statCards = [
-    { label: 'Active Partners',   value: summary?.activePartners  ?? '—', change: '', up: true },
-    { label: 'Pending Partners',  value: summary?.pendingPartners ?? '—', change: '', up: false },
-    { label: 'Expired Partners',  value: summary?.expiredCount    ?? '—', change: '', up: false },
-  ];
-
-  return (
-    <div className="reports-page">
-      {/* Header */}
-      <div className="reports-header">
-        <div>
-          <h2 className="reports-title">Reports Generation Hub</h2>
-          <p className="reports-sub">Design, execute, and monitor institutional statistics and bilateral document archives.</p>
+    // ── PARTNERS ──────────────────────────────────────────────────────────
+    partners: (
+      <div className="rpt-panel">
+        <div className="rpt-panel-header">
+          <span className="rpt-panel-title">Partners Overview</span>
+          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/partners','partners.csv')}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+          </button>
         </div>
-        <div className="reports-header-controls">
-          <select value={dateRange} onChange={(e) => setDateRange(e.target.value)}>
-            <option>This Quarter</option>
-            <option>This Month</option>
-            <option>This Year</option>
-          </select>
-          <select>
-            <option>Template Type: All Types</option>
-            <option>Partnership</option>
-            <option>MOU</option>
-            <option>Applicant</option>
-          </select>
-          <button className="btn btn-outline"><CalendarTodayOutlinedIcon sx={{ fontSize: 14 }} /> Schedule Report</button>
-        </div>
-      </div>
 
-      {/* Stat Cards */}
-      <div className="reports-stats">
-        {statCards.map((s) => (
-          <div className="stat-card" key={s.label}>
-            <div className="stat-label">{s.label}</div>
-            <div className="stat-value">{s.value}</div>
-            <div className={`stat-change ${s.up ? 'up' : 'down'}`}>
-              {s.up ? '▲' : '▼'} {s.change}
+        <div className="rpt-tiles">
+          <Tile label="Total Partners"  value={data?.totalPartners}   color="#2563eb" />
+          <Tile label="Active"          value={data?.activePartners}  color="#16a34a" />
+          <Tile label="Pending"         value={data?.pendingPartners} color="#d97706" />
+          <Tile label="Expired"         value={data?.expiredCount}    color="#dc2626" />
+        </div>
+
+        <div className="rpt-charts-row">
+          <div className="rpt-chart-box">
+            <div className="rpt-chart-label">Partners by Region</div>
+            {regionData.length === 0 ? <Empty /> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <PieChart>
+                  <Pie data={regionData} dataKey="value" nameKey="name"
+                    cx="50%" cy="50%" outerRadius={80} innerRadius={36}
+                    paddingAngle={3}
+                    label={({ name, percent }) => `${name} ${(percent*100).toFixed(0)}%`}
+                    labelLine={true}>
+                    {regionData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip />
+                  <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+
+          <div className="rpt-chart-box">
+            <div className="rpt-chart-label">Partners by Status</div>
+            {statusData.length === 0 ? <Empty /> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={statusData} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <YAxis dataKey="name" type="category" tick={{ fontSize: 12 }} width={70} />
+                  <Tooltip />
+                  <Bar dataKey="value" radius={[0,6,6,0]} maxBarSize={32}>
+                    {statusData.map((s, i) => (
+                      <Cell key={i} fill={s.name==='Active'?'#16a34a':s.name==='Pending'?'#d97706':'#dc2626'} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+
+        {(data?.expiredPartners||[]).length > 0 && (
+          <div className="rpt-table-section">
+            <div className="rpt-table-label" style={{ color: '#dc2626' }}>
+              Expired Partnerships — {data.expiredPartners.length} record{data.expiredPartners.length!==1?'s':''}
+            </div>
+            <div className="table-wrapper" style={{ maxHeight: 220 }}>
+              <table>
+                <thead><tr><th>Institution</th><th>Country</th><th>Region</th><th>Expired On</th></tr></thead>
+                <tbody>
+                  {data.expiredPartners.map(p => (
+                    <tr key={p._id}>
+                      <td style={{ fontWeight: 600 }}>{p.institutionName}</td>
+                      <td>{p.country}</td>
+                      <td>{p.region}</td>
+                      <td style={{ color: '#dc2626' }}>{p.expirationDate?.slice(0,10)||'—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
+        )}
+      </div>
+    ),
+
+    // ── APPLICANTS ────────────────────────────────────────────────────────
+    applicants: (
+      <div className="rpt-panel">
+        <div className="rpt-panel-header">
+          <span className="rpt-panel-title">Applicants & Global Mobility</span>
+          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/applicants','applicants.csv')}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+          </button>
+        </div>
+
+        <div className="rpt-tiles">
+          <Tile label="Outbound"         value={data?.outbound}        color="#2563eb" />
+          <Tile label="Inbound"          value={data?.inbound}         color="#16a34a" />
+          <Tile label="Faculty (IZN)"    value={data?.faculty}         color="#7c3aed" />
+          <Tile label="Foreign Visitors" value={data?.foreignVisitors} color="#0891b2" />
+          <Tile label="Award Qualifiers" value={data?.awardQualifiers} color="#d97706" />
+        </div>
+
+        {data?.awardQualifiers > 0 && (
+          <div className="rpt-callout">
+            <EmojiEventsOutlinedIcon sx={{ fontSize: 18, color: '#d97706' }} />
+            <span><strong>{data.awardQualifiers}</strong> participant{data.awardQualifiers!==1?'s':''} qualified for the Global Mobility Award</span>
+          </div>
+        )}
+
+        <div className="rpt-charts-row">
+          <div className="rpt-chart-box">
+            <div className="rpt-chart-label">By Mobility Type</div>
+            {mobilityData.length === 0 ? <Empty /> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={mobilityData} margin={{ bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="count" radius={[6,6,0,0]} maxBarSize={40}>
+                    {mobilityData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+
+          <div className="rpt-chart-box">
+            <div className="rpt-chart-label">Top Activity / Programs</div>
+            {programData.length === 0 ? <Empty /> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={programData} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <YAxis dataKey="name" type="category" tick={{ fontSize: 10 }} width={130} />
+                  <Tooltip />
+                  <Bar dataKey="count" fill="#2563eb" radius={[0,6,6,0]} maxBarSize={20} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+      </div>
+    ),
+
+    // ── EVENTS ────────────────────────────────────────────────────────────
+    events: (
+      <div className="rpt-panel">
+        <div className="rpt-panel-header">
+          <span className="rpt-panel-title">Events</span>
+          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/events','events.csv')}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+          </button>
+        </div>
+
+        <div className="rpt-tiles">
+          <Tile label="Total Events"    value={data?.totalEvents}     color="#2563eb" />
+          <Tile label="Upcoming"        value={data?.upcomingEvents}  color="#d97706" />
+          <Tile label="Ongoing"         value={data?.ongoingEvents}   color="#16a34a" />
+          <Tile label="Completed"       value={data?.completedEvents} color="#6b7280" />
+        </div>
+
+        <div className="rpt-charts-row">
+          <div className="rpt-chart-box">
+            <div className="rpt-chart-label">Events by Status</div>
+            {eventStatusData.length === 0 ? <Empty /> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={eventStatusData} margin={{ bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="count" radius={[6,6,0,0]} maxBarSize={40}>
+                    {eventStatusData.map((e, i) => (
+                      <Cell key={i} fill={
+                        e.name==='Upcoming'?'#2563eb':e.name==='Ongoing'?'#16a34a':e.name==='Completed'?'#9ca3af':'#dc2626'
+                      } />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+
+          {(data?.recentEvents||[]).length > 0 && (
+            <div className="rpt-chart-box" style={{ flex: '1.3' }}>
+              <div className="rpt-chart-label">Recent Events</div>
+              <div className="table-wrapper" style={{ maxHeight: 220 }}>
+                <table>
+                  <thead><tr><th>Event</th><th>Date</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {data.recentEvents.map(e => (
+                      <tr key={e._id}>
+                        <td style={{ fontWeight: 500 }}>{e.eventName}</td>
+                        <td style={{ color: '#6b7280', whiteSpace: 'nowrap' }}>{fmt(e.startDate)}</td>
+                        <td>
+                          <span style={{
+                            fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 8,
+                            background: e.status==='Upcoming'?'#dbeafe':e.status==='Ongoing'?'#dcfce7':e.status==='Completed'?'#f3f4f6':'#fee2e2',
+                            color:      e.status==='Upcoming'?'#1d4ed8':e.status==='Ongoing'?'#16a34a':e.status==='Completed'?'#6b7280':'#dc2626',
+                          }}>{e.status}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    ),
+
+    // ── MEMBERSHIPS ───────────────────────────────────────────────────────
+    memberships: (
+      <div className="rpt-panel">
+        <div className="rpt-panel-header">
+          <span className="rpt-panel-title">Memberships</span>
+          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/memberships','memberships.csv')}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+          </button>
+        </div>
+
+        <div className="rpt-tiles">
+          <Tile label="Total Memberships"  value={data?.totalMemberships}  color="#2563eb" />
+          <Tile label="Active"             value={data?.activeMemberships} color="#16a34a" />
+          <Tile label="Expiring (90 days)" value={(data?.expiringMemberships||[]).length} color="#d97706" />
+        </div>
+
+        <div className="rpt-charts-row">
+          <div className="rpt-chart-box">
+            <div className="rpt-chart-label">By Organization Type</div>
+            {memberTypeData.length === 0 ? <Empty /> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <PieChart>
+                  <Pie data={memberTypeData} dataKey="value" nameKey="name"
+                    cx="50%" cy="50%" outerRadius={80} innerRadius={36} paddingAngle={3}>
+                    {memberTypeData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip />
+                  <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+
+          {(data?.expiringMemberships||[]).length > 0 && (
+            <div className="rpt-chart-box" style={{ flex: '1.3' }}>
+              <div className="rpt-chart-label" style={{ color: '#d97706' }}>Expiring Soon</div>
+              <div className="table-wrapper" style={{ maxHeight: 220 }}>
+                <table>
+                  <thead><tr><th>Organization</th><th>Expiry</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {data.expiringMemberships.map(m => (
+                      <tr key={m._id}>
+                        <td style={{ fontWeight: 500 }}>{m.organizationName}{m.acronym?` (${m.acronym})`:''}</td>
+                        <td style={{ color: '#d97706', fontWeight: 600, whiteSpace: 'nowrap' }}>{fmt(m.expiryDate)}</td>
+                        <td><span style={{ fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 8, background: '#fef9c3', color: '#a16207' }}>{m.membershipStatus}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    ),
+
+    // ── CHED ──────────────────────────────────────────────────────────────
+    ched: (
+      <div className="rpt-panel">
+        <div className="rpt-panel-header">
+          <span className="rpt-panel-title">CHED Activities</span>
+          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/ched','ched-activities.csv')}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+          </button>
+        </div>
+
+        <div className="rpt-tiles">
+          <Tile label="Total"      value={data?.totalChed}     color="#2563eb" />
+          <Tile label="Pending"    value={data?.pendingChed}   color="#d97706" />
+          <Tile label="Submitted"  value={data?.submittedChed} color="#0891b2" />
+          <Tile label="Approved"   value={data?.approvedChed}  color="#16a34a" />
+        </div>
+
+        <div className="rpt-charts-row">
+          <div className="rpt-chart-box">
+            <div className="rpt-chart-label">By Activity Type</div>
+            {chedTypeData.length === 0 ? <Empty /> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={chedTypeData} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <YAxis dataKey="name" type="category" tick={{ fontSize: 10 }} width={140} />
+                  <Tooltip />
+                  <Bar dataKey="count" fill="#2563eb" radius={[0,6,6,0]} maxBarSize={22}>
+                    {chedTypeData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+
+          <div className="rpt-chart-box">
+            <div className="rpt-chart-label">By Status</div>
+            {chedStatusData.length === 0 ? <Empty /> : (
+              <ResponsiveContainer width="100%" height={220}>
+                <PieChart>
+                  <Pie data={chedStatusData} dataKey="value" nameKey="name"
+                    cx="50%" cy="50%" outerRadius={80} innerRadius={36} paddingAngle={3}>
+                    {chedStatusData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip />
+                  <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+      </div>
+    ),
+  };
+
+  return (
+    <div className="rpt-page">
+
+      {/* ── Top bar ── */}
+      <div className="rpt-topbar">
+        <div>
+          <h2 className="rpt-title">Reports & Analytics</h2>
+          <p className="rpt-sub">Live data across all modules. Click a tab to explore.</p>
+        </div>
+        <button className="btn btn-outline" onClick={() => window.print()}>
+          <PrintOutlinedIcon sx={{ fontSize: 14 }} /> Print / Save PDF
+        </button>
+      </div>
+
+      {/* ── Tab bar ── */}
+      <div className="rpt-tabbar">
+        {TABS.map(({ key, label, Icon }) => (
+          <button
+            key={key}
+            className={`rpt-tab${tab === key ? ' active' : ''}`}
+            onClick={() => setTab(key)}
+          >
+            <Icon sx={{ fontSize: 15 }} />
+            {label}
+          </button>
         ))}
       </div>
 
-      {/* Charts Row */}
-      <div className="reports-charts">
-        <div className="card chart-card">
-          <div className="card-title">Partnership Growth Over Time</div>
-          <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={GROWTH_DATA}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-              <XAxis dataKey="quarter" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Line type="monotone" dataKey="partners" stroke="#2563eb" strokeWidth={2} dot={{ r: 3 }} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="card chart-card">
-          <div className="card-title">Applications by Program</div>
-          {loading ? (
-            <div className="chart-empty">Loading…</div>
-          ) : programData.length === 0 ? (
-            <div className="chart-empty">No data yet</div>
-          ) : (
-            <ResponsiveContainer width="100%" height={180}>
-              <BarChart data={programData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#2563eb" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-        </div>
-
-        <div className="card chart-card">
-          <div className="card-title">Document Activity (Uploads)</div>
-          {loading ? (
-            <div className="chart-empty">Loading…</div>
-          ) : docData.length === 0 ? (
-            <div className="chart-empty">No data yet</div>
-          ) : (
-            <ResponsiveContainer width="100%" height={180}>
-              <BarChart data={docData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#93c5fd" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-        </div>
-
-        <div className="card chart-card">
-          <div className="card-title">Participants by Mobility Type</div>
-          <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={(summary?.applicantsByMobility || []).map(m => ({ name: m._id || 'Other', count: m.count }))}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="count" fill="#2563eb" radius={[4,4,0,0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+      {/* ── Content area ── */}
+      <div className="rpt-body">
+        {loading ? (
+          <div className="rpt-loading">Loading report data…</div>
+        ) : (
+          panels[tab]
+        )}
       </div>
 
-      {/* Expired Partners */}
-      {summary?.expiredPartners?.length > 0 && (
-        <div className="card" style={{ marginTop: 16 }}>
-          <div className="card-title" style={{ color: '#dc2626' }}>
-            Expired Partnerships ({summary.expiredPartners.length})
-          </div>
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Institution</th>
-                  <th>Country</th>
-                  <th>Region</th>
-                  <th>Expired On</th>
-                </tr>
-              </thead>
-              <tbody>
-                {summary.expiredPartners.map(p => (
-                  <tr key={p._id} style={{ opacity: 0.75 }}>
-                    <td style={{ fontWeight: 600 }}>{p.institutionName}</td>
-                    <td>{p.country}</td>
-                    <td>{p.region}</td>
-                    <td style={{ color: '#dc2626' }}>{p.expirationDate?.slice(0, 10) || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Mobility Summary */}
-      {summary && (
-        <div className="card reports-mobility">
-          <div className="card-title">Global Mobility Summary</div>
-          <div className="mobility-grid">
-            <div className="mobility-stat"><div className="ms-value">{summary.inbound}</div><div className="ms-label">Students Going In (Inbound)</div></div>
-            <div className="mobility-stat"><div className="ms-value">{summary.outbound}</div><div className="ms-label">Students Going Out (Outbound)</div></div>
-            <div className="mobility-stat"><div className="ms-value">{summary.faculty}</div><div className="ms-label">Faculty</div></div>
-            <div className="mobility-stat"><div className="ms-value">{summary.foreignVisitors}</div><div className="ms-label">Foreign Visitors</div></div>
-            <div className="mobility-stat award">
-          <div className="ms-value"><EmojiEventsOutlinedIcon sx={{ fontSize: 28, color: '#d97706', verticalAlign: 'middle' }} /> {summary.awardQualifiers}</div>
-          <div className="ms-label">Global Mobility Award Qualifiers</div>
-        </div>
-          </div>
-        </div>
-      )}
-
-      {/* Bottom Row */}
-      <div className="reports-bottom">
-        {/* Templates */}
-        <div className="card reports-templates">
-          <div className="card-title">Pre-built Report Templates</div>
-          <div className="templates-grid">
-          {TEMPLATES.map((t) => (
-              <div key={t.name} className="template-card">
-                <t.Icon sx={{ fontSize: 24, color: '#2563eb' }} />
-                <div className="template-name">{t.name}</div>
-                <div className="template-date">Last Generated: {t.lastGenerated}</div>
-                <button className="btn btn-outline btn-sm template-btn">
-                  <BoltOutlinedIcon sx={{ fontSize: 13 }} /> Generate Report
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Scheduled */}
-        <div className="card reports-scheduled">
-          <div className="card-title">Scheduled Recurrent Reports</div>
-          <div className="scheduled-list">
-            {SCHEDULED.map((s) => (
-              <div key={s.name} className="scheduled-item">
-                <div className="scheduled-info">
-                  <div className="scheduled-name">{s.name}</div>
-                  <div className="scheduled-meta">
-                    <span className="scheduled-freq">{s.freq}</span>
-                    <span className="scheduled-next">Next Run: {s.nextRun}</span>
-                  </div>
-                </div>
-                <div className="scheduled-recipients"><PeopleOutlinedIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /> {s.recipients} recipients</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

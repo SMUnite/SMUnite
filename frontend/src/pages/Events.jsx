@@ -268,22 +268,6 @@ export default function Events() {
 
               <div className="ev-card-footer" onClick={e => e.stopPropagation()}>
                 <span>Created {fmt(ev.createdAt)}</span>
-                <div className="ev-card-footer-actions">
-                  <button
-                    className="action-btn"
-                    title="Edit"
-                    onClick={() => openEdit(ev)}
-                  >
-                    <EditOutlinedIcon sx={{ fontSize: 15 }} />
-                  </button>
-                  <button
-                    className="action-btn danger"
-                    title="Delete"
-                    onClick={() => handleDelete(ev._id)}
-                  >
-                    <DeleteForeverOutlinedIcon sx={{ fontSize: 15 }} />
-                  </button>
-                </div>
               </div>
             </div>
           ))}
@@ -309,9 +293,6 @@ export default function Events() {
                 </button>
                 <button className="action-btn danger" title="Delete" onClick={() => handleDelete(viewEvent._id)}>
                   <DeleteForeverOutlinedIcon sx={{ fontSize: 15 }} />
-                </button>
-                <button className="ev-modal-close" onClick={() => setViewEvent(null)}>
-                  <CloseIcon sx={{ fontSize: 18 }} />
                 </button>
               </div>
             </div>

@@ -28,6 +28,8 @@ app.use('/api/applicants', require('./routes/applicants'));
 app.use('/api/activitylogs', require('./routes/activitylogs'));
 app.use('/api/reports',      require('./routes/reports'));
 app.use('/api/events',       require('./routes/events'));
+app.use('/api/memberships',    require('./routes/memberships'));
+app.use('/api/chedactivities', require('./routes/chedactivities'));
 
 // Health check
 app.get('/api/health', (req, res) => {

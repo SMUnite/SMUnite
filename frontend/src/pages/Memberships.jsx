@@ -1,0 +1,532 @@
+import React, { useEffect, useState } from 'react';
+import api from '../api/axios';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import CloseIcon from '@mui/icons-material/Close';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
+import './Memberships.css';
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+const fmt = (d) =>
+  d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+
+const statusKey = (s = '') => s.toLowerCase();
+
+const StatusBadge = ({ status }) => (
+  <span className={`mb-badge ${statusKey(status)}`}>{status}</span>
+);
+
+const EMPTY_FORM = {
+  organizationName: '',
+  acronym: '',
+  organizationType: 'Regional Network',
+  website: '',
+  description: '',
+  membershipType: 'Full Member',
+  membershipStatus: 'Active',
+  dateJoined: '',
+  expiryDate: '',
+  focalPerson: '',
+  focalEmail: '',
+  benefits: '',
+  annualFee: '',
+  notes: '',
+};
+
+// ── Component ─────────────────────────────────────────────────────────────
+export default function Memberships() {
+  const [memberships, setMemberships] = useState([]);
+  const [stats,       setStats]       = useState({ total: 0, active: 0, inactive: 0, expiring: 0 });
+  const [loading,     setLoading]     = useState(true);
+  const [search,      setSearch]      = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [typeFilter,   setTypeFilter]   = useState('All');
+
+  // Add / Edit modal
+  const [showModal,  setShowModal]  = useState(false);
+  const [editTarget, setEditTarget] = useState(null);
+  const [form,       setForm]       = useState(EMPTY_FORM);
+  const [saving,     setSaving]     = useState(false);
+
+  // View details modal
+  const [viewItem, setViewItem] = useState(null);
+
+  // ── Fetch ──
+  const fetchAll = async () => {
+    setLoading(true);
+    try {
+      const params = {};
+      if (statusFilter !== 'All') params.status = statusFilter;
+      if (typeFilter   !== 'All') params.type   = typeFilter;
+      if (search) params.search = search;
+      const [mRes, sRes] = await Promise.all([
+        api.get('/memberships', { params }),
+        api.get('/memberships/stats'),
+      ]);
+      setMemberships(mRes.data);
+      setStats(sRes.data);
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  };
+
+  useEffect(() => { fetchAll(); }, [statusFilter, typeFilter]);
+
+  // ── Open Add ──
+  const openAdd = () => {
+    setEditTarget(null);
+    setForm(EMPTY_FORM);
+    setShowModal(true);
+  };
+
+  // ── Open Edit ──
+  const openEdit = (m) => {
+    setViewItem(null);
+    setEditTarget(m);
+    setForm({
+      organizationName: m.organizationName || '',
+      acronym:          m.acronym          || '',
+      organizationType: m.organizationType || 'Regional Network',
+      website:          m.website          || '',
+      description:      m.description      || '',
+      membershipType:   m.membershipType   || 'Full Member',
+      membershipStatus: m.membershipStatus || 'Active',
+      dateJoined:       m.dateJoined  ? m.dateJoined.slice(0, 10)  : '',
+      expiryDate:       m.expiryDate  ? m.expiryDate.slice(0, 10)  : '',
+      focalPerson:      m.focalPerson  || '',
+      focalEmail:       m.focalEmail   || '',
+      benefits:         m.benefits     || '',
+      annualFee:        m.annualFee    || '',
+      notes:            m.notes        || '',
+    });
+    setShowModal(true);
+  };
+
+  // ── Save ──
+  const handleSave = async () => {
+    if (!form.organizationName.trim()) return;
+    setSaving(true);
+    try {
+      if (editTarget) {
+        await api.put(`/memberships/${editTarget._id}`, form);
+      } else {
+        await api.post('/memberships', form);
+      }
+      setShowModal(false);
+      fetchAll();
+    } catch (err) { console.error(err); }
+    finally { setSaving(false); }
+  };
+
+  // ── Delete ──
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this membership record?')) return;
+    await api.delete(`/memberships/${id}`);
+    setViewItem(null);
+    fetchAll();
+  };
+
+  // ── Client-side search filter ──
+  const displayed = memberships.filter(m =>
+    !search || m.organizationName.toLowerCase().includes(search.toLowerCase()) ||
+    (m.acronym || '').toLowerCase().includes(search.toLowerCase())
+  );
+
+  const statCards = [
+    { label: 'Total Memberships', value: stats.total    },
+    { label: 'Active',            value: stats.active   },
+    { label: 'Inactive',          value: stats.inactive },
+    { label: 'Expiring (90 days)',value: stats.expiring },
+  ];
+
+  // ────────────────────────────────────────────────────────────────────────
+  return (
+    <div className="mb-page">
+
+      {/* Stat cards */}
+      <div className="mb-stat-grid">
+        {statCards.map(s => (
+          <div className="stat-card" key={s.label}>
+            <div className="stat-label">{s.label}</div>
+            <div className="stat-value">{s.value}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Header */}
+      <div className="mb-header">
+        <div>
+          <h2 className="mb-title">Memberships</h2>
+          <p className="mb-sub">Track SMU's memberships in international networks and organizations.</p>
+        </div>
+        <button className="btn btn-primary" onClick={openAdd}>
+          <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Membership
+        </button>
+      </div>
+
+      {/* Toolbar */}
+      <div className="mb-toolbar">
+        <div className="mb-search">
+          <SearchOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
+          <input
+            placeholder="Search organization…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && fetchAll()}
+          />
+        </div>
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+          <option value="All">Status: All</option>
+          <option>Active</option>
+          <option>Inactive</option>
+          <option>Pending</option>
+          <option>Expired</option>
+        </select>
+        <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
+          <option value="All">Type: All</option>
+          <option>Regional Network</option>
+          <option>International Consortium</option>
+          <option>Government Body</option>
+          <option>Academic Alliance</option>
+          <option>Research Network</option>
+          <option>Other</option>
+        </select>
+        <span className="mb-count">{displayed.length} record{displayed.length !== 1 ? 's' : ''}</span>
+      </div>
+
+      {/* Card grid */}
+      {loading ? (
+        <div className="mb-loading">Loading memberships…</div>
+      ) : displayed.length === 0 ? (
+        <div className="mb-empty">No memberships found. Click "Add Membership" to create one.</div>
+      ) : (
+        <div className="mb-grid">
+          {displayed.map(m => (
+            <div className="mb-card" key={m._id} onClick={() => setViewItem(m)}>
+              <div className="mb-card-inner">
+                <div className={`mb-card-accent ${statusKey(m.membershipStatus)}`} />
+                <div className="mb-card-body">
+                  <div className="mb-card-top">
+                    <div className="mb-card-name">{m.organizationName}</div>
+                    {m.acronym && <span className="mb-card-acronym">{m.acronym}</span>}
+                  </div>
+                  <div className="mb-card-type">{m.organizationType} · {m.membershipType}</div>
+
+                  <div className="mb-card-meta">
+                    <div className="mb-card-meta-row">
+                      <span className="mb-card-meta-label">Status</span>
+                      <StatusBadge status={m.membershipStatus} />
+                    </div>
+                    <div className="mb-card-meta-row">
+                      <span className="mb-card-meta-label">Joined</span>
+                      <span>{fmt(m.dateJoined)}</span>
+                    </div>
+                    <div className="mb-card-meta-row">
+                      <span className="mb-card-meta-label">Expires</span>
+                      <span className={m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? 'mb-expiry-warn' : ''}>
+                        {fmt(m.expiryDate)}
+                        {m.daysBeforeExpiry != null && m.daysBeforeExpiry >= 0
+                          ? ` (${m.daysBeforeExpiry}d)` : ''}
+                      </span>
+                    </div>
+                    {m.focalPerson && (
+                      <div className="mb-card-meta-row">
+                        <span className="mb-card-meta-label">Focal</span>
+                        <span>{m.focalPerson}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="mb-card-footer">
+                <span>Added {fmt(m.createdAt)}</span>
+                {m.website && (
+                  <a href={m.website} target="_blank" rel="noopener noreferrer"
+                    style={{ color: '#2563eb', fontSize: 12, display: 'flex', alignItems: 'center', gap: 3 }}
+                    onClick={e => e.stopPropagation()}>
+                    <LinkOutlinedIcon sx={{ fontSize: 13 }} /> Website
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── View Details Modal ── */}
+      {viewItem && (
+        <div className="mb-modal-overlay" onClick={() => setViewItem(null)}>
+          <div className="mb-modal mb-modal-wide" onClick={e => e.stopPropagation()}>
+
+            <div className="mb-modal-header">
+              <div>
+                <h3>
+                  {viewItem.organizationName}
+                  {viewItem.acronym && (
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#2563eb', marginLeft: 8 }}>
+                      ({viewItem.acronym})
+                    </span>
+                  )}
+                </h3>
+                <p>{viewItem.organizationType} · {viewItem.membershipType}</p>
+              </div>
+              <div className="mb-modal-header-actions">
+                <button className="action-btn" title="Edit" onClick={() => openEdit(viewItem)}>
+                  <EditOutlinedIcon sx={{ fontSize: 15 }} />
+                </button>
+                <button className="action-btn danger" title="Delete" onClick={() => handleDelete(viewItem._id)}>
+                  <DeleteForeverOutlinedIcon sx={{ fontSize: 15 }} />
+                </button>
+              </div>
+            </div>
+
+            <div className="mb-modal-body">
+
+              {/* Membership Info */}
+              <div className="mb-detail-section">
+                <div className="mb-detail-section-title">Membership Information</div>
+                <div className="mb-detail-grid">
+                  <div className="mb-detail-row"><span>Status</span><StatusBadge status={viewItem.membershipStatus} /></div>
+                  <div className="mb-detail-row"><span>Membership Type</span>{viewItem.membershipType}</div>
+                  <div className="mb-detail-row"><span>Date Joined</span>{fmt(viewItem.dateJoined)}</div>
+                  <div className="mb-detail-row">
+                    <span>Expiry Date</span>
+                    <span className={viewItem.daysBeforeExpiry != null && viewItem.daysBeforeExpiry <= 90 && viewItem.daysBeforeExpiry >= 0 ? 'mb-expiry-warn' : ''}>
+                      {fmt(viewItem.expiryDate)}
+                      {viewItem.daysBeforeExpiry != null && viewItem.daysBeforeExpiry >= 0
+                        ? ` · ${viewItem.daysBeforeExpiry} days left` : ''}
+                    </span>
+                  </div>
+                  <div className="mb-detail-row"><span>Annual Fee</span>{viewItem.annualFee || '—'}</div>
+                  <div className="mb-detail-row">
+                    <span>Website</span>
+                    {viewItem.website
+                      ? <a href={viewItem.website} target="_blank" rel="noopener noreferrer"
+                          style={{ color: '#2563eb', textDecoration: 'underline', fontSize: 13 }}>
+                          {viewItem.website.replace(/^https?:\/\/(www\.)?/, '')}
+                        </a>
+                      : '—'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Focal Person */}
+              <div className="mb-detail-section">
+                <div className="mb-detail-section-title">SMU Focal Person</div>
+                <div className="mb-detail-grid">
+                  <div className="mb-detail-row"><span>Name</span>{viewItem.focalPerson || '—'}</div>
+                  <div className="mb-detail-row"><span>Email</span>{viewItem.focalEmail || '—'}</div>
+                </div>
+              </div>
+
+              {/* Description */}
+              {viewItem.description && (
+                <div className="mb-detail-section">
+                  <div className="mb-detail-section-title">About the Organization</div>
+                  <p className="mb-detail-text">{viewItem.description}</p>
+                </div>
+              )}
+
+              {/* Benefits */}
+              {viewItem.benefits && (
+                <div className="mb-detail-section">
+                  <div className="mb-detail-section-title">Benefits & Obligations</div>
+                  <p className="mb-detail-text">{viewItem.benefits}</p>
+                </div>
+              )}
+
+              {/* Notes */}
+              {viewItem.notes && (
+                <div className="mb-detail-section">
+                  <div className="mb-detail-section-title">Notes</div>
+                  <p className="mb-detail-text">{viewItem.notes}</p>
+                </div>
+              )}
+
+            </div>
+
+            <div className="mb-modal-footer">
+              <button className="btn btn-primary" onClick={() => setViewItem(null)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Add / Edit Modal ── */}
+      {showModal && (
+        <div className="mb-modal-overlay" onClick={() => setShowModal(false)}>
+          <div className="mb-modal" onClick={e => e.stopPropagation()}>
+
+            <div className="mb-modal-header">
+              <div>
+                <h3>{editTarget ? 'Edit Membership' : 'Add Membership'}</h3>
+                <p>Record an international network or organization membership</p>
+              </div>
+              <button className="action-btn" onClick={() => setShowModal(false)}>
+                <CloseIcon sx={{ fontSize: 18 }} />
+              </button>
+            </div>
+
+            <div className="mb-modal-body">
+
+              {/* Organization Info */}
+              <div>
+                <div className="mb-form-section-title">Organization</div>
+                <div className="mb-form-grid">
+                  <div className="mb-form-group mb-form-full">
+                    <label>Organization Name *</label>
+                    <input
+                      placeholder="e.g. ASEAN University Network"
+                      value={form.organizationName}
+                      onChange={e => setForm(f => ({ ...f, organizationName: e.target.value }))}
+                    />
+                  </div>
+                  <div className="mb-form-group">
+                    <label>Acronym</label>
+                    <input
+                      placeholder="e.g. AUN"
+                      value={form.acronym}
+                      onChange={e => setForm(f => ({ ...f, acronym: e.target.value }))}
+                    />
+                  </div>
+                  <div className="mb-form-group">
+                    <label>Organization Type</label>
+                    <select value={form.organizationType} onChange={e => setForm(f => ({ ...f, organizationType: e.target.value }))}>
+                      <option>Regional Network</option>
+                      <option>International Consortium</option>
+                      <option>Government Body</option>
+                      <option>Academic Alliance</option>
+                      <option>Research Network</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                  <div className="mb-form-group mb-form-full">
+                    <label>Website</label>
+                    <input
+                      type="url"
+                      placeholder="https://www.organization.org"
+                      value={form.website}
+                      onChange={e => setForm(f => ({ ...f, website: e.target.value }))}
+                    />
+                  </div>
+                  <div className="mb-form-group mb-form-full">
+                    <label>Description</label>
+                    <textarea
+                      placeholder="Brief description of the organization…"
+                      value={form.description}
+                      onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Membership Details */}
+              <div>
+                <div className="mb-form-section-title">Membership Details</div>
+                <div className="mb-form-grid">
+                  <div className="mb-form-group">
+                    <label>Membership Type</label>
+                    <select value={form.membershipType} onChange={e => setForm(f => ({ ...f, membershipType: e.target.value }))}>
+                      <option>Full Member</option>
+                      <option>Associate Member</option>
+                      <option>Observer</option>
+                      <option>Affiliate</option>
+                      <option>Founding Member</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                  <div className="mb-form-group">
+                    <label>Status</label>
+                    <select value={form.membershipStatus} onChange={e => setForm(f => ({ ...f, membershipStatus: e.target.value }))}>
+                      <option>Active</option>
+                      <option>Inactive</option>
+                      <option>Pending</option>
+                      <option>Expired</option>
+                    </select>
+                  </div>
+                  <div className="mb-form-group">
+                    <label>Date Joined</label>
+                    <input type="date" value={form.dateJoined} onChange={e => setForm(f => ({ ...f, dateJoined: e.target.value }))} />
+                  </div>
+                  <div className="mb-form-group">
+                    <label>Expiry Date</label>
+                    <input type="date" value={form.expiryDate} onChange={e => setForm(f => ({ ...f, expiryDate: e.target.value }))} />
+                  </div>
+                  <div className="mb-form-group mb-form-full">
+                    <label>Annual Fee</label>
+                    <input
+                      placeholder="e.g. USD 500 / year"
+                      value={form.annualFee}
+                      onChange={e => setForm(f => ({ ...f, annualFee: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Focal Person */}
+              <div>
+                <div className="mb-form-section-title">SMU Focal Person</div>
+                <div className="mb-form-grid">
+                  <div className="mb-form-group">
+                    <label>Name</label>
+                    <input
+                      placeholder="Full name"
+                      value={form.focalPerson}
+                      onChange={e => setForm(f => ({ ...f, focalPerson: e.target.value }))}
+                    />
+                  </div>
+                  <div className="mb-form-group">
+                    <label>Email</label>
+                    <input
+                      type="email"
+                      placeholder="email@smu.edu.ph"
+                      value={form.focalEmail}
+                      onChange={e => setForm(f => ({ ...f, focalEmail: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Benefits & Notes */}
+              <div>
+                <div className="mb-form-section-title">Benefits & Notes</div>
+                <div className="mb-form-grid">
+                  <div className="mb-form-group mb-form-full">
+                    <label>Benefits & Obligations</label>
+                    <textarea
+                      placeholder="Describe the benefits SMU receives and obligations required…"
+                      value={form.benefits}
+                      onChange={e => setForm(f => ({ ...f, benefits: e.target.value }))}
+                    />
+                  </div>
+                  <div className="mb-form-group mb-form-full">
+                    <label>Notes</label>
+                    <textarea
+                      placeholder="Any additional notes…"
+                      value={form.notes}
+                      onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div className="mb-modal-footer">
+              <button className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
+              <button
+                className="btn btn-primary"
+                disabled={saving || !form.organizationName.trim()}
+                onClick={handleSave}
+              >
+                {saving ? 'Saving…' : editTarget ? 'Update Membership' : 'Add Membership'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

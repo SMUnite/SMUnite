@@ -1,0 +1,101 @@
+const express      = require('express');
+const router       = express.Router();
+const ChedActivity = require('../models/ChedActivity');
+const ActivityLog  = require('../models/ActivityLog');
+const { protect }  = require('../middleware/auth');
+
+// GET /api/chedactivities
+router.get('/', protect, async (req, res) => {
+  try {
+    const { status, activityType, schoolYear, search } = req.query;
+    const filter = {};
+    if (status       && status       !== 'All') filter.status       = status;
+    if (activityType && activityType !== 'All') filter.activityType = activityType;
+    if (schoolYear   && schoolYear   !== 'All') filter.schoolYear   = schoolYear;
+    if (search) filter.activityName = { $regex: search, $options: 'i' };
+    const activities = await ChedActivity.find(filter).sort({ createdAt: -1 });
+    res.json(activities);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/chedactivities/stats
+router.get('/stats', protect, async (req, res) => {
+  try {
+    const all = await ChedActivity.find();
+    const total     = all.length;
+    const pending   = all.filter(a => a.status === 'Pending').length;
+    const submitted = all.filter(a => a.status === 'Submitted').length;
+    const approved  = all.filter(a => a.status === 'Approved').length;
+    const rejected  = all.filter(a => a.status === 'Rejected' || a.status === 'For Revision').length;
+    res.json({ total, pending, submitted, approved, rejected });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/chedactivities/:id
+router.get('/:id', protect, async (req, res) => {
+  try {
+    const activity = await ChedActivity.findById(req.params.id);
+    if (!activity) return res.status(404).json({ message: 'CHED activity not found' });
+    res.json(activity);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/chedactivities
+router.post('/', protect, async (req, res) => {
+  try {
+    const activity = await ChedActivity.create({
+      ...req.body,
+      createdBy:     req.user._id,
+      createdByName: req.user.name,
+    });
+    await ActivityLog.create({
+      action:          'CHED Activity Added',
+      description:     `Logged CHED activity: ${activity.activityName}`,
+      performedBy:     req.user._id,
+      performedByName: req.user.name,
+      relatedTo:       activity.activityName,
+      category:        'Partner Updated',
+    });
+    res.status(201).json(activity);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// PUT /api/chedactivities/:id
+router.put('/:id', protect, async (req, res) => {
+  try {
+    const activity = await ChedActivity.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!activity) return res.status(404).json({ message: 'CHED activity not found' });
+    await ActivityLog.create({
+      action:          'CHED Activity Updated',
+      description:     `Updated CHED activity: ${activity.activityName}`,
+      performedBy:     req.user._id,
+      performedByName: req.user.name,
+      relatedTo:       activity.activityName,
+      category:        'Partner Updated',
+    });
+    res.json(activity);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// DELETE /api/chedactivities/:id
+router.delete('/:id', protect, async (req, res) => {
+  try {
+    const activity = await ChedActivity.findByIdAndDelete(req.params.id);
+    if (!activity) return res.status(404).json({ message: 'CHED activity not found' });
+    res.json({ message: 'CHED activity deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+module.exports = router;

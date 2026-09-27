@@ -1,0 +1,266 @@
+/* ── Page shell ── */
+.ched-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+/* ── Stat cards ── */
+.ched-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1200px) { .ched-stat-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px)  { .ched-stat-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ── Header ── */
+.ched-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ched-title { font-size: 20px; font-weight: 700; color: #111827; }
+.ched-sub   { font-size: 13px; color: #6b7280; margin-top: 2px; }
+
+/* ── Toolbar ── */
+.ched-toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.ched-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 200px;
+  flex: 1;
+}
+.ched-search input {
+  border: none;
+  outline: none;
+  font-size: 13px;
+  background: transparent;
+  width: 100%;
+  color: #374151;
+}
+.ched-toolbar select {
+  padding: 7px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+}
+.ched-count {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ── Table card ── */
+.ched-table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ched-table-card .table-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+/* ── Status badges ── */
+.ched-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ched-badge.pending      { background: #fef9c3; color: #a16207; }
+.ched-badge.submitted    { background: #dbeafe; color: #1d4ed8; }
+.ched-badge.approved     { background: #dcfce7; color: #16a34a; }
+.ched-badge.rejected     { background: #fee2e2; color: #dc2626; }
+.ched-badge.for-revision { background: #f3e8ff; color: #7c3aed; }
+
+/* ── Type tag ── */
+.ched-type-tag {
+  display: inline-block;
+  background: #f3f4f6;
+  color: #374151;
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ── Deadline warning ── */
+.ched-deadline-warn { color: #dc2626; font-weight: 700; }
+
+/* ── Modal overlay ── */
+.ched-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+.ched-modal {
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.22);
+  overflow: hidden;
+}
+.ched-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  flex-shrink: 0;
+}
+.ched-modal-header h3 { font-size: 17px; font-weight: 700; color: #111827; }
+.ched-modal-header p  { font-size: 12px; color: #6b7280; margin-top: 3px; }
+.ched-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ched-modal-body {
+  overflow-y: auto;
+  flex: 1;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Form ── */
+.ched-form-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f3f4f6;
+}
+.ched-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+.ched-form-full { grid-column: 1 / -1; }
+.ched-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ched-form-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+.ched-form-group input,
+.ched-form-group select,
+.ched-form-group textarea {
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+  color: #111827;
+  background: #fff;
+  transition: border-color 0.15s;
+}
+.ched-form-group input:focus,
+.ched-form-group select:focus,
+.ched-form-group textarea:focus { border-color: #2563eb; }
+.ched-form-group textarea { resize: vertical; min-height: 72px; }
+
+/* ── Detail view ── */
+.ched-detail-section { margin-bottom: 20px; }
+.ched-detail-section:last-child { margin-bottom: 0; }
+.ched-detail-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f3f4f6;
+}
+.ched-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+}
+.ched-detail-row {
+  display: flex;
+  align-items: baseline;
+  font-size: 13px;
+  color: #111827;
+  flex-wrap: wrap;
+}
+.ched-detail-row span:first-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ched-detail-row span:first-child::after { content: ':\00a0'; }
+.ched-detail-text {
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.6;
+  background: #f9fafb;
+  border-left: 3px solid #e5e7eb;
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  margin-top: 4px;
+}
+
+/* ── Modal footer ── */
+.ched-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid #e5e7eb;
+  flex-shrink: 0;
+}
+
+/* ── Loading / empty ── */
+.ched-loading { display: flex; justify-content: center; padding: 60px 0; color: #9ca3af; font-size: 14px; }
+.ched-empty   { text-align: center; padding: 40px 0; color: #9ca3af; font-size: 14px; font-style: italic; }

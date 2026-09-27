@@ -12,6 +12,8 @@ import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import LanguageIcon from '@mui/icons-material/Language';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
+import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlined';
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import './Sidebar.css';
 
 const navItems = [
@@ -20,6 +22,8 @@ const navItems = [
   { path: '/partners',        label: 'Partners',        Icon: HandshakeOutlinedIcon },
   { path: '/applicants',      label: 'Applicants',      Icon: PeopleOutlinedIcon },
   { path: '/events',          label: 'Events',          Icon: EventOutlinedIcon },
+  { path: '/memberships',     label: 'Memberships',     Icon: CardMembershipOutlinedIcon },
+  { path: '/chedactivities',  label: 'CHED Activities', Icon: FactCheckOutlinedIcon },
   { path: '/partnerhistory',  label: 'Partner History', Icon: HistoryOutlinedIcon },
   { path: '/docuhub',         label: 'DocuHub',         Icon: FolderOutlinedIcon },
   { path: '/activitylogs',    label: 'ActivityLogs',    Icon: AssignmentOutlinedIcon },
