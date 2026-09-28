@@ -175,7 +175,7 @@ export default function GlobalMap() {
           return ['#22c55e88', '#22c55e88'];
         })
         .arcAltitudeAutoScale(0.35)
-        .arcStroke(1.5)
+        .arcStroke(0.75)
         .arcDashLength(0.6)
         .arcDashGap(0.15)
         .arcDashAnimateTime(1500)
