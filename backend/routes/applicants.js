@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const Applicant = require('../models/Applicant');
 const ActivityLog = require('../models/ActivityLog');
+const Document = require('../models/Document');
+const Event = require('../models/Event');
+const ChedActivity = require('../models/ChedActivity');
 const { protect } = require('../middleware/auth');
 
 // GET /api/applicants
@@ -103,6 +106,39 @@ router.delete('/:id', protect, async (req, res) => {
     const applicant = await Applicant.findByIdAndDelete(req.params.id);
     if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
     res.json({ message: 'Applicant deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/applicants/:id/events — events where this applicant is a participant
+router.get('/:id/events', protect, async (req, res) => {
+  try {
+    const events = await Event.find({ 'participants.applicant': req.params.id })
+      .sort({ startDate: -1, createdAt: -1 });
+    res.json(events);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/applicants/:id/chedactivities — CHED activities linked to this applicant
+router.get('/:id/chedactivities', protect, async (req, res) => {
+  try {
+    const activities = await ChedActivity.find({ relatedApplicant: req.params.id })
+      .sort({ createdAt: -1 });
+    res.json(activities);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/applicants/:id/documents — documents linked to this applicant
+router.get('/:id/documents', protect, async (req, res) => {
+  try {
+    const docs = await Document.find({ applicant: req.params.id })
+      .sort({ createdAt: -1 });
+    res.json(docs);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

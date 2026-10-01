@@ -241,3 +241,38 @@
   flex: 1;
   padding: 0 24px;
 }
+
+/* ── Detail tabs (Info / Events / CHED / Documents) ── */
+.detail-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid #f3f4f6;
+  margin-bottom: 0;
+}
+.detail-tab {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  padding: 10px 16px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.15s, border-color 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.detail-tab:hover { color: #374151; }
+.detail-tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+.detail-tab-count {
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+.detail-tab.active .detail-tab-count { background: #2563eb; color: #fff; }

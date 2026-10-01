@@ -119,6 +119,9 @@ export default function Partners() {
   const [showDetails, setShowDetails] = useState(false);
   const [detailPartner, setDetailPartner] = useState(null);
   const [detailApplicants, setDetailApplicants] = useState([]);
+  const [detailEvents, setDetailEvents] = useState([]);
+  const [detailChed, setDetailChed] = useState([]);
+  const [detailTab, setDetailTab] = useState('participants'); // 'participants' | 'events' | 'ched'
   const [detailLoading, setDetailLoading] = useState(false);
 
   // ── Fetch ──
@@ -146,10 +149,20 @@ export default function Partners() {
   const openDetails = async (p) => {
     setDetailPartner(p);
     setShowDetails(true);
+    setDetailTab('participants');
+    setDetailApplicants([]);
+    setDetailEvents([]);
+    setDetailChed([]);
     setDetailLoading(true);
     try {
-      const res = await api.get(`/partners/${p._id}/applicants`);
-      setDetailApplicants(res.data);
+      const [appRes, evRes, chedRes] = await Promise.all([
+        api.get(`/partners/${p._id}/applicants`),
+        api.get(`/partners/${p._id}/events`),
+        api.get(`/partners/${p._id}/chedactivities`),
+      ]);
+      setDetailApplicants(appRes.data);
+      setDetailEvents(evRes.data);
+      setDetailChed(chedRes.data);
     } catch (err) {
       console.error(err);
     } finally {
@@ -525,55 +538,155 @@ export default function Partners() {
               )}
             </section>
 
-            {/* Participants & Activities */}
+            {/* ── Tabbed section: Participants / Events / CHED ── */}
             <section className="detail-section">
-              <div className="detail-section-title">
-                Participants &amp; Activities
-                <span className="detail-count">{detailApplicants.length} participant{detailApplicants.length !== 1 ? 's' : ''}</span>
+              <div className="detail-tabs">
+                <button
+                  className={`detail-tab${detailTab === 'participants' ? ' active' : ''}`}
+                  onClick={() => setDetailTab('participants')}
+                >
+                  Participants <span className="detail-tab-count">{detailApplicants.length}</span>
+                </button>
+                <button
+                  className={`detail-tab${detailTab === 'events' ? ' active' : ''}`}
+                  onClick={() => setDetailTab('events')}
+                >
+                  Events <span className="detail-tab-count">{detailEvents.length}</span>
+                </button>
+                <button
+                  className={`detail-tab${detailTab === 'ched' ? ' active' : ''}`}
+                  onClick={() => setDetailTab('ched')}
+                >
+                  CHED Activities <span className="detail-tab-count">{detailChed.length}</span>
+                </button>
               </div>
+
               {detailLoading ? (
-                <p className="detail-empty">Loading participants…</p>
-              ) : detailApplicants.length === 0 ? (
-                <p className="detail-empty">No participants linked to this partner yet. Link participants from the Applicants page.</p>
-              ) : (
-                <div className="table-wrapper">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Participant</th>
-                        <th>Type</th>
-                        <th>School</th>
-                        <th>Activity</th>
-                        <th>Program / Activity Type</th>
-                        <th>Start</th>
-                        <th>End</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {detailApplicants.map((a) => (
-                        <tr key={a._id}>
-                          <td style={{ fontWeight: 600 }}>{a.studentName}</td>
-                          <td>
-                            <span className={`mobility-pill ${a.mobilityType?.toLowerCase()}`}>
-                              {a.isFaculty ? 'Faculty' : a.mobilityType}
-                            </span>
-                          </td>
-                          <td>{a.school || '—'}</td>
-                          <td>{a.programType || '—'}</td>
-                          <td>{a.activityType || a.natureOfInvolvement || '—'}</td>
-                          <td style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
-                            {a.activityStartDate ? a.activityStartDate.slice(0, 10) : (a.dateOfActivity || '—')}
-                          </td>
-                          <td style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
-                            {a.activityEndDate ? a.activityEndDate.slice(0, 10) : '—'}
-                          </td>
-                          <td>{actStatusBadge(a.activityStatus)}</td>
+                <p className="detail-empty">Loading…</p>
+              ) : detailTab === 'participants' ? (
+                detailApplicants.length === 0 ? (
+                  <p className="detail-empty">No participants linked to this partner yet.</p>
+                ) : (
+                  <div className="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Participant</th><th>Type</th><th>School</th>
+                          <th>Activity</th><th>Type</th><th>Start</th><th>End</th><th>Status</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {detailApplicants.map((a) => (
+                          <tr key={a._id}>
+                            <td style={{ fontWeight: 600 }}>{a.studentName}</td>
+                            <td>
+                              <span className={`mobility-pill ${a.mobilityType?.toLowerCase()}`}>
+                                {a.isFaculty ? 'Faculty' : a.mobilityType}
+                              </span>
+                            </td>
+                            <td>{a.school || '—'}</td>
+                            <td>{a.programType || '—'}</td>
+                            <td>{a.activityType || a.natureOfInvolvement || '—'}</td>
+                            <td style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
+                              {a.activityStartDate ? a.activityStartDate.slice(0, 10) : (a.dateOfActivity || '—')}
+                            </td>
+                            <td style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
+                              {a.activityEndDate ? a.activityEndDate.slice(0, 10) : '—'}
+                            </td>
+                            <td>{actStatusBadge(a.activityStatus)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              ) : detailTab === 'events' ? (
+                detailEvents.length === 0 ? (
+                  <p className="detail-empty">No events linked to this partner yet.</p>
+                ) : (
+                  <div className="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Event Name</th><th>Venue</th><th>Start</th><th>End</th>
+                          <th>Role</th><th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {detailEvents.map((ev) => {
+                          const collab = (ev.collaborators || []).find(
+                            c => c.partner?.toString() === detailPartner._id || c.partnerName === detailPartner.institutionName
+                          );
+                          return (
+                            <tr key={ev._id}>
+                              <td style={{ fontWeight: 600 }}>{ev.eventName}</td>
+                              <td>{ev.venue || '—'}</td>
+                              <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                                {ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                              </td>
+                              <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                                {ev.endDate ? new Date(ev.endDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                              </td>
+                              <td>{collab?.role || '—'}</td>
+                              <td>
+                                <span className={`badge ${ev.status === 'Completed' ? 'badge-active' : ev.status === 'Cancelled' ? 'badge-expired' : 'badge-pending'}`}>
+                                  {ev.status}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              ) : (
+                detailChed.length === 0 ? (
+                  <p className="detail-empty">No CHED activities linked to this partner yet.</p>
+                ) : (
+                  <div className="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Activity Name</th><th>Type</th><th>School Year</th>
+                          <th>Deadline</th><th>Ref. No.</th><th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {detailChed.map((c) => {
+                          const statusColors = {
+                            Pending:       { bg: '#fef9c3', color: '#a16207' },
+                            Submitted:     { bg: '#dbeafe', color: '#1d4ed8' },
+                            Approved:      { bg: '#dcfce7', color: '#16a34a' },
+                            Rejected:      { bg: '#fee2e2', color: '#dc2626' },
+                            'For Revision':{ bg: '#f3e8ff', color: '#7c3aed' },
+                          };
+                          const sc = statusColors[c.status] || { bg: '#f3f4f6', color: '#6b7280' };
+                          return (
+                            <tr key={c._id}>
+                              <td style={{ fontWeight: 600 }}>{c.activityName}</td>
+                              <td>
+                                <span style={{ background: '#f3f4f6', color: '#374151', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
+                                  {c.activityType}
+                                </span>
+                              </td>
+                              <td>{c.schoolYear || '—'}</td>
+                              <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                                {c.deadline ? new Date(c.deadline).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                              </td>
+                              <td style={{ fontSize: 12 }}>{c.referenceNumber || '—'}</td>
+                              <td>
+                                <span style={{ background: sc.bg, color: sc.color, borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                                  {c.status}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )
               )}
             </section>
 

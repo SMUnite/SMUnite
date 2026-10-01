@@ -99,8 +99,13 @@ export default function Applicants() {
   const [stepErrors, setStepErrors] = useState({});
 
   // Participant details view modal
-  const [showDetails,    setShowDetails]    = useState(false);
+  const [showDetails,     setShowDetails]     = useState(false);
   const [detailApplicant, setDetailApplicant] = useState(null);
+  const [detailEvents,    setDetailEvents]    = useState([]);
+  const [detailChed,      setDetailChed]      = useState([]);
+  const [detailDocs,      setDetailDocs]      = useState([]);
+  const [detailTab,       setDetailTab]       = useState('info'); // 'info' | 'events' | 'ched' | 'docs'
+  const [detailLoading,   setDetailLoading]   = useState(false);
 
   useEffect(() => {
     api.get('/partners').then(r => setPartners(r.data)).catch(() => {});
@@ -135,9 +140,28 @@ export default function Applicants() {
     setShowModal(true);
   };
 
-  const openDetails = (a) => {
+  const openDetails = async (a) => {
     setDetailApplicant(a);
     setShowDetails(true);
+    setDetailTab('info');
+    setDetailEvents([]);
+    setDetailChed([]);
+    setDetailDocs([]);
+    setDetailLoading(true);
+    try {
+      const [evRes, chedRes, docRes] = await Promise.all([
+        api.get(`/applicants/${a._id}/events`),
+        api.get(`/applicants/${a._id}/chedactivities`),
+        api.get(`/applicants/${a._id}/documents`),
+      ]);
+      setDetailEvents(evRes.data);
+      setDetailChed(chedRes.data);
+      setDetailDocs(docRes.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setDetailLoading(false);
+    }
   };
 
   const openEdit = (a) => {
@@ -345,6 +369,30 @@ export default function Applicants() {
 
             <div className="modal-scrollable-body">
 
+            {/* ── Tab bar ── */}
+            <div className="detail-tabs" style={{ padding: '0 24px', borderBottom: '2px solid #f3f4f6', marginBottom: 0 }}>
+              {[
+                { key: 'info',   label: 'Info',            count: null },
+                { key: 'events', label: 'Events',          count: detailEvents.length },
+                { key: 'ched',   label: 'CHED Activities', count: detailChed.length },
+                { key: 'docs',   label: 'Documents',       count: detailDocs.length },
+              ].map(t => (
+                <button
+                  key={t.key}
+                  className={`detail-tab${detailTab === t.key ? ' active' : ''}`}
+                  onClick={() => setDetailTab(t.key)}
+                >
+                  {t.label}
+                  {t.count !== null && (
+                    <span className="detail-tab-count">{detailLoading ? '…' : t.count}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {/* ── Info tab (existing sections) ── */}
+            {detailTab === 'info' && (<>
+
             {/* Identity */}
             <section className="detail-section">
               <div className="detail-section-title">Participant Information</div>
@@ -449,6 +497,158 @@ export default function Applicants() {
               <section className="detail-section">
                 <div className="detail-section-title">Notes</div>
                 <p style={{ fontSize: 13, color: '#374151', lineHeight: 1.6 }}>{detailApplicant.notes}</p>
+              </section>
+            )}
+            </>)}
+
+            {/* ── Events tab ── */}
+            {detailTab === 'events' && (
+              <section className="detail-section">
+                {detailLoading ? (
+                  <p className="detail-empty">Loading…</p>
+                ) : detailEvents.length === 0 ? (
+                  <p className="detail-empty">No events linked to this participant yet.</p>
+                ) : (
+                  <div className="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Event Name</th><th>Venue</th><th>Start</th><th>End</th>
+                          <th>Role</th><th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {detailEvents.map(ev => {
+                          const part = (ev.participants || []).find(
+                            p => p.applicant?.toString() === detailApplicant._id || p.participantName === detailApplicant.studentName
+                          );
+                          return (
+                            <tr key={ev._id}>
+                              <td style={{ fontWeight: 600 }}>{ev.eventName}</td>
+                              <td>{ev.venue || '—'}</td>
+                              <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                                {ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                              </td>
+                              <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                                {ev.endDate ? new Date(ev.endDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                              </td>
+                              <td>{part?.role || '—'}</td>
+                              <td>
+                                <span style={{
+                                  background: ev.status === 'Completed' ? '#dcfce7' : ev.status === 'Cancelled' ? '#fee2e2' : '#fef9c3',
+                                  color:      ev.status === 'Completed' ? '#16a34a' : ev.status === 'Cancelled' ? '#dc2626' : '#a16207',
+                                  borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
+                                }}>{ev.status}</span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* ── CHED Activities tab ── */}
+            {detailTab === 'ched' && (
+              <section className="detail-section">
+                {detailLoading ? (
+                  <p className="detail-empty">Loading…</p>
+                ) : detailChed.length === 0 ? (
+                  <p className="detail-empty">No CHED activities linked to this participant yet.</p>
+                ) : (
+                  <div className="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Activity Name</th><th>Type</th><th>School Year</th>
+                          <th>Deadline</th><th>Ref. No.</th><th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {detailChed.map(c => {
+                          const sc = {
+                            Pending:        { bg: '#fef9c3', color: '#a16207' },
+                            Submitted:      { bg: '#dbeafe', color: '#1d4ed8' },
+                            Approved:       { bg: '#dcfce7', color: '#16a34a' },
+                            Rejected:       { bg: '#fee2e2', color: '#dc2626' },
+                            'For Revision': { bg: '#f3e8ff', color: '#7c3aed' },
+                          }[c.status] || { bg: '#f3f4f6', color: '#6b7280' };
+                          return (
+                            <tr key={c._id}>
+                              <td style={{ fontWeight: 600 }}>{c.activityName}</td>
+                              <td>
+                                <span style={{ background: '#f3f4f6', color: '#374151', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
+                                  {c.activityType}
+                                </span>
+                              </td>
+                              <td>{c.schoolYear || '—'}</td>
+                              <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                                {c.deadline ? new Date(c.deadline).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                              </td>
+                              <td style={{ fontSize: 12 }}>{c.referenceNumber || '—'}</td>
+                              <td>
+                                <span style={{ background: sc.bg, color: sc.color, borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                                  {c.status}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* ── Documents tab ── */}
+            {detailTab === 'docs' && (
+              <section className="detail-section">
+                {detailLoading ? (
+                  <p className="detail-empty">Loading…</p>
+                ) : detailDocs.length === 0 ? (
+                  <p className="detail-empty">No documents linked to this participant yet.</p>
+                ) : (
+                  <div className="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Document Name</th><th>Type</th><th>Status</th>
+                          <th>School Year</th><th>Link</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {detailDocs.map(d => (
+                          <tr key={d._id}>
+                            <td style={{ fontWeight: 600 }}>{d.documentName}</td>
+                            <td>
+                              <span style={{ background: '#f3f4f6', color: '#374151', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
+                                {d.type}
+                              </span>
+                            </td>
+                            <td>
+                              <span style={{
+                                background: d.status === 'Signed' || d.status === 'Submitted' ? '#dcfce7' : d.status === 'Expired' ? '#fee2e2' : '#dbeafe',
+                                color:      d.status === 'Signed' || d.status === 'Submitted' ? '#16a34a' : d.status === 'Expired' ? '#dc2626' : '#1d4ed8',
+                                borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
+                              }}>{d.status}</span>
+                            </td>
+                            <td>{d.schoolYear || d.year || '—'}</td>
+                            <td>
+                              {d.externalLink
+                                ? <a href={d.externalLink} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontSize: 12 }}>View ↗</a>
+                                : d.filePath
+                                  ? <a href={`http://localhost:5000/${d.filePath.replace(/\\/g,'/')}`} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontSize: 12 }}>Download ↗</a>
+                                  : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </section>
             )}
 

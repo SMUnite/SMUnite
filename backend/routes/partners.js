@@ -7,6 +7,8 @@ const Applicant = require('../models/Applicant');
 const Document = require('../models/Document');
 const ActivityLog = require('../models/ActivityLog');
 const RenewalHistory = require('../models/RenewalHistory');
+const Event = require('../models/Event');
+const ChedActivity = require('../models/ChedActivity');
 const { protect } = require('../middleware/auth');
 
 // Parse lat/lng from a full Google Maps URL
@@ -160,6 +162,28 @@ router.get('/:id/applicants', protect, async (req, res) => {
     const applicants = await Applicant.find({ partnerInstitution: req.params.id })
       .sort({ createdAt: -1 });
     res.json(applicants);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/partners/:id/events — events where this partner is a collaborator
+router.get('/:id/events', protect, async (req, res) => {
+  try {
+    const events = await Event.find({ 'collaborators.partner': req.params.id })
+      .sort({ startDate: -1, createdAt: -1 });
+    res.json(events);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/partners/:id/chedactivities — CHED activities linked to this partner
+router.get('/:id/chedactivities', protect, async (req, res) => {
+  try {
+    const activities = await ChedActivity.find({ relatedPartner: req.params.id })
+      .sort({ createdAt: -1 });
+    res.json(activities);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
