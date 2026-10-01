@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { EditBtn, DeleteBtn } from '../components/TableActions';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
-import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import './Applicants.css';
@@ -248,9 +247,6 @@ export default function Applicants() {
           </select>
         </div>
         <div className="app-actions">
-          <button className="btn btn-outline">
-            <NotificationsOutlinedIcon sx={{ fontSize: 15 }} /> Send Bulk Notification
-          </button>
           <button className="btn btn-primary" onClick={openAdd}>
             <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Participant
           </button>

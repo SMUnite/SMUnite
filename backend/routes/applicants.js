@@ -27,11 +27,11 @@ router.get('/', protect, async (req, res) => {
 // GET /api/applicants/stats
 router.get('/stats', protect, async (req, res) => {
   try {
-    const total = await Applicant.countDocuments();
-    const inbound = await Applicant.countDocuments({ mobilityType: 'Inbound' });
-    const outbound = await Applicant.countDocuments({ mobilityType: 'Outbound' });
+    const total    = await Applicant.countDocuments();
+    const inbound  = await Applicant.countDocuments({ mobilityType: 'Inbound Foreign Students' });
+    const outbound = await Applicant.countDocuments({ mobilityType: 'Outbound Filipino Students' });
     const accepted = await Applicant.countDocuments({ status: 'Accepted' });
-    const pending = await Applicant.countDocuments({ status: 'Under Review' });
+    const pending  = await Applicant.countDocuments({ status: 'Under Review' });
     const awardQualifiers = await Applicant.countDocuments({
       globalMobilityAwardQualifier: true,
     });

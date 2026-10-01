@@ -62,7 +62,7 @@ router.post('/', protect, async (req, res) => {
       performedBy: req.user._id,
       performedByName: req.user.name,
       relatedTo: membership.organizationName,
-      category: 'Partner Added',
+      category: 'Other',
     });
     res.status(201).json(membership);
   } catch (err) {
@@ -81,7 +81,7 @@ router.put('/:id', protect, async (req, res) => {
       performedBy: req.user._id,
       performedByName: req.user.name,
       relatedTo: membership.organizationName,
-      category: 'Partner Updated',
+      category: 'Other',
     });
     res.json(membership);
   } catch (err) {

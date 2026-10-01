@@ -4,7 +4,6 @@ import { ViewBtn, EditBtn, DeleteBtn } from '../components/TableActions';
 import MultiSelect from '../components/MultiSelect';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
-import TuneIcon from '@mui/icons-material/Tune';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
@@ -75,6 +74,27 @@ const actStatusBadge = (s) => {
       padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600,
     }}>{s || '—'}</span>
   );
+};
+
+// ── Authenticated CSV download (mirrors Reports.jsx helper) ───────────────
+const downloadCSV = async (endpoint, filename) => {
+  try {
+    const stored = localStorage.getItem('smunite_user') || sessionStorage.getItem('smunite_user');
+    const token  = JSON.parse(stored || 'null')?.token;
+    const base   = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const res    = await fetch(`${base}/api/${endpoint}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Export failed');
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error(err);
+    alert('Export failed. Please try again.');
+  }
 };
 
 // ── Component ──────────────────────────────────────────────────────────────
@@ -246,8 +266,9 @@ export default function Partners() {
           <p className="partners-sub">Manage bilateral exchange treaties, active MOUs, and dual degrees.</p>
         </div>
         <div className="partners-header-actions">
-          <button className="btn btn-outline"><FileDownloadOutlinedIcon sx={{ fontSize: 15 }} /> Export List</button>
-          <button className="btn btn-outline"><TuneIcon sx={{ fontSize: 15 }} /> Bulk Actions</button>
+          <button className="btn btn-outline" onClick={() => downloadCSV('reports/export/partners', 'partners.csv')}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 15 }} /> Export List
+          </button>
           <button className="btn btn-primary" onClick={openAdd}><AddOutlinedIcon sx={{ fontSize: 15 }} /> Add New Partner</button>
         </div>
       </div>

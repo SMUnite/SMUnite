@@ -296,7 +296,16 @@ export default function DocuHub() {
                         <div className="row-actions">
                           <ViewBtn  onClick={() => openEdit(d)} />
                           <EditBtn  onClick={() => openEdit(d)} />
-                          {d.filePath && <DownloadBtn onClick={() => {}} />}
+                          {d.filePath && (
+                            <DownloadBtn onClick={() => {
+                              const url = `http://localhost:5000/${d.filePath.replace(/\\/g, '/')}`;
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = d.documentName || 'document';
+                              a.target = '_blank';
+                              a.click();
+                            }} />
+                          )}
                           <DeleteBtn onClick={() => handleDelete(d._id)} />
                         </div>
                       </td>

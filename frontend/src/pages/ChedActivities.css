@@ -132,7 +132,7 @@
   border-radius: 12px;
   width: 100%;
   max-width: 680px;
-  max-height: 90vh;
+  max-height: 88vh;
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0,0,0,0.22);
@@ -142,12 +142,12 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 22px 24px 16px;
+  padding: 14px 20px 12px;
   border-bottom: 1px solid #f3f4f6;
   flex-shrink: 0;
 }
-.ched-modal-header h3 { font-size: 17px; font-weight: 700; color: #111827; }
-.ched-modal-header p  { font-size: 12px; color: #6b7280; margin-top: 3px; }
+.ched-modal-header h3 { font-size: 15px; font-weight: 700; color: #111827; }
+.ched-modal-header p  { font-size: 11px; color: #6b7280; margin-top: 2px; }
 .ched-modal-header-actions {
   display: flex;
   align-items: center;
@@ -157,46 +157,46 @@
 .ched-modal-body {
   overflow-y: auto;
   flex: 1;
-  padding: 20px 24px;
+  padding: 14px 20px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
 /* ── Form ── */
 .ched-form-section-title {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: #9ca3af;
-  margin-bottom: 10px;
-  padding-bottom: 6px;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
   border-bottom: 1px solid #f3f4f6;
 }
 .ched-form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px 16px;
+  gap: 8px 14px;
 }
 .ched-form-full { grid-column: 1 / -1; }
 .ched-form-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 .ched-form-group label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: #374151;
 }
 .ched-form-group input,
 .ched-form-group select,
 .ched-form-group textarea {
-  padding: 8px 10px;
+  padding: 6px 8px;
   border: 1px solid #e5e7eb;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 12px;
   outline: none;
   color: #111827;
   background: #fff;
@@ -205,7 +205,7 @@
 .ched-form-group input:focus,
 .ched-form-group select:focus,
 .ched-form-group textarea:focus { border-color: #2563eb; }
-.ched-form-group textarea { resize: vertical; min-height: 72px; }
+.ched-form-group textarea { resize: vertical; min-height: 56px; }
 
 /* ── Detail view ── */
 .ched-detail-section { margin-bottom: 20px; }
@@ -256,7 +256,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding: 14px 24px;
+  padding: 10px 20px;
   border-top: 1px solid #e5e7eb;
   flex-shrink: 0;
 }

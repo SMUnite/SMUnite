@@ -23,6 +23,9 @@ const renewalSchema = new mongoose.Schema(
     // Free-text note about this renewal cycle
     notes: { type: String },
 
+    // Optional override for when the event actually happened (for logging past history)
+    recordedDate: { type: Date },
+
     // Who logged this renewal
     renewedBy:     { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     renewedByName: { type: String },

@@ -33,6 +33,26 @@ const timeAgo = (date) => {
   return `${Math.floor(diff / 86400)} days ago`;
 };
 
+const downloadCSV = async (endpoint, filename) => {
+  try {
+    const stored = localStorage.getItem('smunite_user') || sessionStorage.getItem('smunite_user');
+    const token  = JSON.parse(stored || 'null')?.token;
+    const base   = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const res    = await fetch(`${base}/api/${endpoint}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Export failed');
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error(err);
+    alert('Export failed. Please try again.');
+  }
+};
+
 export default function ActivityLogs() {
   const [logs, setLogs] = useState([]);
   const [stats, setStats] = useState({ actionsToday: 0, mouSignings: 0, pendingApprovals: 0 });
@@ -108,7 +128,9 @@ export default function ActivityLogs() {
               <option>MOU Signed</option>
               <option>Partner Updated</option>
             </select>
-            <button className="btn btn-outline btn-sm"><FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export Audit Logs</button>
+            <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/activitylogs', 'activity-logs.csv')}>
+              <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export Audit Logs
+            </button>
           </div>
         </div>
 

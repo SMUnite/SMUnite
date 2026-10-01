@@ -32,6 +32,7 @@ const EMPTY_RENEWAL = {
   mouStatus: 'Active',
   dateSigned: '',
   expirationDate: '',
+  recordedDate: '',
   notes: '',
 };
 
@@ -43,9 +44,12 @@ export default function PartnerHistory() {
   const [region,    setRegion]    = useState('All');
 
   // Timeline modal
-  const [selected,       setSelected]       = useState(null);   // partner object
+  const [selected,       setSelected]       = useState(null);   // partner object (live-fetched)
   const [renewals,       setRenewals]       = useState([]);
   const [renewalLoading, setRenewalLoading] = useState(false);
+
+  // Year filter for timeline
+  const [yearFilter, setYearFilter] = useState('All');
 
   // Log-renewal inline form
   const [showForm,  setShowForm]  = useState(false);
@@ -71,17 +75,23 @@ export default function PartnerHistory() {
 
   useEffect(() => { fetchPartners(); }, [region]);
 
-  // ── Fetch renewals for a partner ──
+  // ── Fetch renewals for a partner (also re-fetches partner for live status) ──
   const openTimeline = async (partner) => {
     setSelected(partner);
     setRenewals([]);
     setShowForm(false);
     setForm(EMPTY_RENEWAL);
     setFormError('');
+    setYearFilter('All');
     setRenewalLoading(true);
     try {
-      const res = await api.get(`/partners/${partner._id}/renewals`);
-      setRenewals(res.data);
+      const [renewalRes, partnerRes] = await Promise.all([
+        api.get(`/partners/${partner._id}/renewals`),
+        api.get(`/partners/${partner._id}`),
+      ]);
+      setRenewals(renewalRes.data);
+      // Use live partner data so status always reflects latest changes
+      setSelected(partnerRes.data);
     } catch (err) {
       console.error(err);
     } finally {
@@ -95,6 +105,7 @@ export default function PartnerHistory() {
     setShowForm(false);
     setForm(EMPTY_RENEWAL);
     setFormError('');
+    setYearFilter('All');
   };
 
   // ── Pre-fill form with partner's current agreement when opening ──
@@ -104,6 +115,7 @@ export default function PartnerHistory() {
       mouStatus:        selected.mouStatus        || 'Active',
       dateSigned:       selected.dateSigned       ? selected.dateSigned.slice(0, 10) : '',
       expirationDate:   selected.expirationDate   ? selected.expirationDate.slice(0, 10) : '',
+      recordedDate:     '',
       notes:            '',
     });
     setFormError('');
@@ -112,14 +124,22 @@ export default function PartnerHistory() {
 
   // ── Save renewal ──
   const handleSaveRenewal = async () => {
-    if (!form.dateSigned && !form.expirationDate) {
-      setFormError('Please enter at least a Date Signed or Expiration Date.');
+    if (!form.dateSigned && !form.expirationDate && !form.recordedDate) {
+      setFormError('Please enter at least a Date Signed, Expiration Date, or Record Date.');
       return;
     }
     setSaving(true);
     try {
       const res = await api.post(`/partners/${selected._id}/renewals`, form);
-      setRenewals([res.data, ...renewals]);
+      setRenewals(prev => [res.data, ...prev]);
+      // Re-fetch partner so header status reflects the update immediately
+      const partnerRes = await api.get(`/partners/${selected._id}`);
+      setSelected(partnerRes.data);
+      // Also update the card in the list
+      setPartners(prev => prev.map(p => p._id === partnerRes.data._id
+        ? { ...p, ...partnerRes.data, renewalCount: (renewals.length + 1) }
+        : p
+      ));
       setShowForm(false);
       setForm(EMPTY_RENEWAL);
       setFormError('');
@@ -140,6 +160,22 @@ export default function PartnerHistory() {
       console.error(err);
     }
   };
+
+  // ── Derive available years from renewals for the year filter ──
+  const renewalYears = [...new Set(
+    renewals.map(r => {
+      const d = r.recordedDate || r.dateSigned || r.createdAt;
+      return d ? new Date(d).getFullYear() : null;
+    }).filter(Boolean)
+  )].sort((a, b) => b - a);
+
+  // ── Apply year filter ──
+  const filteredRenewals = yearFilter === 'All'
+    ? renewals
+    : renewals.filter(r => {
+        const d = r.recordedDate || r.dateSigned || r.createdAt;
+        return d && new Date(d).getFullYear() === parseInt(yearFilter);
+      });
 
   // ── Filtered partners list ──
   const filtered = partners.filter(p =>
@@ -234,7 +270,7 @@ export default function PartnerHistory() {
             <div className="ph-modal-header">
               <div>
                 <h3>{selected.institutionName}</h3>
-                <p>{selected.country} · {selected.region} · Current status: {selected.mouStatus}</p>
+                <p>{selected.country} · {selected.region} · Current status: {selected.mouStatus || selected.mou_status || '—'}</p>
               </div>
               <button className="ph-modal-close" onClick={closeTimeline}>
                 <CloseIcon sx={{ fontSize: 18 }} />
@@ -294,6 +330,15 @@ export default function PartnerHistory() {
                         onChange={e => setForm({ ...form, expirationDate: e.target.value })}
                       />
                     </div>
+                    <div className="ph-log-group">
+                      <label>Record Date <span style={{ fontWeight: 400, color: '#9ca3af' }}>(for past history)</span></label>
+                      <input
+                        type="date"
+                        value={form.recordedDate}
+                        onChange={e => setForm({ ...form, recordedDate: e.target.value })}
+                      />
+                    </div>
+                    <div className="ph-log-group" />
                     <div className="ph-log-group ph-log-full">
                       <label>Notes</label>
                       <textarea
@@ -321,9 +366,21 @@ export default function PartnerHistory() {
                 </div>
               )}
 
-              {/* ── Timeline ── */}
-              <div className="ph-timeline-label">
-                Renewal History ({renewalLoading ? '…' : renewals.length})
+              {/* ── Timeline header + year filter ── */}
+              <div className="ph-timeline-header">
+                <div className="ph-timeline-label">
+                  Renewal History ({renewalLoading ? '…' : filteredRenewals.length}{yearFilter !== 'All' ? ` in ${yearFilter}` : ` total`})
+                </div>
+                {renewalYears.length > 0 && (
+                  <select
+                    className="ph-year-filter"
+                    value={yearFilter}
+                    onChange={e => setYearFilter(e.target.value)}
+                  >
+                    <option value="All">All Years</option>
+                    {renewalYears.map(y => <option key={y} value={y}>{y}</option>)}
+                  </select>
+                )}
               </div>
 
               {renewalLoading ? (
@@ -332,20 +389,23 @@ export default function PartnerHistory() {
                 <div className="ph-timeline-empty">
                   No renewals logged yet. Click "Log Renewal" to add the first entry.
                 </div>
+              ) : filteredRenewals.length === 0 ? (
+                <div className="ph-timeline-empty">No records for {yearFilter}.</div>
               ) : (
                 <div className="ph-timeline">
-                  {renewals.map((r, idx) => (
+                  {filteredRenewals.map((r, idx) => (
                     <div className="ph-tl-item" key={r._id}>
                       <div className={dotClass(r.mouStatus)} />
                       <div className="ph-tl-card">
                         <div className="ph-tl-card-top">
                           <span className="ph-tl-title">
-                            {r.titleOfAgreement || `Renewal #${renewals.length - idx}`}
+                            {r.titleOfAgreement || `Entry #${filteredRenewals.length - idx}`}
                           </span>
                           {statusBadge(r.mouStatus)}
                         </div>
 
                         <div className="ph-tl-meta">
+                          {r.recordedDate && <span><strong>Record Date:</strong> {fmt(r.recordedDate)}</span>}
                           <span><strong>Signed:</strong> {fmt(r.dateSigned)}</span>
                           <span><strong>Expires:</strong> {fmt(r.expirationDate)}</span>
                         </div>

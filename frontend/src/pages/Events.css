@@ -6,6 +6,15 @@
   height: 100%;
 }
 
+/* ── Stat grid ── */
+.ev-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1200px) { .ev-stat-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px)  { .ev-stat-grid { grid-template-columns: repeat(2, 1fr); } }
+
 /* ── Header ── */
 .ev-header {
   display: flex;

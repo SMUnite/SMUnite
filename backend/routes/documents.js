@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
 const Document = require('../models/Document');
 const ActivityLog = require('../models/ActivityLog');
 const { protect } = require('../middleware/auth');
@@ -139,11 +141,22 @@ router.post('/', protect, upload.single('file'), async (req, res) => {
 });
 
 // PUT /api/documents/:id
-router.put('/:id', protect, async (req, res) => {
+router.put('/:id', protect, upload.single('file'), async (req, res) => {
   try {
     const body = { ...req.body };
     if (!body.partner)   delete body.partner;
     if (!body.applicant) delete body.applicant;
+
+    // If a new file was uploaded, update file fields and delete the old file
+    if (req.file) {
+      const existing = await Document.findById(req.params.id);
+      if (existing?.filePath) {
+        const oldPath = path.resolve(__dirname, '..', existing.filePath.replace(/\\/g, '/'));
+        fs.unlink(oldPath, () => {}); // silent — file may already be gone
+      }
+      body.filePath = req.file.path;
+      body.fileSize = `${(req.file.size / (1024 * 1024)).toFixed(1)} MB`;
+    }
 
     const doc = await Document.findByIdAndUpdate(req.params.id, body, { new: true })
       .populate('partner',   'institutionName country')
@@ -161,6 +174,11 @@ router.delete('/:id', protect, async (req, res) => {
   try {
     const doc = await Document.findByIdAndDelete(req.params.id);
     if (!doc) return res.status(404).json({ message: 'Document not found' });
+    // Remove the uploaded file from disk if it exists
+    if (doc.filePath) {
+      const fullPath = path.resolve(__dirname, '..', doc.filePath.replace(/\\/g, '/'));
+      fs.unlink(fullPath, () => {}); // silent — don't fail if already missing
+    }
     res.json({ message: 'Document deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });

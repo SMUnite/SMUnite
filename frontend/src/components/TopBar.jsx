@@ -6,13 +6,17 @@ import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined
 import './TopBar.css';
 
 const pageTitles = {
-  '/dashboard':    'Dashboard Overview',
-  '/globalmap':    'Interactive Global Map',
-  '/partners':     'Partner Institutions Registry',
-  '/docuhub':      'DocuHub — Document Management',
-  '/activitylogs': 'Activity Logs & Portal Audit Trail',
-  '/applicants':   'Global Mobility Applicants Tracking',
-  '/reports':      'Reports & Analytics',
+  '/dashboard':       'Dashboard Overview',
+  '/globalmap':       'Interactive Global Map',
+  '/partners':        'Partner Institutions Registry',
+  '/docuhub':         'DocuHub — Document Management',
+  '/activitylogs':    'Activity Logs & Portal Audit Trail',
+  '/applicants':      'Global Mobility Applicants Tracking',
+  '/reports':         'Reports & Analytics',
+  '/events':          'Events Management',
+  '/memberships':     'Memberships Registry',
+  '/chedactivities':  'CHED Activities Tracking',
+  '/partnerhistory':  'Partner Renewal History',
 };
 
 export default function TopBar() {
@@ -26,10 +30,6 @@ export default function TopBar() {
         <h1 className="topbar-title">{title}</h1>
       </div>
       <div className="topbar-right">
-        <div className="search-bar">
-          <SearchIcon sx={{ fontSize: 17, color: '#9ca3af' }} />
-          <input type="text" placeholder="Search partners, docs, logs…" />
-        </div>
         <button className="notif-btn" title="Notifications">
           <NotificationsOutlinedIcon sx={{ fontSize: 20, color: '#6b7280' }} />
         </button>

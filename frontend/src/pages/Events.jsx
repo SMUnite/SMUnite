@@ -35,6 +35,7 @@ const EMPTY_FORM = {
 // ── Component ─────────────────────────────────────────────────────────────
 export default function Events() {
   const [events,    setEvents]    = useState([]);
+  const [stats,     setStats]     = useState({ total: 0, upcoming: 0, ongoing: 0, completed: 0, cancelled: 0 });
   const [partners,  setPartners]  = useState([]);
   const [applicants,setApplicants]= useState([]);
   const [loading,   setLoading]   = useState(true);
@@ -57,8 +58,12 @@ export default function Events() {
       const params = {};
       if (filter !== 'All') params.status = filter;
       if (search) params.search = search;
-      const res = await api.get('/events', { params });
-      setEvents(res.data);
+      const [evRes, statsRes] = await Promise.all([
+        api.get('/events', { params }),
+        api.get('/events/stats'),
+      ]);
+      setEvents(evRes.data);
+      setStats(statsRes.data);
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
   };
@@ -172,6 +177,22 @@ export default function Events() {
   // ────────────────────────────────────────────────────────────────────────
   return (
     <div className="ev-page">
+
+      {/* Stat Cards */}
+      <div className="ev-stat-grid">
+        {[
+          { label: 'Total',     value: stats.total     },
+          { label: 'Upcoming',  value: stats.upcoming  },
+          { label: 'Ongoing',   value: stats.ongoing   },
+          { label: 'Completed', value: stats.completed },
+          { label: 'Cancelled', value: stats.cancelled },
+        ].map(s => (
+          <div className="stat-card" key={s.label}>
+            <div className="stat-label">{s.label}</div>
+            <div className="stat-value">{s.value}</div>
+          </div>
+        ))}
+      </div>
 
       {/* Header */}
       <div className="ev-header">

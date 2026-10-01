@@ -13,6 +13,26 @@ import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import './Dashboard.css';
 
+const downloadCSV = async (endpoint, filename) => {
+  try {
+    const stored = localStorage.getItem('smunite_user') || sessionStorage.getItem('smunite_user');
+    const token  = JSON.parse(stored || 'null')?.token;
+    const base   = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const res    = await fetch(`${base}/api/${endpoint}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Export failed');
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error(err);
+    alert('Export failed. Please try again.');
+  }
+};
+
 const REGION_COLORS = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
 
 const TYPE_COLORS = {
@@ -185,10 +205,10 @@ export default function Dashboard() {
   const [dashSearch, setDashSearch] = useState('');
 
   const statCards = [
-    { label: 'Total Partners',         value: stats.totalPartners,        change: '+12%', up: true },
-    { label: 'Active Collaborations',  value: stats.activeCollaborations, change: '+8%',  up: true },
-    { label: 'Pending Renewals',       value: stats.pendingRenewals,      change: '-2%',  up: false },
-    { label: 'New Applicants',         value: stats.totalApplicants,      change: '+24%', up: true },
+    { label: 'Total Partners',         value: stats.totalPartners        },
+    { label: 'Active Collaborations',  value: stats.activeCollaborations },
+    { label: 'Pending Renewals',       value: stats.pendingRenewals      },
+    { label: 'New Applicants',         value: stats.totalApplicants      },
   ];
 
   const timeAgo = (date) => {
@@ -221,7 +241,7 @@ export default function Dashboard() {
               onKeyDown={e => { if (e.key === 'Enter' && dashSearch.trim()) navigate(`/partners?search=${dashSearch.trim()}`); }}
             />
           </div>
-          <button className="btn btn-outline">
+          <button className="btn btn-outline" onClick={() => downloadCSV('reports/export/partners', 'partners-summary.csv')}>
             <FileDownloadOutlinedIcon sx={{ fontSize: 16 }} /> Export Summary
           </button>
         </div>
@@ -233,9 +253,6 @@ export default function Dashboard() {
           <div className="stat-card" key={s.label}>
             <div className="stat-label">{s.label}</div>
             <div className="stat-value">{s.value}</div>
-            <div className={`stat-change ${s.up ? 'up' : 'down'}`}>
-              {s.up ? '▲' : '▼'} {s.change}
-            </div>
           </div>
         ))}
       </div>

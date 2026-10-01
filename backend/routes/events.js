@@ -24,6 +24,19 @@ router.get('/', protect, async (req, res) => {
   }
 });
 
+// ── GET /api/events/stats ────────────────────────────────────────────────────
+router.get('/stats', protect, async (req, res) => {
+  try {
+    const all       = await Event.find().lean();
+    const total     = all.length;
+    const upcoming  = all.filter(e => e.status === 'Upcoming').length;
+    const ongoing   = all.filter(e => e.status === 'Ongoing').length;
+    const completed = all.filter(e => e.status === 'Completed').length;
+    const cancelled = all.filter(e => e.status === 'Cancelled').length;
+    res.json({ total, upcoming, ongoing, completed, cancelled });
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
 // ── GET /api/events/:id ──────────────────────────────────────────────────────
 router.get('/:id', protect, async (req, res) => {
   try {
@@ -49,7 +62,7 @@ router.post('/', protect, async (req, res) => {
       performedBy: req.user._id,
       performedByName: req.user.name,
       relatedTo: event.eventName,
-      category: 'Partner Updated',
+      category: 'Other',
     });
     res.status(201).json(event);
   } catch (err) {
@@ -68,7 +81,7 @@ router.put('/:id', protect, async (req, res) => {
       performedBy: req.user._id,
       performedByName: req.user.name,
       relatedTo: event.eventName,
-      category: 'Partner Updated',
+      category: 'Other',
     });
     res.json(event);
   } catch (err) {

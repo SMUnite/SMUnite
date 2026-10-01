@@ -18,7 +18,7 @@ import './Sidebar.css';
 
 const navItems = [
   { path: '/dashboard',       label: 'Dashboard',       Icon: DashboardOutlinedIcon },
-  { path: '/globalmap',       label: 'GlobalMap',       Icon: PublicOutlinedIcon },
+  { path: '/globalmap',       label: 'Global Map',       Icon: PublicOutlinedIcon },
   { path: '/partners',        label: 'Partners',        Icon: HandshakeOutlinedIcon },
   { path: '/applicants',      label: 'Applicants',      Icon: PeopleOutlinedIcon },
   { path: '/events',          label: 'Events',          Icon: EventOutlinedIcon },
@@ -26,7 +26,7 @@ const navItems = [
   { path: '/chedactivities',  label: 'CHED Activities', Icon: FactCheckOutlinedIcon },
   { path: '/partnerhistory',  label: 'Partner History', Icon: HistoryOutlinedIcon },
   { path: '/docuhub',         label: 'DocuHub',         Icon: FolderOutlinedIcon },
-  { path: '/activitylogs',    label: 'ActivityLogs',    Icon: AssignmentOutlinedIcon },
+  { path: '/activitylogs',    label: 'Activity Logs',    Icon: AssignmentOutlinedIcon },
   { path: '/reports',         label: 'Reports',         Icon: BarChartOutlinedIcon },
 ];
 

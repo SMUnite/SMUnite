@@ -96,9 +96,19 @@ router.get('/', protect, async (req, res) => {
     ]);
     const countMap = {};
     counts.forEach(c => { countMap[c._id.toString()] = c.count; });
+
+    // Attach renewal counts
+    const renewalCounts = await RenewalHistory.aggregate([
+      { $match: { partner: { $in: partners.map(p => p._id) } } },
+      { $group: { _id: '$partner', count: { $sum: 1 } } },
+    ]);
+    const renewalCountMap = {};
+    renewalCounts.forEach(c => { renewalCountMap[c._id.toString()] = c.count; });
+
     result = result.map(p => ({
       ...p,
       applicantCount: countMap[p._id?.toString() || p.id] || 0,
+      renewalCount:   renewalCountMap[p._id?.toString() || p.id] || 0,
     }));
 
     res.json(result);
@@ -159,7 +169,7 @@ router.get('/:id/applicants', protect, async (req, res) => {
 router.get('/:id/renewals', protect, async (req, res) => {
   try {
     const renewals = await RenewalHistory.find({ partner: req.params.id })
-      .sort({ dateSigned: -1, createdAt: -1 });
+      .sort({ recordedDate: -1, dateSigned: -1, createdAt: -1 });
     res.json(renewals);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -180,9 +190,20 @@ router.post('/:id/renewals', protect, async (req, res) => {
       dateSigned:       req.body.dateSigned       || partner.dateSigned,
       expirationDate:   req.body.expirationDate   || partner.expirationDate,
       notes:            req.body.notes            || '',
+      recordedDate:     req.body.recordedDate     || null,
       renewedBy:        req.user._id,
       renewedByName:    req.user.name,
     });
+
+    // Sync the partner's live fields to match the latest renewal
+    const updateFields = {};
+    if (req.body.mouStatus)       updateFields.mouStatus       = req.body.mouStatus;
+    if (req.body.titleOfAgreement) updateFields.titleOfAgreement = req.body.titleOfAgreement;
+    if (req.body.dateSigned)      updateFields.dateSigned      = req.body.dateSigned;
+    if (req.body.expirationDate)  updateFields.expirationDate  = req.body.expirationDate;
+    if (Object.keys(updateFields).length > 0) {
+      await Partner.findByIdAndUpdate(req.params.id, updateFields);
+    }
 
     await ActivityLog.create({
       action: 'Renewal Logged',
@@ -237,6 +258,21 @@ router.post('/', protect, async (req, res) => {
       }
     }
     const partner = await Partner.create(data);
+
+    // Auto-log initial history entry when a partner is created
+    await RenewalHistory.create({
+      partner:          partner._id,
+      titleOfAgreement: partner.titleOfAgreement || '',
+      documents:        partner.documents        || [],
+      mouStatus:        effectiveStatus(partner),
+      dateSigned:       partner.dateSigned       || null,
+      expirationDate:   partner.expirationDate   || null,
+      notes:            'Initial partner record created.',
+      recordedDate:     partner.dateSigned       || partner.createdAt,
+      renewedBy:        req.user._id,
+      renewedByName:    req.user.name,
+    });
+
     await ActivityLog.create({
       action: 'Partner Added',
       description: `Created initial partner profile for ${partner.institutionName}`,

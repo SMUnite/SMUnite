@@ -6,6 +6,7 @@ const Document = require('../models/Document');
 const Event = require('../models/Event');
 const Membership = require('../models/Membership');
 const ChedActivity = require('../models/ChedActivity');
+const ActivityLog = require('../models/ActivityLog');
 const { protect } = require('../middleware/auth');
 
 // Helper: compute effective status (mirrors partners route logic)
@@ -284,6 +285,29 @@ router.get('/export/ched', protect, async (req, res) => {
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', 'attachment; filename="ched-activities.csv"');
+    res.send(csv);
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// GET /api/reports/export/activitylogs — CSV download
+router.get('/export/activitylogs', protect, async (req, res) => {
+  try {
+    const logs = await ActivityLog.find().sort({ createdAt: -1 }).lean();
+    const header = ['Action', 'Description', 'Category', 'Performed By', 'Related To', 'Date'];
+    const rows = [
+      header,
+      ...logs.map(l => [
+        l.action        || '',
+        l.description   || '',
+        l.category      || '',
+        l.performedByName || '',
+        l.relatedTo     || '',
+        l.createdAt ? new Date(l.createdAt).toLocaleDateString('en-PH') : '',
+      ]),
+    ];
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="activity-logs.csv"');
     res.send(csv);
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
