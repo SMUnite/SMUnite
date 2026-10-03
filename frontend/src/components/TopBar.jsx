@@ -17,7 +17,7 @@ const pageTitles = {
   '/partners':        'Partner Institutions Registry',
   '/docuhub':         'DocuHub — Document Management',
   '/activitylogs':    'Activity Logs & Portal Audit Trail',
-  '/applicants':      'Global Mobility Applicants Tracking',
+  '/applicants':      'Global Mobility Participants Tracking',
   '/reports':         'Reports & Analytics',
   '/events':          'Events Management',
   '/memberships':     'Memberships Registry',

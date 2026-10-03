@@ -63,7 +63,7 @@ const Empty = () => (
 const TABS = [
   { key: 'trend',       label: 'Enrollment Trend', Icon: TrendingUpOutlinedIcon },
   { key: 'partners',    label: 'Partners',          Icon: HandshakeOutlinedIcon },
-  { key: 'applicants',  label: 'Applicants',        Icon: PeopleOutlinedIcon },
+  { key: 'applicants',  label: 'Participants',       Icon: PeopleOutlinedIcon },
   { key: 'events',      label: 'Events',            Icon: EventOutlinedIcon },
   { key: 'memberships', label: 'Memberships',       Icon: CardMembershipOutlinedIcon },
   { key: 'ched',        label: 'CHED',              Icon: FactCheckOutlinedIcon },
@@ -150,7 +150,7 @@ export default function Reports() {
         ) : trend.length === 0 ? (
           <div className="rpt-chart-box" style={{ minHeight: 260 }}>
             <div className="rpt-empty" style={{ minHeight: 200 }}>
-              No applicants with a School Year value found. Add a School Year when recording participants to see the trend.
+              No participants with a School Year value found. Add a School Year when recording participants to see the trend.
             </div>
           </div>
         ) : (
@@ -379,7 +379,7 @@ export default function Reports() {
     applicants: (
       <div className="rpt-panel">
         <div className="rpt-panel-header">
-          <span className="rpt-panel-title">Applicants & Global Mobility</span>
+          <span className="rpt-panel-title">Participants & Global Mobility</span>
           <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/applicants','applicants.csv')}>
             <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
           </button>

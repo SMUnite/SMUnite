@@ -350,7 +350,7 @@ export default function Applicants() {
               {loading ? (
                 <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
               ) : applicants.length === 0 ? (
-                <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No participants found</td></tr>
+        <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No participants found</td></tr>
               ) : (
                 applicants.map((a) => (
                   <tr key={a._id}>
@@ -453,7 +453,7 @@ export default function Applicants() {
                 <div className="detail-row"><span>School</span>{detailApplicant.school || '—'}</div>
                 <div className="detail-row"><span>School Year</span>{detailApplicant.schoolYear || '—'}</div>
                 <div className="detail-row"><span>Mobility Type</span>{mobilityBadge(detailApplicant.mobilityType)}</div>
-                <div className="detail-row"><span>App. Status</span>{statusBadge(detailApplicant.status)}</div>
+                <div className="detail-row"><span>Status</span>{statusBadge(detailApplicant.status)}</div>
                 {detailApplicant.studentLeadership && (
                   <div className="detail-row"><span>Leadership</span>{detailApplicant.studentLeadership}</div>
                 )}

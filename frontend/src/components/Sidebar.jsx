@@ -10,24 +10,22 @@ import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import LanguageIcon from '@mui/icons-material/Language';
-import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlined';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import './Sidebar.css';
 
 const navItems = [
-  { path: '/dashboard',       label: 'Dashboard',       Icon: DashboardOutlinedIcon },
-  { path: '/globalmap',       label: 'Global Map',       Icon: PublicOutlinedIcon },
-  { path: '/partners',        label: 'Partners',        Icon: HandshakeOutlinedIcon },
-  { path: '/applicants',      label: 'Applicants',      Icon: PeopleOutlinedIcon },
-  { path: '/events',          label: 'Events',          Icon: EventOutlinedIcon },
-  { path: '/memberships',     label: 'Memberships',     Icon: CardMembershipOutlinedIcon },
-  { path: '/chedactivities',  label: 'CHED Activities', Icon: FactCheckOutlinedIcon },
-  { path: '/partnerhistory',  label: 'Partner History', Icon: HistoryOutlinedIcon },
-  { path: '/docuhub',         label: 'DocuHub',         Icon: FolderOutlinedIcon },
-  { path: '/activitylogs',    label: 'Activity Logs',    Icon: AssignmentOutlinedIcon },
-  { path: '/reports',         label: 'Reports',         Icon: BarChartOutlinedIcon },
+  { path: '/dashboard',      label: 'Dashboard',       Icon: DashboardOutlinedIcon },
+  { path: '/globalmap',      label: 'Global Map',      Icon: PublicOutlinedIcon },
+  { path: '/partners',       label: 'Partners',        Icon: HandshakeOutlinedIcon },
+  { path: '/applicants',     label: 'Participants',    Icon: PeopleOutlinedIcon },
+  { path: '/events',         label: 'Events',          Icon: EventOutlinedIcon },
+  { path: '/memberships',    label: 'Memberships',     Icon: CardMembershipOutlinedIcon },
+  { path: '/chedactivities', label: 'CHED Activities', Icon: FactCheckOutlinedIcon },
+  { path: '/docuhub',        label: 'DocuHub',         Icon: FolderOutlinedIcon },
+  { path: '/activitylogs',   label: 'Activity Logs',   Icon: AssignmentOutlinedIcon },
+  { path: '/reports',        label: 'Reports',         Icon: BarChartOutlinedIcon },
 ];
 
 export default function Sidebar() {

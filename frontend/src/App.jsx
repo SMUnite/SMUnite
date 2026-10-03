@@ -6,7 +6,6 @@ import LoginPage from './pages/LoginPage';
 import Dashboard from './pages/Dashboard';
 import GlobalMap from './pages/GlobalMap';
 import Partners from './pages/Partners';
-import PartnerHistory from './pages/PartnerHistory';
 import Events from './pages/Events';
 import Memberships from './pages/Memberships';
 import ChedActivities from './pages/ChedActivities';
@@ -38,7 +37,6 @@ export default function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="globalmap" element={<GlobalMap />} />
             <Route path="partners"        element={<Partners />} />
-            <Route path="partnerhistory"  element={<PartnerHistory />} />
             <Route path="applicants"      element={<Applicants />} />
             <Route path="events"          element={<Events />} />
             <Route path="memberships"     element={<Memberships />} />
