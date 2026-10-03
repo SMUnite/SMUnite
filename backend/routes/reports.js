@@ -138,6 +138,55 @@ router.get('/summary', protect, async (req, res) => {
   }
 });
 
+// GET /api/reports/enrollment-trend
+// Groups applicants by schoolYear and mobilityType to show enrollment trend over time
+router.get('/enrollment-trend', protect, async (req, res) => {
+  try {
+    // Aggregate count per schoolYear + mobilityType
+    const raw = await Applicant.aggregate([
+      {
+        $match: {
+          schoolYear: { $exists: true, $ne: null, $ne: '' },
+        },
+      },
+      {
+        $group: {
+          _id: { schoolYear: '$schoolYear', mobilityType: '$mobilityType' },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { '_id.schoolYear': 1 } },
+    ]);
+
+    // Pivot into: [{ schoolYear, Outbound, Inbound, Faculty, Visitors, total }]
+    const yearMap = {};
+    raw.forEach(({ _id, count }) => {
+      const yr  = _id.schoolYear;
+      const mob = _id.mobilityType;
+      if (!yearMap[yr]) yearMap[yr] = { schoolYear: yr, Outbound: 0, Inbound: 0, Faculty: 0, Visitors: 0, total: 0 };
+      if (mob === 'Outbound Filipino Students' || mob === 'Outbound') yearMap[yr].Outbound += count;
+      else if (mob === 'Inbound Foreign Students' || mob === 'Inbound') yearMap[yr].Inbound += count;
+      else if (mob === 'IZN Involvement of Faculty') yearMap[yr].Faculty += count;
+      else if (mob === 'Foreign Visitors') yearMap[yr].Visitors += count;
+      yearMap[yr].total += count;
+    });
+
+    const trend = Object.values(yearMap).sort((a, b) => a.schoolYear.localeCompare(b.schoolYear));
+
+    // Compute year-over-year % change on total
+    const withChange = trend.map((row, i) => {
+      if (i === 0) return { ...row, pctChange: null };
+      const prev = trend[i - 1].total;
+      const pct  = prev === 0 ? null : parseFloat((((row.total - prev) / prev) * 100).toFixed(1));
+      return { ...row, pctChange: pct };
+    });
+
+    res.json(withChange);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // GET /api/reports/dashboard
 router.get('/dashboard', protect, async (req, res) => {
   try {
@@ -312,18 +361,30 @@ router.get('/export/activitylogs', protect, async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-// GET /api/reports/notifications — lightweight: expired partners + expiring soon memberships
+// GET /api/reports/notifications — lightweight: expired partners + expiring soon memberships + upcoming/ending events
 router.get('/notifications', protect, async (req, res) => {
   try {
     const now  = new Date();
-    const soon = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000); // 90 days from now
+    const soon = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000); // 90 days
+    const eventStartSoon = new Date(now.getTime() + 7  * 24 * 60 * 60 * 1000); // 7 days
+    const eventEndSoon   = new Date(now.getTime() + 3  * 24 * 60 * 60 * 1000); // 3 days
 
-    const [allPartners, expiringMemberships] = await Promise.all([
+    const [allPartners, expiringMemberships, eventsStarting, eventsEnding] = await Promise.all([
       Partner.find({}, 'institutionName country region mouStatus expirationDate').lean(),
       Membership.find(
         { expiryDate: { $gte: now, $lte: soon } },
         'organizationName acronym expiryDate membershipStatus'
       ).lean(),
+      // Upcoming events starting within 7 days
+      Event.find(
+        { status: 'Upcoming', startDate: { $gte: now, $lte: eventStartSoon } },
+        'eventName startDate endDate status venue'
+      ).sort({ startDate: 1 }).lean(),
+      // Ongoing events ending within 3 days
+      Event.find(
+        { status: 'Ongoing', endDate: { $gte: now, $lte: eventEndSoon } },
+        'eventName startDate endDate status venue'
+      ).sort({ endDate: 1 }).lean(),
     ]);
 
     const expiredPartners = allPartners
@@ -335,7 +396,6 @@ router.get('/notifications', protect, async (req, res) => {
         expirationDate:  p.expirationDate,
       }));
 
-    // Partners expiring within 90 days (but not already expired)
     const expiringPartners = allPartners
       .filter(p => {
         if (!p.expirationDate) return false;
@@ -349,11 +409,15 @@ router.get('/notifications', protect, async (req, res) => {
         expirationDate:  p.expirationDate,
       }));
 
+    const eventAlerts = [...eventsStarting, ...eventsEnding];
+
     res.json({
       expiredPartners,
       expiringPartners,
       expiringMemberships,
-      totalAlerts: expiredPartners.length + expiringPartners.length + expiringMemberships.length,
+      eventsStarting,
+      eventsEnding,
+      totalAlerts: expiredPartners.length + expiringPartners.length + expiringMemberships.length + eventAlerts.length,
     });
   } catch (err) {
     res.status(500).json({ message: err.message });

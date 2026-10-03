@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import api from '../api/axios';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
@@ -8,7 +8,14 @@ import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
+import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
+import ViewModuleOutlinedIcon from '@mui/icons-material/ViewModuleOutlined';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import TodayOutlinedIcon from '@mui/icons-material/TodayOutlined';
 import useDebounce from '../hooks/useDebounce';
+import useCountdown from '../hooks/useCountdown';
 import './Events.css';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -20,6 +27,97 @@ const statusKey = (s = '') => s.toLowerCase();
 const StatusBadge = ({ status }) => (
   <span className={`ev-badge ${statusKey(status)}`}>{status}</span>
 );
+
+// ── Compact countdown for cards ───────────────────────────────────────────
+const pad = (n) => String(n).padStart(2, '0');
+
+function CardCountdown({ event }) {
+  const isUpcoming = event.status === 'Upcoming';
+  const isOngoing  = event.status === 'Ongoing';
+  const target     = isUpcoming ? event.startDate : isOngoing ? event.endDate : null;
+  const cd         = useCountdown(target);
+
+  if (!isUpcoming && !isOngoing) return null;
+  if (!target) return null;
+
+  if (cd?.expired) {
+    return (
+      <div className="ev-countdown ev-countdown-expired">
+        <TimerOutlinedIcon sx={{ fontSize: 12 }} />
+        {isUpcoming ? 'Starting now' : 'Ended'}
+      </div>
+    );
+  }
+
+  if (!cd) return null;
+
+  return (
+    <div className={`ev-countdown ${isOngoing ? 'ev-countdown-ongoing' : 'ev-countdown-upcoming'}`}>
+      <TimerOutlinedIcon sx={{ fontSize: 12 }} />
+      <span>{isUpcoming ? 'Starts in' : 'Ends in'}</span>
+      {cd.days > 0 && <strong>{cd.days}d</strong>}
+      <strong>{pad(cd.hours)}h</strong>
+      <strong>{pad(cd.minutes)}m</strong>
+      <strong>{pad(cd.seconds)}s</strong>
+    </div>
+  );
+}
+
+// ── Full countdown for detail modal ──────────────────────────────────────
+function ModalCountdown({ event }) {
+  const isUpcoming = event.status === 'Upcoming';
+  const isOngoing  = event.status === 'Ongoing';
+  const target     = isUpcoming ? event.startDate : isOngoing ? event.endDate : null;
+  const cd         = useCountdown(target);
+
+  if (!isUpcoming && !isOngoing) return null;
+  if (!target) return null;
+
+  const label = isUpcoming ? 'Event starts in' : 'Event ends in';
+  const color = isOngoing  ? '#16a34a'          : '#2563eb';
+  const bg    = isOngoing  ? '#dcfce7'           : '#eff6ff';
+  const border= isOngoing  ? '#bbf7d0'           : '#bfdbfe';
+
+  if (cd?.expired) {
+    return (
+      <div className="ev-modal-countdown" style={{ background: bg, borderColor: border }}>
+        <TimerOutlinedIcon sx={{ fontSize: 18, color }} />
+        <span style={{ color, fontWeight: 700 }}>
+          {isUpcoming ? 'Starting now!' : 'Event has ended'}
+        </span>
+      </div>
+    );
+  }
+
+  if (!cd) return null;
+
+  return (
+    <div className="ev-modal-countdown" style={{ background: bg, borderColor: border }}>
+      <TimerOutlinedIcon sx={{ fontSize: 18, color }} />
+      <span style={{ color: '#6b7280', fontSize: 13 }}>{label}</span>
+      <div className="ev-modal-countdown-units">
+        {cd.days > 0 && (
+          <div className="ev-cd-unit" style={{ borderColor: border }}>
+            <span className="ev-cd-num" style={{ color }}>{cd.days}</span>
+            <span className="ev-cd-lbl">days</span>
+          </div>
+        )}
+        <div className="ev-cd-unit" style={{ borderColor: border }}>
+          <span className="ev-cd-num" style={{ color }}>{pad(cd.hours)}</span>
+          <span className="ev-cd-lbl">hrs</span>
+        </div>
+        <div className="ev-cd-unit" style={{ borderColor: border }}>
+          <span className="ev-cd-num" style={{ color }}>{pad(cd.minutes)}</span>
+          <span className="ev-cd-lbl">min</span>
+        </div>
+        <div className="ev-cd-unit" style={{ borderColor: border }}>
+          <span className="ev-cd-num" style={{ color }}>{pad(cd.seconds)}</span>
+          <span className="ev-cd-lbl">sec</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const EMPTY_COLLABORATOR = { partner: '', partnerName: '', role: '' };
 const EMPTY_PARTICIPANT  = { applicant: '', participantName: '', role: '' };
@@ -33,6 +131,201 @@ const EMPTY_FORM = {
   notes: '',
 };
 
+// ── Calendar helpers ──────────────────────────────────────────────────────
+const MONTH_NAMES = ['January','February','March','April','May','June',
+                     'July','August','September','October','November','December'];
+const DAY_NAMES   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const STATUS_DOT = {
+  upcoming:  '#2563eb',
+  ongoing:   '#16a34a',
+  completed: '#9ca3af',
+  cancelled: '#dc2626',
+};
+
+// Returns true if `date` falls within [start, end] inclusive (day precision)
+const dayInRange = (date, start, end) => {
+  const d = date.getTime();
+  const s = new Date(start).setHours(0,0,0,0);
+  const e = new Date(end || start).setHours(23,59,59,999);
+  return d >= s && d <= e;
+};
+
+function CalendarView({ events, onEventClick }) {
+  const today   = new Date();
+  const [calYear,  setCalYear]  = useState(today.getFullYear());
+  const [calMonth, setCalMonth] = useState(today.getMonth());  // 0-indexed
+  const [selectedDay, setSelectedDay] = useState(null); // Date object
+  const popoverRef = useRef(null);
+
+  // Close popover on outside click
+  useEffect(() => {
+    const h = (e) => { if (popoverRef.current && !popoverRef.current.contains(e.target)) setSelectedDay(null); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+
+  const prevMonth = () => {
+    if (calMonth === 0) { setCalYear(y => y - 1); setCalMonth(11); }
+    else setCalMonth(m => m - 1);
+    setSelectedDay(null);
+  };
+  const nextMonth = () => {
+    if (calMonth === 11) { setCalYear(y => y + 1); setCalMonth(0); }
+    else setCalMonth(m => m + 1);
+    setSelectedDay(null);
+  };
+  const goToday = () => { setCalYear(today.getFullYear()); setCalMonth(today.getMonth()); setSelectedDay(null); };
+
+  // Build grid: 6 rows × 7 cols
+  const firstDay = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const daysInPrev  = new Date(calYear, calMonth, 0).getDate();
+
+  const cells = [];
+  // Prev month padding
+  for (let i = firstDay - 1; i >= 0; i--) {
+    cells.push({ date: new Date(calYear, calMonth - 1, daysInPrev - i), outside: true });
+  }
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push({ date: new Date(calYear, calMonth, d), outside: false });
+  }
+  // Next month padding
+  const remaining = 42 - cells.length;
+  for (let d = 1; d <= remaining; d++) {
+    cells.push({ date: new Date(calYear, calMonth + 1, d), outside: true });
+  }
+
+  // Events for a given day
+  const eventsOnDay = (date) =>
+    events.filter(ev => dayInRange(date, ev.startDate, ev.endDate || ev.startDate));
+
+  const isToday = (date) =>
+    date.getDate()     === today.getDate() &&
+    date.getMonth()    === today.getMonth() &&
+    date.getFullYear() === today.getFullYear();
+
+  const isSelected = (date) =>
+    selectedDay &&
+    date.getDate()     === selectedDay.getDate() &&
+    date.getMonth()    === selectedDay.getMonth() &&
+    date.getFullYear() === selectedDay.getFullYear();
+
+  const selectedEvents = selectedDay ? eventsOnDay(selectedDay) : [];
+
+  return (
+    <div className="ev-calendar">
+      {/* Calendar header */}
+      <div className="ev-cal-header">
+        <div className="ev-cal-nav">
+          <button className="ev-cal-nav-btn" onClick={prevMonth} title="Previous month">
+            <ChevronLeftIcon sx={{ fontSize: 20 }} />
+          </button>
+          <span className="ev-cal-month-label">
+            {MONTH_NAMES[calMonth]} {calYear}
+          </span>
+          <button className="ev-cal-nav-btn" onClick={nextMonth} title="Next month">
+            <ChevronRightIcon sx={{ fontSize: 20 }} />
+          </button>
+        </div>
+        <button className="ev-cal-today-btn" onClick={goToday}>
+          <TodayOutlinedIcon sx={{ fontSize: 14 }} /> Today
+        </button>
+      </div>
+
+      {/* Day-of-week header */}
+      <div className="ev-cal-grid ev-cal-dow-row">
+        {DAY_NAMES.map(d => <div key={d} className="ev-cal-dow">{d}</div>)}
+      </div>
+
+      {/* Date cells */}
+      <div className="ev-cal-grid ev-cal-cells">
+        {cells.map(({ date, outside }, idx) => {
+          const dayEvents = eventsOnDay(date);
+          const dots = [...new Map(dayEvents.map(e => [statusKey(e.status), e])).values()];
+          return (
+            <div
+              key={idx}
+              className={[
+                'ev-cal-cell',
+                outside    ? 'ev-cal-cell-outside'   : '',
+                isToday(date)    ? 'ev-cal-cell-today'    : '',
+                isSelected(date) ? 'ev-cal-cell-selected' : '',
+                dayEvents.length ? 'ev-cal-cell-has-events' : '',
+              ].join(' ')}
+              onClick={() => !outside && setSelectedDay(date)}
+            >
+              <span className="ev-cal-cell-num">{date.getDate()}</span>
+              {/* Up to 3 event bars */}
+              <div className="ev-cal-cell-events">
+                {dayEvents.slice(0, 3).map((ev, i) => (
+                  <div
+                    key={i}
+                    className="ev-cal-event-bar"
+                    style={{ background: STATUS_DOT[statusKey(ev.status)] || '#9ca3af' }}
+                    title={ev.eventName}
+                    onClick={e => { e.stopPropagation(); onEventClick(ev); }}
+                  >
+                    {ev.eventName}
+                  </div>
+                ))}
+                {dayEvents.length > 3 && (
+                  <div className="ev-cal-event-more">+{dayEvents.length - 3} more</div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Day popover */}
+      {selectedDay && (
+        <div className="ev-cal-popover" ref={popoverRef}>
+          <div className="ev-cal-popover-header">
+            <span>
+              {selectedDay.toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+            </span>
+            <button className="ev-cal-popover-close" onClick={() => setSelectedDay(null)}>
+              <CloseIcon sx={{ fontSize: 14 }} />
+            </button>
+          </div>
+          {selectedEvents.length === 0 ? (
+            <p className="ev-cal-popover-empty">No events on this day.</p>
+          ) : (
+            <div className="ev-cal-popover-list">
+              {selectedEvents.map(ev => (
+                <div
+                  key={ev._id}
+                  className="ev-cal-popover-item"
+                  style={{ borderLeftColor: STATUS_DOT[statusKey(ev.status)] || '#9ca3af' }}
+                  onClick={() => { setSelectedDay(null); onEventClick(ev); }}
+                >
+                  <div className="ev-cal-popover-item-name">{ev.eventName}</div>
+                  <div className="ev-cal-popover-item-meta">
+                    {ev.venue && <span><PlaceOutlinedIcon sx={{ fontSize: 11, verticalAlign: 'middle' }} /> {ev.venue}</span>}
+                    <span className={`ev-badge ${statusKey(ev.status)}`} style={{ fontSize: 10 }}>{ev.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Legend */}
+      <div className="ev-cal-legend">
+        {Object.entries(STATUS_DOT).map(([status, color]) => (
+          <div key={status} className="ev-cal-legend-item">
+            <span className="ev-cal-legend-dot" style={{ background: color }} />
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Component ─────────────────────────────────────────────────────────────
 export default function Events() {
   const [events,    setEvents]    = useState([]);
@@ -44,6 +337,7 @@ export default function Events() {
   const debouncedSearch = useDebounce(search, 400);
   const [filter,    setFilter]    = useState('All');
   const [sort,      setSort]      = useState('name-asc');
+  const [viewMode,  setViewMode]  = useState('card'); // 'card' | 'calendar'
 
   // Add / Edit modal
   const [showModal,  setShowModal]  = useState(false);
@@ -204,9 +498,30 @@ export default function Events() {
           <h2 className="ev-title">Events</h2>
           <p className="ev-sub">Manage international events, collaborators, and participants.</p>
         </div>
-        <button className="btn btn-primary" onClick={openAdd}>
-          <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Event
-        </button>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          {/* View toggle */}
+          <div className="ev-view-toggle">
+            <button
+              className={`ev-view-btn${viewMode === 'card' ? ' active' : ''}`}
+              onClick={() => setViewMode('card')}
+              title="Card view"
+            >
+              <ViewModuleOutlinedIcon sx={{ fontSize: 16 }} />
+              Cards
+            </button>
+            <button
+              className={`ev-view-btn${viewMode === 'calendar' ? ' active' : ''}`}
+              onClick={() => setViewMode('calendar')}
+              title="Calendar view"
+            >
+              <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} />
+              Calendar
+            </button>
+          </div>
+          <button className="btn btn-primary" onClick={openAdd}>
+            <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Event
+          </button>
+        </div>
       </div>
 
       {/* Toolbar */}
@@ -237,9 +552,13 @@ export default function Events() {
         <span className="ev-count">{displayed.length} event{displayed.length !== 1 ? 's' : ''}</span>
       </div>
 
-      {/* Card Grid */}
+      {/* Card Grid / Calendar */}
       {loading ? (
         <div className="ev-loading">Loading events…</div>
+      ) : viewMode === 'calendar' ? (
+        <div className="ev-calendar-wrapper">
+          <CalendarView events={displayed} onEventClick={setViewEvent} />
+        </div>
       ) : displayed.length === 0 ? (
         <div className="ev-empty">No events found. Click "Add Event" to create one.</div>
       ) : (
@@ -296,6 +615,8 @@ export default function Events() {
                     )}
                   </div>
                 )}
+
+                <CardCountdown event={ev} />
               </div>
 
               <div className="ev-card-footer" onClick={e => e.stopPropagation()}>
@@ -330,6 +651,9 @@ export default function Events() {
             </div>
 
             <div className="ev-modal-body">
+
+              {/* Countdown */}
+              <ModalCountdown event={viewEvent} />
 
               {/* Basic Info */}
               <div className="ev-detail-section">

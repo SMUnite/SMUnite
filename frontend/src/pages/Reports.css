@@ -191,3 +191,73 @@
   .rpt-tiles      { gap: 8px; }
   .rpt-tile       { flex: 1 1 90px; }
 }
+
+/* ── Enrollment Trend ── */
+.rpt-trend-changes {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rpt-trend-change-card {
+  flex: 1 1 130px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-top: 3px solid #2563eb;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.rpt-trend-change-year  { font-size: 12px; font-weight: 700; color: #374151; }
+.rpt-trend-change-total { font-size: 20px; font-weight: 800; color: #111827; }
+.rpt-trend-change-pill  {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  width: fit-content;
+}
+.rpt-trend-change-label { font-size: 11px; }
+
+/* ── Trend custom tooltip ── */
+.rpt-trend-tooltip {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  font-size: 13px;
+  min-width: 170px;
+}
+.rpt-trend-tooltip-title {
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.rpt-trend-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 3px;
+  color: #374151;
+}
+.rpt-trend-tooltip-divider {
+  border-top: 1px solid #f3f4f6;
+  margin: 6px 0;
+}
+.rpt-trend-tooltip-change {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+.rpt-trend-tooltip-change.up   { color: #16a34a; }
+.rpt-trend-tooltip-change.down { color: #dc2626; }
+.rpt-trend-tooltip-change.flat { color: #6b7280; }

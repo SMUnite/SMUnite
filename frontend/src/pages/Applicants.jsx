@@ -63,6 +63,7 @@ const mobilityBadge = (t) => {
 // - removed: submittedDate (= createdAt), isFaculty/isForeignVisitor (= mobilityType),
 //   preMobility/duringMobility/afterMobility/mobilityRequirement/filesSubmitted/filesRequired/summaryPerPerson (never shown in UI)
 const EMPTY_FORM = {
+  firstName: '', middleName: '', lastName: '', suffix: '',
   studentName: '', courseAndYear: '', studentLeadership: '',
   school: '', schoolYear: '',
   mobilityType: 'Outbound Filipino Students',
@@ -80,6 +81,31 @@ const EMPTY_FORM = {
   chedEndorsement: false,
   globalMobilityAwardQualifier: false,
   notes: '',
+};
+
+// Compose full name from parts
+const buildFullName = (f) => {
+  const parts = [f.firstName.trim(), f.middleName.trim(), f.lastName.trim()].filter(Boolean);
+  const base  = parts.join(' ');
+  return f.suffix ? `${base} ${f.suffix}` : base;
+};
+
+// Format a stored studentName string into "Last, First Middle Suffix" for display
+const SUFFIXES = ['Jr.', 'Sr.', 'II', 'III', 'IV'];
+const formalName = (name) => {
+  if (!name) return '—';
+  const tokens = name.trim().split(/\s+/);
+  let suffix = '';
+  let parts  = tokens;
+  if (tokens.length > 1 && SUFFIXES.includes(tokens[tokens.length - 1])) {
+    suffix = tokens[tokens.length - 1];
+    parts  = tokens.slice(0, -1);
+  }
+  if (parts.length === 0) return name;
+  const last  = parts[parts.length - 1];
+  const given = parts.slice(0, -1).join(' '); // first + middle
+  const base  = given ? `${last}, ${given}` : last;
+  return suffix ? `${base} ${suffix}` : base;
 };
 
 export default function Applicants() {
@@ -170,9 +196,23 @@ export default function Applicants() {
 
   const openEdit = (a) => {
     setEditTarget(a);
+    // Decompose existing studentName into parts for editing
+    const raw = a.studentName || '';
+    const tokens = raw.trim().split(/\s+/);
+    let suffix = '';
+    let nameParts = tokens;
+    if (tokens.length > 1 && SUFFIXES.includes(tokens[tokens.length - 1])) {
+      suffix    = tokens[tokens.length - 1];
+      nameParts = tokens.slice(0, -1);
+    }
+    const firstName  = nameParts[0]  || '';
+    const lastName   = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+    const middleName = nameParts.length > 2 ? nameParts.slice(1, -1).join(' ') : '';
+
     setForm({
       ...EMPTY_FORM,
       ...a,
+      firstName, middleName, lastName, suffix,
       partnerInstitution:     a.partnerInstitution?._id || a.partnerInstitution || '',
       partnerInstitutionName: a.partnerInstitution?.institutionName || a.partnerInstitutionName || '',
       activityStartDate: a.activityStartDate ? a.activityStartDate.slice(0, 10) : '',
@@ -186,10 +226,11 @@ export default function Applicants() {
   const handleSave = async () => {
     setSaving(true);
     try {
+      const payload = { ...form, studentName: buildFullName(form) };
       if (editTarget) {
-        await api.put(`/applicants/${editTarget._id}`, form);
+        await api.put(`/applicants/${editTarget._id}`, payload);
       } else {
-        await api.post('/applicants', form);
+        await api.post('/applicants', payload);
       }
       setShowModal(false);
       setStep(1);
@@ -226,7 +267,8 @@ export default function Applicants() {
   const validateApplicantStep = (s) => {
     const errs = {};
     if (s === 1) {
-      if (!form.studentName.trim()) errs.studentName = 'Full name is required';
+      if (!form.firstName.trim()) errs.firstName = 'First name is required';
+      if (!form.lastName.trim())  errs.lastName  = 'Last name is required';
     }
     if (s === 2) {
       if (!form.programType.trim())       errs.programType = 'Activity / Program name is required';
@@ -314,7 +356,7 @@ export default function Applicants() {
                   <tr key={a._id}>
                     <td className="app-name">
                       <button className="td-name-link" onClick={() => openDetails(a)} title="View details">
-                        {a.studentName}
+                        {formalName(a.studentName)}
                       </button>
                     </td>
                     <td>
@@ -363,7 +405,7 @@ export default function Applicants() {
             {/* Header */}
             <div className="modal-header" style={{ padding: '20px 24px 16px', flexShrink: 0 }}>
               <div>
-                <h3>{detailApplicant.studentName}</h3>
+                <h3>{formalName(detailApplicant.studentName)}</h3>
                 <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
                   {detailApplicant.mobilityType}
                   {detailApplicant.school ? ` · ${detailApplicant.school}` : ''}
@@ -406,7 +448,7 @@ export default function Applicants() {
             <section className="detail-section">
               <div className="detail-section-title">Participant Information</div>
               <div className="detail-grid">
-                <div className="detail-row"><span>Full Name</span>{detailApplicant.studentName || '—'}</div>
+                <div className="detail-row"><span>Full Name</span>{formalName(detailApplicant.studentName)}</div>
                 <div className="detail-row"><span>Course & Year</span>{detailApplicant.courseAndYear || '—'}</div>
                 <div className="detail-row"><span>School</span>{detailApplicant.school || '—'}</div>
                 <div className="detail-row"><span>School Year</span>{detailApplicant.schoolYear || '—'}</div>
@@ -709,12 +751,63 @@ export default function Applicants() {
                 <>
                   <div className="msw-title">1. Participant Identity</div>
                   <div className="form-grid">
-                    <div className={`form-group form-full${stepErrors.studentName ? ' msw-input-error' : ''}`}>
-                      <label>Full Name *</label>
-                      <input placeholder="Enter full name" value={form.studentName}
-                        onChange={e => setForm({ ...form, studentName: e.target.value })} />
-                      {stepErrors.studentName && <span className="msw-field-error">{stepErrors.studentName}</span>}
+                    <div className={`form-group${stepErrors.firstName ? ' msw-input-error' : ''}`}>
+                      <label>First Name *</label>
+                      <input
+                        placeholder="e.g. Juan"
+                        value={form.firstName}
+                        onChange={e => setForm({ ...form, firstName: e.target.value })}
+                      />
+                      {stepErrors.firstName && <span className="msw-field-error">{stepErrors.firstName}</span>}
                     </div>
+                    <div className="form-group">
+                      <label>Middle Name</label>
+                      <input
+                        placeholder="e.g. dela Cruz"
+                        value={form.middleName}
+                        onChange={e => setForm({ ...form, middleName: e.target.value })}
+                      />
+                    </div>
+                    <div className={`form-group${stepErrors.lastName ? ' msw-input-error' : ''}`}>
+                      <label>Last Name *</label>
+                      <input
+                        placeholder="e.g. Santos"
+                        value={form.lastName}
+                        onChange={e => setForm({ ...form, lastName: e.target.value })}
+                      />
+                      {stepErrors.lastName && <span className="msw-field-error">{stepErrors.lastName}</span>}
+                    </div>
+                    <div className="form-group">
+                      <label>Suffix</label>
+                      <select
+                        value={form.suffix}
+                        onChange={e => setForm({ ...form, suffix: e.target.value })}
+                      >
+                        <option value="">— None —</option>
+                        <option>Jr.</option>
+                        <option>Sr.</option>
+                        <option>II</option>
+                        <option>III</option>
+                        <option>IV</option>
+                      </select>
+                    </div>
+                    {/* Preview of composed full name */}
+                    {(form.firstName || form.lastName) && (
+                      <div className="form-group form-full">
+                        <label style={{ color: '#9ca3af' }}>Full Name Preview</label>
+                        <div style={{
+                          padding: '8px 10px',
+                          background: '#f9fafb',
+                          border: '1px solid #e5e7eb',
+                          borderRadius: 6,
+                          fontSize: 13,
+                          fontWeight: 600,
+                          color: '#111827',
+                        }}>
+                          {buildFullName(form) || '—'}
+                        </div>
+                      </div>
+                    )}
                     <div className="form-group">
                       <label>Course & Year</label>
                       <input placeholder="e.g. BS CS 3rd Year" value={form.courseAndYear}
