@@ -8,6 +8,7 @@ import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
+import useDebounce from '../hooks/useDebounce';
 import './Events.css';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -40,7 +41,9 @@ export default function Events() {
   const [applicants,setApplicants]= useState([]);
   const [loading,   setLoading]   = useState(true);
   const [search,    setSearch]    = useState('');
+  const debouncedSearch = useDebounce(search, 400);
   const [filter,    setFilter]    = useState('All');
+  const [sort,      setSort]      = useState('name-asc');
 
   // Add / Edit modal
   const [showModal,  setShowModal]  = useState(false);
@@ -57,7 +60,8 @@ export default function Events() {
     try {
       const params = {};
       if (filter !== 'All') params.status = filter;
-      if (search) params.search = search;
+      if (debouncedSearch) params.search = debouncedSearch;
+      params.sort = sort;
       const [evRes, statsRes] = await Promise.all([
         api.get('/events', { params }),
         api.get('/events/stats'),
@@ -68,7 +72,7 @@ export default function Events() {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchEvents(); }, [filter]);
+  useEffect(() => { fetchEvents(); }, [filter, debouncedSearch, sort]);
 
   useEffect(() => {
     api.get('/partners').then(r => setPartners(r.data)).catch(() => {});
@@ -213,7 +217,6 @@ export default function Events() {
             placeholder="Search events…"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && fetchEvents()}
           />
         </div>
         <select value={filter} onChange={e => setFilter(e.target.value)}>
@@ -222,6 +225,14 @@ export default function Events() {
           <option>Ongoing</option>
           <option>Completed</option>
           <option>Cancelled</option>
+        </select>
+        <select value={sort} onChange={e => setSort(e.target.value)}>
+          <option value="name-asc">Sort: Name A→Z</option>
+          <option value="name-desc">Sort: Name Z→A</option>
+          <option value="date-asc">Start Date (Soonest)</option>
+          <option value="date-desc">Start Date (Latest)</option>
+          <option value="added-desc">Date Added (Newest)</option>
+          <option value="added-asc">Date Added (Oldest)</option>
         </select>
         <span className="ev-count">{displayed.length} event{displayed.length !== 1 ? 's' : ''}</span>
       </div>

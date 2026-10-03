@@ -269,43 +269,45 @@ export default function GlobalMap() {
         </div>
       </div>
 
-      <div className="map-body">
-        {/* ── Sidebar ── */}
-        <div className="map-sidebar">
-          <div className="map-sidebar-header">
-            <div className="map-sidebar-title">Listed Partners</div>
-            <div className="map-sidebar-count">{filtered.length} institutions</div>
+      <div className={`map-body${viewMode === 'grid' ? ' map-body-grid-mode' : ''}`}>
+        {/* ── Sidebar — hidden in grid mode ── */}
+        {viewMode === 'map' && (
+          <div className="map-sidebar">
+            <div className="map-sidebar-header">
+              <div className="map-sidebar-title">Listed Partners</div>
+              <div className="map-sidebar-count">{filtered.length} institutions</div>
+            </div>
+            <div className="map-search">
+              <input placeholder="Filter this view…" value={search} onChange={e => setSearch(e.target.value)} />
+            </div>
+            {loading ? (
+              <p className="map-loading">Loading…</p>
+            ) : filtered.length === 0 ? (
+              <p className="map-empty">No partners found</p>
+            ) : (
+              <ul className="map-partner-list">
+                {filtered.map(p => (
+                  <li
+                    key={p._id}
+                    className={`map-partner-item${selected?._id === p._id ? ' selected' : ''}`}
+                    onClick={() => openPartner(p)}
+                    title={p.latitude && p.longitude ? 'Click to fly to location' : 'No coordinates — click to view info'}
+                  >
+                    <div className="map-partner-name">{p.institutionName}</div>
+                    <div className="map-partner-meta">
+                      <span className="map-partner-country">{p.country}</span>
+                      {!p.latitude && <span className="map-no-pin">no pin</span>}
+                    </div>
+                    <div className="map-partner-status">
+                      <span className="map-status-dot" style={{ background: STATUS_COLORS[p.mouStatus] || '#6b7280' }} />
+                      {p.mouStatus}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <div className="map-search">
-            <input placeholder="Filter this view…" value={search} onChange={e => setSearch(e.target.value)} />
-          </div>
-          {loading ? (
-            <p className="map-loading">Loading…</p>
-          ) : filtered.length === 0 ? (
-            <p className="map-empty">No partners found</p>
-          ) : (
-            <ul className="map-partner-list">
-              {filtered.map(p => (
-                <li
-                  key={p._id}
-                  className={`map-partner-item${selected?._id === p._id ? ' selected' : ''}`}
-                  onClick={() => openPartner(p)}
-                  title={p.latitude && p.longitude ? 'Click to fly to location' : 'No coordinates — click to view info'}
-                >
-                  <div className="map-partner-name">{p.institutionName}</div>
-                  <div className="map-partner-meta">
-                    <span className="map-partner-country">{p.country}</span>
-                    {!p.latitude && <span className="map-no-pin">no pin</span>}
-                  </div>
-                  <div className="map-partner-status">
-                    <span className="map-status-dot" style={{ background: STATUS_COLORS[p.mouStatus] || '#6b7280' }} />
-                    {p.mouStatus}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        )}
 
         {/* ── Globe or Grid ── */}
         {viewMode === 'map' ? (
@@ -446,24 +448,73 @@ export default function GlobalMap() {
             )}
           </div>
         ) : (
-          <div className="map-grid-view">
-            {filtered.map(p => (
-              <div className="map-grid-card card" key={p._id} onClick={() => openPartner(p)} style={{ cursor: 'pointer' }}>
-                <div className="map-grid-status-bar" style={{ background: STATUS_COLORS[p.mouStatus] || '#6b7280' }} />
-                <div className="map-grid-name">{p.institutionName}</div>
-                <div className="map-grid-country">{p.country} · {p.region}</div>
+          <>
+            {/* search bar in grid mode */}
+            <div className="map-grid-searchbar">
+              <input
+                placeholder="Filter partners…"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+              <span className="map-grid-searchbar-count">{filtered.length} institution{filtered.length !== 1 ? 's' : ''}</span>
+            </div>
+            <div className="map-grid-view">
+              {filtered.map(p => (
+              <div className="map-grid-card" key={p._id} onClick={() => openPartner(p)}>
+                {/* colored top strip */}
+                <div className="map-grid-strip" style={{ background: STATUS_COLORS[p.mouStatus] || '#6b7280' }} />
+
+                <div className="map-grid-body">
+                  {/* Header — name + status badge */}
+                  <div className="map-grid-header">
+                    <div className="map-grid-name">{p.institutionName}</div>
+                    <span className="map-grid-badge" style={{
+                      background: `${STATUS_COLORS[p.mouStatus]}22`,
+                      color: STATUS_COLORS[p.mouStatus] || '#6b7280',
+                    }}>{p.mouStatus}</span>
+                  </div>
+
+                  {/* Country / region */}
+                  <div className="map-grid-country">
+                    {p.country}{p.region ? ` · ${p.region}` : ''}
+                  </div>
+
+                  {/* Meta rows */}
+                  <div className="map-grid-meta">
+                    <div className="map-grid-meta-row">
+                      <span className="map-grid-meta-label">Agreements</span>
+                      <span className="map-grid-meta-value">
+                        {(p.documents || []).length > 0
+                          ? (p.documents || []).slice(0, 2).map(d =>
+                              d.replace('Memorandum of ', '').replace(' (MOU)', ' MOU').replace(' (MOA)', ' MOA')
+                            ).join(', ') + ((p.documents || []).length > 2 ? ` +${p.documents.length - 2}` : '')
+                          : '—'}
+                      </span>
+                    </div>
+                    <div className="map-grid-meta-row">
+                      <span className="map-grid-meta-label">Expires</span>
+                      <span className="map-grid-meta-value">
+                        {p.expirationDate ? p.expirationDate.slice(0, 10) : '—'}
+                      </span>
+                    </div>
+                    <div className="map-grid-meta-row">
+                      <span className="map-grid-meta-label">Participants</span>
+                      <span className="map-grid-meta-value">{p.applicantCount ?? 0}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
                 <div className="map-grid-footer">
-                  <span style={{ color: '#6b7280', fontWeight: 600, fontSize: 12 }}>
-                    {(p.documents || [])[0] || p.collabType || '—'}
+                  <span className="map-grid-footer-hint">
+                    {p.latitude && p.longitude ? '📍 Has location pin' : 'No location pin'}
                   </span>
-                  <span className="map-grid-badge" style={{
-                    background: `${STATUS_COLORS[p.mouStatus]}22`,
-                    color: STATUS_COLORS[p.mouStatus],
-                  }}>{p.mouStatus}</span>
+                  <span className="map-grid-footer-cta">View details →</span>
                 </div>
               </div>
             ))}
-          </div>
+            </div>
+          </>
         )}
       </div>
 

@@ -5,6 +5,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
+import useDebounce from '../hooks/useDebounce';
 import './PartnerHistory.css';
 
 // ── Helpers ──────────────────────────────────────────────────────────────
@@ -41,7 +42,9 @@ export default function PartnerHistory() {
   const [partners,  setPartners]  = useState([]);
   const [loading,   setLoading]   = useState(true);
   const [search,    setSearch]    = useState('');
+  const debouncedSearch = useDebounce(search, 400);
   const [region,    setRegion]    = useState('All');
+  const [sort,      setSort]      = useState('name-asc');
 
   // Timeline modal
   const [selected,       setSelected]       = useState(null);   // partner object (live-fetched)
@@ -63,7 +66,8 @@ export default function PartnerHistory() {
     try {
       const params = {};
       if (region !== 'All') params.region = region;
-      if (search) params.search = search;
+      if (debouncedSearch) params.search = debouncedSearch;
+      params.sort = sort;
       const res = await api.get('/partners', { params });
       setPartners(res.data);
     } catch (err) {
@@ -73,7 +77,7 @@ export default function PartnerHistory() {
     }
   };
 
-  useEffect(() => { fetchPartners(); }, [region]);
+  useEffect(() => { fetchPartners(); }, [region, debouncedSearch, sort]);
 
   // ── Fetch renewals for a partner (also re-fetches partner for live status) ──
   const openTimeline = async (partner) => {
@@ -201,7 +205,6 @@ export default function PartnerHistory() {
             placeholder="Search institution…"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && fetchPartners()}
           />
         </div>
         <select value={region} onChange={e => setRegion(e.target.value)}>
@@ -211,6 +214,14 @@ export default function PartnerHistory() {
           <option>Americas</option>
           <option>Africa</option>
           <option>Oceania</option>
+        </select>
+        <select value={sort} onChange={e => setSort(e.target.value)}>
+          <option value="name-asc">Sort: Name A→Z</option>
+          <option value="name-desc">Sort: Name Z→A</option>
+          <option value="dateSigned-desc">Date Signed (Newest)</option>
+          <option value="dateSigned-asc">Date Signed (Oldest)</option>
+          <option value="added-desc">Date Added (Newest)</option>
+          <option value="added-asc">Date Added (Oldest)</option>
         </select>
         <span className="ph-count">{filtered.length} partners</span>
       </div>

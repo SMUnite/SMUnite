@@ -264,3 +264,114 @@
 /* ── Loading / empty ── */
 .ched-loading { display: flex; justify-content: center; padding: 60px 0; color: #9ca3af; font-size: 14px; }
 .ched-empty   { text-align: center; padding: 40px 0; color: #9ca3af; font-size: 14px; font-style: italic; }
+
+/* ── Multi-entry chip list (table cells) ── */
+.ched-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ched-chip {
+  display: inline-block;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 8px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ched-chip-more {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* ── People list (view modal) ── */
+.ched-detail-people {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ched-detail-person-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #111827;
+}
+.ched-detail-person-role {
+  font-size: 11px;
+  font-weight: 600;
+  background: #f3f4f6;
+  color: #6b7280;
+  padding: 1px 7px;
+  border-radius: 8px;
+}
+
+/* ── Multi-entry list rows (reused from Events pattern) ── */
+.ev-list-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ev-list-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.ev-list-row select,
+.ev-list-row input {
+  padding: 6px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+  color: #111827;
+  transition: border-color 0.15s;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ev-list-row select:focus,
+.ev-list-row input:focus { border-color: #2563eb; }
+.ev-list-remove {
+  background: none;
+  border: none;
+  padding: 4px;
+  border-radius: 4px;
+  color: #d1d5db;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.ev-list-remove:hover { color: #dc2626; background: #fee2e2; }
+.ev-add-row-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px dashed #93c5fd;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  width: 100%;
+  justify-content: center;
+}
+.ev-add-row-btn:hover { background: #dbeafe; }
+.ev-list-empty {
+  font-size: 12px;
+  color: #9ca3af;
+  font-style: italic;
+  padding: 4px 0;
+}

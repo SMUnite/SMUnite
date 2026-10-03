@@ -73,15 +73,27 @@ const withEffectiveStatus = (partners) =>
   });
 
 // GET /api/partners
+// GET /api/partners
 router.get('/', protect, async (req, res) => {
   try {
-    const { region, collabType, mouStatus, search } = req.query;
+    const { region, collabType, mouStatus, search, sort } = req.query;
     const filter = {};
     if (region && region !== 'All') filter.region = region;
     if (collabType && collabType !== 'All') filter.collabType = collabType;
     if (search) filter.institutionName = { $regex: search, $options: 'i' };
 
-    let partners = await Partner.find(filter).sort({ createdAt: -1 });
+    // Sort mapping
+    const sortMap = {
+      'name-asc':      { institutionName:  1 },
+      'name-desc':     { institutionName: -1 },
+      'dateSigned-desc': { dateSigned: -1, createdAt: -1 },
+      'dateSigned-asc':  { dateSigned:  1, createdAt:  1 },
+      'added-desc':    { createdAt: -1 },
+      'added-asc':     { createdAt:  1 },
+    };
+    const sortObj = sortMap[sort] || { institutionName: 1 };
+
+    let partners = await Partner.find(filter).sort(sortObj);
 
     // Compute effective status
     let result = withEffectiveStatus(partners);
@@ -181,8 +193,9 @@ router.get('/:id/events', protect, async (req, res) => {
 // GET /api/partners/:id/chedactivities — CHED activities linked to this partner
 router.get('/:id/chedactivities', protect, async (req, res) => {
   try {
-    const activities = await ChedActivity.find({ relatedPartner: req.params.id })
-      .sort({ createdAt: -1 });
+    const activities = await ChedActivity.find({
+      'relatedPartners.partner': req.params.id,
+    }).sort({ createdAt: -1 });
     res.json(activities);
   } catch (err) {
     res.status(500).json({ message: err.message });

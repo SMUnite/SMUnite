@@ -7,13 +7,24 @@ const { protect }  = require('../middleware/auth');
 // GET /api/chedactivities
 router.get('/', protect, async (req, res) => {
   try {
-    const { status, activityType, schoolYear, search } = req.query;
+    const { status, activityType, schoolYear, search, sort } = req.query;
     const filter = {};
     if (status       && status       !== 'All') filter.status       = status;
     if (activityType && activityType !== 'All') filter.activityType = activityType;
     if (schoolYear   && schoolYear   !== 'All') filter.schoolYear   = schoolYear;
     if (search) filter.activityName = { $regex: search, $options: 'i' };
-    const activities = await ChedActivity.find(filter).sort({ createdAt: -1 });
+
+    const sortMap = {
+      'name-asc':      { activityName:  1 },
+      'name-desc':     { activityName: -1 },
+      'deadline-asc':  { deadline:  1, createdAt: -1 },
+      'deadline-desc': { deadline: -1, createdAt: -1 },
+      'added-desc':    { createdAt: -1 },
+      'added-asc':     { createdAt:  1 },
+    };
+    const sortObj = sortMap[sort] || { activityName: 1 };
+
+    const activities = await ChedActivity.find(filter).sort(sortObj);
     res.json(activities);
   } catch (err) {
     res.status(500).json({ message: err.message });

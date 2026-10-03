@@ -10,6 +10,7 @@ import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import useDebounce from '../hooks/useDebounce';
 import './ActivityLogs.css';
 
 const CATEGORY_ICONS = {
@@ -58,6 +59,7 @@ export default function ActivityLogs() {
   const [stats, setStats] = useState({ actionsToday: 0, mouSignings: 0, pendingApprovals: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 400);
   const [category, setCategory] = useState('All');
 
   const fetchLogs = async () => {
@@ -65,7 +67,7 @@ export default function ActivityLogs() {
     try {
       const params = {};
       if (category !== 'All') params.category = category;
-      if (search) params.search = search;
+      if (debouncedSearch) params.search = debouncedSearch;
       const [logsRes, statsRes] = await Promise.all([
         api.get('/activitylogs', { params }),
         api.get('/activitylogs/stats'),
@@ -79,12 +81,7 @@ export default function ActivityLogs() {
     }
   };
 
-  useEffect(() => { fetchLogs(); }, [category]);
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    fetchLogs();
-  };
+  useEffect(() => { fetchLogs(); }, [category, debouncedSearch]);
 
   return (
     <div className="actlogs">
@@ -109,14 +106,13 @@ export default function ActivityLogs() {
         <div className="actlogs-header">
           <div className="card-title" style={{ margin: 0 }}>Chronological Feed</div>
           <div className="actlogs-controls">
-            <form className="actlogs-search" onSubmit={handleSearch}>
+            <div className="actlogs-search">
               <input
                 placeholder="Search logs…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <button type="submit" className="btn btn-sm btn-primary">Go</button>
-            </form>
+            </div>
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
               <option value="All">All Categories</option>
               <option>Document Upload</option>

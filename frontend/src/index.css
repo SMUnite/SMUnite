@@ -208,3 +208,45 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .pagination button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Print styles ── */
+@media print {
+  /* hide chrome */
+  .sidebar,
+  .topbar,
+  .notif-wrapper,
+  .btn,
+  .rpt-tabbar,
+  .rpt-topbar button {
+    display: none !important;
+  }
+
+  /* let the report body fill the full page */
+  .app-layout {
+    display: block !important;
+  }
+
+  .main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .page-body {
+    padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .rpt-page {
+    padding: 0 !important;
+  }
+
+  /* keep charts readable */
+  .rpt-chart-box,
+  .rpt-panel,
+  .rpt-tiles {
+    break-inside: avoid;
+  }
+}

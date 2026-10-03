@@ -312,4 +312,52 @@ router.get('/export/activitylogs', protect, async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
+// GET /api/reports/notifications — lightweight: expired partners + expiring soon memberships
+router.get('/notifications', protect, async (req, res) => {
+  try {
+    const now  = new Date();
+    const soon = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000); // 90 days from now
+
+    const [allPartners, expiringMemberships] = await Promise.all([
+      Partner.find({}, 'institutionName country region mouStatus expirationDate').lean(),
+      Membership.find(
+        { expiryDate: { $gte: now, $lte: soon } },
+        'organizationName acronym expiryDate membershipStatus'
+      ).lean(),
+    ]);
+
+    const expiredPartners = allPartners
+      .filter(p => getEffectiveStatus(p) === 'Expired')
+      .map(p => ({
+        _id:             p._id,
+        institutionName: p.institutionName,
+        country:         p.country,
+        expirationDate:  p.expirationDate,
+      }));
+
+    // Partners expiring within 90 days (but not already expired)
+    const expiringPartners = allPartners
+      .filter(p => {
+        if (!p.expirationDate) return false;
+        const exp = new Date(p.expirationDate);
+        return exp >= now && exp <= soon && getEffectiveStatus(p) !== 'Expired';
+      })
+      .map(p => ({
+        _id:             p._id,
+        institutionName: p.institutionName,
+        country:         p.country,
+        expirationDate:  p.expirationDate,
+      }));
+
+    res.json({
+      expiredPartners,
+      expiringPartners,
+      expiringMemberships,
+      totalAlerts: expiredPartners.length + expiringPartners.length + expiringMemberships.length,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;

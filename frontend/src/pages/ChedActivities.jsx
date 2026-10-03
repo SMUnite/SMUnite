@@ -5,6 +5,7 @@ import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import useDebounce from '../hooks/useDebounce';
 import './ChedActivities.css';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -32,21 +33,22 @@ const ACTIVITY_TYPES = [
   'Other',
 ];
 
+const EMPTY_PARTNER     = { partner: '', partnerName: '', role: '' };
+const EMPTY_PARTICIPANT = { applicant: '', participantName: '', role: '' };
+
 const EMPTY_FORM = {
-  activityName:         '',
-  activityType:         'IAS Registration',
-  schoolYear:           '',
-  implementingUnit:     '',
-  relatedPartner:       '',
-  relatedPartnerName:   '',
-  relatedApplicant:     '',
-  relatedApplicantName: '',
-  dateSubmitted:        '',
-  dateApproved:         '',
-  deadline:             '',
-  status:               'Pending',
-  referenceNumber:      '',
-  remarks:              '',
+  activityName:        '',
+  activityType:        'IAS Registration',
+  schoolYear:          '',
+  implementingUnit:    '',
+  relatedPartners:     [],
+  relatedParticipants: [],
+  dateSubmitted:       '',
+  dateApproved:        '',
+  deadline:            '',
+  status:              'Pending',
+  referenceNumber:     '',
+  remarks:             '',
 };
 
 // ── Component ─────────────────────────────────────────────────────────────
@@ -57,8 +59,10 @@ export default function ChedActivities() {
   const [applicants,  setApplicants]  = useState([]);
   const [loading,     setLoading]     = useState(true);
   const [search,      setSearch]      = useState('');
+  const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter,   setTypeFilter]   = useState('All');
+  const [sort,         setSort]         = useState('name-asc');
   const [yearFilter,   setYearFilter]   = useState('All');
 
   // Add / Edit modal
@@ -78,7 +82,8 @@ export default function ChedActivities() {
       if (statusFilter !== 'All') params.status       = statusFilter;
       if (typeFilter   !== 'All') params.activityType = typeFilter;
       if (yearFilter   !== 'All') params.schoolYear   = yearFilter;
-      if (search)                 params.search       = search;
+      if (debouncedSearch)        params.search       = debouncedSearch;
+      params.sort = sort;
       const [aRes, sRes] = await Promise.all([
         api.get('/chedactivities', { params }),
         api.get('/chedactivities/stats'),
@@ -89,7 +94,7 @@ export default function ChedActivities() {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchAll(); }, [statusFilter, typeFilter, yearFilter]);
+  useEffect(() => { fetchAll(); }, [statusFilter, typeFilter, yearFilter, debouncedSearch, sort]);
 
   useEffect(() => {
     api.get('/partners').then(r => setPartners(r.data)).catch(() => {});
@@ -111,20 +116,26 @@ export default function ChedActivities() {
     setViewItem(null);
     setEditTarget(a);
     setForm({
-      activityName:         a.activityName         || '',
-      activityType:         a.activityType         || 'IAS Registration',
-      schoolYear:           a.schoolYear           || '',
-      implementingUnit:     a.implementingUnit     || '',
-      relatedPartner:       a.relatedPartner       || '',
-      relatedPartnerName:   a.relatedPartnerName   || '',
-      relatedApplicant:     a.relatedApplicant     || '',
-      relatedApplicantName: a.relatedApplicantName || '',
-      dateSubmitted:        a.dateSubmitted ? a.dateSubmitted.slice(0, 10) : '',
-      dateApproved:         a.dateApproved  ? a.dateApproved.slice(0, 10)  : '',
-      deadline:             a.deadline      ? a.deadline.slice(0, 10)      : '',
-      status:               a.status        || 'Pending',
-      referenceNumber:      a.referenceNumber || '',
-      remarks:              a.remarks        || '',
+      activityName:     a.activityName     || '',
+      activityType:     a.activityType     || 'IAS Registration',
+      schoolYear:       a.schoolYear       || '',
+      implementingUnit: a.implementingUnit || '',
+      relatedPartners: (a.relatedPartners || []).map(p => ({
+        partner:     p.partner     || '',
+        partnerName: p.partnerName || '',
+        role:        p.role        || '',
+      })),
+      relatedParticipants: (a.relatedParticipants || []).map(p => ({
+        applicant:       p.applicant       || '',
+        participantName: p.participantName || '',
+        role:            p.role            || '',
+      })),
+      dateSubmitted:   a.dateSubmitted ? a.dateSubmitted.slice(0, 10) : '',
+      dateApproved:    a.dateApproved  ? a.dateApproved.slice(0, 10)  : '',
+      deadline:        a.deadline      ? a.deadline.slice(0, 10)      : '',
+      status:          a.status        || 'Pending',
+      referenceNumber: a.referenceNumber || '',
+      remarks:         a.remarks        || '',
     });
     setShowModal(true);
   };
@@ -134,16 +145,20 @@ export default function ChedActivities() {
     if (!form.activityName.trim()) return;
     setSaving(true);
     try {
-      const payload = { ...form };
-      // Denormalise partner/applicant names
-      if (form.relatedPartner) {
-        const p = partners.find(x => x._id === form.relatedPartner);
-        if (p) payload.relatedPartnerName = p.institutionName;
-      }
-      if (form.relatedApplicant) {
-        const a = applicants.find(x => x._id === form.relatedApplicant);
-        if (a) payload.relatedApplicantName = a.studentName;
-      }
+      // Denormalise names before save
+      const relatedPartners = form.relatedPartners
+        .filter(p => p.partner || p.partnerName.trim())
+        .map(p => {
+          const found = partners.find(x => x._id === p.partner);
+          return { ...p, partnerName: found?.institutionName || p.partnerName };
+        });
+      const relatedParticipants = form.relatedParticipants
+        .filter(p => p.applicant || p.participantName.trim())
+        .map(p => {
+          const found = applicants.find(x => x._id === p.applicant);
+          return { ...p, participantName: found?.studentName || p.participantName };
+        });
+      const payload = { ...form, relatedPartners, relatedParticipants };
       if (editTarget) {
         await api.put(`/chedactivities/${editTarget._id}`, payload);
       } else {
@@ -162,6 +177,28 @@ export default function ChedActivities() {
     setViewItem(null);
     fetchAll();
   };
+
+  // ── Related Partner helpers ──
+  const addRelatedPartner = () =>
+    setForm(f => ({ ...f, relatedPartners: [...f.relatedPartners, { ...EMPTY_PARTNER }] }));
+  const updateRelatedPartner = (i, key, val) =>
+    setForm(f => {
+      const updated = f.relatedPartners.map((p, idx) => idx === i ? { ...p, [key]: val } : p);
+      return { ...f, relatedPartners: updated };
+    });
+  const removeRelatedPartner = (i) =>
+    setForm(f => ({ ...f, relatedPartners: f.relatedPartners.filter((_, idx) => idx !== i) }));
+
+  // ── Related Participant helpers ──
+  const addRelatedParticipant = () =>
+    setForm(f => ({ ...f, relatedParticipants: [...f.relatedParticipants, { ...EMPTY_PARTICIPANT }] }));
+  const updateRelatedParticipant = (i, key, val) =>
+    setForm(f => {
+      const updated = f.relatedParticipants.map((p, idx) => idx === i ? { ...p, [key]: val } : p);
+      return { ...f, relatedParticipants: updated };
+    });
+  const removeRelatedParticipant = (i) =>
+    setForm(f => ({ ...f, relatedParticipants: f.relatedParticipants.filter((_, idx) => idx !== i) }));
 
   const displayed = activities.filter(a =>
     !search || a.activityName.toLowerCase().includes(search.toLowerCase())
@@ -208,7 +245,6 @@ export default function ChedActivities() {
             placeholder="Search activity name…"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && fetchAll()}
           />
         </div>
         <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
@@ -226,6 +262,14 @@ export default function ChedActivities() {
         <select value={yearFilter} onChange={e => setYearFilter(e.target.value)}>
           <option value="All">School Year: All</option>
           {schoolYears.map(y => <option key={y}>{y}</option>)}
+        </select>
+        <select value={sort} onChange={e => setSort(e.target.value)}>
+          <option value="name-asc">Sort: Name A→Z</option>
+          <option value="name-desc">Sort: Name Z→A</option>
+          <option value="deadline-asc">Deadline (Soonest)</option>
+          <option value="deadline-desc">Deadline (Latest)</option>
+          <option value="added-desc">Date Added (Newest)</option>
+          <option value="added-asc">Date Added (Oldest)</option>
         </select>
         <span className="ched-count">{displayed.length} record{displayed.length !== 1 ? 's' : ''}</span>
       </div>
@@ -261,8 +305,30 @@ export default function ChedActivities() {
                     <td><span className="ched-type-tag">{a.activityType}</span></td>
                     <td>{a.schoolYear || '—'}</td>
                     <td>{a.implementingUnit || '—'}</td>
-                    <td style={{ fontSize: 12 }}>{a.relatedPartnerName || '—'}</td>
-                    <td style={{ fontSize: 12 }}>{a.relatedApplicantName || '—'}</td>
+                    <td style={{ fontSize: 12 }}>
+                      {(a.relatedPartners || []).length === 0 ? '—' : (
+                        <div className="ched-chip-list">
+                          {(a.relatedPartners).slice(0, 2).map((p, i) => (
+                            <span key={i} className="ched-chip">{p.partnerName || '—'}</span>
+                          ))}
+                          {(a.relatedPartners).length > 2 && (
+                            <span className="ched-chip ched-chip-more">+{a.relatedPartners.length - 2}</span>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                    <td style={{ fontSize: 12 }}>
+                      {(a.relatedParticipants || []).length === 0 ? '—' : (
+                        <div className="ched-chip-list">
+                          {(a.relatedParticipants).slice(0, 2).map((p, i) => (
+                            <span key={i} className="ched-chip">{p.participantName || '—'}</span>
+                          ))}
+                          {(a.relatedParticipants).length > 2 && (
+                            <span className="ched-chip ched-chip-more">+{a.relatedParticipants.length - 2}</span>
+                          )}
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <span className={isDeadlineSoon(a.deadline) ? 'ched-deadline-warn' : ''}>
                         {fmt(a.deadline)}
@@ -327,11 +393,39 @@ export default function ChedActivities() {
               </div>
 
               <div className="ched-detail-section">
-                <div className="ched-detail-section-title">Related Records</div>
-                <div className="ched-detail-grid">
-                  <div className="ched-detail-row"><span>Partner</span>{viewItem.relatedPartnerName || '—'}</div>
-                  <div className="ched-detail-row"><span>Participant</span>{viewItem.relatedApplicantName || '—'}</div>
+                <div className="ched-detail-section-title">
+                  Related Partner Institutions ({(viewItem.relatedPartners || []).length})
                 </div>
+                {(viewItem.relatedPartners || []).length === 0 ? (
+                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>No partner institutions linked.</p>
+                ) : (
+                  <div className="ched-detail-people">
+                    {(viewItem.relatedPartners || []).map((p, i) => (
+                      <div className="ched-detail-person-row" key={i}>
+                        <span style={{ fontWeight: 500 }}>{p.partnerName || '—'}</span>
+                        {p.role && <span className="ched-detail-person-role">{p.role}</span>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="ched-detail-section">
+                <div className="ched-detail-section-title">
+                  Related Participants ({(viewItem.relatedParticipants || []).length})
+                </div>
+                {(viewItem.relatedParticipants || []).length === 0 ? (
+                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>No participants linked.</p>
+                ) : (
+                  <div className="ched-detail-people">
+                    {(viewItem.relatedParticipants || []).map((p, i) => (
+                      <div className="ched-detail-person-row" key={i}>
+                        <span style={{ fontWeight: 500 }}>{p.participantName || '—'}</span>
+                        {p.role && <span className="ched-detail-person-role">{p.role}</span>}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {viewItem.remarks && (
@@ -443,37 +537,90 @@ export default function ChedActivities() {
                 </div>
               </div>
 
-              {/* Related Records */}
+              {/* Related Partner Institutions */}
               <div>
-                <div className="ched-form-section-title">Related Records (optional)</div>
-                <div className="ched-form-grid">
-                  <div className="ched-form-group">
-                    <label>Related Partner Institution</label>
-                    <select
-                      value={form.relatedPartner}
-                      onChange={e => {
-                        const p = partners.find(x => x._id === e.target.value);
-                        setForm(f => ({ ...f, relatedPartner: e.target.value, relatedPartnerName: p?.institutionName || '' }));
-                      }}
-                    >
-                      <option value="">— None —</option>
-                      {partners.map(p => <option key={p._id} value={p._id}>{p.institutionName}</option>)}
-                    </select>
-                  </div>
-                  <div className="ched-form-group">
-                    <label>Related Participant</label>
-                    <select
-                      value={form.relatedApplicant}
-                      onChange={e => {
-                        const a = applicants.find(x => x._id === e.target.value);
-                        setForm(f => ({ ...f, relatedApplicant: e.target.value, relatedApplicantName: a?.studentName || '' }));
-                      }}
-                    >
-                      <option value="">— None —</option>
-                      {applicants.map(a => <option key={a._id} value={a._id}>{a.studentName}</option>)}
-                    </select>
-                  </div>
+                <div className="ched-form-section-title">
+                  Related Partner Institutions
+                  <span style={{ fontSize: 11, color: '#9ca3af', fontWeight: 400, textTransform: 'none', letterSpacing: 0, marginLeft: 6 }}>
+                    (optional)
+                  </span>
                 </div>
+                {form.relatedPartners.length === 0 && (
+                  <p className="ev-list-empty">No partner institutions added yet.</p>
+                )}
+                <div className="ev-list-rows">
+                  {form.relatedPartners.map((p, i) => (
+                    <div className="ev-list-row" key={i}>
+                      <select
+                        value={p.partner}
+                        onChange={e => {
+                          const found = partners.find(x => x._id === e.target.value);
+                          updateRelatedPartner(i, 'partner', e.target.value);
+                          if (found) updateRelatedPartner(i, 'partnerName', found.institutionName);
+                        }}
+                      >
+                        <option value="">— Select Partner —</option>
+                        {partners.map(x => (
+                          <option key={x._id} value={x._id}>{x.institutionName}</option>
+                        ))}
+                      </select>
+                      <input
+                        placeholder="Role (e.g. Submitting Institution)"
+                        value={p.role}
+                        onChange={e => updateRelatedPartner(i, 'role', e.target.value)}
+                      />
+                      <button className="ev-list-remove" onClick={() => removeRelatedPartner(i)} title="Remove">
+                        <CloseIcon sx={{ fontSize: 14 }} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button className="ev-add-row-btn" onClick={addRelatedPartner}>
+                  <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Partner Institution
+                </button>
+              </div>
+
+              {/* Related Participants */}
+              <div>
+                <div className="ched-form-section-title">
+                  Related Participants
+                  <span style={{ fontSize: 11, color: '#9ca3af', fontWeight: 400, textTransform: 'none', letterSpacing: 0, marginLeft: 6 }}>
+                    (optional)
+                  </span>
+                </div>
+                {form.relatedParticipants.length === 0 && (
+                  <p className="ev-list-empty">No participants added yet.</p>
+                )}
+                <div className="ev-list-rows">
+                  {form.relatedParticipants.map((p, i) => (
+                    <div className="ev-list-row" key={i}>
+                      <select
+                        value={p.applicant}
+                        onChange={e => {
+                          const found = applicants.find(x => x._id === e.target.value);
+                          updateRelatedParticipant(i, 'applicant', e.target.value);
+                          if (found) updateRelatedParticipant(i, 'participantName', found.studentName);
+                        }}
+                      >
+                        <option value="">— Select Participant —</option>
+                        {applicants.map(x => (
+                          <option key={x._id} value={x._id}>{x.studentName}</option>
+                        ))}
+                      </select>
+                      <input
+                        placeholder="Role (e.g. Applicant)"
+                        value={p.role}
+                        onChange={e => updateRelatedParticipant(i, 'role', e.target.value)}
+                      />
+                      <button className="ev-list-remove" onClick={() => removeRelatedParticipant(i)} title="Remove">
+                        <CloseIcon sx={{ fontSize: 14 }} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button className="ev-add-row-btn" onClick={addRelatedParticipant}>
+                  <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Participant
+                </button>
               </div>
 
               {/* Remarks */}

@@ -7,12 +7,23 @@ const { protect } = require('../middleware/auth');
 // GET /api/memberships
 router.get('/', protect, async (req, res) => {
   try {
-    const { status, type, search } = req.query;
+    const { status, type, search, sort } = req.query;
     const filter = {};
     if (status && status !== 'All') filter.membershipStatus = status;
     if (type   && type   !== 'All') filter.organizationType = type;
     if (search) filter.organizationName = { $regex: search, $options: 'i' };
-    const memberships = await Membership.find(filter).sort({ organizationName: 1 });
+
+    const sortMap = {
+      'name-asc':    { organizationName:  1 },
+      'name-desc':   { organizationName: -1 },
+      'joined-desc': { dateJoined: -1, createdAt: -1 },
+      'joined-asc':  { dateJoined:  1, createdAt:  1 },
+      'added-desc':  { createdAt:  -1 },
+      'added-asc':   { createdAt:   1 },
+    };
+    const sortObj = sortMap[sort] || { organizationName: 1 };
+
+    const memberships = await Membership.find(filter).sort(sortObj);
     res.json(memberships);
   } catch (err) {
     res.status(500).json({ message: err.message });

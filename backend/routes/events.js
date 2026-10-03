@@ -5,10 +5,9 @@ const ActivityLog = require('../models/ActivityLog');
 const { protect } = require('../middleware/auth');
 
 // ── GET /api/events ─────────────────────────────────────────────────────────
-// Optional query params: status, search, from, to
 router.get('/', protect, async (req, res) => {
   try {
-    const { status, search, from, to } = req.query;
+    const { status, search, from, to, sort } = req.query;
     const filter = {};
     if (status && status !== 'All') filter.status = status;
     if (search)  filter.eventName = { $regex: search, $options: 'i' };
@@ -17,7 +16,18 @@ router.get('/', protect, async (req, res) => {
       if (from) filter.startDate.$gte = new Date(from);
       if (to)   filter.startDate.$lte = new Date(to);
     }
-    const events = await Event.find(filter).sort({ startDate: 1, createdAt: -1 });
+
+    const sortMap = {
+      'name-asc':    { eventName:  1 },
+      'name-desc':   { eventName: -1 },
+      'date-asc':    { startDate:  1, createdAt: -1 },
+      'date-desc':   { startDate: -1, createdAt: -1 },
+      'added-desc':  { createdAt: -1 },
+      'added-asc':   { createdAt:  1 },
+    };
+    const sortObj = sortMap[sort] || { eventName: 1 };
+
+    const events = await Event.find(filter).sort(sortObj);
     res.json(events);
   } catch (err) {
     res.status(500).json({ message: err.message });

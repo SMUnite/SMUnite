@@ -10,17 +10,25 @@ const { protect } = require('../middleware/auth');
 // GET /api/applicants
 router.get('/', protect, async (req, res) => {
   try {
-    const { programType, mobilityType, status, search, partnerId } = req.query;
+    const { programType, mobilityType, status, search, partnerId, sort } = req.query;
     const filter = {};
-    if (programType && programType !== 'All') filter.programType = programType;
+    if (programType  && programType  !== 'All') filter.programType  = programType;
     if (mobilityType && mobilityType !== 'All') filter.mobilityType = mobilityType;
-    if (status && status !== 'All') filter.status = status;
-    if (search) filter.studentName = { $regex: search, $options: 'i' };
+    if (status       && status       !== 'All') filter.status       = status;
+    if (search)   filter.studentName = { $regex: search, $options: 'i' };
     if (partnerId) filter.partnerInstitution = partnerId;
+
+    const sortMap = {
+      'name-asc':   { studentName:  1 },
+      'name-desc':  { studentName: -1 },
+      'added-desc': { createdAt:   -1 },
+      'added-asc':  { createdAt:    1 },
+    };
+    const sortObj = sortMap[sort] || { studentName: 1 };
 
     const applicants = await Applicant.find(filter)
       .populate('partnerInstitution', 'institutionName country region collabType mouStatus')
-      .sort({ createdAt: -1 });
+      .sort(sortObj);
     res.json(applicants);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -125,8 +133,9 @@ router.get('/:id/events', protect, async (req, res) => {
 // GET /api/applicants/:id/chedactivities — CHED activities linked to this applicant
 router.get('/:id/chedactivities', protect, async (req, res) => {
   try {
-    const activities = await ChedActivity.find({ relatedApplicant: req.params.id })
-      .sort({ createdAt: -1 });
+    const activities = await ChedActivity.find({
+      'relatedParticipants.applicant': req.params.id,
+    }).sort({ createdAt: -1 });
     res.json(activities);
   } catch (err) {
     res.status(500).json({ message: err.message });

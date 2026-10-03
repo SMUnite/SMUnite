@@ -6,6 +6,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
+import useDebounce from '../hooks/useDebounce';
 import './Memberships.css';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -41,8 +42,10 @@ export default function Memberships() {
   const [stats,       setStats]       = useState({ total: 0, active: 0, inactive: 0, expiring: 0 });
   const [loading,     setLoading]     = useState(true);
   const [search,      setSearch]      = useState('');
+  const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter,   setTypeFilter]   = useState('All');
+  const [sort,         setSort]         = useState('name-asc');
 
   // Add / Edit modal
   const [showModal,  setShowModal]  = useState(false);
@@ -60,7 +63,8 @@ export default function Memberships() {
       const params = {};
       if (statusFilter !== 'All') params.status = statusFilter;
       if (typeFilter   !== 'All') params.type   = typeFilter;
-      if (search) params.search = search;
+      if (debouncedSearch) params.search = debouncedSearch;
+      params.sort = sort;
       const [mRes, sRes] = await Promise.all([
         api.get('/memberships', { params }),
         api.get('/memberships/stats'),
@@ -71,7 +75,7 @@ export default function Memberships() {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchAll(); }, [statusFilter, typeFilter]);
+  useEffect(() => { fetchAll(); }, [statusFilter, typeFilter, debouncedSearch, sort]);
 
   // ── Open Add ──
   const openAdd = () => {
@@ -173,7 +177,6 @@ export default function Memberships() {
             placeholder="Search organization…"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && fetchAll()}
           />
         </div>
         <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
@@ -191,6 +194,14 @@ export default function Memberships() {
           <option>Academic Alliance</option>
           <option>Research Network</option>
           <option>Other</option>
+        </select>
+        <select value={sort} onChange={e => setSort(e.target.value)}>
+          <option value="name-asc">Sort: Name A→Z</option>
+          <option value="name-desc">Sort: Name Z→A</option>
+          <option value="joined-desc">Date Joined (Newest)</option>
+          <option value="joined-asc">Date Joined (Oldest)</option>
+          <option value="added-desc">Date Added (Newest)</option>
+          <option value="added-asc">Date Added (Oldest)</option>
         </select>
         <span className="mb-count">{displayed.length} record{displayed.length !== 1 ? 's' : ''}</span>
       </div>

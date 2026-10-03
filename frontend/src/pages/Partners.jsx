@@ -8,6 +8,7 @@ import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import useDebounce from '../hooks/useDebounce';
 import './Partners.css';
 import '../components/MultiStepModal.css';
 
@@ -102,8 +103,10 @@ export default function Partners() {
   const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 400);
   const [region, setRegion] = useState('All');
   const [status, setStatus] = useState('All');
+  const [sort,   setSort]   = useState('name-asc');
   const [page, setPage] = useState(1);
   const PER_PAGE = 10;
 
@@ -131,7 +134,8 @@ export default function Partners() {
       const params = {};
       if (region !== 'All') params.region = region;
       if (status !== 'All') params.mouStatus = status;
-      if (search) params.search = search;
+      if (debouncedSearch) params.search = debouncedSearch;
+      params.sort = sort;
       const res = await api.get('/partners', { params });
       setPartners(res.data);
     } catch (err) {
@@ -141,9 +145,9 @@ export default function Partners() {
     }
   };
 
-  useEffect(() => { fetchPartners(); }, [region, status]);
+  useEffect(() => { fetchPartners(); }, [region, status, debouncedSearch, sort]);
 
-  const handleSearch = (e) => { e.preventDefault(); fetchPartners(); };
+  const handleSearch = (e) => { e.preventDefault(); };
 
   // ── Open Details ──
   const openDetails = async (p) => {
@@ -305,7 +309,15 @@ export default function Partners() {
             <option>Active</option><option>Pending</option><option>Expired</option>
             <option>No Agreement</option><option>No Activity</option>
           </select>
-          <button type="submit" className="btn btn-primary btn-sm">
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="name-asc">Sort: Name A→Z</option>
+            <option value="name-desc">Sort: Name Z→A</option>
+            <option value="dateSigned-desc">Date Signed (Newest)</option>
+            <option value="dateSigned-asc">Date Signed (Oldest)</option>
+            <option value="added-desc">Date Added (Newest)</option>
+            <option value="added-asc">Date Added (Oldest)</option>
+          </select>
+          <button type="submit" className="btn btn-primary btn-sm" style={{ display: 'none' }}>
             <SearchOutlinedIcon sx={{ fontSize: 14 }} /> Search
           </button>
         </form>

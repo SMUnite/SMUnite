@@ -21,11 +21,21 @@ const chedActivitySchema = new mongoose.Schema(
     schoolYear:       { type: String },   // e.g. "2024–2025"
     implementingUnit: { type: String },   // e.g. IO, STEH, SAB
 
-    // Related records (optional links)
-    relatedPartner:   { type: mongoose.Schema.Types.ObjectId, ref: 'Partner' },
-    relatedPartnerName: { type: String },
-    relatedApplicant: { type: mongoose.Schema.Types.ObjectId, ref: 'Applicant' },
-    relatedApplicantName: { type: String },
+    // Related records (optional links) — arrays to allow multiple entries
+    relatedPartners: [
+      {
+        partner:     { type: mongoose.Schema.Types.ObjectId, ref: 'Partner' },
+        partnerName: { type: String },
+        role:        { type: String },
+      },
+    ],
+    relatedParticipants: [
+      {
+        applicant:       { type: mongoose.Schema.Types.ObjectId, ref: 'Applicant' },
+        participantName: { type: String },
+        role:            { type: String },
+      },
+    ],
 
     // Dates
     dateSubmitted: { type: Date },

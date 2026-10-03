@@ -5,6 +5,7 @@ import { EditBtn, DeleteBtn } from '../components/TableActions';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import useDebounce from '../hooks/useDebounce';
 import './Applicants.css';
 import '../components/MultiStepModal.css';
 
@@ -90,7 +91,9 @@ export default function Applicants() {
   });
   const [loading,    setLoading]    = useState(true);
   const [search,     setSearch]     = useState('');
+  const debouncedSearch = useDebounce(search, 400);
   const [mobility,   setMobility]   = useState('All');
+  const [sort,       setSort]       = useState('name-asc');
   const [showModal,  setShowModal]  = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
@@ -116,7 +119,8 @@ export default function Applicants() {
     try {
       const params = {};
       if (mobility !== 'All') params.mobilityType = mobility;
-      if (search)             params.search = search;
+      if (debouncedSearch)    params.search = debouncedSearch;
+      params.sort = sort;
       const [appRes, statsRes] = await Promise.all([
         api.get('/applicants', { params }),
         api.get('/applicants/stats'),
@@ -130,7 +134,7 @@ export default function Applicants() {
     }
   };
 
-  useEffect(() => { fetchAll(); }, [mobility]);
+  useEffect(() => { fetchAll(); }, [mobility, debouncedSearch, sort]);
 
   const openAdd = () => {
     setEditTarget(null);
@@ -259,7 +263,6 @@ export default function Applicants() {
               placeholder="Search participant name…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && fetchAll()}
             />
           </div>
           <select value={mobility} onChange={(e) => setMobility(e.target.value)}>
@@ -268,6 +271,12 @@ export default function Applicants() {
             <option>Inbound Foreign Students</option>
             <option>IZN Involvement of Faculty</option>
             <option>Foreign Visitors</option>
+          </select>
+          <select value={sort} onChange={e => setSort(e.target.value)}>
+            <option value="name-asc">Sort: Name A→Z</option>
+            <option value="name-desc">Sort: Name Z→A</option>
+            <option value="added-desc">Date Added (Newest)</option>
+            <option value="added-asc">Date Added (Oldest)</option>
           </select>
         </div>
         <div className="app-actions">
