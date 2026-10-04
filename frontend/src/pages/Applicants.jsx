@@ -6,6 +6,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import useDebounce from '../hooks/useDebounce';
+import MultiSearchInput from '../components/MultiSearchInput';
 import './Applicants.css';
 import '../components/MultiStepModal.css';
 
@@ -117,6 +118,7 @@ export default function Applicants() {
   });
   const [loading,    setLoading]    = useState(true);
   const [search,     setSearch]     = useState('');
+  const [searchTerms, setSearchTerms] = useState([]); // committed multi-search pills
   const debouncedSearch = useDebounce(search, 400);
   const [mobility,   setMobility]   = useState('All');
   const [sort,       setSort]       = useState('name-asc');
@@ -284,6 +286,20 @@ export default function Applicants() {
     setStep(s => s + 1);
   };
 
+  // ── Multi-term client-side filter ──────────────────────────────────────
+  // All committed pills + the live input text are treated as OR terms.
+  const allTerms = [...searchTerms, ...(search.trim() ? [search.trim()] : [])];
+  const displayedApplicants = allTerms.length === 0
+    ? applicants
+    : applicants.filter(a => {
+        const haystack = [
+          a.studentName, a.courseAndYear, a.school,
+          a.programType, a.partnerInstitutionName,
+          a.partnerInstitution?.institutionName,
+        ].filter(Boolean).join(' ').toLowerCase();
+        return allTerms.some(t => haystack.includes(t.toLowerCase()));
+      });
+
   return (
     <div className="applicants-page">
       {/* Stat Cards */}
@@ -299,14 +315,13 @@ export default function Applicants() {
       {/* Toolbar */}
       <div className="applicants-toolbar">
         <div className="app-filters">
-          <div className="app-search">
-            <SearchOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
-            <input
-              placeholder="Search participant name…"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-          </div>
+          <MultiSearchInput
+            terms={searchTerms}
+            onTerms={setSearchTerms}
+            inputValue={search}
+            onInput={setSearch}
+            placeholder="Search participant name… (Enter to add)"
+          />
           <select value={mobility} onChange={(e) => setMobility(e.target.value)}>
             <option value="All">Mobility: All</option>
             <option>Outbound Filipino Students</option>
@@ -349,10 +364,10 @@ export default function Applicants() {
             <tbody>
               {loading ? (
                 <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
-              ) : applicants.length === 0 ? (
-        <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No participants found</td></tr>
+              ) : displayedApplicants.length === 0 ? (
+                <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No participants found</td></tr>
               ) : (
-                applicants.map((a) => (
+                displayedApplicants.map((a) => (
                   <tr key={a._id}>
                     <td className="app-name">
                       <button className="td-name-link" onClick={() => openDetails(a)} title="View details">

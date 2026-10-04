@@ -9,9 +9,16 @@ const renewalSchema = new mongoose.Schema(
       index: true,
     },
 
-    // Agreement snapshot at time of renewal
+    // ── Entry type ─────────────────────────────────────────────────────────
+    entryType: {
+      type: String,
+      enum: ['Renewal', 'Event/Activity'],
+      default: 'Renewal',
+    },
+
+    // ── Renewal fields (used when entryType === 'Renewal') ─────────────────
     titleOfAgreement: { type: String },
-    documents:        [{ type: String }],   // document types at time of renewal
+    documents:        [{ type: String }],
     mouStatus: {
       type: String,
       enum: ['Active', 'Pending', 'Expired', 'No Agreement', 'No Activity'],
@@ -20,13 +27,31 @@ const renewalSchema = new mongoose.Schema(
     dateSigned:     { type: Date },
     expirationDate: { type: Date },
 
-    // Free-text note about this renewal cycle
-    notes: { type: String },
+    // ── Event/Activity fields (used when entryType === 'Event/Activity') ────
+    activityName:          { type: String },
+    activityType: {
+      type: String,
+      enum: [
+        'Joint Program',
+        'Seminar / Webinar',
+        'Faculty / Staff Visit',
+        'Student Exchange',
+        'Research Collaboration',
+        'Cultural Exchange',
+        'Partnership Signing',
+        'Conference / Forum',
+        'Other',
+      ],
+    },
+    dateConducted:         { type: Date },
+    participantsInvolved:  { type: String },   // free-text summary
+    description:           { type: String },
 
-    // Optional override for when the event actually happened (for logging past history)
-    recordedDate: { type: Date },
+    // ── Shared fields ───────────────────────────────────────────────────────
+    notes:        { type: String },
+    recordedDate: { type: Date },   // override for logging past entries
 
-    // Who logged this renewal
+    // Who logged this entry
     renewedBy:     { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     renewedByName: { type: String },
   },

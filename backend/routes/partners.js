@@ -206,49 +206,67 @@ router.get('/:id/chedactivities', protect, async (req, res) => {
 router.get('/:id/renewals', protect, async (req, res) => {
   try {
     const renewals = await RenewalHistory.find({ partner: req.params.id })
-      .sort({ recordedDate: -1, dateSigned: -1, createdAt: -1 });
+      .sort({ recordedDate: -1, dateConducted: -1, dateSigned: -1, createdAt: -1 });
     res.json(renewals);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// POST /api/partners/:id/renewals — log a new renewal record
+// POST /api/partners/:id/renewals — log a new renewal or event/activity record
 router.post('/:id/renewals', protect, async (req, res) => {
   try {
     const partner = await Partner.findById(req.params.id);
     if (!partner) return res.status(404).json({ message: 'Partner not found' });
 
+    const isEvent = req.body.entryType === 'Event/Activity';
+
     const renewal = await RenewalHistory.create({
-      partner:          req.params.id,
-      titleOfAgreement: req.body.titleOfAgreement || partner.titleOfAgreement,
-      documents:        req.body.documents        || partner.documents,
-      mouStatus:        req.body.mouStatus        || partner.mouStatus,
-      dateSigned:       req.body.dateSigned       || partner.dateSigned,
-      expirationDate:   req.body.expirationDate   || partner.expirationDate,
-      notes:            req.body.notes            || '',
-      recordedDate:     req.body.recordedDate     || null,
-      renewedBy:        req.user._id,
-      renewedByName:    req.user.name,
+      partner:    req.params.id,
+      entryType:  req.body.entryType || 'Renewal',
+
+      // Renewal fields — use req.body first, fall back to partner data for Renewals only
+      titleOfAgreement: req.body.titleOfAgreement || (!isEvent ? partner.titleOfAgreement : ''),
+      documents:        req.body.documents        || (!isEvent ? partner.documents        : []),
+      mouStatus:        req.body.mouStatus        || (!isEvent ? partner.mouStatus        : 'Active'),
+      dateSigned:       req.body.dateSigned       || (!isEvent ? partner.dateSigned       : null),
+      expirationDate:   req.body.expirationDate   || (!isEvent ? partner.expirationDate   : null),
+
+      // Event fields
+      activityName:         req.body.activityName         || '',
+      activityType:         req.body.activityType         || null,
+      dateConducted:        req.body.dateConducted        || null,
+      participantsInvolved: req.body.participantsInvolved || '',
+      description:          req.body.description         || '',
+
+      // Shared
+      notes:        req.body.notes        || '',
+      recordedDate: req.body.recordedDate || null,
+      renewedBy:    req.user._id,
+      renewedByName: req.user.name,
     });
 
-    // Sync the partner's live fields to match the latest renewal
-    const updateFields = {};
-    if (req.body.mouStatus)       updateFields.mouStatus       = req.body.mouStatus;
-    if (req.body.titleOfAgreement) updateFields.titleOfAgreement = req.body.titleOfAgreement;
-    if (req.body.dateSigned)      updateFields.dateSigned      = req.body.dateSigned;
-    if (req.body.expirationDate)  updateFields.expirationDate  = req.body.expirationDate;
-    if (Object.keys(updateFields).length > 0) {
-      await Partner.findByIdAndUpdate(req.params.id, updateFields);
+    // Only sync partner's live agreement fields for Renewal entries
+    if (!isEvent) {
+      const updateFields = {};
+      if (req.body.mouStatus)        updateFields.mouStatus        = req.body.mouStatus;
+      if (req.body.titleOfAgreement) updateFields.titleOfAgreement = req.body.titleOfAgreement;
+      if (req.body.dateSigned)       updateFields.dateSigned       = req.body.dateSigned;
+      if (req.body.expirationDate)   updateFields.expirationDate   = req.body.expirationDate;
+      if (Object.keys(updateFields).length > 0) {
+        await Partner.findByIdAndUpdate(req.params.id, updateFields);
+      }
     }
 
     await ActivityLog.create({
-      action: 'Renewal Logged',
-      description: `Logged renewal for ${partner.institutionName}`,
-      performedBy: req.user._id,
+      action: isEvent ? 'Event/Activity Logged' : 'Renewal Logged',
+      description: isEvent
+        ? `Logged event "${req.body.activityName || 'Activity'}" for ${partner.institutionName}`
+        : `Logged renewal for ${partner.institutionName}`,
+      performedBy:     req.user._id,
       performedByName: req.user.name,
-      relatedTo: partner.institutionName,
-      category: 'Partner Updated',
+      relatedTo:       partner.institutionName,
+      category:        'Partner Updated',
     });
 
     res.status(201).json(renewal);

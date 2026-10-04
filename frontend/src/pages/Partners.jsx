@@ -10,6 +10,7 @@ import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import useDebounce from '../hooks/useDebounce';
+import MultiSearchInput from '../components/MultiSearchInput';
 import './Partners.css';
 import '../components/MultiStepModal.css';
 import './PartnerHistory.css';
@@ -105,6 +106,7 @@ export default function Partners() {
   const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [searchTerms, setSearchTerms] = useState([]);
   const debouncedSearch = useDebounce(search, 400);
   const [region, setRegion] = useState('All');
   const [status, setStatus] = useState('All');
@@ -136,7 +138,15 @@ export default function Partners() {
   const [renewalLoading, setRenewalLoading] = useState(false);
   const [yearFilter,     setYearFilter]     = useState('All');
   const [showRenewalForm,  setShowRenewalForm]  = useState(false);
-  const [renewalForm,      setRenewalForm]      = useState({ titleOfAgreement: '', mouStatus: 'Active', dateSigned: '', expirationDate: '', recordedDate: '', notes: '' });
+  const [renewalForm,      setRenewalForm]      = useState({
+    entryType: 'Renewal',
+    // Renewal fields
+    titleOfAgreement: '', mouStatus: 'Active', dateSigned: '', expirationDate: '', recordedDate: '',
+    // Event fields
+    activityName: '', activityType: '', dateConducted: '', participantsInvolved: '', description: '',
+    // Shared
+    notes: '',
+  });
   const [renewalSaving,    setRenewalSaving]    = useState(false);
   const [renewalFormError, setRenewalFormError] = useState('');
 
@@ -187,6 +197,13 @@ export default function Partners() {
     }
   };
 
+  const EMPTY_RENEWAL_FORM = {
+    entryType: 'Renewal',
+    titleOfAgreement: '', mouStatus: 'Active', dateSigned: '', expirationDate: '', recordedDate: '',
+    activityName: '', activityType: '', dateConducted: '', participantsInvolved: '', description: '',
+    notes: '',
+  };
+
   // ── Open History ──
   const openHistory = async (p) => {
     setHistoryPartner(p);
@@ -194,7 +211,7 @@ export default function Partners() {
     setShowDetails(false);
     setRenewals([]);
     setShowRenewalForm(false);
-    setRenewalForm({ titleOfAgreement: '', mouStatus: 'Active', dateSigned: '', expirationDate: '', recordedDate: '', notes: '' });
+    setRenewalForm(EMPTY_RENEWAL_FORM);
     setRenewalFormError('');
     setYearFilter('All');
     setRenewalLoading(true);
@@ -214,43 +231,58 @@ export default function Partners() {
     setHistoryPartner(null);
     setRenewals([]);
     setShowRenewalForm(false);
+    setRenewalForm(EMPTY_RENEWAL_FORM);
     setRenewalFormError('');
     setYearFilter('All');
   };
 
   const handleOpenRenewalForm = () => {
     setRenewalForm({
+      ...EMPTY_RENEWAL_FORM,
+      // Pre-fill renewal fields from current partner data
       titleOfAgreement: historyPartner.titleOfAgreement || '',
       mouStatus:        historyPartner.mouStatus        || 'Active',
       dateSigned:       historyPartner.dateSigned       ? historyPartner.dateSigned.slice(0, 10) : '',
       expirationDate:   historyPartner.expirationDate   ? historyPartner.expirationDate.slice(0, 10) : '',
-      recordedDate:     '',
-      notes:            '',
     });
     setRenewalFormError('');
     setShowRenewalForm(true);
   };
 
   const handleSaveRenewal = async () => {
-    if (!renewalForm.dateSigned && !renewalForm.expirationDate && !renewalForm.recordedDate) {
-      setRenewalFormError('Please enter at least a Date Signed, Expiration Date, or Record Date.');
-      return;
+    const isEvent = renewalForm.entryType === 'Event/Activity';
+    if (isEvent) {
+      if (!renewalForm.activityName.trim()) {
+        setRenewalFormError('Activity Name is required.');
+        return;
+      }
+      if (!renewalForm.dateConducted) {
+        setRenewalFormError('Date Conducted is required.');
+        return;
+      }
+    } else {
+      if (!renewalForm.dateSigned && !renewalForm.expirationDate && !renewalForm.recordedDate) {
+        setRenewalFormError('Please enter at least a Date Signed, Expiration Date, or Record Date.');
+        return;
+      }
     }
     setRenewalSaving(true);
     try {
       const res = await api.post(`/partners/${historyPartner._id}/renewals`, renewalForm);
       setRenewals(prev => [res.data, ...prev]);
-      const partnerRes = await api.get(`/partners/${historyPartner._id}`);
-      setHistoryPartner(partnerRes.data);
+      if (!isEvent) {
+        const partnerRes = await api.get(`/partners/${historyPartner._id}`);
+        setHistoryPartner(partnerRes.data);
+      }
       setShowRenewalForm(false);
-      setRenewalForm({ titleOfAgreement: '', mouStatus: 'Active', dateSigned: '', expirationDate: '', recordedDate: '', notes: '' });
+      setRenewalForm(EMPTY_RENEWAL_FORM);
       setRenewalFormError('');
     } catch (err) { console.error(err); }
     finally { setRenewalSaving(false); }
   };
 
   const handleDeleteRenewal = async (renewalId) => {
-    if (!window.confirm('Delete this renewal record?')) return;
+    if (!window.confirm('Delete this record?')) return;
     try {
       await api.delete(`/partners/${historyPartner._id}/renewals/${renewalId}`);
       setRenewals(renewals.filter(r => r._id !== renewalId));
@@ -330,8 +362,21 @@ export default function Partners() {
     fetchPartners();
   };
 
-  const paginated   = partners.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const totalPages  = Math.ceil(partners.length / PER_PAGE);
+  // ── Multi-term client-side filter ──────────────────────────────────────
+  const allTerms = [...searchTerms, ...(search.trim() ? [search.trim()] : [])];
+  const filteredPartners = allTerms.length === 0
+    ? partners
+    : partners.filter(p => {
+        const haystack = [
+          p.institutionName, p.country, p.region,
+          p.contactPerson,
+          ...(p.contactPersons || []).map(c => c.name),
+        ].filter(Boolean).join(' ').toLowerCase();
+        return allTerms.some(t => haystack.includes(t.toLowerCase()));
+      });
+
+  const paginated  = filteredPartners.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const totalPages = Math.ceil(filteredPartners.length / PER_PAGE);
 
   const PARTNER_STEPS = [
     'Basic Information',
@@ -376,11 +421,12 @@ export default function Partners() {
       {/* Filters */}
       <div className="partners-filters card">
         <form className="filter-row" onSubmit={handleSearch}>
-          <input
-            className="filter-search"
-            placeholder="Search institution or contact…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+          <MultiSearchInput
+            terms={searchTerms}
+            onTerms={(t) => { setSearchTerms(t); setPage(1); }}
+            inputValue={search}
+            onInput={(v) => { setSearch(v); setPage(1); }}
+            placeholder="Search institution… (Enter to add)"
           />
           <select value={region} onChange={(e) => setRegion(e.target.value)}>
             <option value="All">Region: All</option>
@@ -404,7 +450,7 @@ export default function Partners() {
             <SearchOutlinedIcon sx={{ fontSize: 14 }} /> Search
           </button>
         </form>
-        <div className="filter-count">Showing {partners.length} results</div>
+        <div className="filter-count">Showing {filteredPartners.length} result{filteredPartners.length !== 1 ? 's' : ''}{allTerms.length > 0 ? ` for ${allTerms.length} search term${allTerms.length !== 1 ? 's' : ''}` : ''}</div>
       </div>
 
       {/* Table */}
@@ -508,8 +554,8 @@ export default function Partners() {
         {/* Pagination */}
         <div className="table-footer">
           <span className="table-count">
-            Showing {Math.min((page - 1) * PER_PAGE + 1, partners.length)}–
-            {Math.min(page * PER_PAGE, partners.length)} of {partners.length} institutions
+            Showing {Math.min((page - 1) * PER_PAGE + 1, filteredPartners.length)}–
+            {Math.min(page * PER_PAGE, filteredPartners.length)} of {filteredPartners.length} institutions
           </span>
           <div className="pagination">
             <button onClick={() => setPage(page - 1)} disabled={page === 1}>Previous</button>
@@ -802,21 +848,32 @@ export default function Partners() {
       {/* ── Renewal History Modal ──────────────────────────────────────────── */}
       {showHistory && historyPartner && (() => {
         const fmt = (d) => d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
-        const dotClass = (s) => {
-          if (s === 'Expired' || s === 'No Agreement') return 'ph-tl-dot expired';
-          if (s === 'Pending' || s === 'No Activity')  return 'ph-tl-dot pending';
+
+        // Dot color: event = purple, expired = red, pending = amber, default = blue
+        const dotClass = (r) => {
+          if (r.entryType === 'Event/Activity') return 'ph-tl-dot event';
+          if (r.mouStatus === 'Expired' || r.mouStatus === 'No Agreement') return 'ph-tl-dot expired';
+          if (r.mouStatus === 'Pending' || r.mouStatus === 'No Activity')  return 'ph-tl-dot pending';
           return 'ph-tl-dot';
         };
+
+        // Year filter uses whichever date field is most relevant for the entry type
+        const entryDate = (r) => r.recordedDate || r.dateConducted || r.dateSigned || r.createdAt;
+
         const renewalYears = [...new Set(
-          renewals.map(r => { const d = r.recordedDate || r.dateSigned || r.createdAt; return d ? new Date(d).getFullYear() : null; }).filter(Boolean)
+          renewals.map(r => { const d = entryDate(r); return d ? new Date(d).getFullYear() : null; }).filter(Boolean)
         )].sort((a, b) => b - a);
+
         const filteredRenewals = yearFilter === 'All' ? renewals : renewals.filter(r => {
-          const d = r.recordedDate || r.dateSigned || r.createdAt;
+          const d = entryDate(r);
           return d && new Date(d).getFullYear() === parseInt(yearFilter);
         });
+
+        const isEvent = renewalForm.entryType === 'Event/Activity';
+
         return (
           <div className="ph-modal-overlay" onClick={closeHistory}>
-            <div className="ph-modal" onClick={e => e.stopPropagation()}>
+            <div className="ph-modal" style={{ maxWidth: 760 }} onClick={e => e.stopPropagation()}>
               <div className="ph-modal-header">
                 <div>
                   <h3>{historyPartner.institutionName}</h3>
@@ -826,64 +883,157 @@ export default function Partners() {
               </div>
 
               <div className="ph-modal-body">
-                {/* Log Renewal toggle */}
+
+                {/* ── Toggle button ── */}
                 {!showRenewalForm ? (
-                  <button className="btn btn-primary" style={{ marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={handleOpenRenewalForm}>
-                    <HistoryOutlinedIcon sx={{ fontSize: 15 }} /> Partnership History
+                  <button
+                    className="btn btn-primary"
+                    style={{ marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    onClick={handleOpenRenewalForm}
+                  >
+                    <HistoryOutlinedIcon sx={{ fontSize: 15 }} /> Log Entry
                   </button>
                 ) : (
                   <div className="ph-log-form">
-                    <div className="ph-log-form-title">Log a Renewal</div>
-                    {renewalFormError && <p style={{ color: '#dc2626', fontSize: 12, marginBottom: 10 }}>{renewalFormError}</p>}
+
+                    {/* ── Entry type toggle ── */}
+                    <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                      {['Renewal', 'Event/Activity'].map(type => (
+                        <button
+                          key={type}
+                          type="button"
+                          onClick={() => setRenewalForm(f => ({ ...f, entryType: type }))}
+                          style={{
+                            flex: 1,
+                            padding: '7px 0',
+                            borderRadius: 8,
+                            border: '1px solid',
+                            fontSize: 13,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            transition: 'all 0.15s',
+                            background: renewalForm.entryType === type
+                              ? (type === 'Renewal' ? '#2563eb' : '#7c3aed')
+                              : '#f9fafb',
+                            color: renewalForm.entryType === type ? '#fff' : '#6b7280',
+                            borderColor: renewalForm.entryType === type
+                              ? (type === 'Renewal' ? '#2563eb' : '#7c3aed')
+                              : '#e5e7eb',
+                          }}
+                        >
+                          {type === 'Renewal' ? 'Agreement Renewal' : 'Event / Activity'}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="ph-log-form-title">
+                      {isEvent ? 'Log an Event / Activity' : 'Log an Agreement Renewal'}
+                    </div>
+
+                    {renewalFormError && (
+                      <p style={{ color: '#dc2626', fontSize: 12, marginBottom: 10 }}>{renewalFormError}</p>
+                    )}
+
                     <div className="ph-log-grid">
-                      <div className="ph-log-group ph-log-full">
-                        <label>Title of Agreement</label>
-                        <input placeholder="e.g. MOU between SMU and…" value={renewalForm.titleOfAgreement}
-                          onChange={e => setRenewalForm({ ...renewalForm, titleOfAgreement: e.target.value })} />
-                      </div>
-                      <div className="ph-log-group">
-                        <label>Status</label>
-                        <select value={renewalForm.mouStatus} onChange={e => setRenewalForm({ ...renewalForm, mouStatus: e.target.value })}>
-                          <option>Active</option><option>Pending</option><option>Expired</option>
-                          <option>No Agreement</option><option>No Activity</option>
-                        </select>
-                      </div>
-                      <div className="ph-log-group" />
-                      <div className="ph-log-group">
-                        <label>Date Signed</label>
-                        <input type="date" value={renewalForm.dateSigned}
-                          onChange={e => setRenewalForm({ ...renewalForm, dateSigned: e.target.value })} />
-                      </div>
-                      <div className="ph-log-group">
-                        <label>Expiration Date</label>
-                        <input type="date" value={renewalForm.expirationDate}
-                          onChange={e => setRenewalForm({ ...renewalForm, expirationDate: e.target.value })} />
-                      </div>
-                      <div className="ph-log-group">
-                        <label>Record Date <span style={{ fontWeight: 400, color: '#9ca3af' }}>(for past history)</span></label>
-                        <input type="date" value={renewalForm.recordedDate}
-                          onChange={e => setRenewalForm({ ...renewalForm, recordedDate: e.target.value })} />
-                      </div>
-                      <div className="ph-log-group" />
+                      {/* ── RENEWAL fields ── */}
+                      {!isEvent && <>
+                        <div className="ph-log-group ph-log-full">
+                          <label>Title of Agreement</label>
+                          <input placeholder="e.g. MOU between SMU and…" value={renewalForm.titleOfAgreement}
+                            onChange={e => setRenewalForm({ ...renewalForm, titleOfAgreement: e.target.value })} />
+                        </div>
+                        <div className="ph-log-group">
+                          <label>Status</label>
+                          <select value={renewalForm.mouStatus} onChange={e => setRenewalForm({ ...renewalForm, mouStatus: e.target.value })}>
+                            <option>Active</option><option>Pending</option><option>Expired</option>
+                            <option>No Agreement</option><option>No Activity</option>
+                          </select>
+                        </div>
+                        <div className="ph-log-group" />
+                        <div className="ph-log-group">
+                          <label>Date Signed</label>
+                          <input type="date" value={renewalForm.dateSigned}
+                            onChange={e => setRenewalForm({ ...renewalForm, dateSigned: e.target.value })} />
+                        </div>
+                        <div className="ph-log-group">
+                          <label>Expiration Date</label>
+                          <input type="date" value={renewalForm.expirationDate}
+                            onChange={e => setRenewalForm({ ...renewalForm, expirationDate: e.target.value })} />
+                        </div>
+                        <div className="ph-log-group">
+                          <label>Record Date <span style={{ fontWeight: 400, color: '#9ca3af' }}>(for past history)</span></label>
+                          <input type="date" value={renewalForm.recordedDate}
+                            onChange={e => setRenewalForm({ ...renewalForm, recordedDate: e.target.value })} />
+                        </div>
+                        <div className="ph-log-group" />
+                      </>}
+
+                      {/* ── EVENT / ACTIVITY fields ── */}
+                      {isEvent && <>
+                        <div className="ph-log-group ph-log-full">
+                          <label>Activity Name *</label>
+                          <input placeholder="e.g. Partnership with ITS, Joint Seminar 2025" value={renewalForm.activityName}
+                            onChange={e => setRenewalForm({ ...renewalForm, activityName: e.target.value })} />
+                        </div>
+                        <div className="ph-log-group">
+                          <label>Activity Type</label>
+                          <select value={renewalForm.activityType}
+                            onChange={e => setRenewalForm({ ...renewalForm, activityType: e.target.value })}>
+                            <option value="">— Select —</option>
+                            <option>Joint Program</option>
+                            <option>Seminar / Webinar</option>
+                            <option>Faculty / Staff Visit</option>
+                            <option>Student Exchange</option>
+                            <option>Research Collaboration</option>
+                            <option>Cultural Exchange</option>
+                            <option>Partnership Signing</option>
+                            <option>Conference / Forum</option>
+                            <option>Other</option>
+                          </select>
+                        </div>
+                        <div className="ph-log-group">
+                          <label>Date Conducted *</label>
+                          <input type="date" value={renewalForm.dateConducted}
+                            onChange={e => setRenewalForm({ ...renewalForm, dateConducted: e.target.value })} />
+                        </div>
+                        <div className="ph-log-group ph-log-full">
+                          <label>Participants Involved</label>
+                          <input placeholder="e.g. 12 students, Dean of STEH, 3 faculty members"
+                            value={renewalForm.participantsInvolved}
+                            onChange={e => setRenewalForm({ ...renewalForm, participantsInvolved: e.target.value })} />
+                        </div>
+                        <div className="ph-log-group ph-log-full">
+                          <label>Description</label>
+                          <textarea placeholder="Describe what happened, outcomes, highlights…"
+                            value={renewalForm.description}
+                            onChange={e => setRenewalForm({ ...renewalForm, description: e.target.value })} />
+                        </div>
+                      </>}
+
+                      {/* Shared notes field */}
                       <div className="ph-log-group ph-log-full">
                         <label>Notes</label>
-                        <textarea placeholder="Optional notes about this renewal…" value={renewalForm.notes}
+                        <textarea placeholder="Optional additional notes…" value={renewalForm.notes}
                           onChange={e => setRenewalForm({ ...renewalForm, notes: e.target.value })} />
                       </div>
                     </div>
+
                     <div className="ph-log-actions" style={{ gap: 8 }}>
-                      <button className="btn btn-outline" onClick={() => { setShowRenewalForm(false); setRenewalFormError(''); }}>Cancel</button>
+                      <button className="btn btn-outline"
+                        onClick={() => { setShowRenewalForm(false); setRenewalFormError(''); }}>
+                        Cancel
+                      </button>
                       <button className="btn btn-primary" disabled={renewalSaving} onClick={handleSaveRenewal}>
-                        {renewalSaving ? 'Saving…' : 'Save Renewal'}
+                        {renewalSaving ? 'Saving…' : isEvent ? 'Save Activity' : 'Save Renewal'}
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* Timeline header + year filter */}
+                {/* ── Timeline header + filters ── */}
                 <div className="ph-timeline-header">
                   <div className="ph-timeline-label">
-                    Renewal History ({renewalLoading ? '…' : filteredRenewals.length}{yearFilter !== 'All' ? ` in ${yearFilter}` : ' total'})
+                    Partnership History ({renewalLoading ? '…' : filteredRenewals.length}{yearFilter !== 'All' ? ` in ${yearFilter}` : ' total'})
                   </div>
                   {renewalYears.length > 0 && (
                     <select className="ph-year-filter" value={yearFilter} onChange={e => setYearFilter(e.target.value)}>
@@ -893,46 +1043,95 @@ export default function Partners() {
                   )}
                 </div>
 
+                {/* ── Timeline ── */}
                 {renewalLoading ? (
                   <div className="ph-timeline-empty">Loading history…</div>
                 ) : renewals.length === 0 ? (
-                  <div className="ph-timeline-empty">No renewals logged yet. Click "Log Renewal" to add the first entry.</div>
+                  <div className="ph-timeline-empty">
+                    No entries yet. Click "Log Entry" to record a renewal or activity.
+                  </div>
                 ) : filteredRenewals.length === 0 ? (
                   <div className="ph-timeline-empty">No records for {yearFilter}.</div>
                 ) : (
                   <div className="ph-timeline">
-                    {filteredRenewals.map((r, idx) => (
-                      <div className="ph-tl-item" key={r._id}>
-                        <div className={dotClass(r.mouStatus)} />
-                        <div className="ph-tl-card">
-                          <div className="ph-tl-card-top">
-                            <span className="ph-tl-title">{r.titleOfAgreement || `Entry #${filteredRenewals.length - idx}`}</span>
-                            <span className={`badge ${r.mouStatus === 'Active' ? 'badge-active' : r.mouStatus === 'Expired' || r.mouStatus === 'No Agreement' ? 'badge-expired' : 'badge-pending'}`}>{r.mouStatus}</span>
-                          </div>
-                          <div className="ph-tl-meta">
-                            {r.recordedDate && <span><strong>Record Date:</strong> {fmt(r.recordedDate)}</span>}
-                            <span><strong>Signed:</strong> {fmt(r.dateSigned)}</span>
-                            <span><strong>Expires:</strong> {fmt(r.expirationDate)}</span>
-                          </div>
-                          {(r.documents || []).length > 0 && (
-                            <div className="ph-tl-tags">
-                              {r.documents.map(d => (
-                                <span key={d} className="ph-tl-tag">
-                                  {d.replace('Memorandum of ', '').replace(' (MOU)', ' MOU').replace(' (MOA)', ' MOA')}
+                    {filteredRenewals.map((r, idx) => {
+                      const isEv = r.entryType === 'Event/Activity';
+                      return (
+                        <div className="ph-tl-item" key={r._id}>
+                          <div className={dotClass(r)} />
+                          <div className="ph-tl-card">
+                            <div className="ph-tl-card-top">
+                              <span className="ph-tl-title">
+                                {isEv
+                                  ? (r.activityName || `Activity #${filteredRenewals.length - idx}`)
+                                  : (r.titleOfAgreement || `Renewal #${filteredRenewals.length - idx}`)}
+                              </span>
+                              <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
+                                <span className={`ph-tl-type-badge ${isEv ? 'event' : 'renewal'}`}>
+                                  {isEv ? 'Activity' : 'Renewal'}
                                 </span>
-                              ))}
+                                {!isEv && (
+                                  <span className={`badge ${r.mouStatus === 'Active' ? 'badge-active' : r.mouStatus === 'Expired' || r.mouStatus === 'No Agreement' ? 'badge-expired' : 'badge-pending'}`}>
+                                    {r.mouStatus}
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                          )}
-                          {r.notes && <div className="ph-tl-notes">{r.notes}</div>}
-                          <div className="ph-tl-footer">
-                            <span>Logged {fmt(r.createdAt)}{r.renewedByName ? ` by ${r.renewedByName}` : ''}</span>
-                            <button className="ph-tl-delete" title="Delete this record" onClick={() => handleDeleteRenewal(r._id)}>
-                              <DeleteForeverOutlinedIcon sx={{ fontSize: 14 }} />
-                            </button>
+
+                            {/* Meta row */}
+                            <div className="ph-tl-meta">
+                              {isEv ? (
+                                <>
+                                  {r.activityType && <span><strong>Type:</strong> {r.activityType}</span>}
+                                  <span><strong>Date:</strong> {fmt(r.dateConducted)}</span>
+                                  {r.participantsInvolved && <span><strong>Participants:</strong> {r.participantsInvolved}</span>}
+                                </>
+                              ) : (
+                                <>
+                                  {r.recordedDate && <span><strong>Record Date:</strong> {fmt(r.recordedDate)}</span>}
+                                  <span><strong>Signed:</strong> {fmt(r.dateSigned)}</span>
+                                  <span><strong>Expires:</strong> {fmt(r.expirationDate)}</span>
+                                </>
+                              )}
+                            </div>
+
+                            {/* Activity type chip */}
+                            {isEv && r.activityType && (
+                              <span className="ph-tl-activity-type">{r.activityType}</span>
+                            )}
+
+                            {/* Document tags (Renewal only) */}
+                            {!isEv && (r.documents || []).length > 0 && (
+                              <div className="ph-tl-tags">
+                                {r.documents.map(d => (
+                                  <span key={d} className="ph-tl-tag">
+                                    {d.replace('Memorandum of ', '').replace(' (MOU)', ' MOU').replace(' (MOA)', ' MOA')}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* Description (Event only) */}
+                            {isEv && r.description && (
+                              <div className="ph-tl-notes">{r.description}</div>
+                            )}
+
+                            {/* Notes */}
+                            {r.notes && <div className="ph-tl-notes" style={{ marginTop: isEv && r.description ? 4 : 0 }}>{r.notes}</div>}
+
+                            <div className="ph-tl-footer">
+                              <span>
+                                Logged {fmt(r.createdAt)}{r.renewedByName ? ` by ${r.renewedByName}` : ''}
+                              </span>
+                              <button className="ph-tl-delete" title="Delete this record"
+                                onClick={() => handleDeleteRenewal(r._id)}>
+                                <DeleteForeverOutlinedIcon sx={{ fontSize: 14 }} />
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
