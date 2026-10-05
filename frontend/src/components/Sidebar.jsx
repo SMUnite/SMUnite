@@ -66,8 +66,8 @@ export default function Sidebar() {
 
       <div className="sidebar-footer">
         <button className="logout-btn" onClick={handleLogout}>
-          <LogoutOutlinedIcon sx={{ fontSize: 16 }} />
-          Logout
+          <LogoutOutlinedIcon sx={{ fontSize: 18 }} />
+          <span>Logout</span>
         </button>
       </div>
     </aside>
