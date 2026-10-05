@@ -77,6 +77,19 @@ export default function Reports() {
   const [trend,      setTrend]      = useState([]);
   const [trendLoad,  setTrendLoad]  = useState(true);
 
+  // ── Events by school year ──
+  const [eventsYear,     setEventsYear]     = useState('All');
+  const [eventsByYear,   setEventsByYear]   = useState(null);
+  const [eventsByYearLoad, setEventsByYearLoad] = useState(false);
+
+  const fetchEventsByYear = (sy) => {
+    setEventsByYearLoad(true);
+    api.get('/reports/events-by-year', { params: sy !== 'All' ? { schoolYear: sy } : {} })
+      .then(r => setEventsByYear(r.data))
+      .catch(console.error)
+      .finally(() => setEventsByYearLoad(false));
+  };
+
   useEffect(() => {
     api.get('/reports/summary')
       .then(r => setData(r.data))
@@ -87,6 +100,11 @@ export default function Reports() {
       .catch(console.error)
       .finally(() => setTrendLoad(false));
   }, []);
+
+  // Fetch events-by-year whenever the events tab is active or school year changes
+  useEffect(() => {
+    if (tab === 'events') fetchEventsByYear(eventsYear);
+  }, [tab, eventsYear]);
 
   // ── Derived chart datasets ──
   const regionData     = (data?.partnersByRegion    || []).map(r => ({ name: r._id,  value: r.count }));
@@ -441,11 +459,25 @@ export default function Reports() {
       <div className="rpt-panel">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Events</span>
-          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/events','events.csv')}>
-            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {/* School year filter */}
+            <select
+              value={eventsYear}
+              onChange={e => setEventsYear(e.target.value)}
+              style={{ padding: '5px 10px', border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 13, color: '#374151', background: '#fff', outline: 'none' }}
+            >
+              <option value="All">All School Years</option>
+              {(eventsByYear?.schoolYears || []).map(sy => (
+                <option key={sy} value={sy}>{sy}</option>
+              ))}
+            </select>
+            <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/events','events.csv')}>
+              <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+            </button>
+          </div>
         </div>
 
+        {/* Overall stat tiles (always from summary) */}
         <div className="rpt-tiles">
           <Tile label="Total Events"    value={data?.totalEvents}     color="#2563eb" />
           <Tile label="Upcoming"        value={data?.upcomingEvents}  color="#d97706" />
@@ -453,9 +485,10 @@ export default function Reports() {
           <Tile label="Completed"       value={data?.completedEvents} color="#6b7280" />
         </div>
 
+        {/* Events by Status chart — overall */}
         <div className="rpt-charts-row">
           <div className="rpt-chart-box">
-            <div className="rpt-chart-label">Events by Status</div>
+            <div className="rpt-chart-label">Events by Status (All Years)</div>
             {eventStatusData.length === 0 ? <Empty /> : (
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={eventStatusData} margin={{ bottom: 4 }}>
@@ -475,29 +508,79 @@ export default function Reports() {
             )}
           </div>
 
-          {(data?.recentEvents||[]).length > 0 && (
-            <div className="rpt-chart-box" style={{ flex: '1.3' }}>
-              <div className="rpt-chart-label">Recent Events</div>
-              <div className="table-wrapper" style={{ maxHeight: 220 }}>
-                <table>
-                  <thead><tr><th>Event</th><th>Date</th><th>Status</th></tr></thead>
-                  <tbody>
-                    {data.recentEvents.map(e => (
-                      <tr key={e._id}>
-                        <td style={{ fontWeight: 500 }}>{e.eventName}</td>
-                        <td style={{ color: '#6b7280', whiteSpace: 'nowrap' }}>{fmt(e.startDate)}</td>
-                        <td>
-                          <span style={{
-                            fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 8,
-                            background: e.status==='Upcoming'?'#dbeafe':e.status==='Ongoing'?'#dcfce7':e.status==='Completed'?'#f3f4f6':'#fee2e2',
-                            color:      e.status==='Upcoming'?'#1d4ed8':e.status==='Ongoing'?'#16a34a':e.status==='Completed'?'#6b7280':'#dc2626',
-                          }}>{e.status}</span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+          {/* Events per school year bar chart */}
+          {(eventsByYear?.summary || []).length > 0 && (
+            <div className="rpt-chart-box">
+              <div className="rpt-chart-label">Events per School Year</div>
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={eventsByYear.summary} margin={{ bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
+                  <XAxis dataKey="schoolYear" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="completed" name="Completed" stackId="a" fill="#9ca3af" radius={[0,0,0,0]} />
+                  <Bar dataKey="ongoing"   name="Ongoing"   stackId="a" fill="#16a34a" />
+                  <Bar dataKey="upcoming"  name="Upcoming"  stackId="a" fill="#2563eb" />
+                  <Bar dataKey="cancelled" name="Cancelled" stackId="a" fill="#dc2626" radius={[6,6,0,0]} />
+                  <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        {/* ── Filtered event list by school year ── */}
+        <div className="rpt-table-section">
+          <div className="rpt-table-label">
+            {eventsYear === 'All'
+              ? `All Events (${eventsByYear?.total ?? 0})`
+              : `Events for SY ${eventsYear} (${eventsByYear?.total ?? 0})`}
+          </div>
+
+          {eventsByYearLoad ? (
+            <div className="rpt-loading" style={{ padding: '20px 0' }}>Loading…</div>
+          ) : (eventsByYear?.events || []).length === 0 ? (
+            <div className="rpt-empty">No events found{eventsYear !== 'All' ? ` for SY ${eventsYear}` : ''}.</div>
+          ) : (
+            <div className="table-wrapper" style={{ maxHeight: 340 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event Name</th>
+                    <th>School Year</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Venue</th>
+                    <th>Collaborators</th>
+                    <th>Participants</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(eventsByYear?.events || []).map(e => (
+                    <tr key={e._id}>
+                      <td style={{ fontWeight: 600 }}>{e.eventName}</td>
+                      <td>
+                        <span style={{ fontSize: 11, fontWeight: 600, background: '#eff6ff', color: '#1d4ed8', padding: '2px 8px', borderRadius: 8 }}>
+                          {e.schoolYear || '—'}
+                        </span>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmt(e.startDate)}</td>
+                      <td style={{ whiteSpace: 'nowrap', color: '#6b7280' }}>{fmt(e.endDate)}</td>
+                      <td>{e.venue || '—'}</td>
+                      <td style={{ fontSize: 12 }}>{(e.collaborators || []).length || '—'}</td>
+                      <td style={{ fontSize: 12 }}>{(e.participants  || []).length || '—'}</td>
+                      <td>
+                        <span style={{
+                          fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 8,
+                          background: e.status==='Upcoming'?'#dbeafe':e.status==='Ongoing'?'#dcfce7':e.status==='Completed'?'#f3f4f6':'#fee2e2',
+                          color:      e.status==='Upcoming'?'#1d4ed8':e.status==='Ongoing'?'#16a34a':e.status==='Completed'?'#6b7280':'#dc2626',
+                        }}>{e.status}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>

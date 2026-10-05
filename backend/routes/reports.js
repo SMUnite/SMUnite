@@ -361,7 +361,72 @@ router.get('/export/activitylogs', protect, async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-// GET /api/reports/notifications — lightweight: expired partners + expiring soon memberships + upcoming/ending events
+// Helper: derive Philippine school year (June–May) from a date
+// e.g. Aug 2024 → "2024–2025", Feb 2024 → "2023–2024"
+const getSchoolYear = (date) => {
+  if (!date) return null;
+  const d     = new Date(date);
+  const month = d.getMonth() + 1; // 1–12
+  const year  = d.getFullYear();
+  const start = month >= 6 ? year : year - 1;
+  return `${start}–${start + 1}`;
+};
+
+// GET /api/reports/events-by-year
+// Returns all distinct school years + filtered event list
+// Optional query param: ?schoolYear=2024–2025
+router.get('/events-by-year', protect, async (req, res) => {
+  try {
+    const { schoolYear } = req.query;
+
+    // Fetch all events with the fields we need
+    const allEvents = await Event.find()
+      .sort({ startDate: 1 })
+      .select('eventName startDate endDate status venue collaborators participants')
+      .lean();
+
+    // Derive school year for every event
+    const withSY = allEvents.map(e => ({
+      ...e,
+      schoolYear: getSchoolYear(e.startDate),
+    }));
+
+    // Build sorted list of distinct school years
+    const schoolYears = [...new Set(
+      withSY.map(e => e.schoolYear).filter(Boolean)
+    )].sort();
+
+    // Filter by requested school year
+    const filtered = schoolYear && schoolYear !== 'All'
+      ? withSY.filter(e => e.schoolYear === schoolYear)
+      : withSY;
+
+    // Group by school year for the summary
+    const byYear = {};
+    filtered.forEach(e => {
+      const sy = e.schoolYear || 'Unknown';
+      if (!byYear[sy]) byYear[sy] = { schoolYear: sy, total: 0, completed: 0, upcoming: 0, ongoing: 0, cancelled: 0, events: [] };
+      byYear[sy].total++;
+      if (e.status === 'Completed') byYear[sy].completed++;
+      else if (e.status === 'Upcoming') byYear[sy].upcoming++;
+      else if (e.status === 'Ongoing') byYear[sy].ongoing++;
+      else if (e.status === 'Cancelled') byYear[sy].cancelled++;
+      byYear[sy].events.push(e);
+    });
+
+    res.json({
+      schoolYears,
+      selectedYear: schoolYear || 'All',
+      summary: Object.values(byYear).sort((a, b) => a.schoolYear.localeCompare(b.schoolYear)),
+      events: filtered,
+      total: filtered.length,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+
 router.get('/notifications', protect, async (req, res) => {
   try {
     const now  = new Date();

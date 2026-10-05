@@ -11,7 +11,21 @@ const app = express();
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:5173', 'http://127.0.0.1:5173'],
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, curl, Postman)
+    if (!origin) return callback(null, true);
+    const allowed = [
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+    ];
+    // Allow any ngrok tunnel URL
+    if (allowed.includes(origin) || /\.ngrok(-free)?\.(app|dev)$/.test(origin) || /\.ngrok\.io$/.test(origin)) {
+      return callback(null, true);
+    }
+    callback(new Error(`CORS: origin ${origin} not allowed`));
+  },
   credentials: true,
 }));
 app.use(express.json());
@@ -19,6 +33,10 @@ app.use(express.urlencoded({ extended: true }));
 
 // Static folder for uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Serve built frontend
+const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
+app.use(express.static(frontendDist));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -35,8 +53,6 @@ app.use('/api/chedactivities', require('./routes/chedactivities'));
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'SMUnite API is running' });
 });
-
-// Public stats — used by login page (no auth required)
 app.get('/api/stats', async (req, res) => {
   try {
     const Partner   = require('./models/Partner');
@@ -51,6 +67,11 @@ app.get('/api/stats', async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+});
+
+// Catch-all: serve React app for any non-API route (client-side routing)
+app.get('*', (req, res) => {
+  res.sendFile(path.join(frontendDist, 'index.html'));
 });
 
 // Connect to MongoDB
