@@ -274,7 +274,6 @@ export default function Applicants() {
     }
     if (s === 2) {
       if (!form.programType.trim())       errs.programType = 'Activity / Program name is required';
-      if (!form.partnerInstitution)       errs.partnerInstitution = 'Partner institution is required';
     }
     return errs;
   };
@@ -871,7 +870,7 @@ export default function Applicants() {
                       {stepErrors.programType && <span className="msw-field-error">{stepErrors.programType}</span>}
                     </div>
                     <div className={`form-group form-full${stepErrors.partnerInstitution ? ' msw-input-error' : ''}`}>
-                      <label>Venue / Partner Institution *</label>
+                      <label>Venue / Partner Institution</label>
                       <select
                         value={form.partnerInstitution || ''}
                         onChange={e => {
