@@ -446,7 +446,7 @@ export default function ChedActivities() {
 
       {/* ── Add / Edit Modal ── */}
       {showModal && (
-        <div className="ched-modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="ched-modal-overlay">
           <div className="ched-modal" onClick={e => e.stopPropagation()}>
             <div className="ched-modal-header">
               <div>

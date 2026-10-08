@@ -366,7 +366,7 @@ export default function Memberships() {
 
       {/* ── Add / Edit Modal ── */}
       {showModal && (
-        <div className="mb-modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="mb-modal-overlay">
           <div className="mb-modal" onClick={e => e.stopPropagation()}>
 
             <div className="mb-modal-header">

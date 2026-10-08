@@ -730,7 +730,7 @@ export default function Events() {
 
       {/* ── Add / Edit Modal ── */}
       {showModal && (
-        <div className="ev-modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="ev-modal-overlay">
           <div className="ev-modal" onClick={e => e.stopPropagation()}>
 
             <div className="ev-modal-header">

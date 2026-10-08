@@ -1034,7 +1034,7 @@ export default function Partners() {
 
       {/* ── Add / Edit Modal (Multi-Step) ── */}
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal modal-wide" onClick={e => e.stopPropagation()}>
 
             {/* Header */}

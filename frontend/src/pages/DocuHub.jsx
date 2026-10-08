@@ -320,7 +320,7 @@ export default function DocuHub() {
 
       {/* ── Upload / Edit Modal ── */}
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal dh-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3>{editTarget ? 'Edit Document' : 'Upload Document'}</h3>
