@@ -14,11 +14,17 @@ const { protect } = require('../middleware/auth');
 // Parse lat/lng from a full Google Maps URL
 const parseGoogleMapsLink = (url) => {
   if (!url) return null;
-  // @lat,lng,zoom pattern
+  // @lat,lng,zoom pattern  (standard map links)
   let m = url.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/);
   if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
   // ?q=lat,lng pattern
   m = url.match(/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+  if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
+  // !3d<lat>!4d<lng> pattern  (place page links embed coords this way)
+  m = url.match(/!3d(-?\d+\.?\d*).*?!4d(-?\d+\.?\d*)/);
+  if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
+  // ll=lat,lng pattern
+  m = url.match(/[?&]ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/);
   if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
   return null;
 };
@@ -47,8 +53,8 @@ const resolveCoords = async (url) => {
   // Try parsing directly first
   let coords = parseGoogleMapsLink(url);
   if (coords) return coords;
-  // If it's a short link, follow the redirect
-  if (url.includes('goo.gl') || url.includes('maps.app')) {
+  // Follow redirects for short links OR place page links (which may redirect to a URL with @lat,lng)
+  if (url.includes('goo.gl') || url.includes('maps.app') || url.includes('/maps/place/')) {
     const resolved = await resolveRedirect(url);
     coords = parseGoogleMapsLink(resolved);
     if (coords) return coords;

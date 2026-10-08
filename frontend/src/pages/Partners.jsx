@@ -1257,6 +1257,9 @@ export default function Partners() {
                       <input placeholder="https://maps.app.goo.gl/… or full Google Maps URL"
                         value={form.googleMapsLink || ''}
                         onChange={e => setForm({ ...form, googleMapsLink: e.target.value })} />
+                      <span style={{ fontSize: 11, color: '#9ca3af', marginTop: 3 }}>
+                        Tip: In Google Maps, click <strong>Share → Copy link</strong> to get a short link with coordinates. Place page links (google.com/maps/place/…) may not extract coordinates.
+                      </span>
                     </div>
                     <div className="form-group form-full checkboxes-row" style={{ paddingTop: 4 }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
