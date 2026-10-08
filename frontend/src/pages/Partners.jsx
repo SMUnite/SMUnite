@@ -56,6 +56,7 @@ const EMPTY_FORM = {
   implementingUnit: '', withEvidence: false,
   chedIASDateRegistered: '',
   schoolYear: '', googleMapsLink: '', latitude: '', longitude: '', notes: '', website: '',
+  isNational: false,
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -1322,6 +1323,11 @@ export default function Partners() {
                         <input type="checkbox" checked={form.withEvidence}
                           onChange={e => setForm({ ...form, withEvidence: e.target.checked })} />
                         With Evidence
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginTop: 6 }}>
+                        <input type="checkbox" checked={form.isNational || false}
+                          onChange={e => setForm({ ...form, isNational: e.target.checked })} />
+                        National Partner <span style={{ fontSize: 11, color: '#9ca3af' }}>(Philippine domestic institution)</span>
                       </label>
                     </div>
                   </div>

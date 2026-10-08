@@ -88,6 +88,7 @@ const partnerSchema = new mongoose.Schema(
     googleMapsLink: { type: String },
     latitude:  { type: Number },
     longitude: { type: Number },
+    isNational: { type: Boolean, default: false }, // true = Philippine domestic partner
 
     notes: { type: String },
     website: { type: String },
