@@ -121,6 +121,7 @@ export default function Partners() {
   const [saving, setSaving] = useState(false);
   const [step, setStep] = useState(1);
   const [stepErrors, setStepErrors] = useState({});
+  const [locationMode, setLocationMode] = useState('link'); // 'link' | 'latlng'
 
   // Partner Details view modal
   const [showDetails, setShowDetails] = useState(false);
@@ -295,6 +296,7 @@ export default function Partners() {
     setForm(EMPTY_FORM);
     setStep(1);
     setStepErrors({});
+    setLocationMode('link');
     setShowModal(true);
   };
 
@@ -319,6 +321,8 @@ export default function Partners() {
     });
     setStep(1);
     setStepErrors({});
+    // Auto-select mode based on existing data
+    setLocationMode(p.latitude && p.longitude ? 'latlng' : 'link');
     setShowModal(true);
   };
 
@@ -1253,33 +1257,66 @@ export default function Partners() {
                         onChange={e => setForm({ ...form, chedIASDateRegistered: e.target.value })} />
                     </div>
                     <div className="form-group form-full">
-                      <label>Map Link <span style={{ fontSize: 11, color: '#9ca3af' }}>(auto-extracts coordinates)</span></label>
-                      <input placeholder="Google Maps share link, OpenStreetMap URL, or paste lat,lng directly"
-                        value={form.googleMapsLink || ''}
-                        onChange={e => setForm({ ...form, googleMapsLink: e.target.value })} />
-                      <span style={{ fontSize: 11, color: '#9ca3af', marginTop: 3 }}>
-                        Google Maps: click <strong>Share → Copy link</strong> for a short link. OpenStreetMap URLs also work. Or paste coordinates directly, e.g. <strong>37.5665, 126.9780</strong>
-                      </span>
+                      <label>Location</label>
+                      {/* Toggle */}
+                      <div style={{ display: 'flex', gap: 0, border: '1px solid #e5e7eb', borderRadius: 7, overflow: 'hidden', width: 'fit-content', marginBottom: 10 }}>
+                        <button
+                          type="button"
+                          onClick={() => setLocationMode('link')}
+                          style={{
+                            padding: '5px 16px', fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer',
+                            background: locationMode === 'link' ? '#2563eb' : '#f9fafb',
+                            color:      locationMode === 'link' ? '#fff'    : '#6b7280',
+                            transition: 'background 0.15s, color 0.15s',
+                          }}
+                        >🔗 Map Link</button>
+                        <button
+                          type="button"
+                          onClick={() => setLocationMode('latlng')}
+                          style={{
+                            padding: '5px 16px', fontSize: 12, fontWeight: 600, border: 'none', borderLeft: '1px solid #e5e7eb', cursor: 'pointer',
+                            background: locationMode === 'latlng' ? '#2563eb' : '#f9fafb',
+                            color:      locationMode === 'latlng' ? '#fff'    : '#6b7280',
+                            transition: 'background 0.15s, color 0.15s',
+                          }}
+                        >📍 Lat / Lng</button>
+                      </div>
+
+                      {locationMode === 'link' ? (
+                        <>
+                          <input
+                            placeholder="Google Maps share link, OpenStreetMap URL, or paste lat,lng directly"
+                            value={form.googleMapsLink || ''}
+                            onChange={e => setForm({ ...form, googleMapsLink: e.target.value })}
+                          />
+                          <span style={{ fontSize: 11, color: '#9ca3af', marginTop: 4, display: 'block' }}>
+                            Google Maps: click <strong>Share → Copy link</strong>. OpenStreetMap URLs also work.
+                          </span>
+                        </>
+                      ) : (
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                          <div>
+                            <label style={{ fontSize: 11, fontWeight: 600, color: '#374151', display: 'block', marginBottom: 3 }}>Latitude</label>
+                            <input
+                              placeholder="e.g. 37.5665"
+                              value={form.latitude || ''}
+                              onChange={e => setForm({ ...form, latitude: e.target.value })}
+                            />
+                          </div>
+                          <div>
+                            <label style={{ fontSize: 11, fontWeight: 600, color: '#374151', display: 'block', marginBottom: 3 }}>Longitude</label>
+                            <input
+                              placeholder="e.g. 126.9780"
+                              value={form.longitude || ''}
+                              onChange={e => setForm({ ...form, longitude: e.target.value })}
+                            />
+                          </div>
+                          <span style={{ fontSize: 11, color: '#9ca3af', gridColumn: '1/-1' }}>
+                            Right-click the location pin on Google Maps → "What's here?" → copy the numbers shown.
+                          </span>
+                        </div>
+                      )}
                     </div>
-                    <div className="form-group">
-                      <label>Latitude <span style={{ fontSize: 11, color: '#9ca3af' }}>(optional manual override)</span></label>
-                      <input
-                        placeholder="e.g. 37.5665"
-                        value={form.latitude || ''}
-                        onChange={e => setForm({ ...form, latitude: e.target.value })}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label>Longitude <span style={{ fontSize: 11, color: '#9ca3af' }}>(optional manual override)</span></label>
-                      <input
-                        placeholder="e.g. 126.9780"
-                        value={form.longitude || ''}
-                        onChange={e => setForm({ ...form, longitude: e.target.value })}
-                      />
-                    </div>
-                    <span style={{ fontSize: 11, color: '#9ca3af', gridColumn: '1/-1' }}>
-                      Can't get coordinates from the link? Right-click the location pin on Google Maps → "What's here?" → copy the numbers shown (e.g. 37.5665, 126.9780).
-                    </span>
                     <div className="form-group form-full checkboxes-row" style={{ paddingTop: 4 }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
                         <input type="checkbox" checked={form.withEvidence}
