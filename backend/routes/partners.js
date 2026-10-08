@@ -26,6 +26,15 @@ const parseGoogleMapsLink = (url) => {
   // ll=lat,lng pattern
   m = url.match(/[?&]ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/);
   if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
+  // OpenStreetMap: #map=zoom/lat/lng
+  m = url.match(/#map=\d+\/(-?\d+\.?\d*)\/(-?\d+\.?\d*)/);
+  if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
+  // OpenStreetMap: ?mlat=lat&mlon=lng
+  m = url.match(/[?&]mlat=(-?\d+\.?\d*).*?[?&]mlon=(-?\d+\.?\d*)/);
+  if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
+  // Plain lat,lng pair (e.g. copied directly from Google Maps "What's here?")
+  m = url.match(/^(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)$/);
+  if (m) return { latitude: parseFloat(m[1]), longitude: parseFloat(m[2]) };
   return null;
 };
 
@@ -318,6 +327,9 @@ router.post('/', protect, async (req, res) => {
         data.longitude = coords.longitude;
       }
     }
+    // Fall back to manually entered lat/lng if link parsing didn't yield coords
+    if (!data.latitude && req.body.latitude)   data.latitude  = parseFloat(req.body.latitude);
+    if (!data.longitude && req.body.longitude) data.longitude = parseFloat(req.body.longitude);
     const partner = await Partner.create(data);
 
     // Auto-log initial history entry when a partner is created
@@ -360,6 +372,9 @@ router.put('/:id', protect, async (req, res) => {
         data.longitude = coords.longitude;
       }
     }
+    // Fall back to manually entered lat/lng if link parsing didn't yield coords
+    if (!data.latitude && req.body.latitude)   data.latitude  = parseFloat(req.body.latitude);
+    if (!data.longitude && req.body.longitude) data.longitude = parseFloat(req.body.longitude);
     const partner = await Partner.findByIdAndUpdate(req.params.id, data, { new: true });
     if (!partner) return res.status(404).json({ message: 'Partner not found' });
     await ActivityLog.create({
