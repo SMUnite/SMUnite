@@ -100,81 +100,90 @@ export default function Dashboard() {
   /* ── Globe init ── */
   useEffect(() => {
     if (loading || partners.length === 0) return;
-    const withCoords = partners.filter(p => p.latitude && p.longitude);
+    // Only international partners (exclude national/PH) for the dashboard preview
+    const withCoords = partners.filter(p => p.latitude && p.longitude && !p.isNational);
 
     let cancelled = false;
-    const initGlobe = async () => {
-      const GlobeGL = (await import('globe.gl')).default;
-      if (cancelled || !globeContainerRef.current) return;
 
-      // destroy previous
-      if (globeInstanceRef.current) {
-        globeInstanceRef.current._destructor?.();
-        globeInstanceRef.current = null;
-        if (globeContainerRef.current) globeContainerRef.current.innerHTML = '';
-      }
+    const initGlobe = (w, h) => {
+      import('globe.gl').then(mod => {
+        const GlobeGL = mod.default;
+        if (cancelled || !globeContainerRef.current) return;
 
-      const w = globeContainerRef.current.clientWidth  || 500;
-      const h = globeContainerRef.current.clientHeight || 340;
+        if (globeInstanceRef.current) {
+          globeInstanceRef.current._destructor?.();
+          globeInstanceRef.current = null;
+        }
+        globeContainerRef.current.innerHTML = '';
 
-      const globe = GlobeGL()(globeContainerRef.current)
-        .width(w).height(h)
-        .backgroundColor('#0f172a')
-        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
-        .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
-        .pointsData(withCoords)
-        .pointLat(d => d.latitude)
-        .pointLng(d => d.longitude)
-        .pointColor(d => STATUS_COLORS[d.mouStatus] || '#3b82f6')
-        .pointAltitude(0.03)
-        .pointRadius(0.45)
-        .pointLabel(d => `
-          <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
-            padding:8px 12px;font-family:sans-serif;min-width:160px;">
-            <div style="font-size:13px;font-weight:700;color:#f1f5f9;">${d.institutionName}</div>
-            <div style="font-size:11px;color:#94a3b8;">${d.country} · ${d.region}</div>
-            <div style="font-size:11px;font-weight:600;color:${STATUS_COLORS[d.mouStatus]};">${d.mouStatus}</div>
-          </div>`)
-        .arcsData(withCoords)
-        .arcStartLat(() => 16.4842)
-        .arcStartLng(() => 121.1564)
-        .arcEndLat(d => d.latitude)
-        .arcEndLng(d => d.longitude)
-        .arcColor(d => {
-          if (d.mouStatus === 'Expired') return ['#ef444488', '#ef444488'];
-          if (d.mouStatus === 'Pending') return ['#f59e0b88', '#f59e0b88'];
-          return ['#22c55e88', '#22c55e88']; // Active (green)
-        })
-        .arcAltitudeAutoScale(0.35)
-        .arcStroke(0.75)
-        .arcDashLength(0.6)
-        .arcDashGap(0.15)
-        .arcDashAnimateTime(1500)
-        .enablePointerInteraction(true);
+        const globe = GlobeGL()(globeContainerRef.current)
+          .width(w).height(h)
+          .backgroundColor('#0f172a')
+          .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+          .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+          .pointsData(withCoords)
+          .pointLat(d => d.latitude)
+          .pointLng(d => d.longitude)
+          .pointColor(d => STATUS_COLORS[d.mouStatus] || '#22c55e')
+          .pointAltitude(0.03)
+          .pointRadius(0.45)
+          .pointLabel(d => `
+            <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
+              padding:8px 12px;font-family:sans-serif;min-width:160px;">
+              <div style="font-size:13px;font-weight:700;color:#f1f5f9;">${d.institutionName}</div>
+              <div style="font-size:11px;color:#94a3b8;">${d.country} · ${d.region}</div>
+              <div style="font-size:11px;font-weight:600;color:${STATUS_COLORS[d.mouStatus]};">${d.mouStatus}</div>
+            </div>`)
+          .arcsData(withCoords)
+          .arcStartLat(() => 16.4842)
+          .arcStartLng(() => 121.1564)
+          .arcEndLat(d => d.latitude)
+          .arcEndLng(d => d.longitude)
+          .arcColor(d => {
+            if (d.mouStatus === 'Expired') return ['#ef444488', '#ef444488'];
+            if (d.mouStatus === 'Pending') return ['#f59e0b88', '#f59e0b88'];
+            return ['#22c55e88', '#22c55e88'];
+          })
+          .arcAltitudeAutoScale(0.35)
+          .arcStroke(0.75)
+          .arcDashLength(0.6)
+          .arcDashGap(0.15)
+          .arcDashAnimateTime(1500)
+          .enablePointerInteraction(true);
 
-      globe.controls().autoRotate      = true;
-      globe.controls().autoRotateSpeed = 0.5;
-      globe.controls().enableZoom      = true;
+        globe.controls().autoRotate      = true;
+        globe.controls().autoRotateSpeed = 0.5;
+        globe.controls().enableZoom      = false;
 
-      // Pause rotation while hovering a point
-      globe.onPointHover(hovered => {
-        globe.controls().autoRotate = !hovered;
-      });
+        globe.onPointHover(hovered => {
+          globe.controls().autoRotate = !hovered;
+        });
 
-      // Intro spin: start from Atlantic side, fly to Philippines (SMU Bayombong lat:16.48 lng:121.16)
-      globe.pointOfView({ lat: 10, lng: -60, altitude: 2.5 }, 0);
-      setTimeout(() => {
-        globe.controls().autoRotate = false;
-        globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.6 }, 3000);
+        globe.pointOfView({ lat: 10, lng: -60, altitude: 2.5 }, 0);
         setTimeout(() => {
-          globe.controls().autoRotate = true;
-        }, 3200);
-      }, 200);
+          if (cancelled) return;
+          globe.controls().autoRotate = false;
+          globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.6 }, 3000);
+          setTimeout(() => {
+            if (!cancelled) globe.controls().autoRotate = true;
+          }, 3200);
+        }, 200);
 
-      globeInstanceRef.current = globe;
+        globeInstanceRef.current = globe;
+      });
     };
 
-    initGlobe();
+    // Wait for the container to have real pixel dimensions before init
+    const ro = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          ro.disconnect();
+          initGlobe(Math.round(width), Math.round(height));
+        }
+      }
+    });
+    if (globeContainerRef.current) ro.observe(globeContainerRef.current);
 
     const onResize = () => {
       if (globeInstanceRef.current && globeContainerRef.current) {
@@ -186,6 +195,7 @@ export default function Dashboard() {
     window.addEventListener('resize', onResize);
     return () => {
       cancelled = true;
+      ro.disconnect();
       window.removeEventListener('resize', onResize);
     };
   }, [loading, partners]);

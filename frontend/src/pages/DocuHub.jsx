@@ -448,7 +448,7 @@ export default function DocuHub() {
                   >
                     {file ? (
                       <>
-                        <span className="dh-drop-icon">📄</span>
+                        <span className="dh-drop-icon">✔</span>
                         <span className="dh-drop-name">{file.name}</span>
                         <span className="dh-drop-size">{(file.size / 1024).toFixed(1)} KB</span>
                         <button type="button" className="dh-drop-remove"

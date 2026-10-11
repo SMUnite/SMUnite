@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -39,6 +40,7 @@ const EMPTY_RENEWAL = {
 
 // ── Component ─────────────────────────────────────────────────────────────
 export default function PartnerHistory() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [partners,  setPartners]  = useState([]);
   const [loading,   setLoading]   = useState(true);
   const [search,    setSearch]    = useState('');
@@ -111,6 +113,19 @@ export default function PartnerHistory() {
     setFormError('');
     setYearFilter('All');
   };
+
+  // ── Auto-open from notification bell (?partnerId=<id> in URL) ──
+  const _autoOpenFired = useRef(false);
+  useLayoutEffect(() => {
+    if (_autoOpenFired.current) return;
+    _autoOpenFired.current = true;
+    const partnerId = searchParams.get('partnerId');
+    if (!partnerId) return;
+    setSearchParams({}, { replace: true });
+    api.get(`/partners/${partnerId}`)
+      .then(res => openTimeline(res.data))
+      .catch(() => {});
+  });
 
   // ── Pre-fill form with partner's current agreement when opening ──
   const handleOpenForm = () => {

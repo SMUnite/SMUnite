@@ -1270,7 +1270,7 @@ export default function Partners() {
                             color:      locationMode === 'link' ? '#fff'    : '#6b7280',
                             transition: 'background 0.15s, color 0.15s',
                           }}
-                        >🔗 Map Link</button>
+                        >Map Link</button>
                         <button
                           type="button"
                           onClick={() => setLocationMode('latlng')}
@@ -1280,7 +1280,7 @@ export default function Partners() {
                             color:      locationMode === 'latlng' ? '#fff'    : '#6b7280',
                             transition: 'background 0.15s, color 0.15s',
                           }}
-                        >📍 Lat / Lng</button>
+                        >Lat / Lng</button>
                       </div>
 
                       {locationMode === 'link' ? (

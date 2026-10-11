@@ -24,61 +24,68 @@ const DOC_STATUS_COLORS = {
   Pending:        { bg: '#fef9c3', color: '#a16207' },
 };
 
-// ── Continent definitions ────────────────────────────────────────────────────
-// Simplified polygons used for globe.gl overlay + click detection
-const CONTINENT_POLYGONS = [
-  {
-    key: 'Asia',
-    color: '#3b82f6',
-    center: { lat: 34, lng: 100 },
-    // rough bounding polygon [lng, lat] pairs
-    coords: [[25,70],[180,70],[180,-10],[100,-10],[100,-45],[140,-45],[180,-45],[180,70],[25,70]],
-  },
-  {
-    key: 'Europe',
-    color: '#8b5cf6',
-    center: { lat: 54, lng: 15 },
-    coords: [[-25,35],[45,35],[45,72],[-25,72],[-25,35]],
-  },
-  {
-    key: 'Americas',
-    color: '#f59e0b',
-    center: { lat: 10, lng: -80 },
-    coords: [[-170,-56],[-30,-56],[-30,72],[-170,72],[-170,-56]],
-  },
-  {
-    key: 'Africa',
-    color: '#10b981',
-    center: { lat: 5, lng: 20 },
-    coords: [[-20,-35],[52,-35],[52,38],[-20,38],[-20,-35]],
-  },
-  {
-    key: 'Oceania',
-    color: '#ec4899',
-    center: { lat: -25, lng: 140 },
-    coords: [[110,-47],[180,-47],[180,0],[110,0],[110,-47]],
-  },
-];
-
-// Convert our simple [lng,lat] array to GeoJSON Feature for globe.gl polygonsData
-const toGeoFeature = (c) => ({
-  type: 'Feature',
-  properties: { key: c.key, color: c.color, center: c.center },
-  geometry: {
-    type: 'Polygon',
-    coordinates: [c.coords.map(([lng, lat]) => [lng, lat])],
-  },
-});
-
-const CONTINENT_FEATURES = CONTINENT_POLYGONS.map(toGeoFeature);
 
 const CONTINENTS = [
-  { label: 'Asia',     key: 'Asia' },
-  { label: 'Europe',   key: 'Europe' },
-  { label: 'Americas', key: 'Americas' },
-  { label: 'Africa',   key: 'Africa' },
-  { label: 'Oceania',  key: 'Oceania' },
+  { label: 'Asia',     key: 'Asia',     lat: 35,  lng: 95  },
+  { label: 'Europe',   key: 'Europe',   lat: 54,  lng: 15  },
+  { label: 'Americas', key: 'Americas', lat: 10,  lng: -80 },
+  { label: 'Africa',   key: 'Africa',   lat: 5,   lng: 22  },
+  { label: 'Oceania',  key: 'Oceania',  lat: -22, lng: 140 },
 ];
+
+// ── Continent highlight colours ──────────────────────────────────────────────
+const CONTINENT_COLORS = {
+  Asia:     '#3b82f6',
+  Europe:   '#8b5cf6',
+  Americas: '#f59e0b',
+  Africa:   '#10b981',
+  Oceania:  '#ec4899',
+};
+
+// ── ISO-3 country code → continent mapping ───────────────────────────────────
+// Covers all countries that could appear as partner institutions
+const COUNTRY_CONTINENT = {
+  // Asia
+  AFG:'Asia',ARM:'Asia',AZE:'Asia',BHR:'Asia',BGD:'Asia',BTN:'Asia',BRN:'Asia',
+  KHM:'Asia',CHN:'Asia',CYP:'Asia',GEO:'Asia',IND:'Asia',IDN:'Asia',IRN:'Asia',
+  IRQ:'Asia',ISR:'Asia',JPN:'Asia',JOR:'Asia',KAZ:'Asia',KWT:'Asia',KGZ:'Asia',
+  LAO:'Asia',LBN:'Asia',MAC:'Asia',MYS:'Asia',MDV:'Asia',MNG:'Asia',MMR:'Asia',
+  NPL:'Asia',PRK:'Asia',OMN:'Asia',PAK:'Asia',PSE:'Asia',PHL:'Asia',QAT:'Asia',
+  SAU:'Asia',SGP:'Asia',KOR:'Asia',LKA:'Asia',SYR:'Asia',TWN:'Asia',TJK:'Asia',
+  THA:'Asia',TLS:'Asia',TUR:'Asia',TKM:'Asia',ARE:'Asia',UZB:'Asia',VNM:'Asia',
+  YEM:'Asia',HKG:'Asia',
+  // Europe
+  ALB:'Europe',AND:'Europe',AUT:'Europe',BLR:'Europe',BEL:'Europe',BIH:'Europe',
+  BGR:'Europe',HRV:'Europe',CZE:'Europe',DNK:'Europe',EST:'Europe',FIN:'Europe',
+  FRA:'Europe',DEU:'Europe',GRC:'Europe',HUN:'Europe',ISL:'Europe',IRL:'Europe',
+  ITA:'Europe',XKX:'Europe',LVA:'Europe',LIE:'Europe',LTU:'Europe',LUX:'Europe',
+  MLT:'Europe',MDA:'Europe',MCO:'Europe',MNE:'Europe',NLD:'Europe',MKD:'Europe',
+  NOR:'Europe',POL:'Europe',PRT:'Europe',ROU:'Europe',RUS:'Europe',SMR:'Europe',
+  SRB:'Europe',SVK:'Europe',SVN:'Europe',ESP:'Europe',SWE:'Europe',CHE:'Europe',
+  UKR:'Europe',GBR:'Europe',VAT:'Europe',
+  // Americas
+  ATG:'Americas',ARG:'Americas',BHS:'Americas',BRB:'Americas',BLZ:'Americas',
+  BOL:'Americas',BRA:'Americas',CAN:'Americas',CHL:'Americas',COL:'Americas',
+  CRI:'Americas',CUB:'Americas',DMA:'Americas',DOM:'Americas',ECU:'Americas',
+  SLV:'Americas',GRD:'Americas',GTM:'Americas',GUY:'Americas',HTI:'Americas',
+  HND:'Americas',JAM:'Americas',MEX:'Americas',NIC:'Americas',PAN:'Americas',
+  PRY:'Americas',PER:'Americas',KNA:'Americas',LCA:'Americas',VCT:'Americas',
+  SUR:'Americas',TTO:'Americas',USA:'Americas',URY:'Americas',VEN:'Americas',
+  // Africa
+  DZA:'Africa',AGO:'Africa',BEN:'Africa',BWA:'Africa',BFA:'Africa',BDI:'Africa',
+  CMR:'Africa',CPV:'Africa',CAF:'Africa',TCD:'Africa',COM:'Africa',COD:'Africa',
+  COG:'Africa',DJI:'Africa',EGY:'Africa',GNQ:'Africa',ERI:'Africa',SWZ:'Africa',
+  ETH:'Africa',GAB:'Africa',GMB:'Africa',GHA:'Africa',GIN:'Africa',GNB:'Africa',
+  CIV:'Africa',KEN:'Africa',LSO:'Africa',LBR:'Africa',LBY:'Africa',MDG:'Africa',
+  MWI:'Africa',MLI:'Africa',MRT:'Africa',MUS:'Africa',MAR:'Africa',MOZ:'Africa',
+  NAM:'Africa',NER:'Africa',NGA:'Africa',RWA:'Africa',STP:'Africa',SEN:'Africa',
+  SLE:'Africa',SOM:'Africa',ZAF:'Africa',SSD:'Africa',SDN:'Africa',TZA:'Africa',
+  TGO:'Africa',TUN:'Africa',UGA:'Africa',ZMB:'Africa',ZWE:'Africa',
+  // Oceania
+  AUS:'Oceania',FJI:'Oceania',KIR:'Oceania',MHL:'Oceania',FSM:'Oceania',
+  NRU:'Oceania',NZL:'Oceania',PLW:'Oceania',PNG:'Oceania',WSM:'Oceania',
+  SLB:'Oceania',TON:'Oceania',TUV:'Oceania',VUT:'Oceania',
+};
 
 // Philippines bounding box for national mode
 const PH_VIEW = { lat: 12.5, lng: 122.0, altitude: 0.5 };
@@ -98,6 +105,28 @@ export default function GlobalMap() {
 
   // Clicked continent panel
   const [continentPanel, setContinentPanel] = useState(null); // key string or null
+  const continentPanelRef = useRef(null); // always-current ref for globe callbacks
+
+  // Countries GeoJSON for polygon highlight layer
+  const [countriesGeo, setCountriesGeo] = useState([]);
+
+  // Fetch world countries GeoJSON once
+  useEffect(() => {
+    fetch('https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson')
+      .then(r => r.json())
+      .then(data => {
+        // Tag each feature with its continent via ISO-3 code (id property)
+        const tagged = data.features.map(f => ({
+          ...f,
+          properties: {
+            ...f.properties,
+            continent: COUNTRY_CONTINENT[f.id] || null,
+          },
+        }));
+        setCountriesGeo(tagged);
+      })
+      .catch(() => {}); // silently fail — highlight is cosmetic
+  }, []);
 
   // Partner dialogue
   const [selected,      setSelected]      = useState(null);
@@ -129,6 +158,7 @@ export default function GlobalMap() {
 
   // Reset region/continent panel when switching scope
   useEffect(() => {
+    continentPanelRef.current = null;
     setContinentPanel(null);
     setSelected(null);
     setRegion('All');
@@ -173,14 +203,17 @@ export default function GlobalMap() {
   };
 
   // ── Continent click ────────────────────────────────────────────────────────
-  const handleContinentClick = (feat) => {
-    const key = feat.properties.key;
-    setContinentPanel(prev => prev === key ? null : key);
+  const handleContinentClick = (key) => {
+    const next = continentPanelRef.current === key ? null : key;
+    continentPanelRef.current = next;
+    setContinentPanel(next);
     // Fly to continent centre
-    if (globeInstance.current) {
-      const { lat, lng } = feat.properties.center;
-      globeInstance.current.controls().autoRotate = false;
-      globeInstance.current.pointOfView({ lat, lng, altitude: 1.8 }, 1000);
+    if (globeInstance.current && next) {
+      const c = CONTINENTS.find(c => c.key === next);
+      if (c) {
+        globeInstance.current.controls().autoRotate = false;
+        globeInstance.current.pointOfView({ lat: c.lat, lng: c.lng, altitude: 1.8 }, 1000);
+      }
     }
   };
 
@@ -259,23 +292,39 @@ export default function GlobalMap() {
           .arcDashAnimateTime(1500);
       }
 
-      // ── Continent polygons (international only) ──
-      if (!isNational) {
+      // ── Country polygons for continent highlight (international only) ──
+      if (!isNational && countriesGeo.length > 0) {
         globe
-          .polygonsData(CONTINENT_FEATURES)
-          .polygonCapColor(feat => `${feat.properties.color}18`)   // very subtle fill
-          .polygonSideColor(() => 'rgba(255,255,255,0.02)')
-          .polygonStrokeColor(feat => `${feat.properties.color}88`) // border line
-          .polygonLabel(feat => `
-            <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
-              padding:8px 12px;font-family:sans-serif;pointer-events:none;">
-              <div style="font-size:13px;font-weight:700;color:#f1f5f9;">${feat.properties.key}</div>
-              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Click to filter partners</div>
-            </div>`)
-          .onPolygonClick(feat => handleContinentClick(feat))
-          .polygonAltitude(feat =>
-            feat.properties.key === continentPanel ? 0.015 : 0.005
-          );
+          .polygonsData(countriesGeo)
+          .polygonAltitude(0.005)
+          .polygonCapColor(feat => {
+            const c = feat.properties?.continent;
+            const active = continentPanelRef.current;
+            if (!active) return 'rgba(255,255,255,0.03)';
+            if (c === active) return `${CONTINENT_COLORS[active]}55`;
+            return 'rgba(255,255,255,0.01)';
+          })
+          .polygonSideColor(() => 'rgba(0,0,0,0)')
+          .polygonStrokeColor(feat => {
+            const c = feat.properties?.continent;
+            const active = continentPanelRef.current;
+            if (active && c === active) return `${CONTINENT_COLORS[active]}cc`;
+            return 'rgba(255,255,255,0.06)';
+          })
+          .polygonLabel(feat => {
+            const c = feat.properties?.continent;
+            if (!c) return '';
+            return `
+              <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
+                padding:6px 10px;font-family:sans-serif;pointer-events:none;">
+                <div style="font-size:12px;font-weight:700;color:#f1f5f9;">${feat.properties.name || ''}</div>
+                <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c}</div>
+              </div>`;
+          })
+          .onPolygonClick(feat => {
+            const c = feat.properties?.continent;
+            if (c) handleContinentClick(c);
+          });
       }
 
       globe.enablePointerInteraction(true);
@@ -315,7 +364,25 @@ export default function GlobalMap() {
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [filtered, viewMode, scope]); // rebuild on scope change
+  }, [filtered, viewMode, scope, countriesGeo]); // rebuild when geo loads
+
+  // ── Update continent polygon highlight when panel changes (no globe rebuild) ──
+  useEffect(() => {
+    if (!globeInstance.current || countriesGeo.length === 0) return;
+    const active = continentPanelRef.current;
+    globeInstance.current
+      .polygonCapColor(feat => {
+        const c = feat.properties?.continent;
+        if (!active) return 'rgba(255,255,255,0.03)';
+        if (c === active) return `${CONTINENT_COLORS[active]}55`;
+        return 'rgba(255,255,255,0.01)';
+      })
+      .polygonStrokeColor(feat => {
+        const c = feat.properties?.continent;
+        if (active && c === active) return `${CONTINENT_COLORS[active]}cc`;
+        return 'rgba(255,255,255,0.06)';
+      });
+  }, [continentPanel, countriesGeo]);
 
   // ── Cleanup ────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -375,14 +442,14 @@ export default function GlobalMap() {
               onClick={() => setScope('international')}
               title="Show international partners"
             >
-              🌍 International
+              International
             </button>
             <button
               className={scope === 'national' ? 'active' : ''}
               onClick={() => setScope('national')}
               title="Show national (Philippine) partners"
             >
-              🇵🇭 National
+              National
             </button>
           </div>
 
@@ -405,7 +472,7 @@ export default function GlobalMap() {
           <div className="map-sidebar">
             <div className="map-sidebar-header">
               <div className="map-sidebar-title">
-                {scope === 'national' ? '🇵🇭 National Partners' : '🌍 International Partners'}
+                {scope === 'national' ? 'National Partners' : 'International Partners'}
               </div>
               <div className="map-sidebar-count">{filtered.length} institutions</div>
             </div>
@@ -448,13 +515,13 @@ export default function GlobalMap() {
 
             {/* Scope indicator badge on globe */}
             <div className="globe-scope-badge">
-              {scope === 'national' ? '🇵🇭 National View — Philippines' : '🌍 International View'}
+              {scope === 'national' ? 'National View — Philippines' : 'International View'}
             </div>
 
             {/* Continent hint (international only) */}
             {scope === 'international' && !continentPanel && !selected && (
               <div className="globe-continent-hint">
-                Click a continent region to filter partners
+                Use the continent buttons below to filter partners
               </div>
             )}
 
@@ -473,7 +540,7 @@ export default function GlobalMap() {
                     <div className="continent-panel-title">{continentPanel}</div>
                     <div className="continent-panel-count">{continentPartners.length} partner{continentPartners.length !== 1 ? 's' : ''}</div>
                   </div>
-                  <button className="continent-panel-close" onClick={() => setContinentPanel(null)}>
+                  <button className="continent-panel-close" onClick={() => { continentPanelRef.current = null; setContinentPanel(null); }}>
                     <CloseIcon sx={{ fontSize: 15 }} />
                   </button>
                 </div>
@@ -673,7 +740,7 @@ export default function GlobalMap() {
                   </div>
                   <div className="map-grid-footer">
                     <span className="map-grid-footer-hint">
-                      {p.latitude && p.longitude ? '📍 Has location pin' : 'No location pin'}
+                      {p.latitude && p.longitude ? 'Has location pin' : 'No location pin'}
                     </span>
                     <span className="map-grid-footer-cta">View details →</span>
                   </div>
@@ -697,8 +764,7 @@ export default function GlobalMap() {
               className={`map-footer-stat${continentPanel === r.label ? ' active' : ''}`}
               onClick={() => {
                 if (viewMode === 'map') {
-                  const feat = CONTINENT_FEATURES.find(f => f.properties.key === r.label);
-                  if (feat) handleContinentClick(feat);
+                  handleContinentClick(r.label);
                 }
               }}
               style={{ cursor: viewMode === 'map' ? 'pointer' : 'default' }}

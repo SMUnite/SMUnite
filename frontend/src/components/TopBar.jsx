@@ -226,7 +226,7 @@ export default function TopBar() {
                   ) : (
                     <>
                       {notifs.expiredPartners.map(p => (
-                        <div key={p._id} className="notif-item" onClick={() => goTo('/partnerhistory')}>
+                        <div key={p._id} className="notif-item" onClick={() => goTo(`/partnerhistory?partnerId=${p._id}`)}>
                           <div className="notif-item-icon red">
                             <WarningAmberOutlinedIcon sx={{ fontSize: 14 }} />
                           </div>
@@ -250,7 +250,7 @@ export default function TopBar() {
                   ) : (
                     <>
                       {notifs.expiringPartners.map(p => (
-                        <div key={p._id} className="notif-item" onClick={() => goTo('/partnerhistory')}>
+                        <div key={p._id} className="notif-item" onClick={() => goTo(`/partnerhistory?partnerId=${p._id}`)}>
                           <div className="notif-item-icon amber">
                             <HandshakeOutlinedIcon sx={{ fontSize: 14 }} />
                           </div>

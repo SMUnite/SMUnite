@@ -12,14 +12,16 @@ import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import LanguageIcon from '@mui/icons-material/Language';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlined';
+import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import './Sidebar.css';
 
 const navItems = [
   { path: '/dashboard',      label: 'Dashboard',       Icon: DashboardOutlinedIcon },
   { path: '/globalmap',      label: 'Global Map',      Icon: PublicOutlinedIcon },
-  { path: '/partners',       label: 'Partners',        Icon: HandshakeOutlinedIcon },
-  { path: '/applicants',     label: 'Participants',    Icon: PeopleOutlinedIcon },
+  { path: '/partners',        label: 'Partners',        Icon: HandshakeOutlinedIcon },
+  { path: '/partnerhistory',  label: 'Partner History', Icon: HistoryOutlinedIcon },
+  { path: '/applicants',      label: 'Participants',    Icon: PeopleOutlinedIcon },
   { path: '/events',         label: 'Events',          Icon: EventOutlinedIcon },
   { path: '/memberships',    label: 'Memberships',     Icon: CardMembershipOutlinedIcon },
   { path: '/chedactivities', label: 'CHED Activities', Icon: FactCheckOutlinedIcon },
