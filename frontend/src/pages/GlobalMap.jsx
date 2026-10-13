@@ -87,8 +87,12 @@ const COUNTRY_CONTINENT = {
   SLB:'Oceania',TON:'Oceania',TUV:'Oceania',VUT:'Oceania',
 };
 
-// Philippines bounding box for national mode
-const PH_VIEW = { lat: 12.5, lng: 122.0, altitude: 0.5 };
+// Philippines — altitude 0.5 shows the whole archipelago without perspective tilt
+// SMU Bayombong — exact coordinates
+const SMU_LAT = 16.48311;
+const SMU_LNG = 121.15537;
+
+const PH_VIEW = { lat: 12.5, lng: 122.0, altitude: 0.4 };
 
 export default function GlobalMap() {
   const containerRef  = useRef(null);
@@ -175,7 +179,7 @@ export default function GlobalMap() {
     if (globeInstance.current && partner.latitude && partner.longitude) {
       globeInstance.current.controls().autoRotate = false;
       globeInstance.current.pointOfView(
-        { lat: partner.latitude, lng: partner.longitude, altitude: scope === 'national' ? 0.3 : 1.2 },
+        { lat: partner.latitude, lng: partner.longitude, altitude: scope === 'national' ? 0.15 : 1.2 },
         1200
       );
     }
@@ -239,58 +243,64 @@ export default function GlobalMap() {
 
       const globe = GlobeGL()(containerRef.current)
         .width(w).height(h)
-        .backgroundColor('#0f172a')
+        .backgroundColor('#e8f4fd')
         .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
         .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
 
-        // ── Partner points ──
-        .pointsData(withCoords)
+      // ── SMU origin pin — solid blue point ──
+      const smuPin = [{ lat: SMU_LAT, lng: SMU_LNG }];
+      globe
+        .customLayerData([])
+        .ringsData([]);
+
+      // Add SMU as a separate labelled point on top of partner points
+      globe
+        .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
         .pointLat(d => d.latitude)
         .pointLng(d => d.longitude)
-        .pointColor(d => {
-          if (d.mouStatus === 'Expired') return '#ef4444';
-          if (d.mouStatus === 'Pending') return '#f59e0b';
-          return '#22c55e';
-        })
-        .pointAltitude(isNational ? 0.02 : 0.04)
-        .pointRadius(isNational ? 0.35 : 0.8)   // smaller pins for national zoom
+        .pointColor(d => d._isSMU ? '#3b82f6' : d.mouStatus === 'Expired' ? '#ef4444' : d.mouStatus === 'Pending' ? '#f59e0b' : '#22c55e')
+        .pointAltitude(d => d._isSMU ? (isNational ? 0.005 : 0.04) : (isNational ? 0.005 : 0.04))
+        .pointRadius(d => d._isSMU ? (isNational ? 0.2 : 0.6) : (isNational ? 0.15 : 0.5))
         .pointResolution(12)
-        .pointLabel(d => `
-          <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
-            padding:10px 14px;font-family:sans-serif;min-width:180px;
-            box-shadow:0 4px 20px rgba(0,0,0,0.5);pointer-events:none;">
-            <div style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:3px;">
-              ${d.institutionName}
-            </div>
-            <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">
-              ${d.country} &bull; ${d.region}
-            </div>
-            <div style="font-size:11px;font-weight:600;color:${STATUS_COLORS[d.mouStatus] || '#94a3b8'};">
-              ● ${d.mouStatus}
-            </div>
-            <div style="font-size:10px;color:#64748b;margin-top:4px;">Click to view details</div>
-          </div>`)
-        .onPointClick(point => openPartner(point));
+        .pointLabel(d => d._isSMU
+          ? `<div style="background:#1e293b;border:1px solid #3b82f6;border-radius:8px;
+              padding:8px 12px;font-family:sans-serif;pointer-events:none;">
+              <div style="font-size:13px;font-weight:700;color:#3b82f6;">Saint Mary's University</div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Bayombong, Nueva Vizcaya</div>
+            </div>`
+          : `<div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
+              padding:10px 14px;font-family:sans-serif;min-width:180px;
+              box-shadow:0 4px 20px rgba(0,0,0,0.5);pointer-events:none;">
+              <div style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:3px;">
+                ${d.institutionName}
+              </div>
+              <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">
+                ${d.country} &bull; ${d.region}
+              </div>
+              <div style="font-size:11px;font-weight:600;color:${STATUS_COLORS[d.mouStatus] || '#94a3b8'};">
+                ● ${d.mouStatus}
+              </div>
+              <div style="font-size:10px;color:#64748b;margin-top:4px;">Click to view details</div>
+            </div>`)
+        .onPointClick(point => { if (!point._isSMU) openPartner(point); });
 
-      // ── Arcs (international only) ──
-      if (!isNational) {
-        globe
-          .arcsData(withCoords)
-          .arcStartLat(() => 16.4842)
-          .arcStartLng(() => 121.1564)
-          .arcEndLat(d => d.latitude)
-          .arcEndLng(d => d.longitude)
-          .arcColor(d => {
-            if (d.mouStatus === 'Expired') return ['#ef444488', '#ef444488'];
-            if (d.mouStatus === 'Pending') return ['#f59e0b88', '#f59e0b88'];
-            return ['#22c55e88', '#22c55e88'];
-          })
-          .arcAltitudeAutoScale(0.35)
-          .arcStroke(0.75)
-          .arcDashLength(0.6)
-          .arcDashGap(0.15)
-          .arcDashAnimateTime(1500);
-      }
+      // ── Arcs from SMU to all partners ──
+      globe
+        .arcsData(withCoords)
+        .arcStartLat(() => SMU_LAT)
+        .arcStartLng(() => SMU_LNG)
+        .arcEndLat(d => d.latitude)
+        .arcEndLng(d => d.longitude)
+        .arcColor(d => {
+          if (d.mouStatus === 'Expired') return ['#ef444488', '#ef444488'];
+          if (d.mouStatus === 'Pending') return ['#f59e0b88', '#f59e0b88'];
+          return ['#22c55e88', '#22c55e88'];
+        })
+        .arcAltitudeAutoScale(isNational ? 0.15 : 0.35)
+        .arcStroke(isNational ? 0.4 : 0.75)
+        .arcDashLength(0.6)
+        .arcDashGap(0.15)
+        .arcDashAnimateTime(1500);
 
       // ── Country polygons for continent highlight (international only) ──
       if (!isNational && countriesGeo.length > 0) {
@@ -331,6 +341,7 @@ export default function GlobalMap() {
       globe.controls().autoRotate      = !isNational;
       globe.controls().autoRotateSpeed = 0.4;
       globe.controls().enableZoom      = true;
+      globe.controls().enableRotate    = true;
 
       globe.onPointHover(hovered => {
         globe.controls().autoRotate = !hovered && !isNational;
@@ -513,7 +524,7 @@ export default function GlobalMap() {
           <div className="globe-wrapper">
             <div ref={containerRef} className="globe-container" />
 
-            {/* Scope indicator badge on globe */}
+            {/* Scope indicator badge */}
             <div className="globe-scope-badge">
               {scope === 'national' ? 'National View — Philippines' : 'International View'}
             </div>

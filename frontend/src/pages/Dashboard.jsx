@@ -118,7 +118,7 @@ export default function Dashboard() {
 
         const globe = GlobeGL()(globeContainerRef.current)
           .width(w).height(h)
-          .backgroundColor('#0f172a')
+          .backgroundColor('#e8f4fd')
           .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
           .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
           .pointsData(withCoords)

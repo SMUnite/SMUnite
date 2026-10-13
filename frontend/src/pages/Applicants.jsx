@@ -84,10 +84,14 @@ const EMPTY_FORM = {
   notes: '',
 };
 
-// Compose full name from parts
+// Compose full name from parts — guard against undefined fields
 const buildFullName = (f) => {
-  const parts = [f.firstName.trim(), f.middleName.trim(), f.lastName.trim()].filter(Boolean);
-  const base  = parts.join(' ');
+  const parts = [
+    (f.firstName  || '').trim(),
+    (f.middleName || '').trim(),
+    (f.lastName   || '').trim(),
+  ].filter(Boolean);
+  const base = parts.join(' ');
   return f.suffix ? `${base} ${f.suffix}` : base;
 };
 
@@ -126,6 +130,7 @@ export default function Applicants() {
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [saving,     setSaving]     = useState(false);
+  const [saveError,  setSaveError]  = useState('');
   const [step,       setStep]       = useState(1);
   const [stepErrors, setStepErrors] = useState({});
 
@@ -169,6 +174,7 @@ export default function Applicants() {
     setForm(EMPTY_FORM);
     setStep(1);
     setStepErrors({});
+    setSaveError('');
     setShowModal(true);
   };
 
@@ -227,8 +233,14 @@ export default function Applicants() {
 
   const handleSave = async () => {
     setSaving(true);
+    setSaveError('');
     try {
       const payload = { ...form, studentName: buildFullName(form) };
+      // Strip empty string fields that have ObjectId or enum constraints
+      if (!payload.partnerInstitution) delete payload.partnerInstitution;
+      if (!payload.activityType)       delete payload.activityType;
+      if (!payload.platform)           delete payload.platform;
+      if (!payload.natureOfInvolvement) delete payload.natureOfInvolvement;
       if (editTarget) {
         await api.put(`/applicants/${editTarget._id}`, payload);
       } else {
@@ -239,6 +251,7 @@ export default function Applicants() {
       fetchAll();
     } catch (err) {
       console.error(err);
+      setSaveError(err.response?.data?.message || 'Failed to save. Please check required fields.');
     } finally {
       setSaving(false);
     }
@@ -1035,6 +1048,11 @@ export default function Applicants() {
 
             {/* Footer navigation */}
             <div className="msw-footer">
+              {saveError && (
+                <p style={{ color: '#dc2626', fontSize: 12, margin: '0 0 8px', width: '100%' }}>
+                  {saveError}
+                </p>
+              )}
               {step > 1 && (
                 <button className="msw-back" type="button"
                   onClick={() => { setStep(s => s - 1); setStepErrors({}); }}>
