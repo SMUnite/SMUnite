@@ -14,11 +14,11 @@
   overflow: hidden;
 }
 
-/* Table wrapper scrolls, not the page */
+/* Table wrapper scrolls vertically only */
 .partners-page > .card.partners-table-card .table-wrapper {
   flex: 1;
   overflow-y: auto;
-  overflow-x: auto;
+  overflow-x: hidden;
 }
 
 .partners-header {
@@ -491,23 +491,24 @@
   flex-shrink: 0;
 }
 
-/* ── Partners table column widths ── */
+/* ── Partners table column widths — percentage based, fits without horizontal scroll ── */
 .partners-table-card table {
   table-layout: fixed;
   width: 100%;
+  min-width: 0;
 }
 
-.partners-table-card thead th:nth-child(1)  { width: 150px; } /* Institution Name */
-.partners-table-card thead th:nth-child(2)  { width: 110px; } /* Country */
-.partners-table-card thead th:nth-child(3)  { width: 80px;  } /* Region */
-.partners-table-card thead th:nth-child(4)  { width: 140px; } /* Documents */
-.partners-table-card thead th:nth-child(5)  { width: 130px; } /* Areas */
-.partners-table-card thead th:nth-child(6)  { width: 110px; } /* Status */
-.partners-table-card thead th:nth-child(7)  { width: 95px;  } /* Expiry Date */
-.partners-table-card thead th:nth-child(8)  { width: 85px;  } /* Days to Expiry */
-.partners-table-card thead th:nth-child(9)  { width: 95px;  } /* Participants */
-.partners-table-card thead th:nth-child(10) { width: 130px; } /* Contact Person */
-.partners-table-card thead th:nth-child(11) { width: 140px; } /* Website */
+.partners-table-card thead th:nth-child(1)  { width: 16%; } /* Institution Name */
+.partners-table-card thead th:nth-child(2)  { width: 9%;  } /* Country */
+.partners-table-card thead th:nth-child(3)  { width: 6%;  } /* Region */
+.partners-table-card thead th:nth-child(4)  { width: 11%; } /* Documents */
+.partners-table-card thead th:nth-child(5)  { width: 11%; } /* Areas */
+.partners-table-card thead th:nth-child(6)  { width: 7%;  } /* Status */
+.partners-table-card thead th:nth-child(7)  { width: 8%;  } /* Expiry Date */
+.partners-table-card thead th:nth-child(8)  { width: 7%;  } /* Days to Expiry */
+.partners-table-card thead th:nth-child(9)  { width: 7%;  } /* Participants */
+.partners-table-card thead th:nth-child(10) { width: 10%; } /* Contact Person */
+.partners-table-card thead th:nth-child(11) { width: 8%;  } /* Website */
 
 /* Prevent overflow in fixed cells */
 .partners-table-card tbody td {

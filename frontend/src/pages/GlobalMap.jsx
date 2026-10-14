@@ -87,12 +87,46 @@ const COUNTRY_CONTINENT = {
   SLB:'Oceania',TON:'Oceania',TUV:'Oceania',VUT:'Oceania',
 };
 
-// Philippines — altitude 0.5 shows the whole archipelago without perspective tilt
-// SMU Bayombong — exact coordinates
+// Philippines island groups — for footer/panel/fly-to
+const PH_ISLAND_GROUPS = [
+  { key: 'Luzon',    color: '#3b82f6', center: { lat: 16.0, lng: 121.0 } },
+  { key: 'Visayas',  color: '#10b981', center: { lat: 11.0, lng: 123.5 } },
+  { key: 'Mindanao', color: '#f59e0b', center: { lat:  7.5, lng: 125.0 } },
+];
+
+const PH_ISLAND_COLORS = {
+  Luzon:    '#3b82f6',
+  Visayas:  '#10b981',
+  Mindanao: '#f59e0b',
+};
+
+// Assign island group by latitude centroid — matches actual PH geography
+const phIslandGroupByLat = (lat) => {
+  if (lat >= 13.5) return 'Luzon';
+  if (lat >= 9.0)  return 'Visayas';
+  return 'Mindanao';
+};
+
 const SMU_LAT = 16.48311;
 const SMU_LNG = 121.15537;
 
 const PH_VIEW = { lat: 12.5, lng: 122.0, altitude: 0.4 };
+
+const inPhGroup = (key, p) => {
+  if (!p.latitude || !p.longitude) return false;
+  return phIslandGroupByLat(p.latitude) === key;
+};
+
+// Get bounding box of a PH island group from its multiCoords
+const phGroupBounds = (g) => {
+  const allCoords = (g.multiCoords || []).flat();
+  return {
+    minLng: Math.min(...allCoords.map(([lng]) => lng)),
+    maxLng: Math.max(...allCoords.map(([lng]) => lng)),
+    minLat: Math.min(...allCoords.map(([, lat]) => lat)),
+    maxLat: Math.max(...allCoords.map(([, lat]) => lat)),
+  };
+};
 
 export default function GlobalMap() {
   const containerRef  = useRef(null);
@@ -108,28 +142,60 @@ export default function GlobalMap() {
   const [loading,  setLoading]  = useState(true);
 
   // Clicked continent panel
-  const [continentPanel, setContinentPanel] = useState(null); // key string or null
-  const continentPanelRef = useRef(null); // always-current ref for globe callbacks
+  const [continentPanel, setContinentPanel] = useState(null);
+  const continentPanelRef = useRef(null);
+
+  // Clicked PH island group panel (national view)
+  const [phRegion, setPhRegion] = useState(null);
+  const phRegionRef = useRef(null);
 
   // Countries GeoJSON for polygon highlight layer
   const [countriesGeo, setCountriesGeo] = useState([]);
+  // PH island group GeoJSON — derived from world GeoJSON by splitting PHL geometry
+  const [phGeo, setPhGeo] = useState([]);
 
-  // Fetch world countries GeoJSON once
+  // Fetch world countries GeoJSON once — also derive PH island group features from it
   useEffect(() => {
     fetch('https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson')
       .then(r => r.json())
       .then(data => {
-        // Tag each feature with its continent via ISO-3 code (id property)
         const tagged = data.features.map(f => ({
           ...f,
-          properties: {
-            ...f.properties,
-            continent: COUNTRY_CONTINENT[f.id] || null,
-          },
+          properties: { ...f.properties, continent: COUNTRY_CONTINENT[f.id] || null },
         }));
         setCountriesGeo(tagged);
+
+        // Find PHL feature and split its rings into island groups by centroid latitude
+        const phl = data.features.find(f => f.id === 'PHL');
+        if (!phl) return;
+
+        const geom = phl.geometry;
+        // Collect all rings (Polygon or MultiPolygon)
+        const rings = geom.type === 'Polygon'
+          ? [geom.coordinates]
+          : geom.coordinates; // MultiPolygon: array of [ring]
+
+        // Assign each polygon ring to an island group by its centroid lat
+        const groups = { Luzon: [], Visayas: [], Mindanao: [] };
+        rings.forEach(ringSet => {
+          const outerRing = ringSet[0];
+          const avgLat = outerRing.reduce((s, [, lat]) => s + lat, 0) / outerRing.length;
+          const grp = phIslandGroupByLat(avgLat);
+          groups[grp].push(ringSet);
+        });
+
+        // Build one GeoJSON Feature per island group
+        const features = PH_ISLAND_GROUPS.map(g => ({
+          type: 'Feature',
+          properties: { islandGroup: g.key, color: g.color },
+          geometry: {
+            type: 'MultiPolygon',
+            coordinates: groups[g.key].length > 0 ? groups[g.key] : [[[]]],
+          },
+        }));
+        setPhGeo(features);
       })
-      .catch(() => {}); // silently fail — highlight is cosmetic
+      .catch(() => {});
   }, []);
 
   // Partner dialogue
@@ -164,6 +230,8 @@ export default function GlobalMap() {
   useEffect(() => {
     continentPanelRef.current = null;
     setContinentPanel(null);
+    phRegionRef.current = null;
+    setPhRegion(null);
     setSelected(null);
     setRegion('All');
   }, [scope]);
@@ -221,6 +289,27 @@ export default function GlobalMap() {
     }
   };
 
+  // ── PH island group click (national view) ─────────────────────────────────
+  const handlePhRegionClick = (key) => {
+    const next = phRegionRef.current === key ? null : key;
+    phRegionRef.current = next;
+    setPhRegion(next);
+    if (globeInstance.current) {
+      if (next) {
+        const g = PH_ISLAND_GROUPS.find(g => g.key === next);
+        if (g) {
+          globeInstance.current.controls().autoRotate = false;
+          globeInstance.current.pointOfView(
+            { lat: g.center.lat, lng: g.center.lng, altitude: 0.25 }, 800
+          );
+        }
+      } else {
+        globeInstance.current.pointOfView(PH_VIEW, 800);
+      }
+    }
+    // Polygon colors updated by the phRegion useEffect
+  };
+
   // ── Build globe ────────────────────────────────────────────────────────────
   useEffect(() => {
     if (viewMode !== 'map') return;
@@ -246,21 +335,12 @@ export default function GlobalMap() {
         .backgroundColor('#e8f4fd')
         .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
         .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
-
-      // ── SMU origin pin — solid blue point ──
-      const smuPin = [{ lat: SMU_LAT, lng: SMU_LNG }];
-      globe
-        .customLayerData([])
-        .ringsData([]);
-
-      // Add SMU as a separate labelled point on top of partner points
-      globe
         .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
         .pointLat(d => d.latitude)
         .pointLng(d => d.longitude)
         .pointColor(d => d._isSMU ? '#3b82f6' : d.mouStatus === 'Expired' ? '#ef4444' : d.mouStatus === 'Pending' ? '#f59e0b' : '#22c55e')
         .pointAltitude(d => d._isSMU ? (isNational ? 0.005 : 0.04) : (isNational ? 0.005 : 0.04))
-        .pointRadius(d => d._isSMU ? (isNational ? 0.2 : 0.6) : (isNational ? 0.15 : 0.5))
+        .pointRadius(d => d._isSMU ? (isNational ? 0.2 : 0.6) : (isNational ? 0.08 : 0.5))
         .pointResolution(12)
         .pointLabel(d => d._isSMU
           ? `<div style="background:#1e293b;border:1px solid #3b82f6;border-radius:8px;
@@ -282,10 +362,7 @@ export default function GlobalMap() {
               </div>
               <div style="font-size:10px;color:#64748b;margin-top:4px;">Click to view details</div>
             </div>`)
-        .onPointClick(point => { if (!point._isSMU) openPartner(point); });
-
-      // ── Arcs from SMU to all partners ──
-      globe
+        .onPointClick(point => { if (!point._isSMU) openPartner(point); })
         .arcsData(withCoords)
         .arcStartLat(() => SMU_LAT)
         .arcStartLng(() => SMU_LNG)
@@ -296,8 +373,9 @@ export default function GlobalMap() {
           if (d.mouStatus === 'Pending') return ['#f59e0b88', '#f59e0b88'];
           return ['#22c55e88', '#22c55e88'];
         })
-        .arcAltitudeAutoScale(isNational ? 0.15 : 0.35)
-        .arcStroke(isNational ? 0.4 : 0.75)
+        .arcAltitudeAutoScale(isNational ? 0.0 : 0.35)
+        .arcAltitude(isNational ? 0.01 : null)
+        .arcStroke(isNational ? 0.25 : 0.4)
         .arcDashLength(0.6)
         .arcDashGap(0.15)
         .arcDashAnimateTime(1500);
@@ -334,6 +412,50 @@ export default function GlobalMap() {
           .onPolygonClick(feat => {
             const c = feat.properties?.continent;
             if (c) handleContinentClick(c);
+          });
+      }
+
+      // ── PH island group polygons (national only) — uses real province GeoJSON ──
+      if (isNational && phGeo.length > 0) {
+        globe
+          .polygonsData(phGeo)
+          .polygonAltitude(feat => {
+            const g = feat.properties?.islandGroup;
+            const active = phRegionRef.current;
+            return active && g === active ? 0.015 : 0.005;
+          })
+          .polygonCapColor(feat => {
+            const g = feat.properties?.islandGroup;
+            const active = phRegionRef.current;
+            if (!active) return 'rgba(255,255,255,0.08)';
+            if (g === active) return `${PH_ISLAND_COLORS[active]}aa`;
+            return 'rgba(255,255,255,0.02)';
+          })
+          .polygonSideColor(feat => {
+            const g = feat.properties?.islandGroup;
+            const active = phRegionRef.current;
+            if (active && g === active) return `${PH_ISLAND_COLORS[active]}66`;
+            return 'rgba(0,0,0,0)';
+          })
+          .polygonStrokeColor(feat => {
+            const g = feat.properties?.islandGroup;
+            const active = phRegionRef.current;
+            if (active && g === active) return `${PH_ISLAND_COLORS[active]}ff`;
+            return 'rgba(255,255,255,0.25)';
+          })
+          .polygonLabel(feat => {
+            const g = feat.properties?.islandGroup || '';
+            const name = feat.properties?.PROVINCE || feat.properties?.name || '';
+            return `
+              <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
+                padding:6px 10px;font-family:sans-serif;pointer-events:none;">
+                <div style="font-size:12px;font-weight:700;color:#f1f5f9;">${name}</div>
+                <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${g} · Click to highlight</div>
+              </div>`;
+          })
+          .onPolygonClick(feat => {
+            const g = feat.properties?.islandGroup;
+            if (g) handlePhRegionClick(g);
           });
       }
 
@@ -375,7 +497,7 @@ export default function GlobalMap() {
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [filtered, viewMode, scope, countriesGeo]); // rebuild when geo loads
+  }, [filtered, viewMode, scope, countriesGeo, phGeo]); // rebuild when geo loads
 
   // ── Update continent polygon highlight when panel changes (no globe rebuild) ──
   useEffect(() => {
@@ -394,6 +516,33 @@ export default function GlobalMap() {
         return 'rgba(255,255,255,0.06)';
       });
   }, [continentPanel, countriesGeo]);
+
+  // ── Update PH island group highlight when phRegion changes (no globe rebuild) ──
+  useEffect(() => {
+    if (!globeInstance.current || phGeo.length === 0) return;
+    const active = phRegionRef.current;
+    globeInstance.current
+      .polygonAltitude(feat => {
+        const g = feat.properties?.islandGroup;
+        return active && g === active ? 0.015 : 0.005;
+      })
+      .polygonCapColor(feat => {
+        const g = feat.properties?.islandGroup;
+        if (!active) return 'rgba(255,255,255,0.08)';
+        if (g === active) return `${PH_ISLAND_COLORS[active]}aa`;
+        return 'rgba(255,255,255,0.02)';
+      })
+      .polygonSideColor(feat => {
+        const g = feat.properties?.islandGroup;
+        if (active && g === active) return `${PH_ISLAND_COLORS[active]}66`;
+        return 'rgba(0,0,0,0)';
+      })
+      .polygonStrokeColor(feat => {
+        const g = feat.properties?.islandGroup;
+        if (active && g === active) return `${PH_ISLAND_COLORS[active]}ff`;
+        return 'rgba(255,255,255,0.25)';
+      });
+  }, [phRegion, phGeo]);
 
   // ── Cleanup ────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -529,6 +678,26 @@ export default function GlobalMap() {
               {scope === 'national' ? 'National View — Philippines' : 'International View'}
             </div>
 
+            {/* ── Pin status legend ── */}
+            <div className="globe-legend">
+              <div className="globe-legend-item">
+                <span className="globe-legend-dot" style={{ background: '#22c55e' }} />
+                Active
+              </div>
+              <div className="globe-legend-item">
+                <span className="globe-legend-dot" style={{ background: '#f59e0b' }} />
+                Pending
+              </div>
+              <div className="globe-legend-item">
+                <span className="globe-legend-dot" style={{ background: '#ef4444' }} />
+                Expired
+              </div>
+              <div className="globe-legend-item">
+                <span className="globe-legend-dot" style={{ background: '#3b82f6' }} />
+                SMU
+              </div>
+            </div>
+
             {/* Continent hint (international only) */}
             {scope === 'international' && !continentPanel && !selected && (
               <div className="globe-continent-hint">
@@ -576,6 +745,62 @@ export default function GlobalMap() {
                       </li>
                     ))
                   )}
+                </ul>
+              </div>
+            )}
+
+            {/* ── PH Island Group panel (national view) ── */}
+            {phRegion && scope === 'national' && (
+              <div className="continent-panel">
+                <div className="continent-panel-header">
+                  <div>
+                    <div className="continent-panel-title">{phRegion}</div>
+                    <div className="continent-panel-count">
+                      {filtered.filter(p => {
+                        const g = PH_ISLAND_GROUPS.find(g => g.key === phRegion);
+                        if (!g || !p.latitude || !p.longitude) return false;
+                        return inPhGroup(g.key, p);
+                      }).length} partner(s)
+                    </div>
+                  </div>
+                  <button className="continent-panel-close" onClick={() => {
+                    phRegionRef.current = null;
+                    setPhRegion(null);
+                    if (globeInstance.current) {
+                      globeInstance.current.pointOfView(PH_VIEW, 800);
+                      if (phGeo.length > 0) {
+                        globeInstance.current
+                          .polygonCapColor(() => 'rgba(255,255,255,0.04)')
+                          .polygonStrokeColor(() => 'rgba(255,255,255,0.15)');
+                      }
+                    }
+                  }}>
+                    <CloseIcon sx={{ fontSize: 15 }} />
+                  </button>
+                </div>
+                <ul className="continent-panel-list">
+                  {(() => {
+                    const g = PH_ISLAND_GROUPS.find(g => g.key === phRegion);
+                    if (!g) return null;
+                    const inGroup = filtered.filter(p => inPhGroup(g.key, p));
+                    return inGroup.length === 0
+                      ? <li className="continent-panel-empty">No partners in {phRegion}.</li>
+                      : inGroup.map(p => (
+                          <li key={p._id}
+                            className={`continent-panel-item${selected?._id === p._id ? ' active' : ''}`}
+                            onClick={() => openPartner(p)}
+                          >
+                            <div className="continent-panel-item-name">{p.institutionName}</div>
+                            <div className="continent-panel-item-meta">
+                              <span>{p.country}</span>
+                              <span className="continent-panel-item-status"
+                                style={{ color: STATUS_COLORS[p.mouStatus] || '#6b7280' }}>
+                                ● {p.mouStatus}
+                              </span>
+                            </div>
+                          </li>
+                        ));
+                  })()}
                 </ul>
               </div>
             )}
@@ -792,30 +1017,29 @@ export default function GlobalMap() {
       {scope === 'national' && (
         <div className="map-footer">
           <div className="map-footer-label">
-            <div className="map-footer-sub">NATIONAL COVERAGE</div>
+            <div className="map-footer-sub">ISLAND GROUP</div>
             <div className="map-footer-title">Philippine Partners</div>
           </div>
+          {PH_ISLAND_GROUPS.map(g => {
+            const count = filtered.filter(p => inPhGroup(g.key, p)).length;
+            return (
+              <div
+                key={g.key}
+                className={`map-footer-stat${phRegion === g.key ? ' active' : ''}`}
+                onClick={() => { if (viewMode === 'map') handlePhRegionClick(g.key); }}
+                style={{ cursor: viewMode === 'map' ? 'pointer' : 'default' }}
+                title={`Click to highlight ${g.key} partners`}
+              >
+                <div className="map-footer-count" style={{ color: phRegion === g.key ? g.color : undefined }}>
+                  {count}
+                </div>
+                <div className="map-footer-region">{g.key}</div>
+              </div>
+            );
+          })}
           <div className="map-footer-stat">
             <div className="map-footer-count">{filtered.length}</div>
             <div className="map-footer-region">Total</div>
-          </div>
-          <div className="map-footer-stat">
-            <div className="map-footer-count" style={{ color: '#22c55e' }}>
-              {filtered.filter(p => p.mouStatus === 'Active').length}
-            </div>
-            <div className="map-footer-region">Active</div>
-          </div>
-          <div className="map-footer-stat">
-            <div className="map-footer-count" style={{ color: '#f59e0b' }}>
-              {filtered.filter(p => p.mouStatus === 'Pending').length}
-            </div>
-            <div className="map-footer-region">Pending</div>
-          </div>
-          <div className="map-footer-stat">
-            <div className="map-footer-count" style={{ color: '#ef4444' }}>
-              {filtered.filter(p => p.mouStatus === 'Expired').length}
-            </div>
-            <div className="map-footer-region">Expired</div>
           </div>
         </div>
       )}

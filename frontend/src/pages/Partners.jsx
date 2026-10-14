@@ -112,8 +112,6 @@ export default function Partners() {
   const [region, setRegion] = useState('All');
   const [status, setStatus] = useState('All');
   const [sort,   setSort]   = useState('name-asc');
-  const [page, setPage] = useState(1);
-  const PER_PAGE = 10;
 
   // Add / Edit modal
   const [showModal, setShowModal] = useState(false);
@@ -380,8 +378,7 @@ export default function Partners() {
         return allTerms.some(t => haystack.includes(t.toLowerCase()));
       });
 
-  const paginated  = filteredPartners.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const totalPages = Math.ceil(filteredPartners.length / PER_PAGE);
+  const paginated  = filteredPartners;
 
   const PARTNER_STEPS = [
     'Basic Information',
@@ -428,9 +425,9 @@ export default function Partners() {
         <form className="filter-row" onSubmit={handleSearch}>
           <MultiSearchInput
             terms={searchTerms}
-            onTerms={(t) => { setSearchTerms(t); setPage(1); }}
+            onTerms={(t) => { setSearchTerms(t); }}
             inputValue={search}
-            onInput={(v) => { setSearch(v); setPage(1); }}
+            onInput={(v) => { setSearch(v); }}
             placeholder="Search institution… (Enter to add)"
           />
           <select value={region} onChange={(e) => setRegion(e.target.value)}>
@@ -556,21 +553,11 @@ export default function Partners() {
           </table>
         </div>
 
-        {/* Pagination */}
+        {/* Count footer */}
         <div className="table-footer">
           <span className="table-count">
-            Showing {Math.min((page - 1) * PER_PAGE + 1, filteredPartners.length)}–
-            {Math.min(page * PER_PAGE, filteredPartners.length)} of {filteredPartners.length} institutions
+            {filteredPartners.length} institution{filteredPartners.length !== 1 ? 's' : ''}
           </span>
-          <div className="pagination">
-            <button onClick={() => setPage(page - 1)} disabled={page === 1}>Previous</button>
-            {Array.from({ length: totalPages }, (_, i) => (
-              <button key={i + 1} className={page === i + 1 ? 'active' : ''} onClick={() => setPage(i + 1)}>
-                {i + 1}
-              </button>
-            ))}
-            <button onClick={() => setPage(page + 1)} disabled={page === totalPages}>Next</button>
-          </div>
         </div>
       </div>
 
