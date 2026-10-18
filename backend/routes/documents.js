@@ -1,18 +1,39 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
+const { createClient } = require('@supabase/supabase-js');
 const Document = require('../models/Document');
 const ActivityLog = require('../models/ActivityLog');
 const { protect } = require('../middleware/auth');
 
-// Multer storage config
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'uploads/'),
-  filename:    (req, file, cb) => cb(null, `${Date.now()}-${file.originalname}`),
-});
-const upload = multer({ storage });
+// Supabase client — service role key for server-side uploads
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_KEY
+);
+
+// Multer — store in memory (no disk), then upload to Supabase
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
+
+// Helper: upload buffer to Supabase Storage, return public URL
+const uploadToSupabase = async (file) => {
+  const filename = `${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, '_')}`;
+  const { data, error } = await supabase.storage
+    .from('documents')
+    .upload(filename, file.buffer, {
+      contentType: file.mimetype,
+      upsert: false,
+    });
+  if (error) throw new Error(`Supabase upload failed: ${error.message}`);
+  const { data: urlData } = supabase.storage.from('documents').getPublicUrl(filename);
+  return { path: filename, url: urlData.publicUrl };
+};
+
+// Helper: delete file from Supabase Storage
+const deleteFromSupabase = async (filePath) => {
+  if (!filePath) return;
+  await supabase.storage.from('documents').remove([filePath]);
+};
 
 // GET /api/documents
 router.get('/', protect, async (req, res) => {
@@ -104,24 +125,29 @@ router.get('/storage', protect, async (req, res) => {
 router.post('/', protect, upload.single('file'), async (req, res) => {
   try {
     const body = { ...req.body };
-
-    // Normalise: empty string ObjectIds should be undefined so Mongoose doesn't error
     if (!body.partner)   delete body.partner;
     if (!body.applicant) delete body.applicant;
 
-    const fileSize = req.file
-      ? `${(req.file.size / (1024 * 1024)).toFixed(1)} MB`
-      : '0 MB';
+    let filePath = '';
+    let fileUrl  = '';
+    let fileSize = '0 MB';
+
+    if (req.file) {
+      const uploaded = await uploadToSupabase(req.file);
+      filePath = uploaded.path;
+      fileUrl  = uploaded.url;
+      fileSize = `${(req.file.size / (1024 * 1024)).toFixed(1)} MB`;
+    }
 
     const doc = await Document.create({
       ...body,
-      filePath:         req.file ? req.file.path : '',
+      filePath,
+      externalLink: fileUrl || body.externalLink || '',
       fileSize,
       uploadedBy:       req.user._id,
       uploadedByName:   req.user.name,
     });
 
-    // Populate refs before returning so the UI gets names immediately
     await doc.populate('partner',   'institutionName country');
     await doc.populate('applicant', 'studentName school');
 
@@ -147,15 +173,15 @@ router.put('/:id', protect, upload.single('file'), async (req, res) => {
     if (!body.partner)   delete body.partner;
     if (!body.applicant) delete body.applicant;
 
-    // If a new file was uploaded, update file fields and delete the old file
     if (req.file) {
+      // Delete old file from Supabase if it exists
       const existing = await Document.findById(req.params.id);
-      if (existing?.filePath) {
-        const oldPath = path.resolve(__dirname, '..', existing.filePath.replace(/\\/g, '/'));
-        fs.unlink(oldPath, () => {}); // silent — file may already be gone
-      }
-      body.filePath = req.file.path;
-      body.fileSize = `${(req.file.size / (1024 * 1024)).toFixed(1)} MB`;
+      if (existing?.filePath) await deleteFromSupabase(existing.filePath);
+
+      const uploaded = await uploadToSupabase(req.file);
+      body.filePath    = uploaded.path;
+      body.externalLink = uploaded.url;
+      body.fileSize    = `${(req.file.size / (1024 * 1024)).toFixed(1)} MB`;
     }
 
     const doc = await Document.findByIdAndUpdate(req.params.id, body, { new: true })
@@ -174,11 +200,8 @@ router.delete('/:id', protect, async (req, res) => {
   try {
     const doc = await Document.findByIdAndDelete(req.params.id);
     if (!doc) return res.status(404).json({ message: 'Document not found' });
-    // Remove the uploaded file from disk if it exists
-    if (doc.filePath) {
-      const fullPath = path.resolve(__dirname, '..', doc.filePath.replace(/\\/g, '/'));
-      fs.unlink(fullPath, () => {}); // silent — don't fail if already missing
-    }
+    // Remove the uploaded file from Supabase Storage
+    if (doc.filePath) await deleteFromSupabase(doc.filePath);
     res.json({ message: 'Document deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
