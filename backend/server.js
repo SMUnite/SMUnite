@@ -19,9 +19,15 @@ app.use(cors({
       'http://127.0.0.1:3000',
       'http://localhost:5173',
       'http://127.0.0.1:5173',
+      'https://smunite.vercel.app',
     ];
-    // Allow any ngrok tunnel URL
-    if (allowed.includes(origin) || /\.ngrok(-free)?\.(app|dev)$/.test(origin) || /\.ngrok\.io$/.test(origin)) {
+    // Allow any ngrok tunnel URL or any vercel.app subdomain
+    if (
+      allowed.includes(origin) ||
+      /\.ngrok(-free)?\.(app|dev)$/.test(origin) ||
+      /\.ngrok\.io$/.test(origin) ||
+      /\.vercel\.app$/.test(origin)
+    ) {
       return callback(null, true);
     }
     callback(new Error(`CORS: origin ${origin} not allowed`));
