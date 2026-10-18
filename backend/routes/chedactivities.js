@@ -24,7 +24,9 @@ router.get('/', protect, async (req, res) => {
     };
     const sortObj = sortMap[sort] || { activityName: 1 };
 
-    const activities = await ChedActivity.find(filter).sort(sortObj);
+    const activities = await ChedActivity.find(filter)
+      .collation({ locale: 'en', strength: 2 })
+      .sort(sortObj);
     res.json(activities);
   } catch (err) {
     res.status(500).json({ message: err.message });

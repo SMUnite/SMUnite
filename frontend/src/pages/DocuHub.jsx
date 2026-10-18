@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { ViewBtn, EditBtn, DeleteBtn, DownloadBtn } from '../components/TableActions';
+import SearchableSelect from '../components/SearchableSelect';
+import ConfirmDialog from '../components/ConfirmDialog';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
@@ -57,6 +59,7 @@ const EMPTY_FORM = {
 export default function DocuHub() {
   const [docs,       setDocs]       = useState([]);
   const [loading,    setLoading]    = useState(true);
+  const [confirmDlg, setConfirmDlg] = useState(null);
   const [activeDir,  setActiveDir]  = useState('All Documents');
   const [status,     setStatus]     = useState('All');
   const [showModal,  setShowModal]  = useState(false);
@@ -164,9 +167,10 @@ export default function DocuHub() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this document?')) return;
-    await api.delete(`/documents/${id}`);
-    fetchDocs();
+    setConfirmDlg({
+      message: 'Are you sure you want to delete this document?',
+      onConfirm: async () => { setConfirmDlg(null); await api.delete(`/documents/${id}`); fetchDocs(); },
+    });
   };
 
   // Derive display names from populated refs or denorm fields
@@ -175,6 +179,7 @@ export default function DocuHub() {
 
   return (
     <div className="docuhub">
+      <ConfirmDialog open={!!confirmDlg} title="Delete Document" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
       <div className="docuhub-body">
         {/* ── Left Sidebar ── */}
         <div className="docuhub-sidebar">
@@ -341,31 +346,23 @@ export default function DocuHub() {
                 {/* ── Row 2: Partner + Participant ── */}
                 <div className="form-group">
                   <label>Partner Institution</label>
-                  <select value={form.partner}
-                    onChange={e => {
-                      const p = partners.find(x => x._id === e.target.value);
-                      setForm({ ...form, partner: p?._id || '', partnerName: p?.institutionName || '' });
-                    }}>
-                    <option value="">— Select Partner —</option>
-                    {partners.map(p => (
-                      <option key={p._id} value={p._id}>{p.institutionName} ({p.country})</option>
-                    ))}
-                  </select>
+                  <SearchableSelect
+                    value={form.partner}
+                    placeholder="— Select Partner —"
+                    options={partners.map(p => ({ value: p._id, label: `${p.institutionName} (${p.country})` }))}
+                    onChange={(val, label) => setForm({ ...form, partner: val, partnerName: label.replace(/ \(.*\)$/, '') })}
+                  />
                   {form.partner && <span className="dh-linked">✓ Linked</span>}
                 </div>
 
                 <div className="form-group">
                   <label>Participant</label>
-                  <select value={form.applicant}
-                    onChange={e => {
-                      const a = applicants.find(x => x._id === e.target.value);
-                      setForm({ ...form, applicant: a?._id || '', applicantName: a?.studentName || '' });
-                    }}>
-                    <option value="">— Select Participant —</option>
-                    {applicants.map(a => (
-                      <option key={a._id} value={a._id}>{a.studentName}{a.school ? ` (${a.school})` : ''}</option>
-                    ))}
-                  </select>
+                  <SearchableSelect
+                    value={form.applicant}
+                    placeholder="— Select Participant —"
+                    options={applicants.map(a => ({ value: a._id, label: a.studentName + (a.school ? ` (${a.school})` : '') }))}
+                    onChange={(val, label) => setForm({ ...form, applicant: val, applicantName: label.replace(/ \(.*\)$/, '') })}
+                  />
                   {form.applicant && <span className="dh-linked">✓ Linked</span>}
                 </div>
 

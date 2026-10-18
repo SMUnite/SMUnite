@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import api from '../api/axios';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
+import ConfirmDialog from '../components/ConfirmDialog';
+import SearchableSelect from '../components/SearchableSelect';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import useDebounce from '../hooks/useDebounce';
@@ -70,9 +72,13 @@ export default function ChedActivities() {
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [saving,     setSaving]     = useState(false);
+  const [dupError,   setDupError]   = useState('');
+  const [partnerDupErrors,     setPartnerDupErrors]     = useState({});
+  const [participantDupErrors, setParticipantDupErrors] = useState({});
 
   // View details modal
   const [viewItem, setViewItem] = useState(null);
+  const [confirmDlg, setConfirmDlg] = useState(null);
 
   // ── Fetch ──
   const fetchAll = async () => {
@@ -108,6 +114,9 @@ export default function ChedActivities() {
   const openAdd = () => {
     setEditTarget(null);
     setForm(EMPTY_FORM);
+    setDupError('');
+    setPartnerDupErrors({});
+    setParticipantDupErrors({});
     setShowModal(true);
   };
 
@@ -172,33 +181,71 @@ export default function ChedActivities() {
 
   // ── Delete ──
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this CHED activity record?')) return;
-    await api.delete(`/chedactivities/${id}`);
-    setViewItem(null);
-    fetchAll();
+    setConfirmDlg({
+      message: 'Are you sure you want to delete this CHED activity record?',
+      onConfirm: async () => { setConfirmDlg(null); await api.delete(`/chedactivities/${id}`); setViewItem(null); fetchAll(); },
+    });
   };
 
   // ── Related Partner helpers ──
   const addRelatedPartner = () =>
     setForm(f => ({ ...f, relatedPartners: [...f.relatedPartners, { ...EMPTY_PARTNER }] }));
-  const updateRelatedPartner = (i, key, val) =>
-    setForm(f => {
-      const updated = f.relatedPartners.map((p, idx) => idx === i ? { ...p, [key]: val } : p);
-      return { ...f, relatedPartners: updated };
-    });
-  const removeRelatedPartner = (i) =>
+
+  const selectRelatedPartner = (i, partnerId, partnerName) => {
+    const isDup = partnerId && form.relatedPartners.some((p, idx) => idx !== i && p.partner === partnerId);
+    if (isDup) {
+      setPartnerDupErrors(prev => ({ ...prev, [i]: 'This partner institution is already added.' }));
+      return;
+    }
+    setPartnerDupErrors(prev => { const n = { ...prev }; delete n[i]; return n; });
+    setForm(f => ({
+      ...f,
+      relatedPartners: f.relatedPartners.map((p, idx) =>
+        idx === i ? { ...p, partner: partnerId, partnerName } : p
+      ),
+    }));
+  };
+
+  const updateRelatedPartnerRole = (i, val) =>
+    setForm(f => ({
+      ...f,
+      relatedPartners: f.relatedPartners.map((p, idx) => idx === i ? { ...p, role: val } : p),
+    }));
+
+  const removeRelatedPartner = (i) => {
+    setPartnerDupErrors(prev => { const n = { ...prev }; delete n[i]; return n; });
     setForm(f => ({ ...f, relatedPartners: f.relatedPartners.filter((_, idx) => idx !== i) }));
+  };
 
   // ── Related Participant helpers ──
   const addRelatedParticipant = () =>
     setForm(f => ({ ...f, relatedParticipants: [...f.relatedParticipants, { ...EMPTY_PARTICIPANT }] }));
-  const updateRelatedParticipant = (i, key, val) =>
-    setForm(f => {
-      const updated = f.relatedParticipants.map((p, idx) => idx === i ? { ...p, [key]: val } : p);
-      return { ...f, relatedParticipants: updated };
-    });
-  const removeRelatedParticipant = (i) =>
+
+  const selectRelatedParticipant = (i, applicantId, participantName) => {
+    const isDup = applicantId && form.relatedParticipants.some((p, idx) => idx !== i && p.applicant === applicantId);
+    if (isDup) {
+      setParticipantDupErrors(prev => ({ ...prev, [i]: 'This participant is already added.' }));
+      return;
+    }
+    setParticipantDupErrors(prev => { const n = { ...prev }; delete n[i]; return n; });
+    setForm(f => ({
+      ...f,
+      relatedParticipants: f.relatedParticipants.map((p, idx) =>
+        idx === i ? { ...p, applicant: applicantId, participantName } : p
+      ),
+    }));
+  };
+
+  const updateRelatedParticipantRole = (i, val) =>
+    setForm(f => ({
+      ...f,
+      relatedParticipants: f.relatedParticipants.map((p, idx) => idx === i ? { ...p, role: val } : p),
+    }));
+
+  const removeRelatedParticipant = (i) => {
+    setParticipantDupErrors(prev => { const n = { ...prev }; delete n[i]; return n; });
     setForm(f => ({ ...f, relatedParticipants: f.relatedParticipants.filter((_, idx) => idx !== i) }));
+  };
 
   const displayed = activities.filter(a =>
     !search || a.activityName.toLowerCase().includes(search.toLowerCase())
@@ -215,6 +262,7 @@ export default function ChedActivities() {
   // ─────────────────────────────────────────────────────────────────────────
   return (
     <div className="ched-page">
+      <ConfirmDialog open={!!confirmDlg} title="Delete Record" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
 
       {/* Stat cards */}
       <div className="ched-stat-grid">
@@ -459,6 +507,12 @@ export default function ChedActivities() {
             </div>
 
             <div className="ched-modal-body">
+              {dupError && (
+                <div className="ev-dup-banner">
+                  {dupError}
+                  <button className="ev-dup-banner-close" onClick={() => setDupError('')}>✕</button>
+                </div>
+              )}
 
               {/* Basic Info */}
               <div>
@@ -550,34 +604,35 @@ export default function ChedActivities() {
                 )}
                 <div className="ev-list-rows">
                   {form.relatedPartners.map((p, i) => (
-                    <div className="ev-list-row" key={i}>
-                      <select
-                        value={p.partner}
-                        onChange={e => {
-                          const found = partners.find(x => x._id === e.target.value);
-                          updateRelatedPartner(i, 'partner', e.target.value);
-                          if (found) updateRelatedPartner(i, 'partnerName', found.institutionName);
-                        }}
-                      >
-                        <option value="">— Select Partner —</option>
-                        {partners.map(x => (
-                          <option key={x._id} value={x._id}>{x.institutionName}</option>
-                        ))}
-                      </select>
-                      <input
-                        placeholder="Role (e.g. Submitting Institution)"
-                        value={p.role}
-                        onChange={e => updateRelatedPartner(i, 'role', e.target.value)}
-                      />
-                      <button className="ev-list-remove" onClick={() => removeRelatedPartner(i)} title="Remove">
-                        <CloseIcon sx={{ fontSize: 14 }} />
-                      </button>
+                    <div className="ev-list-row-wrap" key={i}>
+                      <div className="ev-list-row">
+                        <SearchableSelect
+                          value={p.partner}
+                          placeholder="— Select Partner —"
+                          options={partners.map(x => ({ value: x._id, label: x.institutionName }))}
+                          onChange={(val, label) => selectRelatedPartner(i, val, label)}
+                        />
+                        <input
+                          placeholder="Role (e.g. Submitting Institution)"
+                          value={p.role}
+                          onChange={e => updateRelatedPartnerRole(i, e.target.value)}
+                        />
+                        <button className="ev-list-remove" onClick={() => removeRelatedPartner(i)} title="Remove">
+                          <CloseIcon sx={{ fontSize: 14 }} />
+                        </button>
+                      </div>
+                      {partnerDupErrors[i] && (
+                        <p className="ev-dup-inline">{partnerDupErrors[i]}</p>
+                      )}
                     </div>
                   ))}
                 </div>
                 <button className="ev-add-row-btn" onClick={addRelatedPartner}>
                   <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Partner Institution
                 </button>
+                {dupError && dupError.includes('partner') && (
+                  <p className="ev-dup-error">{dupError}</p>
+                )}
               </div>
 
               {/* Related Participants */}
@@ -593,34 +648,35 @@ export default function ChedActivities() {
                 )}
                 <div className="ev-list-rows">
                   {form.relatedParticipants.map((p, i) => (
-                    <div className="ev-list-row" key={i}>
-                      <select
-                        value={p.applicant}
-                        onChange={e => {
-                          const found = applicants.find(x => x._id === e.target.value);
-                          updateRelatedParticipant(i, 'applicant', e.target.value);
-                          if (found) updateRelatedParticipant(i, 'participantName', found.studentName);
-                        }}
-                      >
-                        <option value="">— Select Participant —</option>
-                        {applicants.map(x => (
-                          <option key={x._id} value={x._id}>{x.studentName}</option>
-                        ))}
-                      </select>
-                      <input
-                        placeholder="Role (e.g. Applicant)"
-                        value={p.role}
-                        onChange={e => updateRelatedParticipant(i, 'role', e.target.value)}
-                      />
-                      <button className="ev-list-remove" onClick={() => removeRelatedParticipant(i)} title="Remove">
-                        <CloseIcon sx={{ fontSize: 14 }} />
-                      </button>
+                    <div className="ev-list-row-wrap" key={i}>
+                      <div className="ev-list-row">
+                        <SearchableSelect
+                          value={p.applicant}
+                          placeholder="— Select Participant —"
+                          options={applicants.map(x => ({ value: x._id, label: x.studentName }))}
+                          onChange={(val, label) => selectRelatedParticipant(i, val, label)}
+                        />
+                        <input
+                          placeholder="Role (e.g. Applicant)"
+                          value={p.role}
+                          onChange={e => updateRelatedParticipantRole(i, e.target.value)}
+                        />
+                        <button className="ev-list-remove" onClick={() => removeRelatedParticipant(i)} title="Remove">
+                          <CloseIcon sx={{ fontSize: 14 }} />
+                        </button>
+                      </div>
+                      {participantDupErrors[i] && (
+                        <p className="ev-dup-inline">{participantDupErrors[i]}</p>
+                      )}
                     </div>
                   ))}
                 </div>
                 <button className="ev-add-row-btn" onClick={addRelatedParticipant}>
                   <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Participant
                 </button>
+                {dupError && dupError.includes('participant') && (
+                  <p className="ev-dup-error">{dupError}</p>
+                )}
               </div>
 
               {/* Remarks */}

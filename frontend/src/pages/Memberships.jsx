@@ -3,6 +3,7 @@ import api from '../api/axios';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
+import ConfirmDialog from '../components/ConfirmDialog';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
@@ -31,6 +32,8 @@ const EMPTY_FORM = {
   expiryDate: '',
   focalPerson: '',
   focalEmail: '',
+  focalPhone: '',
+  focalSocial: '',
   benefits: '',
   annualFee: '',
   notes: '',
@@ -39,6 +42,7 @@ const EMPTY_FORM = {
 // ── Component ─────────────────────────────────────────────────────────────
 export default function Memberships() {
   const [memberships, setMemberships] = useState([]);
+  const [confirmDlg, setConfirmDlg] = useState(null);
   const [stats,       setStats]       = useState({ total: 0, active: 0, inactive: 0, expiring: 0 });
   const [loading,     setLoading]     = useState(true);
   const [search,      setSearch]      = useState('');
@@ -100,6 +104,8 @@ export default function Memberships() {
       expiryDate:       m.expiryDate  ? m.expiryDate.slice(0, 10)  : '',
       focalPerson:      m.focalPerson  || '',
       focalEmail:       m.focalEmail   || '',
+      focalPhone:       m.focalPhone   || '',
+      focalSocial:      m.focalSocial  || '',
       benefits:         m.benefits     || '',
       annualFee:        m.annualFee    || '',
       notes:            m.notes        || '',
@@ -125,10 +131,10 @@ export default function Memberships() {
 
   // ── Delete ──
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this membership record?')) return;
-    await api.delete(`/memberships/${id}`);
-    setViewItem(null);
-    fetchAll();
+    setConfirmDlg({
+      message: 'Are you sure you want to delete this membership record?',
+      onConfirm: async () => { setConfirmDlg(null); await api.delete(`/memberships/${id}`); setViewItem(null); fetchAll(); },
+    });
   };
 
   // ── Client-side search filter ──
@@ -147,7 +153,7 @@ export default function Memberships() {
   // ────────────────────────────────────────────────────────────────────────
   return (
     <div className="mb-page">
-
+      <ConfirmDialog open={!!confirmDlg} title="Delete Membership" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
       {/* Stat cards */}
       <div className="mb-stat-grid">
         {statCards.map(s => (
@@ -328,6 +334,14 @@ export default function Memberships() {
                 <div className="mb-detail-grid">
                   <div className="mb-detail-row"><span>Name</span>{viewItem.focalPerson || '—'}</div>
                   <div className="mb-detail-row"><span>Email</span>{viewItem.focalEmail || '—'}</div>
+                  <div className="mb-detail-row"><span>Phone</span>{viewItem.focalPhone || '—'}</div>
+                  <div className="mb-detail-row">
+                    <span>Social / Messenger</span>
+                    {viewItem.focalSocial
+                      ? <a href={viewItem.focalSocial.startsWith('http') ? viewItem.focalSocial : `https://${viewItem.focalSocial}`}
+                          target="_blank" rel="noreferrer" style={{ color: '#2563eb' }}>{viewItem.focalSocial}</a>
+                      : '—'}
+                  </div>
                 </div>
               </div>
 
@@ -494,6 +508,23 @@ export default function Memberships() {
                       placeholder="email@smu.edu.ph"
                       value={form.focalEmail}
                       onChange={e => setForm(f => ({ ...f, focalEmail: e.target.value }))}
+                    />
+                  </div>
+                  <div className="mb-form-group">
+                    <label>Phone</label>
+                    <input
+                      type="tel"
+                      placeholder="+63 9XX XXX XXXX"
+                      value={form.focalPhone}
+                      onChange={e => setForm(f => ({ ...f, focalPhone: e.target.value }))}
+                    />
+                  </div>
+                  <div className="mb-form-group">
+                    <label>Social / Messenger</label>
+                    <input
+                      placeholder="Facebook, LinkedIn URL or username"
+                      value={form.focalSocial}
+                      onChange={e => setForm(f => ({ ...f, focalSocial: e.target.value }))}
                     />
                   </div>
                 </div>

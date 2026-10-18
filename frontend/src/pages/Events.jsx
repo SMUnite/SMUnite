@@ -1,9 +1,11 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import api from '../api/axios';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
+import ConfirmDialog from '../components/ConfirmDialog';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import SearchableSelect from '../components/SearchableSelect';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
@@ -344,9 +346,12 @@ export default function Events() {
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [saving,     setSaving]     = useState(false);
+  const [collabDupErrors,      setCollabDupErrors]      = useState({}); // { rowIndex: message }
+  const [participantDupErrors, setParticipantDupErrors] = useState({}); // { rowIndex: message }
 
   // View details modal
   const [viewEvent, setViewEvent] = useState(null);
+  const [confirmDlg, setConfirmDlg] = useState(null); // { message, onConfirm }
 
   // ── Fetch ──
   const fetchEvents = async () => {
@@ -377,6 +382,8 @@ export default function Events() {
   const openAdd = () => {
     setEditTarget(null);
     setForm(EMPTY_FORM);
+    setCollabDupErrors({});
+    setParticipantDupErrors({});
     setShowModal(true);
   };
 
@@ -404,11 +411,12 @@ export default function Events() {
       notes: ev.notes || '',
     });
     setShowModal(true);
+    setCollabDupErrors({});
+    setParticipantDupErrors({});
   };
-
-  // ── Save ──
   const handleSave = async () => {
     if (!form.eventName.trim() || !form.startDate) return;
+    if (Object.keys(collabDupErrors).length || Object.keys(participantDupErrors).length) return;
     setSaving(true);
     try {
       // Denormalise names before save
@@ -439,33 +447,98 @@ export default function Events() {
 
   // ── Delete ──
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this event?')) return;
-    await api.delete(`/events/${id}`);
-    setViewEvent(null);
-    fetchEvents();
+    setConfirmDlg({
+      message: 'Are you sure you want to delete this event? This cannot be undone.',
+      onConfirm: async () => {
+        setConfirmDlg(null);
+        await api.delete(`/events/${id}`);
+        setViewEvent(null);
+        fetchEvents();
+      },
+    });
   };
 
   // ── Collaborator helpers ──
   const addCollab = () =>
     setForm(f => ({ ...f, collaborators: [...f.collaborators, { ...EMPTY_COLLABORATOR }] }));
-  const updateCollab = (i, key, val) =>
-    setForm(f => {
-      const updated = f.collaborators.map((c, idx) => idx === i ? { ...c, [key]: val } : c);
-      return { ...f, collaborators: updated };
+
+  // Called when the SearchableSelect picks a partner (both id + label at once)
+  const selectCollab = (i, partnerId, partnerName) => {
+    const isDup = form.collaborators.some((c, idx) => idx !== i && c.partner === partnerId && partnerId !== '');
+    if (isDup) {
+      setCollabDupErrors(prev => ({ ...prev, [i]: 'This partner is already added.' }));
+      return; // block — don't apply the selection
+    }
+    setCollabDupErrors(prev => { const n = { ...prev }; delete n[i]; return n; });
+    setForm(f => ({
+      ...f,
+      collaborators: f.collaborators.map((c, idx) =>
+        idx === i ? { ...c, partner: partnerId, partnerName } : c
+      ),
+    }));
+  };
+
+  const updateCollabRole = (i, val) =>
+    setForm(f => ({
+      ...f,
+      collaborators: f.collaborators.map((c, idx) =>
+        idx === i ? { ...c, role: val } : c
+      ),
+    }));
+
+  const removeCollab = (i) => {
+    setCollabDupErrors(prev => {
+      const next = {};
+      Object.entries(prev).forEach(([k, v]) => {
+        const ki = Number(k);
+        if (ki === i) return;
+        next[ki > i ? ki - 1 : ki] = v;
+      });
+      return next;
     });
-  const removeCollab = (i) =>
     setForm(f => ({ ...f, collaborators: f.collaborators.filter((_, idx) => idx !== i) }));
+  };
 
   // ── Participant helpers ──
   const addParticipant = () =>
     setForm(f => ({ ...f, participants: [...f.participants, { ...EMPTY_PARTICIPANT }] }));
-  const updateParticipant = (i, key, val) =>
-    setForm(f => {
-      const updated = f.participants.map((p, idx) => idx === i ? { ...p, [key]: val } : p);
-      return { ...f, participants: updated };
+
+  // Called when the SearchableSelect picks a participant (both id + label at once)
+  const selectParticipant = (i, applicantId, participantName) => {
+    const isDup = form.participants.some((p, idx) => idx !== i && p.applicant === applicantId && applicantId !== '');
+    if (isDup) {
+      setParticipantDupErrors(prev => ({ ...prev, [i]: 'This participant is already added.' }));
+      return; // block — don't apply the selection
+    }
+    setParticipantDupErrors(prev => { const n = { ...prev }; delete n[i]; return n; });
+    setForm(f => ({
+      ...f,
+      participants: f.participants.map((p, idx) =>
+        idx === i ? { ...p, applicant: applicantId, participantName } : p
+      ),
+    }));
+  };
+
+  const updateParticipantRole = (i, val) =>
+    setForm(f => ({
+      ...f,
+      participants: f.participants.map((p, idx) =>
+        idx === i ? { ...p, role: val } : p
+      ),
+    }));
+
+  const removeParticipant = (i) => {
+    setParticipantDupErrors(prev => {
+      const next = {};
+      Object.entries(prev).forEach(([k, v]) => {
+        const ki = Number(k);
+        if (ki === i) return;
+        next[ki > i ? ki - 1 : ki] = v;
+      });
+      return next;
     });
-  const removeParticipant = (i) =>
     setForm(f => ({ ...f, participants: f.participants.filter((_, idx) => idx !== i) }));
+  };
 
   // ── Filtered list ──
   const displayed = events.filter(ev =>
@@ -475,22 +548,31 @@ export default function Events() {
   // ────────────────────────────────────────────────────────────────────────
   return (
     <div className="ev-page">
+      <ConfirmDialog
+        open={!!confirmDlg}
+        title="Delete Event"
+        message={confirmDlg?.message}
+        onConfirm={confirmDlg?.onConfirm}
+        onCancel={() => setConfirmDlg(null)}
+      />
 
-      {/* Stat Cards */}
-      <div className="ev-stat-grid">
-        {[
-          { label: 'Total',     value: stats.total     },
-          { label: 'Upcoming',  value: stats.upcoming  },
-          { label: 'Ongoing',   value: stats.ongoing   },
-          { label: 'Completed', value: stats.completed },
-          { label: 'Cancelled', value: stats.cancelled },
-        ].map(s => (
-          <div className="stat-card" key={s.label}>
-            <div className="stat-label">{s.label}</div>
-            <div className="stat-value">{s.value}</div>
-          </div>
-        ))}
-      </div>
+      {/* Stat Cards — hidden in calendar view to give maximum space */}
+      {viewMode !== 'calendar' && (
+        <div className="ev-stat-grid">
+          {[
+            { label: 'Total',     value: stats.total     },
+            { label: 'Upcoming',  value: stats.upcoming  },
+            { label: 'Ongoing',   value: stats.ongoing   },
+            { label: 'Completed', value: stats.completed },
+            { label: 'Cancelled', value: stats.cancelled },
+          ].map(s => (
+            <div className="stat-card" key={s.label}>
+              <div className="stat-label">{s.label}</div>
+              <div className="stat-value">{s.value}</div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Header */}
       <div className="ev-header">
@@ -817,28 +899,26 @@ export default function Events() {
                 )}
                 <div className="ev-list-rows">
                   {form.collaborators.map((c, i) => (
-                    <div className="ev-list-row" key={i}>
-                      <select
-                        value={c.partner}
-                        onChange={e => {
-                          const p = partners.find(x => x._id === e.target.value);
-                          updateCollab(i, 'partner', e.target.value);
-                          if (p) updateCollab(i, 'partnerName', p.institutionName);
-                        }}
-                      >
-                        <option value="">— Select Partner —</option>
-                        {partners.map(p => (
-                          <option key={p._id} value={p._id}>{p.institutionName}</option>
-                        ))}
-                      </select>
-                      <input
-                        placeholder="Role (e.g. Co-organiser)"
-                        value={c.role}
-                        onChange={e => updateCollab(i, 'role', e.target.value)}
-                      />
-                      <button className="ev-list-remove" onClick={() => removeCollab(i)} title="Remove">
-                        <CloseIcon sx={{ fontSize: 14 }} />
-                      </button>
+                    <div className="ev-list-row-wrap" key={i}>
+                      <div className="ev-list-row">
+                        <SearchableSelect
+                          value={c.partner}
+                          placeholder="— Select Partner —"
+                          options={partners.map(p => ({ value: p._id, label: p.institutionName }))}
+                          onChange={(val, label) => selectCollab(i, val, label)}
+                        />
+                        <input
+                          placeholder="Role (e.g. Co-organiser)"
+                          value={c.role}
+                          onChange={e => updateCollabRole(i, e.target.value)}
+                        />
+                        <button className="ev-list-remove" onClick={() => removeCollab(i)} title="Remove">
+                          <CloseIcon sx={{ fontSize: 14 }} />
+                        </button>
+                      </div>
+                      {collabDupErrors[i] && (
+                        <p className="ev-dup-inline">{collabDupErrors[i]}</p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -860,28 +940,26 @@ export default function Events() {
                 )}
                 <div className="ev-list-rows">
                   {form.participants.map((p, i) => (
-                    <div className="ev-list-row" key={i}>
-                      <select
-                        value={p.applicant}
-                        onChange={e => {
-                          const a = applicants.find(x => x._id === e.target.value);
-                          updateParticipant(i, 'applicant', e.target.value);
-                          if (a) updateParticipant(i, 'participantName', a.studentName);
-                        }}
-                      >
-                        <option value="">— Select Participant —</option>
-                        {applicants.map(a => (
-                          <option key={a._id} value={a._id}>{a.studentName}</option>
-                        ))}
-                      </select>
-                      <input
-                        placeholder="Role (e.g. Delegate)"
-                        value={p.role}
-                        onChange={e => updateParticipant(i, 'role', e.target.value)}
-                      />
-                      <button className="ev-list-remove" onClick={() => removeParticipant(i)} title="Remove">
-                        <CloseIcon sx={{ fontSize: 14 }} />
-                      </button>
+                    <div className="ev-list-row-wrap" key={i}>
+                      <div className="ev-list-row">
+                        <SearchableSelect
+                          value={p.applicant}
+                          placeholder="— Select Participant —"
+                          options={applicants.map(a => ({ value: a._id, label: a.studentName }))}
+                          onChange={(val, label) => selectParticipant(i, val, label)}
+                        />
+                        <input
+                          placeholder="Role (e.g. Delegate)"
+                          value={p.role}
+                          onChange={e => updateParticipantRole(i, e.target.value)}
+                        />
+                        <button className="ev-list-remove" onClick={() => removeParticipant(i)} title="Remove">
+                          <CloseIcon sx={{ fontSize: 14 }} />
+                        </button>
+                      </div>
+                      {participantDupErrors[i] && (
+                        <p className="ev-dup-inline">{participantDupErrors[i]}</p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -908,7 +986,13 @@ export default function Events() {
               <button className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
               <button
                 className="btn btn-primary"
-                disabled={saving || !form.eventName.trim() || !form.startDate}
+                disabled={
+                  saving ||
+                  !form.eventName.trim() ||
+                  !form.startDate ||
+                  Object.keys(collabDupErrors).length > 0 ||
+                  Object.keys(participantDupErrors).length > 0
+                }
                 onClick={handleSave}
               >
                 {saving ? 'Saving…' : editTarget ? 'Update Event' : 'Create Event'}

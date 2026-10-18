@@ -28,6 +28,7 @@ router.get('/', protect, async (req, res) => {
 
     const applicants = await Applicant.find(filter)
       .populate('partnerInstitution', 'institutionName country region collabType mouStatus')
+      .collation({ locale: 'en', strength: 2 })
       .sort(sortObj);
     res.json(applicants);
   } catch (err) {

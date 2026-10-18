@@ -23,7 +23,9 @@ router.get('/', protect, async (req, res) => {
     };
     const sortObj = sortMap[sort] || { organizationName: 1 };
 
-    const memberships = await Membership.find(filter).sort(sortObj);
+    const memberships = await Membership.find(filter)
+      .collation({ locale: 'en', strength: 2 })
+      .sort(sortObj);
     res.json(memberships);
   } catch (err) {
     res.status(500).json({ message: err.message });

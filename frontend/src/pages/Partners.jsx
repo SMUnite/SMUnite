@@ -3,6 +3,7 @@ import api from '../api/axios';
 import { ViewBtn, EditBtn, DeleteBtn } from '../components/TableActions';
 import MultiSelect from '../components/MultiSelect';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import ConfirmDialog from '../components/ConfirmDialog';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -105,6 +106,7 @@ const downloadCSV = async (endpoint, filename) => {
 // ── Component ──────────────────────────────────────────────────────────────
 export default function Partners() {
   const [partners, setPartners] = useState([]);
+  const [confirmDlg, setConfirmDlg] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [searchTerms, setSearchTerms] = useState([]);
@@ -282,11 +284,16 @@ export default function Partners() {
   };
 
   const handleDeleteRenewal = async (renewalId) => {
-    if (!window.confirm('Delete this record?')) return;
-    try {
-      await api.delete(`/partners/${historyPartner._id}/renewals/${renewalId}`);
-      setRenewals(renewals.filter(r => r._id !== renewalId));
-    } catch (err) { console.error(err); }
+    setConfirmDlg({
+      message: 'Are you sure you want to delete this renewal record?',
+      onConfirm: async () => {
+        setConfirmDlg(null);
+        try {
+          await api.delete(`/partners/${historyPartner._id}/renewals/${renewalId}`);
+          setHistoryRenewals(prev => prev.filter(r => r._id !== renewalId));
+        } catch (err) { console.error(err); }
+      },
+    });
   };
 
   // ── Open Add / Edit ──
@@ -360,9 +367,10 @@ export default function Partners() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this partner?')) return;
-    await api.delete(`/partners/${id}`);
-    fetchPartners();
+    setConfirmDlg({
+      message: 'Are you sure you want to delete this partner? This cannot be undone.',
+      onConfirm: async () => { setConfirmDlg(null); await api.delete(`/partners/${id}`); fetchPartners(); },
+    });
   };
 
   // ── Multi-term client-side filter ──────────────────────────────────────
@@ -406,7 +414,7 @@ export default function Partners() {
   // ── Render ─────────────────────────────────────────────────────────────
   return (
     <div className="partners-page">
-      {/* Header */}
+      <ConfirmDialog open={!!confirmDlg} title="Confirm Delete" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
       <div className="partners-header">
         <div>
           <h2 className="partners-title">Academic Collaboration Records</h2>

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
+import ConfirmDialog from '../components/ConfirmDialog';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
@@ -42,6 +43,7 @@ const EMPTY_RENEWAL = {
 export default function PartnerHistory() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [partners,  setPartners]  = useState([]);
+  const [confirmDlg, setConfirmDlg] = useState(null);
   const [loading,   setLoading]   = useState(true);
   const [search,    setSearch]    = useState('');
   const debouncedSearch = useDebounce(search, 400);
@@ -171,13 +173,16 @@ export default function PartnerHistory() {
 
   // ── Delete renewal ──
   const handleDeleteRenewal = async (renewalId) => {
-    if (!window.confirm('Delete this renewal record?')) return;
-    try {
-      await api.delete(`/partners/${selected._id}/renewals/${renewalId}`);
-      setRenewals(renewals.filter(r => r._id !== renewalId));
-    } catch (err) {
-      console.error(err);
-    }
+    setConfirmDlg({
+      message: 'Are you sure you want to delete this renewal record?',
+      onConfirm: async () => {
+        setConfirmDlg(null);
+        try {
+          await api.delete(`/partners/${selected._id}/renewals/${renewalId}`);
+          setRenewals(renewals.filter(r => r._id !== renewalId));
+        } catch (err) { console.error(err); }
+      },
+    });
   };
 
   // ── Derive available years from renewals for the year filter ──
@@ -203,7 +208,7 @@ export default function PartnerHistory() {
 
   return (
     <div className="ph-page">
-
+      <ConfirmDialog open={!!confirmDlg} title="Delete Record" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
       {/* ── Page Header ── */}
       <div className="ph-header">
         <div>

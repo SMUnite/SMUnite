@@ -37,6 +37,8 @@ const membershipSchema = new mongoose.Schema(
     // SMU contact / focal person for this membership
     focalPerson:  { type: String },
     focalEmail:   { type: String },
+    focalPhone:   { type: String },
+    focalSocial:  { type: String },
 
     // Benefits and obligations
     benefits: { type: String },   // free text

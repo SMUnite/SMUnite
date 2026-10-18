@@ -27,7 +27,9 @@ router.get('/', protect, async (req, res) => {
     };
     const sortObj = sortMap[sort] || { eventName: 1 };
 
-    const events = await Event.find(filter).sort(sortObj);
+    const events = await Event.find(filter)
+      .collation({ locale: 'en', strength: 2 })
+      .sort(sortObj);
     res.json(events);
   } catch (err) {
     res.status(500).json({ message: err.message });

@@ -108,7 +108,9 @@ router.get('/', protect, async (req, res) => {
     };
     const sortObj = sortMap[sort] || { institutionName: 1 };
 
-    let partners = await Partner.find(filter).sort(sortObj);
+    let partners = await Partner.find(filter)
+      .collation({ locale: 'en', strength: 2 })
+      .sort(sortObj);
 
     // Compute effective status
     let result = withEffectiveStatus(partners);

@@ -12,6 +12,39 @@
   padding: 32px 48px;
   color: #fff;
   position: relative;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+/* Globe fills the entire left panel */
+.login-globe-container {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.login-globe-container canvas {
+  display: block;
+}
+
+/* Gradient overlay — dark at edges, clear in center so globe is visible */
+.login-globe-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(15,23,42,0.1) 0%,
+    rgba(15,23,42,0.55) 60%,
+    rgba(15,23,42,0.85) 100%
+  );
+  pointer-events: none;
+}
+
+/* All left panel content sits above the globe */
+.login-left > *:not(.login-globe-container):not(.login-globe-overlay) {
+  position: relative;
+  z-index: 2;
 }
 
 .login-left-top { margin-bottom: auto; }

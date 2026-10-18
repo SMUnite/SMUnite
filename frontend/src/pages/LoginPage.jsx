@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
@@ -7,6 +7,8 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import LanguageIcon from '@mui/icons-material/Language';
 import './LoginPage.css';
+
+const STATUS_COLORS = { Active: '#22c55e', Pending: '#f59e0b', Expired: '#ef4444' };
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -19,11 +21,72 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [liveStats, setLiveStats] = useState({ partners: null, applicants: null, documents: null });
 
+  const globeContainerRef = useRef(null);
+  const globeInstanceRef  = useRef(null);
+
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/stats`)
       .then(r => r.json())
       .then(data => setLiveStats(data))
-      .catch(() => {}); // fail silently — fallback values shown
+      .catch(() => {});
+  }, []);
+
+  // ── Globe init ──────────────────────────────────────────────────────────
+  useEffect(() => {
+    let cancelled = false;
+
+    const initGlobe = (w, h) => {
+      import('globe.gl').then(mod => {
+        const GlobeGL = mod.default;
+        if (cancelled || !globeContainerRef.current) return;
+
+        if (globeInstanceRef.current) {
+          globeInstanceRef.current._destructor?.();
+          globeInstanceRef.current = null;
+        }
+        globeContainerRef.current.innerHTML = '';
+
+        const globe = GlobeGL()(globeContainerRef.current)
+          .width(w).height(h)
+          .backgroundColor('rgba(0,0,0,0)')
+          .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+          .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+          .showAtmosphere(true)
+          .atmosphereColor('#1d4ed8')
+          .atmosphereAltitude(0.18)
+          .labelsData([])
+          .enablePointerInteraction(false);
+
+        globe.controls().autoRotate = true;
+        globe.controls().autoRotateSpeed = 0.8;
+        globe.controls().enableZoom = false;
+        globe.controls().enableRotate = false;
+
+        globe.pointOfView({ lat: 16, lng: 121, altitude: 2.2 }, 0);
+
+        globeInstanceRef.current = globe;
+      });
+    };
+
+    const ro = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          ro.disconnect();
+          initGlobe(Math.round(width), Math.round(height));
+        }
+      }
+    });
+    if (globeContainerRef.current) ro.observe(globeContainerRef.current);
+
+    return () => {
+      cancelled = true;
+      ro.disconnect();
+      if (globeInstanceRef.current) {
+        globeInstanceRef.current._destructor?.();
+        globeInstanceRef.current = null;
+      }
+    };
   }, []);
 
   const handleSubmit = async (e) => {
@@ -44,6 +107,11 @@ export default function LoginPage() {
     <div className="login-root">
       {/* Left Panel */}
       <div className="login-left">
+        {/* Globe background */}
+        <div ref={globeContainerRef} className="login-globe-container" />
+        {/* Gradient overlay so text stays readable */}
+        <div className="login-globe-overlay" />
+
         <div className="login-left-top">
           <div className="brand">
             <div className="brand-icon">

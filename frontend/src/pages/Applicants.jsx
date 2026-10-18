@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import SearchableSelect from '../components/SearchableSelect';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { EditBtn, DeleteBtn } from '../components/TableActions';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -204,18 +206,26 @@ export default function Applicants() {
 
   const openEdit = (a) => {
     setEditTarget(a);
-    // Decompose existing studentName into parts for editing
-    const raw = a.studentName || '';
-    const tokens = raw.trim().split(/\s+/);
-    let suffix = '';
-    let nameParts = tokens;
-    if (tokens.length > 1 && SUFFIXES.includes(tokens[tokens.length - 1])) {
-      suffix    = tokens[tokens.length - 1];
-      nameParts = tokens.slice(0, -1);
+    // Use stored name parts if available (new records), otherwise decompose studentName
+    let firstName  = a.firstName  || '';
+    let middleName = a.middleName || '';
+    let lastName   = a.lastName   || '';
+    let suffix     = '';
+
+    if (!firstName && !lastName) {
+      // Legacy record — decompose stored studentName
+      const raw = a.studentName || '';
+      const tokens = raw.trim().split(/\s+/);
+      let nameParts = tokens;
+      if (tokens.length > 1 && SUFFIXES.includes(tokens[tokens.length - 1])) {
+        suffix    = tokens[tokens.length - 1];
+        nameParts = tokens.slice(0, -1);
+      }
+      firstName  = nameParts[0]  || '';
+      // Everything after the first word is treated as last name to preserve multi-word surnames
+      lastName   = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+      middleName = '';
     }
-    const firstName  = nameParts[0]  || '';
-    const lastName   = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
-    const middleName = nameParts.length > 2 ? nameParts.slice(1, -1).join(' ') : '';
 
     setForm({
       ...EMPTY_FORM,
@@ -235,7 +245,13 @@ export default function Applicants() {
     setSaving(true);
     setSaveError('');
     try {
-      const payload = { ...form, studentName: buildFullName(form) };
+      const payload = {
+        ...form,
+        studentName: buildFullName(form),
+        firstName:   (form.firstName  || '').trim(),
+        middleName:  (form.middleName || '').trim(),
+        lastName:    (form.lastName   || '').trim(),
+      };
       // Strip empty string fields that have ObjectId or enum constraints
       if (!payload.partnerInstitution) delete payload.partnerInstitution;
       if (!payload.activityType)       delete payload.activityType;
@@ -257,10 +273,13 @@ export default function Applicants() {
     }
   };
 
+  const [confirmDlg, setConfirmDlg] = useState(null);
+
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this participant?')) return;
-    await api.delete(`/applicants/${id}`);
-    fetchAll();
+    setConfirmDlg({
+      message: 'Are you sure you want to delete this participant?',
+      onConfirm: async () => { setConfirmDlg(null); await api.delete(`/applicants/${id}`); fetchAll(); },
+    });
   };
 
   const statCards = [
@@ -314,6 +333,7 @@ export default function Applicants() {
 
   return (
     <div className="applicants-page">
+      <ConfirmDialog open={!!confirmDlg} title="Delete Participant" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
       {/* Stat Cards */}
       <div className="stat-grid">
         {statCards.map((s) => (
@@ -884,18 +904,12 @@ export default function Applicants() {
                     </div>
                     <div className={`form-group form-full${stepErrors.partnerInstitution ? ' msw-input-error' : ''}`}>
                       <label>Venue / Partner Institution</label>
-                      <select
+                      <SearchableSelect
                         value={form.partnerInstitution || ''}
-                        onChange={e => {
-                          const p = partners.find(x => x._id === e.target.value);
-                          setForm({ ...form, partnerInstitution: p?._id || '', partnerInstitutionName: p?.institutionName || '' });
-                        }}
-                      >
-                        <option value="">— Select Partner Institution —</option>
-                        {partners.map(p => (
-                          <option key={p._id} value={p._id}>{p.institutionName} ({p.country})</option>
-                        ))}
-                      </select>
+                        placeholder="— Select Partner Institution —"
+                        options={partners.map(p => ({ value: p._id, label: `${p.institutionName} (${p.country})` }))}
+                        onChange={(val, label) => setForm({ ...form, partnerInstitution: val, partnerInstitutionName: label.replace(/ \(.*\)$/, '') })}
+                      />
                       {stepErrors.partnerInstitution && <span className="msw-field-error">{stepErrors.partnerInstitution}</span>}
                     </div>
                     {form.mobilityType === 'Inbound Foreign Students' && (

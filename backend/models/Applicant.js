@@ -3,6 +3,9 @@ const mongoose = require('mongoose');
 const applicantSchema = new mongoose.Schema(
   {
     studentName: { type: String, required: true },
+    firstName:   { type: String },
+    middleName:  { type: String },
+    lastName:    { type: String },
     courseAndYear: { type: String },
     studentLeadership: { type: String },
     programType: { type: String, required: true },
