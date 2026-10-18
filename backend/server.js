@@ -80,10 +80,16 @@ mongoose
   .then(async () => {
     console.log('MongoDB connected');
     await seedAdmin();
-    const PORT = process.env.PORT || 5000;
-    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    // Only listen on a port when running locally (not on Vercel)
+    if (process.env.VERCEL !== '1') {
+      const PORT = process.env.PORT || 5000;
+      app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    }
   })
   .catch((err) => {
     console.error('MongoDB connection error:', err.message);
     process.exit(1);
   });
+
+// Export app for Vercel serverless
+module.exports = app;
