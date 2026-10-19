@@ -1,83 +1,20 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "backend": {
-      "root": "backend",
-      "framework": "express"
+  "version": 2,
+  "builds": [
+    {
+      "src": "backend/server.js",
+      "use": "@vercel/node"
     },
-    "frontend": {
-      "root": "frontend",
-      "framework": "vite",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "backend",
-          "format": "url",
-          "env": "VITE_API_URL"
-        }
-      ]
+    {
+      "src": "frontend/dist/**",
+      "use": "@vercel/static"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": { "service": "backend" }
-    },
-    {
-      "source": "/uploads/:path*",
-      "destination": { "service": "backend" }
-    },
-    {
-      "source": "/",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/login",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/dashboard",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/globalmap",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/partners",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/partnerhistory",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/applicants",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/events",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/memberships",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/chedactivities",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/docuhub",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/activitylogs",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/reports",
-      "destination": { "service": "frontend" }
-    }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "backend/server.js" },
+    { "src": "/uploads/(.*)", "dest": "backend/server.js" },
+    { "src": "/(.*)", "dest": "frontend/dist/$1" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "frontend/dist/index.html" }
   ]
 }
