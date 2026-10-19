@@ -20,19 +20,19 @@
   },
   "rewrites": [
     {
-      "source": "/api/(.*)",
+      "source": "/api/:path*",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/uploads/(.*)",
+      "source": "/uploads/:path*",
       "destination": {
         "service": "backend"
       }
     },
     {
-      "source": "/((?!api|uploads).*)",
+      "source": "/:path*",
       "destination": {
         "service": "frontend"
       }
