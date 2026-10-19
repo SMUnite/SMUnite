@@ -26,7 +26,13 @@
       }
     },
     {
-      "source": "/(.*)",
+      "source": "/uploads/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/((?!api|uploads).*)",
       "destination": {
         "service": "frontend"
       }
