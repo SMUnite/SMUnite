@@ -21,21 +21,63 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": {
-        "service": "backend"
-      }
+      "destination": { "service": "backend" }
     },
     {
       "source": "/uploads/:path*",
-      "destination": {
-        "service": "backend"
-      }
+      "destination": { "service": "backend" }
     },
     {
-      "source": "/:path*",
-      "destination": {
-        "service": "frontend"
-      }
+      "source": "/",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/login",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/dashboard",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/globalmap",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/partners",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/partnerhistory",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/applicants",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/events",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/memberships",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/chedactivities",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/docuhub",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/activitylogs",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/reports",
+      "destination": { "service": "frontend" }
     }
   ]
 }
