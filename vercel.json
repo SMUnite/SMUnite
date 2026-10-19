@@ -1,6 +1,5 @@
 {
   "version": 2,
-  "buildCommand": "cd frontend && npm install && npm run build",
   "builds": [
     {
       "src": "backend/server.js",
@@ -14,7 +13,8 @@
   "routes": [
     { "src": "/api/(.*)", "dest": "backend/server.js" },
     { "src": "/uploads/(.*)", "dest": "backend/server.js" },
-    { "handle": "filesystem" },
+    { "src": "/assets/(.*)", "dest": "frontend/dist/assets/$1" },
+    { "src": "/(.*\\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|map))", "dest": "frontend/dist/$1" },
     { "src": "/(.*)", "dest": "frontend/dist/index.html" }
   ]
 }
