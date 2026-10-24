@@ -24,6 +24,8 @@ export default function ApplicationForms() {
   const [forms, setForms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState('');
 
   const fetchForms = async () => {
     setLoading(true);
@@ -49,6 +51,21 @@ export default function ApplicationForms() {
     }
   };
 
+  const syncAccepted = async () => {
+    setSyncing(true);
+    setSyncMsg('');
+    try {
+      const res = await api.post('/applicationforms/repair-accepted');
+      const { fixed, skipped } = res.data;
+      setSyncMsg(`Done — ${fixed} participant${fixed !== 1 ? 's' : ''} created, ${skipped} already existed.`);
+    } catch (err) {
+      setSyncMsg('Sync failed. Check console.');
+      console.error(err);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const pending   = forms.filter(f => f.status === 'Pending').length;
   const accepted  = forms.filter(f => f.status === 'Accepted').length;
   const rejected  = forms.filter(f => f.status === 'Rejected').length;
@@ -61,9 +78,23 @@ export default function ApplicationForms() {
           <h2 className="af-title">Application Forms</h2>
           <p className="af-sub">Review and manage student internationalization activity applications.</p>
         </div>
-        <a href="/apply" target="_blank" rel="noreferrer" className="btn btn-outline" style={{ fontSize: 13 }}>
-          View Public Form ↗
-        </a>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          {syncMsg && (
+            <span style={{ fontSize: 12, color: '#16a34a', fontWeight: 600 }}>{syncMsg}</span>
+          )}
+          <button
+            className="btn btn-outline"
+            style={{ fontSize: 13 }}
+            onClick={syncAccepted}
+            disabled={syncing}
+            title="Create Participant records for all accepted applications that are missing one"
+          >
+            {syncing ? 'Syncing…' : '⟳ Sync Accepted → Participants'}
+          </button>
+          <a href="/apply" target="_blank" rel="noreferrer" className="btn btn-outline" style={{ fontSize: 13 }}>
+            View Public Form ↗
+          </a>
+        </div>
       </div>
 
       {/* Stat cards */}

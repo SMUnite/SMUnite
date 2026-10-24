@@ -69,6 +69,76 @@ router.get('/', protect, async (req, res) => {
   }
 });
 
+// POST /api/applicationforms/repair-accepted — backfill Applicant records for already-accepted forms
+router.post('/repair-accepted', protect, async (req, res) => {
+  try {
+    const acceptedForms = await ApplicationForm.find({ status: 'Accepted' });
+    const results = [];
+
+    for (const form of acceptedForms) {
+      const displayName = form.name || [form.firstName, form.middleName, form.lastName].filter(Boolean).join(' ') || 'Unknown';
+
+      // Check if applicant already exists
+      let applicantDoc = await Applicant.findOne({
+        studentName: { $regex: new RegExp(`^${displayName.trim()}$`, 'i') },
+      });
+
+      if (!applicantDoc) {
+        applicantDoc = await Applicant.create({
+          studentName:    displayName,
+          firstName:      form.firstName  || '',
+          middleName:     form.middleName || '',
+          lastName:       form.lastName   || '',
+          courseAndYear:  form.courseAndYear || '',
+          mobilityType:   'Outbound Filipino Students',
+          programType:    form.internalizationActivity || 'Internationalization Activity',
+          activityStatus: 'Planned',
+          status:         'Accepted',
+          notes:          `Backfilled from accepted application form on ${new Date().toLocaleDateString('en-PH')}`,
+        });
+
+        // Also wire into event/ched if refs exist
+        const participantEntry = {
+          applicant:       applicantDoc._id,
+          participantName: displayName,
+          role:            form.positionRole || 'Participant',
+        };
+
+        if (form.eventRef) {
+          const event = await Event.findById(form.eventRef);
+          if (event) {
+            const alreadyIn = event.participants.some(
+              p => p.applicant?.toString() === applicantDoc._id.toString() ||
+                   p.participantName?.toLowerCase() === displayName.toLowerCase()
+            );
+            if (!alreadyIn) { event.participants.push(participantEntry); await event.save(); }
+          }
+        }
+
+        if (form.chedActivityRef) {
+          const ched = await ChedActivity.findById(form.chedActivityRef);
+          if (ched) {
+            const alreadyIn = ched.relatedParticipants.some(
+              p => p.applicant?.toString() === applicantDoc._id.toString() ||
+                   p.participantName?.toLowerCase() === displayName.toLowerCase()
+            );
+            if (!alreadyIn) { ched.relatedParticipants.push(participantEntry); await ched.save(); }
+          }
+        }
+
+        results.push({ created: true, name: displayName });
+      } else {
+        results.push({ created: false, name: displayName, existing: applicantDoc._id });
+      }
+    }
+
+    res.json({ fixed: results.filter(r => r.created).length, skipped: results.filter(r => !r.created).length, results });
+  } catch (err) {
+    console.error('repair-accepted error:', err.message);
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // PUT /api/applicationforms/:id — protected, accept/reject
 router.put('/:id', protect, async (req, res) => {
   try {
@@ -90,7 +160,10 @@ router.put('/:id', protect, async (req, res) => {
       if (!applicantDoc) {
         // Create a new Applicant record from the form data
         applicantDoc = await Applicant.create({
-          studentName:    form.name,
+          studentName:    form.name || 'Unknown',
+          firstName:      form.firstName  || '',
+          middleName:     form.middleName || '',
+          lastName:       form.lastName   || '',
           courseAndYear:  form.courseAndYear || '',
           mobilityType:   'Outbound Filipino Students',
           programType:    form.internalizationActivity || 'Internationalization Activity',
@@ -162,6 +235,7 @@ router.put('/:id', protect, async (req, res) => {
 
     res.json(form);
   } catch (err) {
+    console.error('applicationforms PUT error:', err.message);
     res.status(500).json({ message: err.message });
   }
 });
