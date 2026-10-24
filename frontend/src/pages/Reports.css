@@ -176,11 +176,12 @@
 
 /* ── Print — handled globally in index.css ── */
 @media print {
-  .rpt-page    { display: block !important; overflow: visible !important; height: auto !important; }
-  .rpt-body    { overflow: visible !important; height: auto !important; }
+  .rpt-page    { display: block !important; overflow: visible !important; height: auto !important; min-height: 0 !important; }
+  .rpt-body    { overflow: visible !important; height: auto !important; min-height: 0 !important; padding-top: 8px !important; }
   .rpt-tabbar  { display: none !important; }
+  .rpt-topbar  { padding-bottom: 6px !important; page-break-after: avoid; }
   .rpt-topbar button { display: none !important; }
-  .rpt-panel   { break-inside: avoid; }
+  .rpt-panel   { break-inside: avoid; page-break-before: avoid; }
   .rpt-chart-box { break-inside: avoid; }
   @page { margin: 14mm 16mm; size: A4 portrait; }
 }

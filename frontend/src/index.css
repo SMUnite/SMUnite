@@ -222,7 +222,7 @@ tbody tr:last-child td { border-bottom: none; }
     display: none !important;
   }
 
-  /* ── Blow out every overflow constraint so the full page renders ── */
+  /* ── Blow out every overflow/height constraint so full page renders ── */
   html, body {
     height: auto !important;
     overflow: visible !important;
@@ -242,6 +242,9 @@ tbody tr:last-child td { border-bottom: none; }
     max-width: 100% !important;
     height: auto !important;
     overflow: visible !important;
+    /* collapse the flex-item's reserved height */
+    flex: none !important;
+    min-height: 0 !important;
   }
 
   .page-body {
@@ -249,6 +252,9 @@ tbody tr:last-child td { border-bottom: none; }
     padding: 0 !important;
     overflow: visible !important;
     height: auto !important;
+    min-height: 0 !important;
+    /* collapse flex-item reservation */
+    flex: none !important;
   }
 
   .rpt-page {
@@ -256,20 +262,30 @@ tbody tr:last-child td { border-bottom: none; }
     padding: 0 !important;
     overflow: visible !important;
     height: auto !important;
+    min-height: 0 !important;
+    gap: 0 !important;
   }
 
   .rpt-body {
     overflow: visible !important;
     height: auto !important;
+    min-height: 0 !important;
+    padding-top: 12px !important;
+  }
+
+  /* ── Collapse the topbar so it doesn't push content down ── */
+  .rpt-topbar {
+    padding-bottom: 8px !important;
+    margin-bottom: 0 !important;
   }
 
   /* ── Page setup ── */
   @page { margin: 14mm 16mm; size: A4 portrait; }
 
   /* ── Keep sections together ── */
-  .rpt-panel       { break-inside: avoid; }
-  .rpt-chart-box   { break-inside: avoid; }
-  .rpt-tiles       { break-inside: avoid; }
+  .rpt-panel         { break-inside: avoid; }
+  .rpt-chart-box     { break-inside: avoid; }
+  .rpt-tiles         { break-inside: avoid; }
   .rpt-table-section { break-inside: avoid; }
   .rpt-trend-changes { break-inside: avoid; }
 
