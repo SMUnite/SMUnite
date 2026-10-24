@@ -9,6 +9,18 @@ import { SkeletonTableRows } from '../components/Skeleton';
 
 const fmt = (d) => d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
+// Format a form applicant's name as "Last, First Middle Suffix" using stored parts
+const formalFormName = (f) => {
+  const { firstName = '', middleName = '', lastName = '', suffix = '', prefix = '', name = '' } = f || {};
+  if (lastName) {
+    const given = [firstName, middleName].filter(Boolean).join(' ');
+    const base  = given ? `${lastName}, ${given}` : lastName;
+    const full  = suffix ? `${base} ${suffix}` : base;
+    return prefix ? `${prefix} ${full}` : full;
+  }
+  return name || '—';
+};
+
 const StatusBadge = ({ status }) => {
   const map = {
     Pending:  { bg: '#fef3c7', color: '#d97706' },
@@ -133,7 +145,7 @@ export default function ApplicationForms() {
               ) : (
                 forms.map(f => (
                   <tr key={f._id} onClick={() => setSelected(f)} style={{ cursor: 'pointer' }}>
-                    <td style={{ fontWeight: 600 }}>{f.name}</td>
+                    <td style={{ fontWeight: 600 }}>{formalFormName(f)}</td>
                     <td>{f.internalizationActivity || '—'}</td>
                     <td style={{ fontSize: 12, color: '#6b7280' }}>{f.courseAndYear || '—'}</td>
                     <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{fmt(f.dateOfApplication || f.createdAt)}</td>
@@ -169,7 +181,7 @@ export default function ApplicationForms() {
           <div className="modal" style={{ maxWidth: 640 }} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <div>
-                <h3>{selected.name}</h3>
+                <h3>{formalFormName(selected)}</h3>
                 <p style={{ fontSize: 12, color: '#6b7280' }}>{selected.internalizationActivity} · {fmt(selected.dateOfApplication || selected.createdAt)}</p>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

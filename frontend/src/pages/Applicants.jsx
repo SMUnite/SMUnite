@@ -100,22 +100,26 @@ const buildFullName = (f) => {
   return f.suffix ? `${base} ${f.suffix}` : base;
 };
 
-// Format a stored studentName string into "Last, First Middle Suffix" for display
+// Format name for display as "Last, First Middle Suffix"
+// Accepts either an applicant object (preferred — uses stored parts) or a plain string (legacy fallback)
 const SUFFIXES = ['Jr.', 'Sr.', 'II', 'III', 'IV'];
-const formalName = (name) => {
-  if (!name) return '—';
-  const tokens = name.trim().split(/\s+/);
-  let suffix = '';
-  let parts  = tokens;
-  if (tokens.length > 1 && SUFFIXES.includes(tokens[tokens.length - 1])) {
-    suffix = tokens[tokens.length - 1];
-    parts  = tokens.slice(0, -1);
+const formalName = (nameOrApplicant) => {
+  // Object with stored parts — use them directly (handles compound last names like "Delos Santos")
+  if (nameOrApplicant && typeof nameOrApplicant === 'object') {
+    const { firstName = '', middleName = '', lastName = '', suffix = '', studentName = '' } = nameOrApplicant;
+    if (lastName) {
+      const given = [firstName, middleName].filter(Boolean).join(' ');
+      const base  = given ? `${lastName}, ${given}` : lastName;
+      return suffix ? `${base} ${suffix}` : base;
+    }
+    // Fall through to string path using studentName
+    return formalName(studentName);
   }
-  if (parts.length === 0) return name;
-  const last  = parts[parts.length - 1];
-  const given = parts.slice(0, -1).join(' '); // first + middle
-  const base  = given ? `${last}, ${given}` : last;
-  return suffix ? `${base} ${suffix}` : base;
+
+  // Plain string (legacy records without stored name parts) — show as-is, no risky splitting
+  const name = nameOrApplicant;
+  if (!name) return '—';
+  return name;
 };
 
 export default function Applicants() {
@@ -409,7 +413,7 @@ export default function Applicants() {
                   <tr key={a._id}>
                     <td className="app-name">
                       <button className="td-name-link" onClick={() => openDetails(a)} title="View details">
-                        {formalName(a.studentName)}
+                        {formalName(a)}
                       </button>
                     </td>
                     <td>
@@ -458,7 +462,7 @@ export default function Applicants() {
             {/* Header */}
             <div className="modal-header" style={{ padding: '20px 24px 16px', flexShrink: 0 }}>
               <div>
-                <h3>{formalName(detailApplicant.studentName)}</h3>
+                <h3>{formalName(detailApplicant)}</h3>
                 <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
                   {detailApplicant.mobilityType}
                   {detailApplicant.school ? ` · ${detailApplicant.school}` : ''}
@@ -501,7 +505,7 @@ export default function Applicants() {
             <section className="detail-section">
               <div className="detail-section-title">Participant Information</div>
               <div className="detail-grid">
-                <div className="detail-row"><span>Full Name</span>{formalName(detailApplicant.studentName)}</div>
+                <div className="detail-row"><span>Full Name</span>{formalName(detailApplicant)}</div>
                 <div className="detail-row"><span>Course & Year</span>{detailApplicant.courseAndYear || '—'}</div>
                 <div className="detail-row"><span>School</span>{detailApplicant.school || '—'}</div>
                 <div className="detail-row"><span>School Year</span>{detailApplicant.schoolYear || '—'}</div>
