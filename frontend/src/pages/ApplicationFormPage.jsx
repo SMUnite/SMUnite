@@ -5,11 +5,7 @@ import './ApplicationFormPage.css';
 // Compute base API URL — same logic as axios.js but without auth
 const getBaseURL = () => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL + '/api';
-  if (typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-    return 'http://localhost:5000/api';
-  }
-  return '/api';
+  return '/api'; // Always use relative URL — works on Vercel and avoids CORS issues
 };
 
 const BASE_URL = getBaseURL();
@@ -104,9 +100,13 @@ export default function ApplicationFormPage() {
 
   const set = (key, val) => setForm(f => ({ ...f, [key]: val }));
 
+  const truncate = (str, max = 50) =>
+    str.length > max ? str.slice(0, max) + '…' : str;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) { setError('Full name is required.'); return; }
+    if (!form.internalizationActivity.trim()) { setError('Please select or enter an Internationalization Activity.'); return; }
     setError('');
     setSubmitting(true);
     try {
@@ -175,21 +175,21 @@ export default function ApplicationFormPage() {
                 {events.length > 0 && (
                   <optgroup label="Events">
                     {events.map(ev => (
-                      <option key={ev._id} value={`event::${ev._id}`}>{ev.eventName}</option>
+                      <option key={ev._id} value={`event::${ev._id}`}>{truncate(ev.eventName)}</option>
                     ))}
                   </optgroup>
                 )}
                 {chedActivities.length > 0 && (
                   <optgroup label="CHED Activities">
                     {chedActivities.map(ca => (
-                      <option key={ca._id} value={`ched::${ca._id}`}>{ca.activityName}</option>
+                      <option key={ca._id} value={`ched::${ca._id}`}>{truncate(ca.activityName)}</option>
                     ))}
                   </optgroup>
                 )}
               </select>
               {!selectedActivity && (
                 <div className="afp-group afp-full" style={{ marginTop: 8 }}>
-                  <label>Or type activity name manually</label>
+                  <label>Or type activity name manually *</label>
                   <input placeholder="Activity name" value={form.internalizationActivity}
                     onChange={e => set('internalizationActivity', e.target.value)} />
                 </div>

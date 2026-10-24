@@ -126,6 +126,15 @@
   resize: vertical;
 }
 
+/* Constrain select width and truncate long option text */
+.afp-group select {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .afp-group input:focus,
 .afp-group select:focus,
 .afp-group textarea:focus {
