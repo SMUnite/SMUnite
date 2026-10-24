@@ -141,7 +141,82 @@
   border-color: #1d4ed8;
 }
 
-/* ── Note ── */
+/* ── Name row ── */
+.afp-name-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.afp-name-prefix {
+  flex: 0 0 90px;
+  min-width: 80px;
+}
+
+.afp-name-first {
+  flex: 1 1 140px;
+  min-width: 110px;
+}
+
+.afp-name-middle {
+  flex: 1 1 120px;
+  min-width: 100px;
+}
+
+.afp-name-last {
+  flex: 1 1 140px;
+  min-width: 110px;
+}
+
+.afp-name-suffix {
+  flex: 0 0 80px;
+  min-width: 70px;
+}
+
+.afp-name-row input,
+.afp-name-row select {
+  border: 1px solid #dbeafe;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  color: #111827;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+
+.afp-name-row input:focus,
+.afp-name-row select:focus {
+  border-color: #1d4ed8;
+}
+
+.afp-name-preview {
+  margin-top: 6px;
+  padding: 7px 10px;
+  background: #f0f4ff;
+  border: 1px solid #dbeafe;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1d4ed8;
+}
+
+.afp-name-preview-prefix {
+  margin-right: 4px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .afp-name-prefix,
+  .afp-name-suffix { flex: 0 0 calc(50% - 4px); }
+  .afp-name-first,
+  .afp-name-middle,
+  .afp-name-last  { flex: 1 1 100%; }
+}
+
+
 .afp-note {
   font-size: 12px;
   color: #6b7280;

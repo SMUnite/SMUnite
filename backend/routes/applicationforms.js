@@ -33,6 +33,15 @@ router.post('/', async (req, res) => {
     if (!body.eventRef)        delete body.eventRef;
     if (!body.chedActivityRef) delete body.chedActivityRef;
 
+    // Compose full name from parts for display / logging
+    const nameParts = [
+      (body.firstName  || '').trim(),
+      (body.middleName || '').trim(),
+      (body.lastName   || '').trim(),
+    ].filter(Boolean);
+    const base = nameParts.join(' ');
+    body.name = body.suffix ? `${base} ${body.suffix}` : base;
+
     const form = await ApplicationForm.create(body);
 
     // Log the submission

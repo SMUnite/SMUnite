@@ -21,8 +21,12 @@ const EMPTY_FORM = {
   internationalPartners: '',
   dateOfApplication: new Date().toISOString().slice(0, 10),
   reasonForApplying: '',
-  // Personal
-  name: '',
+  // Personal — split name fields
+  prefix: '',
+  firstName: '',
+  middleName: '',
+  lastName: '',
+  suffix: '',
   homeAddress: '',
   dateOfBirth: '',
   placeOfBirth: '',
@@ -41,6 +45,19 @@ const EMPTY_FORM = {
   extraActivitiesConducted: '',
   // Exposures
   internationalMobilityExperience: '',
+};
+
+const PREFIXES  = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.', 'Engr.', 'Atty.'];
+const SUFFIXES  = ['Jr.', 'Sr.', 'II', 'III', 'IV'];
+
+const buildFullName = (f) => {
+  const parts = [
+    (f.firstName  || '').trim(),
+    (f.middleName || '').trim(),
+    (f.lastName   || '').trim(),
+  ].filter(Boolean);
+  const base = parts.join(' ');
+  return f.suffix ? `${base} ${f.suffix}` : base;
 };
 
 export default function ApplicationFormPage() {
@@ -105,7 +122,7 @@ export default function ApplicationFormPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) { setError('Full name is required.'); return; }
+    if (!form.firstName.trim() || !form.lastName.trim()) { setError('First name and last name are required.'); return; }
     if (!form.internalizationActivity.trim()) { setError('Please select or enter an Internationalization Activity.'); return; }
     setError('');
     setSubmitting(true);
@@ -227,10 +244,47 @@ export default function ApplicationFormPage() {
         <div className="afp-section">
           <div className="afp-section-title">Personal Details</div>
           <div className="afp-grid">
+
+            {/* Name row: Prefix | First | Middle | Last | Suffix */}
             <div className="afp-group afp-full">
               <label>Full Name *</label>
-              <input required placeholder="Last Name, First Name Middle Name" value={form.name}
-                onChange={e => set('name', e.target.value)} />
+              <div className="afp-name-row">
+                <select className="afp-name-prefix" value={form.prefix} onChange={e => set('prefix', e.target.value)}>
+                  <option value="">Prefix</option>
+                  {PREFIXES.map(p => <option key={p}>{p}</option>)}
+                </select>
+                <input
+                  className="afp-name-first"
+                  placeholder="First Name *"
+                  required
+                  value={form.firstName}
+                  onChange={e => set('firstName', e.target.value)}
+                />
+                <input
+                  className="afp-name-middle"
+                  placeholder="Middle Name"
+                  value={form.middleName}
+                  onChange={e => set('middleName', e.target.value)}
+                />
+                <input
+                  className="afp-name-last"
+                  placeholder="Last Name *"
+                  required
+                  value={form.lastName}
+                  onChange={e => set('lastName', e.target.value)}
+                />
+                <select className="afp-name-suffix" value={form.suffix} onChange={e => set('suffix', e.target.value)}>
+                  <option value="">Suffix</option>
+                  {SUFFIXES.map(s => <option key={s}>{s}</option>)}
+                </select>
+              </div>
+              {/* Preview */}
+              {(form.firstName || form.lastName) && (
+                <div className="afp-name-preview">
+                  {form.prefix && <span className="afp-name-preview-prefix">{form.prefix}</span>}
+                  {buildFullName(form) || '—'}
+                </div>
+              )}
             </div>
             <div className="afp-group afp-full">
               <label>Home Address</label>

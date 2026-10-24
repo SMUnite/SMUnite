@@ -13,8 +13,13 @@ const applicationFormSchema = new mongoose.Schema(
     dateOfApplication:      { type: Date, default: Date.now },
     reasonForApplying:      { type: String },
 
-    // Personal details
-    name:               { type: String, required: true },
+    // Personal details — name parts
+    prefix:             { type: String },        // Mr. / Ms. / Dr. etc.
+    firstName:          { type: String, required: true },
+    middleName:         { type: String },
+    lastName:           { type: String, required: true },
+    suffix:             { type: String },        // Jr. / Sr. / II etc.
+    name:               { type: String },        // composed full name (auto-filled on save)
     homeAddress:        { type: String },
     dateOfBirth:        { type: Date },
     placeOfBirth:       { type: String },
