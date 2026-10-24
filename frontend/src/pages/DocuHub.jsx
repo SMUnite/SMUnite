@@ -301,9 +301,12 @@ export default function DocuHub() {
                         <div className="row-actions">
                           <ViewBtn  onClick={() => openEdit(d)} />
                           <EditBtn  onClick={() => openEdit(d)} />
-                          {d.filePath && (
+                          {(d.filePath || d.externalLink) && (
                             <DownloadBtn onClick={() => {
-                              const url = `http://localhost:5000/${d.filePath.replace(/\\/g, '/')}`;
+                              // Use Supabase public URL if available, else fall back to relative path
+                              const url = d.externalLink && d.externalLink.startsWith('http')
+                                ? d.externalLink
+                                : `${window.location.origin}/uploads/${d.filePath?.replace(/\\/g, '/').split('/').pop()}`;
                               const a = document.createElement('a');
                               a.href = url;
                               a.download = d.documentName || 'document';
