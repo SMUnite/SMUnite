@@ -13,6 +13,7 @@ import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import './Dashboard.css';
 import downloadCSV from '../utils/downloadCSV';
+import { SkeletonDashboard } from '../components/Skeleton';
 
 const REGION_COLORS = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
 
@@ -210,7 +211,7 @@ export default function Dashboard() {
     return `${Math.floor(diff / 86400)} days ago`;
   };
 
-  if (loading) return <div className="page-loading">Loading dashboard…</div>;
+  if (loading) return <SkeletonDashboard />;
 
   return (
     <div className="dashboard">

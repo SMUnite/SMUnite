@@ -9,6 +9,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './PartnerHistory.css';
+import { SkeletonPartnerHistory, SkeletonTimeline } from '../components/Skeleton';
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 const statusBadge = (s) => {
@@ -248,7 +249,7 @@ export default function PartnerHistory() {
 
       {/* ── Card Grid ── */}
       {loading ? (
-        <div className="ph-loading">Loading partners…</div>
+        <SkeletonPartnerHistory count={8} />
       ) : filtered.length === 0 ? (
         <div className="ph-empty">No partners found.</div>
       ) : (
@@ -415,7 +416,7 @@ export default function PartnerHistory() {
               </div>
 
               {renewalLoading ? (
-                <div className="ph-timeline-empty">Loading history…</div>
+                <SkeletonTimeline rows={3} />
               ) : renewals.length === 0 ? (
                 <div className="ph-timeline-empty">
                   No renewals logged yet. Click "Log Renewal" to add the first entry.
