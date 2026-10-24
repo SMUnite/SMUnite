@@ -27,10 +27,13 @@ router.get('/public-events', async (req, res) => {
 // POST /api/applicationforms — no auth, public submission
 router.post('/', async (req, res) => {
   try {
-    const form = await ApplicationForm.create({
-      ...req.body,
-      status: 'Pending',
-    });
+    const body = { ...req.body, status: 'Pending' };
+
+    // Strip empty-string ObjectId refs — Mongoose cannot cast '' to ObjectId
+    if (!body.eventRef)        delete body.eventRef;
+    if (!body.chedActivityRef) delete body.chedActivityRef;
+
+    const form = await ApplicationForm.create(body);
 
     // Log the submission
     await ActivityLog.create({

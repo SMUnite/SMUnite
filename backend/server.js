@@ -55,7 +55,6 @@ app.use('/api/events',       require('./routes/events'));
 app.use('/api/memberships',    require('./routes/memberships'));
 app.use('/api/chedactivities', require('./routes/chedactivities'));
 app.use('/api/applicationforms', require('./routes/applicationforms'));
-app.use('/api/applicationforms', require('./routes/applicationforms'));
 
 // Health check
 app.get('/api/health', (req, res) => {
