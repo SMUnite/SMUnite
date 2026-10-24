@@ -149,18 +149,19 @@ router.put('/:id', protect, async (req, res) => {
     );
     if (!form) return res.status(404).json({ message: 'Application not found' });
 
-    // ── When ACCEPTED: wire into Event or ChedActivity ─────────────────────
+    const displayName = form.name || [form.firstName, form.middleName, form.lastName].filter(Boolean).join(' ') || 'Unknown';
+
+    // ── ACCEPTED ───────────────────────────────────────────────────────────
     if (req.body.status === 'Accepted') {
 
       // Find or create an Applicant record for this person
       let applicantDoc = await Applicant.findOne({
-        studentName: { $regex: new RegExp(`^${form.name.trim()}$`, 'i') },
+        studentName: { $regex: new RegExp(`^${displayName.trim()}$`, 'i') },
       });
 
       if (!applicantDoc) {
-        // Create a new Applicant record from the form data
         applicantDoc = await Applicant.create({
-          studentName:    form.name || 'Unknown',
+          studentName:    displayName,
           firstName:      form.firstName  || '',
           middleName:     form.middleName || '',
           lastName:       form.lastName   || '',
@@ -171,64 +172,98 @@ router.put('/:id', protect, async (req, res) => {
           status:         'Accepted',
           notes:          `Auto-created from application form submission on ${new Date().toLocaleDateString('en-PH')}`,
         });
+      } else {
+        // Update existing applicant status to Accepted
+        await Applicant.findByIdAndUpdate(applicantDoc._id, { status: 'Accepted' });
       }
 
       const participantEntry = {
         applicant:       applicantDoc._id,
-        participantName: form.name,
+        participantName: displayName,
         role:            form.positionRole || 'Participant',
       };
 
-      // Add to Event participants if eventRef exists
+      // Add to Event participants
       if (form.eventRef) {
         const event = await Event.findById(form.eventRef);
         if (event) {
-          // Check not already in participants list
           const alreadyIn = event.participants.some(
             p => p.applicant?.toString() === applicantDoc._id.toString() ||
-                 p.participantName?.toLowerCase() === form.name.toLowerCase()
+                 p.participantName?.toLowerCase() === displayName.toLowerCase()
           );
-          if (!alreadyIn) {
-            event.participants.push(participantEntry);
-            await event.save();
-          }
+          if (!alreadyIn) { event.participants.push(participantEntry); await event.save(); }
         }
       }
 
-      // Add to ChedActivity relatedParticipants if chedActivityRef exists
+      // Add to ChedActivity relatedParticipants
       if (form.chedActivityRef) {
         const ched = await ChedActivity.findById(form.chedActivityRef);
         if (ched) {
           const alreadyIn = ched.relatedParticipants.some(
             p => p.applicant?.toString() === applicantDoc._id.toString() ||
-                 p.participantName?.toLowerCase() === form.name.toLowerCase()
+                 p.participantName?.toLowerCase() === displayName.toLowerCase()
           );
-          if (!alreadyIn) {
-            ched.relatedParticipants.push(participantEntry);
-            await ched.save();
-          }
+          if (!alreadyIn) { ched.relatedParticipants.push(participantEntry); await ched.save(); }
         }
       }
 
-      // Log the acceptance
       await ActivityLog.create({
         action:          'Application Accepted',
-        description:     `${form.name}'s application for "${form.internalizationActivity || 'activity'}" was accepted`,
+        description:     `${displayName}'s application for "${form.internalizationActivity || 'activity'}" was accepted`,
         performedBy:     req.user._id,
         performedByName: req.user.name,
-        relatedTo:       form.name,
+        relatedTo:       displayName,
         category:        'Application Approved',
       });
     }
 
-    // Log rejection
+    // ── REJECTED ───────────────────────────────────────────────────────────
     if (req.body.status === 'Rejected') {
+
+      // Find the applicant record (may or may not exist depending on prior state)
+      const applicantDoc = await Applicant.findOne({
+        studentName: { $regex: new RegExp(`^${displayName.trim()}$`, 'i') },
+      });
+
+      if (applicantDoc) {
+        // Update status to Rejected — keep the record in Participants
+        await Applicant.findByIdAndUpdate(applicantDoc._id, { status: 'Rejected' });
+
+        // Remove from Event participants list
+        if (form.eventRef) {
+          await Event.findByIdAndUpdate(form.eventRef, {
+            $pull: {
+              participants: {
+                $or: [
+                  { applicant: applicantDoc._id },
+                  { participantName: { $regex: new RegExp(`^${displayName.trim()}$`, 'i') } },
+                ],
+              },
+            },
+          });
+        }
+
+        // Remove from ChedActivity relatedParticipants list
+        if (form.chedActivityRef) {
+          await ChedActivity.findByIdAndUpdate(form.chedActivityRef, {
+            $pull: {
+              relatedParticipants: {
+                $or: [
+                  { applicant: applicantDoc._id },
+                  { participantName: { $regex: new RegExp(`^${displayName.trim()}$`, 'i') } },
+                ],
+              },
+            },
+          });
+        }
+      }
+
       await ActivityLog.create({
         action:          'Application Rejected',
-        description:     `${form.name}'s application for "${form.internalizationActivity || 'activity'}" was rejected`,
+        description:     `${displayName}'s application for "${form.internalizationActivity || 'activity'}" was rejected`,
         performedBy:     req.user._id,
         performedByName: req.user.name,
-        relatedTo:       form.name,
+        relatedTo:       displayName,
         category:        'Application Rejected',
       });
     }
