@@ -19,6 +19,7 @@ import TodayOutlinedIcon from '@mui/icons-material/TodayOutlined';
 import useDebounce from '../hooks/useDebounce';
 import useCountdown from '../hooks/useCountdown';
 import './Events.css';
+import { SkeletonCards } from '../components/Skeleton';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 const fmt = (d) =>
@@ -636,7 +637,7 @@ export default function Events() {
 
       {/* Card Grid / Calendar */}
       {loading ? (
-        <div className="ev-loading">Loading events…</div>
+        <SkeletonCards count={6} />
       ) : viewMode === 'calendar' ? (
         <div className="ev-calendar-wrapper">
           <CalendarView events={displayed} onEventClick={setViewEvent} />

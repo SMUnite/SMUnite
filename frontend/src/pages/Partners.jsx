@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { ViewBtn, EditBtn, DeleteBtn } from '../components/TableActions';
+import { SkeletonTableRows, SkeletonDetailRows } from '../components/Skeleton';
 import MultiSelect from '../components/MultiSelect';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -464,7 +465,7 @@ export default function Partners() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
+                <SkeletonTableRows rows={8} cols={10} />
               ) : paginated.length === 0 ? (
                 <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No partners found</td></tr>
               ) : (
@@ -690,7 +691,7 @@ export default function Partners() {
               </div>
 
               {detailLoading ? (
-                <p className="detail-empty">Loading…</p>
+                <SkeletonDetailRows rows={5} />
               ) : detailTab === 'participants' ? (
                 detailApplicants.length === 0 ? (
                   <p className="detail-empty">No participants linked to this partner yet.</p>

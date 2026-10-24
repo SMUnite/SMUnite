@@ -19,6 +19,7 @@ import TrendingDownOutlinedIcon from '@mui/icons-material/TrendingDownOutlined';
 import TrendingFlatOutlinedIcon from '@mui/icons-material/TrendingFlatOutlined';
 import './Reports.css';
 import downloadCSV from '../utils/downloadCSV';
+import { Skeleton } from '../components/Skeleton';
 
 // ── Palette ───────────────────────────────────────────────────────────────
 const COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
@@ -518,7 +519,12 @@ export default function Reports() {
           </div>
 
           {eventsByYearLoad ? (
-            <div className="rpt-loading" style={{ padding: '20px 0' }}>Loading…</div>
+            <div style={{ padding: '12px 0' }}>
+              <Skeleton height={13} width="40%" style={{ marginBottom: 8 }} />
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} height={13} width={i % 2 === 0 ? '100%' : '80%'} style={{ marginBottom: 6 }} />
+              ))}
+            </div>
           ) : (eventsByYear?.events || []).length === 0 ? (
             <div className="rpt-empty">No events found{eventsYear !== 'All' ? ` for SY ${eventsYear}` : ''}.</div>
           ) : (

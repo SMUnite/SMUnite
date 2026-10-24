@@ -13,6 +13,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './ActivityLogs.css';
 import downloadCSV from '../utils/downloadCSV';
+import { SkeletonText } from '../components/Skeleton';
 
 const CATEGORY_ICONS = {
   'Document Upload':      { Icon: DescriptionOutlinedIcon,  color: '#2563eb', bg: '#eff6ff' },
@@ -112,7 +113,13 @@ export default function ActivityLogs() {
         </div>
 
         {loading ? (
-          <p className="actlogs-empty">Loading…</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '8px 0' }}>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0' }}>
+                <SkeletonText lines={1} />
+              </div>
+            ))}
+          </div>
         ) : logs.length === 0 ? (
           <p className="actlogs-empty">No activity logs found</p>
         ) : (

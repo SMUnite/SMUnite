@@ -5,6 +5,7 @@ import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import './ApplicationForms.css';
 import downloadCSV from '../utils/downloadCSV';
+import { SkeletonTableRows } from '../components/Skeleton';
 
 const fmt = (d) => d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
@@ -126,7 +127,7 @@ export default function ApplicationForms() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={6} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
+                <SkeletonTableRows rows={5} cols={6} />
               ) : forms.length === 0 ? (
                 <tr><td colSpan={6} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No applications yet.</td></tr>
               ) : (

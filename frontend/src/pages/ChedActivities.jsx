@@ -9,6 +9,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './ChedActivities.css';
+import { SkeletonTableRows } from '../components/Skeleton';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 const fmt = (d) =>
@@ -343,7 +344,7 @@ export default function ChedActivities() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={11} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
+                <SkeletonTableRows rows={6} cols={11} />
               ) : displayed.length === 0 ? (
                 <tr><td colSpan={11} className="ched-empty">No CHED activities found. Click "Add Activity" to create one.</td></tr>
               ) : (

@@ -9,6 +9,7 @@ import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './Memberships.css';
+import { SkeletonCards } from '../components/Skeleton';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 const fmt = (d) =>
@@ -214,7 +215,7 @@ export default function Memberships() {
 
       {/* Card grid */}
       {loading ? (
-        <div className="mb-loading">Loading memberships…</div>
+        <SkeletonCards count={6} />
       ) : displayed.length === 0 ? (
         <div className="mb-empty">No memberships found. Click "Add Membership" to create one.</div>
       ) : (

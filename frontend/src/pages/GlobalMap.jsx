@@ -7,6 +7,7 @@ import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import MyLocationOutlinedIcon from '@mui/icons-material/MyLocationOutlined';
 import './GlobalMap.css';
+import { Skeleton, SkeletonDetailRows } from '../components/Skeleton';
 
 // ── Status colours ──────────────────────────────────────────────────────────
 const STATUS_COLORS = {
@@ -640,7 +641,11 @@ export default function GlobalMap() {
               <input placeholder="Filter this view…" value={search} onChange={e => setSearch(e.target.value)} />
             </div>
             {loading ? (
-              <p className="map-loading">Loading…</p>
+              <div style={{ padding: '8px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <Skeleton key={i} height={36} borderRadius={8} width={i % 3 === 2 ? '80%' : '100%'} />
+                ))}
+              </div>
             ) : filtered.length === 0 ? (
               <p className="map-empty">No partners found</p>
             ) : (
@@ -842,7 +847,7 @@ export default function GlobalMap() {
 
                 <div className="partner-dialog-body">
                   {dialogLoading ? (
-                    <p className="dialog-empty">Loading…</p>
+                    <SkeletonDetailRows rows={6} />
                   ) : dialogTab === 'info' ? (
                     <div className="dialog-info-grid">
                       {selected.contactPerson && (

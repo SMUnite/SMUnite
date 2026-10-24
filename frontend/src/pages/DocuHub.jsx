@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { ViewBtn, EditBtn, DeleteBtn, DownloadBtn } from '../components/TableActions';
+import { SkeletonTableRows } from '../components/Skeleton';
 import SearchableSelect from '../components/SearchableSelect';
 import ConfirmDialog from '../components/ConfirmDialog';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
@@ -263,7 +264,7 @@ export default function DocuHub() {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={11} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
+                  <SkeletonTableRows rows={6} cols={11} />
                 ) : docs.length === 0 ? (
                   <tr><td colSpan={11} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No documents found</td></tr>
                 ) : (

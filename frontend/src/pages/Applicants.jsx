@@ -6,6 +6,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import { EditBtn, DeleteBtn } from '../components/TableActions';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
+import { SkeletonTableRows, SkeletonDetailRows } from '../components/Skeleton';
 import CloseIcon from '@mui/icons-material/Close';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import useDebounce from '../hooks/useDebounce';
@@ -400,7 +401,7 @@ export default function Applicants() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>Loading…</td></tr>
+                <SkeletonTableRows rows={8} cols={10} />
               ) : displayedApplicants.length === 0 ? (
                 <tr><td colSpan={10} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No participants found</td></tr>
               ) : (
@@ -608,7 +609,7 @@ export default function Applicants() {
             {detailTab === 'events' && (
               <section className="detail-section">
                 {detailLoading ? (
-                  <p className="detail-empty">Loading…</p>
+                  <SkeletonDetailRows rows={4} />
                 ) : detailEvents.length === 0 ? (
                   <p className="detail-empty">No events linked to this participant yet.</p>
                 ) : (
@@ -657,7 +658,7 @@ export default function Applicants() {
             {detailTab === 'ched' && (
               <section className="detail-section">
                 {detailLoading ? (
-                  <p className="detail-empty">Loading…</p>
+                  <SkeletonDetailRows rows={4} />
                 ) : detailChed.length === 0 ? (
                   <p className="detail-empty">No CHED activities linked to this participant yet.</p>
                 ) : (
@@ -710,7 +711,7 @@ export default function Applicants() {
             {detailTab === 'docs' && (
               <section className="detail-section">
                 {detailLoading ? (
-                  <p className="detail-empty">Loading…</p>
+                  <SkeletonDetailRows rows={4} />
                 ) : detailDocs.length === 0 ? (
                   <p className="detail-empty">No documents linked to this participant yet.</p>
                 ) : (
