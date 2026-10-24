@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const ApplicationForm = require('../models/ApplicationForm');
 const ActivityLog = require('../models/ActivityLog');
+const Applicant = require('../models/Applicant');
 const Event = require('../models/Event');
 const ChedActivity = require('../models/ChedActivity');
 const { protect } = require('../middleware/auth');
@@ -65,6 +66,88 @@ router.put('/:id', protect, async (req, res) => {
       { new: true }
     );
     if (!form) return res.status(404).json({ message: 'Application not found' });
+
+    // ── When ACCEPTED: wire into Event or ChedActivity ─────────────────────
+    if (req.body.status === 'Accepted') {
+
+      // Find or create an Applicant record for this person
+      let applicantDoc = await Applicant.findOne({
+        studentName: { $regex: new RegExp(`^${form.name.trim()}$`, 'i') },
+      });
+
+      if (!applicantDoc) {
+        // Create a new Applicant record from the form data
+        applicantDoc = await Applicant.create({
+          studentName:    form.name,
+          courseAndYear:  form.courseAndYear || '',
+          mobilityType:   'Outbound Filipino Students',
+          programType:    form.internalizationActivity || 'Internationalization Activity',
+          activityStatus: 'Planned',
+          status:         'Accepted',
+          notes:          `Auto-created from application form submission on ${new Date().toLocaleDateString('en-PH')}`,
+        });
+      }
+
+      const participantEntry = {
+        applicant:       applicantDoc._id,
+        participantName: form.name,
+        role:            form.positionRole || 'Participant',
+      };
+
+      // Add to Event participants if eventRef exists
+      if (form.eventRef) {
+        const event = await Event.findById(form.eventRef);
+        if (event) {
+          // Check not already in participants list
+          const alreadyIn = event.participants.some(
+            p => p.applicant?.toString() === applicantDoc._id.toString() ||
+                 p.participantName?.toLowerCase() === form.name.toLowerCase()
+          );
+          if (!alreadyIn) {
+            event.participants.push(participantEntry);
+            await event.save();
+          }
+        }
+      }
+
+      // Add to ChedActivity relatedParticipants if chedActivityRef exists
+      if (form.chedActivityRef) {
+        const ched = await ChedActivity.findById(form.chedActivityRef);
+        if (ched) {
+          const alreadyIn = ched.relatedParticipants.some(
+            p => p.applicant?.toString() === applicantDoc._id.toString() ||
+                 p.participantName?.toLowerCase() === form.name.toLowerCase()
+          );
+          if (!alreadyIn) {
+            ched.relatedParticipants.push(participantEntry);
+            await ched.save();
+          }
+        }
+      }
+
+      // Log the acceptance
+      await ActivityLog.create({
+        action:          'Application Accepted',
+        description:     `${form.name}'s application for "${form.internalizationActivity || 'activity'}" was accepted`,
+        performedBy:     req.user._id,
+        performedByName: req.user.name,
+        relatedTo:       form.name,
+        category:        'Application Approved',
+      });
+    }
+
+    // Log rejection
+    if (req.body.status === 'Rejected') {
+      await ActivityLog.create({
+        action:          'Application Rejected',
+        description:     `${form.name}'s application for "${form.internalizationActivity || 'activity'}" was rejected`,
+        performedBy:     req.user._id,
+        performedByName: req.user.name,
+        relatedTo:       form.name,
+        category:        'Application Rejected',
+      });
+    }
+
     res.json(form);
   } catch (err) {
     res.status(500).json({ message: err.message });
