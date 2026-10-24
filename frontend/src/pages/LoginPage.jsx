@@ -25,7 +25,9 @@ export default function LoginPage() {
   const globeInstanceRef  = useRef(null);
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/stats`)
+    // Use relative URL when VITE_API_URL is empty (Vercel) or fall back to it for local dev
+    const base = import.meta.env.VITE_API_URL || '';
+    fetch(`${base}/api/stats`)
       .then(r => r.json())
       .then(data => setLiveStats(data))
       .catch(() => {});
@@ -155,10 +157,6 @@ export default function LoginPage() {
               <div className="login-stat-name">DOCUMENTS ON RECORD</div>
             </div>
           </div>
-        </div>
-
-        <div className="login-apply-cta">
-          <a href="/apply" className="login-apply-link">Submit an Application →</a>
         </div>
 
         <div className="login-left-footer">
