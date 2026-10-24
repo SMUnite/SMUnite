@@ -104,7 +104,7 @@ const buildFullName = (f) => {
 // Accepts either an applicant object (preferred — uses stored parts) or a plain string (legacy fallback)
 const SUFFIXES = ['Jr.', 'Sr.', 'II', 'III', 'IV'];
 const formalName = (nameOrApplicant) => {
-  // Object with stored parts — use them directly (handles compound last names like "Delos Santos")
+  // Object with stored parts — use directly (handles compound last names like "Delos Santos")
   if (nameOrApplicant && typeof nameOrApplicant === 'object') {
     const { firstName = '', middleName = '', lastName = '', suffix = '', studentName = '' } = nameOrApplicant;
     if (lastName) {
@@ -116,10 +116,26 @@ const formalName = (nameOrApplicant) => {
     return formalName(studentName);
   }
 
-  // Plain string (legacy records without stored name parts) — show as-is, no risky splitting
+  // Plain string — format as "Last, First Middle"
+  // For legacy records stored as "First [Middle] Last [Suffix]"
   const name = nameOrApplicant;
   if (!name) return '—';
-  return name;
+  const tokens = name.trim().split(/\s+/);
+  if (tokens.length === 1) return name;
+
+  let suffix = '';
+  let parts  = tokens;
+  if (SUFFIXES.includes(tokens[tokens.length - 1])) {
+    suffix = tokens[tokens.length - 1];
+    parts  = tokens.slice(0, -1);
+  }
+  if (parts.length < 2) return suffix ? `${parts.join(' ')} ${suffix}` : parts.join(' ');
+
+  // First token = first name, everything else = last name (preserves "Delos Santos" etc.)
+  const firstName = parts[0];
+  const lastName  = parts.slice(1).join(' ');
+  const base      = `${lastName}, ${firstName}`;
+  return suffix ? `${base} ${suffix}` : base;
 };
 
 export default function Applicants() {

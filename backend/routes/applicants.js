@@ -19,12 +19,12 @@ router.get('/', protect, async (req, res) => {
     if (partnerId) filter.partnerInstitution = partnerId;
 
     const sortMap = {
-      'name-asc':   { studentName:  1 },
-      'name-desc':  { studentName: -1 },
-      'added-desc': { createdAt:   -1 },
-      'added-asc':  { createdAt:    1 },
+      'name-asc':   { lastName: 1,  studentName:  1 },
+      'name-desc':  { lastName: -1, studentName: -1 },
+      'added-desc': { createdAt: -1 },
+      'added-asc':  { createdAt:  1 },
     };
-    const sortObj = sortMap[sort] || { studentName: 1 };
+    const sortObj = sortMap[sort] || { lastName: 1, studentName: 1 };
 
     const applicants = await Applicant.find(filter)
       .populate('partnerInstitution', 'institutionName country region collabType mouStatus')
