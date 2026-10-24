@@ -5,12 +5,14 @@ import SearchableSelect from '../components/SearchableSelect';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { EditBtn, DeleteBtn } from '../components/TableActions';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import useDebounce from '../hooks/useDebounce';
 import MultiSearchInput from '../components/MultiSearchInput';
 import './Applicants.css';
 import '../components/MultiStepModal.css';
+import downloadCSV from '../utils/downloadCSV';
 
 const statusBadge = (s) => {
   const map = {
@@ -369,6 +371,9 @@ export default function Applicants() {
           </select>
         </div>
         <div className="app-actions">
+          <button className="btn btn-outline" onClick={() => downloadCSV('reports/export/applicants', 'participants.csv')}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 15 }} /> Export CSV
+          </button>
           <button className="btn btn-primary" onClick={openAdd}>
             <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Participant
           </button>

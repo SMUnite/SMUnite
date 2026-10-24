@@ -9,6 +9,7 @@ import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
 import './DocuHub.css';
+import downloadCSV from '../utils/downloadCSV';
 
 const DIRS = [
   'All Documents',
@@ -229,8 +230,13 @@ export default function DocuHub() {
               </select>
             </div>
             <div className="dh-actions">
-              <button className="btn btn-outline">
-                <FileDownloadOutlinedIcon sx={{ fontSize: 15 }} /> Bulk Download
+              <button className="btn btn-outline" onClick={() => {
+                const params = new URLSearchParams();
+                if (activeTypes) params.set('types', activeTypes.join(','));
+                if (status !== 'All') params.set('status', status);
+                downloadCSV(`reports/export/documents?${params.toString()}`, `documents-${activeDir.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.csv`);
+              }}>
+                <FileDownloadOutlinedIcon sx={{ fontSize: 15 }} /> Export List
               </button>
               <button className="btn btn-primary" onClick={openAdd}>
                 <UploadFileOutlinedIcon sx={{ fontSize: 15 }} /> Upload Document

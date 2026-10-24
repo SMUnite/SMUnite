@@ -12,26 +12,7 @@ import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import './Dashboard.css';
-
-const downloadCSV = async (endpoint, filename) => {
-  try {
-    const stored = localStorage.getItem('smunite_user') || sessionStorage.getItem('smunite_user');
-    const token  = JSON.parse(stored || 'null')?.token;
-    const base   = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const res    = await fetch(`${base}/api/${endpoint}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error('Export failed');
-    const blob = await res.blob();
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href = url; a.download = filename; a.click();
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error(err);
-    alert('Export failed. Please try again.');
-  }
-};
+import downloadCSV from '../utils/downloadCSV';
 
 const REGION_COLORS = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
 

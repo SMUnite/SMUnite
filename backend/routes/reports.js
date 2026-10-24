@@ -320,21 +320,101 @@ router.get('/export/ched', protect, async (req, res) => {
   try {
     const activities = await ChedActivity.find().lean();
     const rows = [
-      ['Activity Name','Type','Status','School Year','Implementing Unit','Reference No.','Deadline','Date Submitted','Date Approved','Related Partner','Related Participant','Remarks'],
+      ['Activity Name','Type','Status','School Year','Implementing Unit','Reference No.','Deadline','Date Submitted','Date Approved','Related Partners','Related Participants','Remarks'],
       ...activities.map(a => [
         a.activityName, a.activityType, a.status,
         a.schoolYear || '', a.implementingUnit || '', a.referenceNumber || '',
         a.deadline      ? new Date(a.deadline).toISOString().slice(0,10)      : '',
         a.dateSubmitted ? new Date(a.dateSubmitted).toISOString().slice(0,10) : '',
         a.dateApproved  ? new Date(a.dateApproved).toISOString().slice(0,10)  : '',
-        a.relatedPartnerName   || '',
-        a.relatedApplicantName || '',
+        (a.relatedPartners     || []).map(p => p.partnerName).filter(Boolean).join('; ')     || '',
+        (a.relatedParticipants || []).map(p => p.participantName).filter(Boolean).join('; ') || '',
         a.remarks || '',
       ]),
     ];
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', 'attachment; filename="ched-activities.csv"');
+    res.send(csv);
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// GET /api/reports/export/documents — CSV manifest of all documents
+router.get('/export/documents', protect, async (req, res) => {
+  try {
+    const { types, status } = req.query;
+    const filter = {};
+    if (types)  filter.type   = { $in: types.split(',').map(t => t.trim()) };
+    if (status && status !== 'All') filter.status = status;
+
+    const docs = await Document.find(filter)
+      .populate('partner',   'institutionName')
+      .populate('applicant', 'studentName')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const rows = [
+      ['Document Name','Type','Status','Partner Institution','Participant','School Year','Mobility','External Link / File URL','File Size','Last Modified'],
+      ...docs.map(d => [
+        d.documentName || '',
+        d.type         || '',
+        d.status       || '',
+        d.partner?.institutionName || d.partnerName   || '',
+        d.applicant?.studentName   || d.applicantName || '',
+        d.schoolYear   || d.year   || '',
+        d.mobility     || '',
+        d.externalLink || '',
+        d.fileSize     || '',
+        d.updatedAt ? new Date(d.updatedAt).toISOString().slice(0,10) : '',
+      ]),
+    ];
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="documents.csv"');
+    res.send(csv);
+  } catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// GET /api/reports/export/applications — CSV download
+router.get('/export/applications', protect, async (req, res) => {
+  try {
+    const forms = await ApplicationForm.find().sort({ createdAt: -1 }).lean();
+    const rows = [
+      ['Name','Prefix','First Name','Middle Name','Last Name','Suffix',
+       'Activity','Date of Activity','Place','Sponsors','International Partners',
+       'Reason for Applying','Course & Year','Position / Role',
+       'Email','Contact Number','Facebook','Passport No.','Passport Valid Until',
+       'Co-Curricular Affiliations','Activities Conducted',
+       'Extra-Curricular Affiliations','Extra Activities Conducted',
+       'International Mobility Experience','Status','Date Applied'],
+      ...forms.map(f => [
+        f.name || '',
+        f.prefix || '', f.firstName || '', f.middleName || '', f.lastName || '', f.suffix || '',
+        f.internalizationActivity || '',
+        f.dateOfActivity || '',
+        f.placeOfActivity || '',
+        f.sponsors || '',
+        f.internationalPartners || '',
+        f.reasonForApplying || '',
+        f.courseAndYear || '',
+        f.positionRole || '',
+        f.email || '',
+        f.contactNumber || '',
+        f.facebookName || '',
+        f.passportNumber || '',
+        f.passportValidUntil ? new Date(f.passportValidUntil).toISOString().slice(0,10) : '',
+        f.coCurricularAffiliations || '',
+        f.activitiesConducted || '',
+        f.extraCurricularAffiliations || '',
+        f.extraActivitiesConducted || '',
+        f.internationalMobilityExperience || '',
+        f.status || '',
+        f.createdAt ? new Date(f.createdAt).toISOString().slice(0,10) : '',
+      ]),
+    ];
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="applications.csv"');
     res.send(csv);
   } catch (err) { res.status(500).json({ message: err.message }); }
 });

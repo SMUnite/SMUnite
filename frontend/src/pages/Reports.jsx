@@ -18,33 +18,13 @@ import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined';
 import TrendingDownOutlinedIcon from '@mui/icons-material/TrendingDownOutlined';
 import TrendingFlatOutlinedIcon from '@mui/icons-material/TrendingFlatOutlined';
 import './Reports.css';
+import downloadCSV from '../utils/downloadCSV';
 
 // ── Palette ───────────────────────────────────────────────────────────────
 const COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
 
 const fmt = (d) =>
   d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
-
-// ── Authenticated CSV download ────────────────────────────────────────────
-const downloadCSV = async (endpoint, filename) => {
-  try {
-    const stored = localStorage.getItem('smunite_user') || sessionStorage.getItem('smunite_user');
-    const token  = JSON.parse(stored || 'null')?.token;
-    const base   = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const res    = await fetch(`${base}/api/${endpoint}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error('Export failed');
-    const blob = await res.blob();
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href = url; a.download = filename; a.click();
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error(err);
-    alert('Export failed. Please try again.');
-  }
-};
 
 // ── Stat tile ─────────────────────────────────────────────────────────────
 const Tile = ({ label, value, color = '#2563eb' }) => (

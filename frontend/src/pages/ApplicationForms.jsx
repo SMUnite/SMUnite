@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import './ApplicationForms.css';
+import downloadCSV from '../utils/downloadCSV';
 
 const fmt = (d) => d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
@@ -90,6 +92,9 @@ export default function ApplicationForms() {
             title="Create Participant records for all accepted applications that are missing one"
           >
             {syncing ? 'Syncing…' : '⟳ Sync Accepted → Participants'}
+          </button>
+          <button className="btn btn-outline" style={{ fontSize: 13 }} onClick={() => downloadCSV('reports/export/applications', 'applications.csv')}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export CSV
           </button>
           <a href="/apply" target="_blank" rel="noreferrer" className="btn btn-outline" style={{ fontSize: 13 }}>
             View Public Form ↗

@@ -146,7 +146,7 @@ export default function LoginPage() {
               <div className="login-stat-value">
                 {liveStats.applicants !== null ? liveStats.applicants : '—'}
               </div>
-              <div className="login-stat-name">TOTAL APPLICANTS</div>
+              <div className="login-stat-name">PARTICIPANTS</div>
             </div>
             <div className="login-stat">
               <div className="login-stat-value">

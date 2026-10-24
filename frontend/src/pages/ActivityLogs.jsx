@@ -12,6 +12,7 @@ import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './ActivityLogs.css';
+import downloadCSV from '../utils/downloadCSV';
 
 const CATEGORY_ICONS = {
   'Document Upload':      { Icon: DescriptionOutlinedIcon,  color: '#2563eb', bg: '#eff6ff' },
@@ -32,26 +33,6 @@ const timeAgo = (date) => {
   if (diff < 3600) return `${Math.floor(diff / 60)} mins ago`;
   if (diff < 86400) return `${Math.floor(diff / 3600)} hours ago`;
   return `${Math.floor(diff / 86400)} days ago`;
-};
-
-const downloadCSV = async (endpoint, filename) => {
-  try {
-    const stored = localStorage.getItem('smunite_user') || sessionStorage.getItem('smunite_user');
-    const token  = JSON.parse(stored || 'null')?.token;
-    const base   = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const res    = await fetch(`${base}/api/${endpoint}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error('Export failed');
-    const blob = await res.blob();
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href = url; a.download = filename; a.click();
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error(err);
-    alert('Export failed. Please try again.');
-  }
 };
 
 export default function ActivityLogs() {
