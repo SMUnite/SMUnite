@@ -7,6 +7,8 @@ import Dashboard from './pages/Dashboard';
 import GlobalMap from './pages/GlobalMap';
 import Partners from './pages/Partners';
 import PartnerHistory from './pages/PartnerHistory';
+import ApplicationFormPage from './pages/ApplicationFormPage';
+import ApplicationForms from './pages/ApplicationForms';
 import Events from './pages/Events';
 import Memberships from './pages/Memberships';
 import ChedActivities from './pages/ChedActivities';
@@ -26,6 +28,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/apply" element={<ApplicationFormPage />} />
           <Route
             path="/"
             element={
@@ -45,6 +48,7 @@ export default function App() {
             <Route path="chedactivities"  element={<ChedActivities />} />
             <Route path="docuhub" element={<DocuHub />} />
             <Route path="activitylogs" element={<ActivityLogs />} />
+            <Route path="applicationforms" element={<ApplicationForms />} />
             <Route path="reports" element={<Reports />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

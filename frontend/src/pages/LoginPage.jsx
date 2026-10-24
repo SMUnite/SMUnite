@@ -157,6 +157,10 @@ export default function LoginPage() {
           </div>
         </div>
 
+        <div className="login-apply-cta">
+          <a href="/apply" className="login-apply-link">Submit an Application →</a>
+        </div>
+
         <div className="login-left-footer">
           <span>Office of Internationalization &amp; Linkages</span>
           <span>v2.4.1</span>

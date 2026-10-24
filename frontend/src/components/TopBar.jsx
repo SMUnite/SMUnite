@@ -7,6 +7,7 @@ import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
+import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 import api from '../api/axios';
 import useCountdown from '../hooks/useCountdown';
 import './TopBar.css';
@@ -15,14 +16,15 @@ const pageTitles = {
   '/dashboard':       'Dashboard Overview',
   '/globalmap':       'Interactive Global Map',
   '/partners':        'Partner Institutions Registry',
-  '/docuhub':         'DocuHub — Document Management',
-  '/activitylogs':    'Activity Logs & Portal Audit Trail',
-  '/applicants':      'Global Mobility Participants Tracking',
-  '/reports':         'Reports & Analytics',
-  '/events':          'Events Management',
-  '/memberships':     'Memberships Registry',
-  '/chedactivities':  'CHED Activities Tracking',
-  '/partnerhistory':  'Partner Renewal History',
+  '/docuhub':          'DocuHub — Document Management',
+  '/activitylogs':     'Activity Logs & Portal Audit Trail',
+  '/applicants':       'Global Mobility Participants Tracking',
+  '/reports':          'Reports & Analytics',
+  '/events':           'Events Management',
+  '/memberships':      'Memberships Registry',
+  '/chedactivities':   'CHED Activities Tracking',
+  '/partnerhistory':   'Partner Renewal History',
+  '/applicationforms': 'Application Forms',
 };
 
 const fmt = (d) =>
@@ -118,6 +120,8 @@ export default function TopBar() {
   const startingCount   = notifs?.eventsStarting?.length      ?? 0;
   const endingCount     = notifs?.eventsEnding?.length        ?? 0;
   const eventCount      = startingCount + endingCount;
+  const pendingAppsCount = notifs?.pendingApplications?.count ?? 0;
+  const pendingAppsItems = notifs?.pendingApplications?.items ?? [];
   const totalAlerts     = notifs?.totalAlerts ?? 0;
 
   const goTo = (path) => { setOpen(false); navigate(path); };
@@ -180,6 +184,14 @@ export default function TopBar() {
                   <CardMembershipOutlinedIcon sx={{ fontSize: 13 }} />
                   Members
                   {membershipCount > 0 && <span className="notif-tab-badge amber">{membershipCount}</span>}
+                </button>
+                <button
+                  className={`notif-tab${tab === 'applications' ? ' active' : ''}`}
+                  onClick={() => setTab('applications')}
+                >
+                  <AssignmentTurnedInOutlinedIcon sx={{ fontSize: 13 }} />
+                  Applications
+                  {pendingAppsCount > 0 && <span className="notif-tab-badge blue">{pendingAppsCount}</span>}
                 </button>
               </div>
 
@@ -288,6 +300,30 @@ export default function TopBar() {
                       ))}
                       <button className="notif-action-btn" onClick={() => goTo('/memberships')}>
                         View all in Memberships →
+                      </button>
+                    </>
+                  )
+                )}
+
+                {/* APPLICATIONS tab */}
+                {tab === 'applications' && (
+                  pendingAppsCount === 0 ? (
+                    <p className="notif-empty">No pending applications.</p>
+                  ) : (
+                    <>
+                      {pendingAppsItems.map(a => (
+                        <div key={a._id} className="notif-item" onClick={() => goTo('/applicationforms')}>
+                          <div className="notif-item-icon blue">
+                            <AssignmentTurnedInOutlinedIcon sx={{ fontSize: 14 }} />
+                          </div>
+                          <div className="notif-item-body">
+                            <div className="notif-item-name">{a.name}</div>
+                            <div className="notif-item-meta">{a.internalizationActivity || 'Application'} · Click to review</div>
+                          </div>
+                        </div>
+                      ))}
+                      <button className="notif-action-btn" onClick={() => goTo('/applicationforms')}>
+                        View all applications →
                       </button>
                     </>
                   )

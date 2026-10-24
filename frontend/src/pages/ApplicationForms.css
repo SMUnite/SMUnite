@@ -1,0 +1,60 @@
+.af-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+.af-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.af-title { font-size: 20px; font-weight: 700; color: #111827; margin: 0; }
+.af-sub   { font-size: 13px; color: #6b7280; margin-top: 2px; }
+
+.af-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.af-table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.af-table-card .table-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.af-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.af-action-btn.accept { background: #dcfce7; color: #16a34a; }
+.af-action-btn.accept:hover { background: #bbf7d0; }
+.af-action-btn.reject { background: #fee2e2; color: #ef4444; }
+.af-action-btn.reject:hover { background: #fecaca; }
+
+@media (max-width: 900px) {
+  .af-stats { grid-template-columns: repeat(2, 1fr); }
+}

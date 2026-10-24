@@ -7,6 +7,7 @@ const Event = require('../models/Event');
 const Membership = require('../models/Membership');
 const ChedActivity = require('../models/ChedActivity');
 const ActivityLog = require('../models/ActivityLog');
+const ApplicationForm = require('../models/ApplicationForm');
 const { protect } = require('../middleware/auth');
 
 // Helper: compute effective status (mirrors partners route logic)
@@ -434,7 +435,7 @@ router.get('/notifications', protect, async (req, res) => {
     const eventStartSoon = new Date(now.getTime() + 7  * 24 * 60 * 60 * 1000); // 7 days
     const eventEndSoon   = new Date(now.getTime() + 3  * 24 * 60 * 60 * 1000); // 3 days
 
-    const [allPartners, expiringMemberships, eventsStarting, eventsEnding] = await Promise.all([
+    const [allPartners, expiringMemberships, eventsStarting, eventsEnding, pendingApplicationsCount, pendingApplicationItems] = await Promise.all([
       Partner.find({}, 'institutionName country region mouStatus expirationDate').lean(),
       Membership.find(
         { expiryDate: { $gte: now, $lte: soon } },
@@ -450,6 +451,14 @@ router.get('/notifications', protect, async (req, res) => {
         { status: 'Ongoing', endDate: { $gte: now, $lte: eventEndSoon } },
         'eventName startDate endDate status venue'
       ).sort({ endDate: 1 }).lean(),
+      // Pending application form count
+      ApplicationForm.countDocuments({ status: 'Pending' }),
+      // 10 most recent pending applications
+      ApplicationForm.find({ status: 'Pending' })
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .select('_id name internalizationActivity dateOfApplication')
+        .lean(),
     ]);
 
     const expiredPartners = allPartners
@@ -482,7 +491,8 @@ router.get('/notifications', protect, async (req, res) => {
       expiringMemberships,
       eventsStarting,
       eventsEnding,
-      totalAlerts: expiredPartners.length + expiringPartners.length + expiringMemberships.length + eventAlerts.length,
+      pendingApplications: { count: pendingApplicationsCount, items: pendingApplicationItems },
+      totalAlerts: expiredPartners.length + expiringPartners.length + expiringMemberships.length + eventAlerts.length + pendingApplicationsCount,
     });
   } catch (err) {
     res.status(500).json({ message: err.message });

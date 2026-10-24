@@ -6,6 +6,7 @@ import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
+import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
@@ -26,8 +27,9 @@ const navItems = [
   { path: '/memberships',    label: 'Memberships',     Icon: CardMembershipOutlinedIcon },
   { path: '/chedactivities', label: 'CHED Activities', Icon: FactCheckOutlinedIcon },
   { path: '/docuhub',        label: 'DocuHub',         Icon: FolderOutlinedIcon },
-  { path: '/activitylogs',   label: 'Activity Logs',   Icon: AssignmentOutlinedIcon },
-  { path: '/reports',        label: 'Reports',         Icon: BarChartOutlinedIcon },
+  { path: '/activitylogs',    label: 'Activity Logs',  Icon: AssignmentOutlinedIcon },
+  { path: '/applicationforms', label: 'Applications',  Icon: AssignmentTurnedInOutlinedIcon },
+  { path: '/reports',          label: 'Reports',        Icon: BarChartOutlinedIcon },
 ];
 
 export default function Sidebar() {
