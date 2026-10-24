@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Applicant = require('../models/Applicant');
 const ActivityLog = require('../models/ActivityLog');
 const Document = require('../models/Document');
@@ -16,20 +17,59 @@ router.get('/', protect, async (req, res) => {
     if (mobilityType && mobilityType !== 'All') filter.mobilityType = mobilityType;
     if (status       && status       !== 'All') filter.status       = status;
     if (search)   filter.studentName = { $regex: search, $options: 'i' };
-    if (partnerId) filter.partnerInstitution = partnerId;
+    if (partnerId) filter.partnerInstitution = mongoose.Types.ObjectId.isValid(partnerId)
+      ? new mongoose.Types.ObjectId(partnerId) : partnerId;
 
-    const sortMap = {
-      'name-asc':   { lastName: 1,  studentName:  1 },
-      'name-desc':  { lastName: -1, studentName: -1 },
-      'added-desc': { createdAt: -1 },
-      'added-asc':  { createdAt:  1 },
-    };
-    const sortObj = sortMap[sort] || { lastName: 1, studentName: 1 };
+    const isNameSort = sort === 'name-asc' || sort === 'name-desc';
+    const nameDir    = sort === 'name-desc' ? -1 : 1;
 
-    const applicants = await Applicant.find(filter)
-      .populate('partnerInstitution', 'institutionName country region collabType mouStatus')
-      .collation({ locale: 'en', strength: 2 })
-      .sort(sortObj);
+    let applicants;
+
+    if (isNameSort) {
+      // Use aggregation so we can $ifNull lastName → studentName as a unified sort key
+      const pipeline = [
+        { $match: filter },
+        {
+          $addFields: {
+            _sortKey: {
+              $toLower: {
+                $ifNull: [
+                  { $cond: [{ $gt: ['$lastName', ''] }, '$lastName', null] },
+                  '$studentName',
+                ],
+              },
+            },
+          },
+        },
+        { $sort: { _sortKey: nameDir } },
+        {
+          $lookup: {
+            from: 'partners',
+            localField: 'partnerInstitution',
+            foreignField: '_id',
+            as: '_partnerArr',
+          },
+        },
+        {
+          $addFields: {
+            partnerInstitution: { $arrayElemAt: ['$_partnerArr', 0] },
+          },
+        },
+        { $unset: ['_sortKey', '_partnerArr'] },
+      ];
+      applicants = await Applicant.aggregate(pipeline).collation({ locale: 'en', strength: 2 });
+    } else {
+      const sortMap = {
+        'added-desc': { createdAt: -1 },
+        'added-asc':  { createdAt:  1 },
+      };
+      const sortObj = sortMap[sort] || { createdAt: -1 };
+      applicants = await Applicant.find(filter)
+        .populate('partnerInstitution', 'institutionName country region collabType mouStatus')
+        .collation({ locale: 'en', strength: 2 })
+        .sort(sortObj);
+    }
+
     res.json(applicants);
   } catch (err) {
     res.status(500).json({ message: err.message });
