@@ -212,7 +212,7 @@ tbody tr:last-child td { border-bottom: none; }
 
 /* ── Print styles ── */
 @media print {
-  /* hide chrome */
+  /* ── Hide chrome ── */
   .sidebar,
   .topbar,
   .notif-wrapper,
@@ -222,33 +222,61 @@ tbody tr:last-child td { border-bottom: none; }
     display: none !important;
   }
 
-  /* let the report body fill the full page */
+  /* ── Blow out every overflow constraint so the full page renders ── */
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
   .app-layout {
     display: block !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 
   .main-content {
+    display: block !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 
   .page-body {
+    display: block !important;
     padding: 0 !important;
     overflow: visible !important;
     height: auto !important;
   }
 
   .rpt-page {
+    display: block !important;
     padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
   }
 
-  /* keep charts readable */
-  .rpt-chart-box,
-  .rpt-panel,
-  .rpt-tiles {
-    break-inside: avoid;
+  .rpt-body {
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  /* ── Page setup ── */
+  @page { margin: 14mm 16mm; size: A4 portrait; }
+
+  /* ── Keep sections together ── */
+  .rpt-panel       { break-inside: avoid; }
+  .rpt-chart-box   { break-inside: avoid; }
+  .rpt-tiles       { break-inside: avoid; }
+  .rpt-table-section { break-inside: avoid; }
+  .rpt-trend-changes { break-inside: avoid; }
+
+  /* ── Charts: fix recharts SVG sizing for print ── */
+  .recharts-responsive-container {
+    width: 100% !important;
+    height: 220px !important;
   }
 }
 

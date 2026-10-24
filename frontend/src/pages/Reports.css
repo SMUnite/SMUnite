@@ -174,15 +174,15 @@
   letter-spacing: 0.04em;
 }
 
-/* ── Print ── */
+/* ── Print — handled globally in index.css ── */
 @media print {
-  .rpt-page    { overflow: visible !important; height: auto !important; }
-  .rpt-body    { overflow: visible !important; }
+  .rpt-page    { display: block !important; overflow: visible !important; height: auto !important; }
+  .rpt-body    { overflow: visible !important; height: auto !important; }
   .rpt-tabbar  { display: none !important; }
   .rpt-topbar button { display: none !important; }
   .rpt-panel   { break-inside: avoid; }
   .rpt-chart-box { break-inside: avoid; }
-  @page { margin: 18mm; size: A4; }
+  @page { margin: 14mm 16mm; size: A4 portrait; }
 }
 
 /* ── Responsive ── */
