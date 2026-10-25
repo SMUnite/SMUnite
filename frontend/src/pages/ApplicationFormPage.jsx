@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import LanguageIcon from '@mui/icons-material/Language';
 import './ApplicationFormPage.css';
 
 // Compute base API URL — same logic as axios.js but without auth
@@ -146,8 +145,7 @@ export default function ApplicationFormPage() {
       <div className="afp-root">
         <div className="afp-header">
           <div className="afp-brand">
-            <LanguageIcon sx={{ fontSize: 24, color: '#1d4ed8' }} />
-            <span>SMUnite</span>
+            <img src="/SMUnite_Sidebar_Logo.png" alt="SMUnite" className="afp-brand-logo" />
           </div>
         </div>
         <div className="afp-success">
@@ -167,11 +165,7 @@ export default function ApplicationFormPage() {
       {/* Header */}
       <div className="afp-header">
         <div className="afp-brand">
-          <LanguageIcon sx={{ fontSize: 24, color: '#1d4ed8' }} />
-          <div>
-            <div className="afp-brand-name">SMUnite</div>
-            <div className="afp-brand-sub">INTERNATIONALIZATION HUB</div>
-          </div>
+          <img src="/SMUnite_Sidebar_Logo.png" alt="SMUnite" className="afp-brand-logo" />
         </div>
         <div className="afp-header-title">
           <div className="afp-doc-code">EOMS-IZN-FO-005 · Rev. 01</div>

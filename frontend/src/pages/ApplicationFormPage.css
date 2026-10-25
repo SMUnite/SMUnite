@@ -23,21 +23,13 @@
 .afp-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   flex-shrink: 0;
 }
 
-.afp-brand-name {
-  font-size: 16px;
-  font-weight: 800;
-  color: #1d4ed8;
-}
-
-.afp-brand-sub {
-  font-size: 9px;
-  font-weight: 700;
-  color: #6b7280;
-  letter-spacing: 0.08em;
+.afp-brand-logo {
+  height: 48px;
+  width: auto;
+  display: block;
 }
 
 .afp-header-title {
