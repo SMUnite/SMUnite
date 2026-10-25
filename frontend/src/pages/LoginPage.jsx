@@ -115,7 +115,7 @@ export default function LoginPage() {
 
         <div className="login-left-top">
           <div className="brand">
-            <img src="/smunite-logo.svg" alt="SMUnite Logo" className="brand-logo-img" />
+            <img src="/smunite-logo.png" alt="SMUnite Logo" className="brand-logo-img" />
           </div>
         </div>
 

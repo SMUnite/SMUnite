@@ -67,11 +67,10 @@
 }
 
 .brand-logo-img {
-  height: 52px;
+  height: 56px;
   width: auto;
-  /* Invert to white so it shows on the dark left panel background */
-  filter: brightness(0) invert(1);
   display: block;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.35));
 }
 
 .brand-name {
