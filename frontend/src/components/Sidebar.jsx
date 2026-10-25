@@ -10,7 +10,6 @@ import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurned
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
-import LanguageIcon from '@mui/icons-material/Language';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
@@ -44,13 +43,7 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <div className="logo-icon">
-          <LanguageIcon sx={{ fontSize: 20, color: '#fff' }} />
-        </div>
-        <div>
-          <div className="logo-title">SMUnite</div>
-          <div className="logo-sub">INT'L OFFICE PORTAL</div>
-        </div>
+        <img src="/smunite-logo.png" alt="SMUnite" className="sidebar-logo-img" />
       </div>
 
       <nav className="sidebar-nav">

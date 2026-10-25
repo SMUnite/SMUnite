@@ -11,9 +11,17 @@
 .sidebar-logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 20px 16px 16px;
+  justify-content: center;
+  padding: 16px 12px;
   border-bottom: 1px solid #1f2937;
+}
+
+.sidebar-logo-img {
+  width: 100%;
+  max-width: 160px;
+  height: auto;
+  display: block;
+  border-radius: 8px;
 }
 
 .logo-icon {
