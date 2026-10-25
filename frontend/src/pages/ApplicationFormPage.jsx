@@ -145,7 +145,7 @@ export default function ApplicationFormPage() {
       <div className="afp-root">
         <div className="afp-header">
           <div className="afp-brand">
-            <img src="/SMUnite_Sidebar_Logo.png" alt="SMUnite" className="afp-brand-logo" />
+            <img src="/SMUnite_PublicForm_Logo.png" alt="SMUnite" className="afp-brand-logo" />
           </div>
         </div>
         <div className="afp-success">
@@ -165,7 +165,7 @@ export default function ApplicationFormPage() {
       {/* Header */}
       <div className="afp-header">
         <div className="afp-brand">
-          <img src="/SMUnite_Sidebar_Logo.png" alt="SMUnite" className="afp-brand-logo" />
+          <img src="/SMUnite_PublicForm_Logo.png" alt="SMUnite" className="afp-brand-logo" />
         </div>
         <div className="afp-header-title">
           <div className="afp-doc-code">EOMS-IZN-FO-005 · Rev. 01</div>
