@@ -117,6 +117,9 @@ export default function LoginPage() {
           <div className="brand">
             <img src="/SMUnite_Login_Logo.png" alt="SMUnite Logo" className="brand-logo-img" />
           </div>
+          <p className="brand-tagline">
+            Internationalization Hub · Saint Mary's University
+          </p>
         </div>
 
         <div className="login-hero">
@@ -137,23 +140,25 @@ export default function LoginPage() {
               </div>
               <div className="login-stat-name">PARTNER INSTITUTIONS</div>
             </div>
+            <div className="login-stat-divider" />
             <div className="login-stat">
               <div className="login-stat-value">
                 {liveStats.applicants !== null ? liveStats.applicants : '—'}
               </div>
               <div className="login-stat-name">PARTICIPANTS</div>
             </div>
+            <div className="login-stat-divider" />
             <div className="login-stat">
               <div className="login-stat-value">
                 {liveStats.documents !== null ? liveStats.documents : '—'}
               </div>
-              <div className="login-stat-name">DOCUMENTS ON RECORD</div>
+              <div className="login-stat-name">DOCUMENTS</div>
             </div>
           </div>
         </div>
 
         <div className="login-left-footer">
-          <span>Office of Internationalization &amp; Linkages</span>
+          <span>Office of Internationalization &amp; Linkages · Saint Mary's University</span>
           <span>v2.4.1</span>
         </div>
       </div>
