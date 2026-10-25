@@ -1,3 +1,4 @@
+/* ── Application Forms Page ── */
 .af-page {
   display: flex;
   flex-direction: column;
@@ -5,6 +6,7 @@
   height: 100%;
 }
 
+/* ── Header ── */
 .af-header {
   display: flex;
   justify-content: space-between;
@@ -16,6 +18,20 @@
 .af-title { font-size: 20px; font-weight: 700; color: #111827; margin: 0; }
 .af-sub   { font-size: 13px; color: #6b7280; margin-top: 2px; }
 
+.af-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.af-sync-msg {
+  font-size: 12px;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+/* ── Stat cards ── */
 .af-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -23,6 +39,11 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 900px) {
+  .af-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── Table card ── */
 .af-table-card {
   flex: 1;
   min-height: 0;
@@ -38,23 +59,38 @@
   overflow-x: auto;
 }
 
-.af-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-  transition: background 0.15s;
+/* ── Inline action buttons — match app-wide action-btn style ── */
+/* Accept: green tint on hover (matches badge colour) */
+.af-accept-btn:hover { background: #dcfce7 !important; color: #16a34a !important; }
+
+/* Reject: amber tint on hover (softer than delete red) */
+.af-reject-btn:hover { background: #fef3c7 !important; color: #d97706 !important; }
+
+/* ── Detail modal body ── */
+.af-detail-body {
+  padding: 0 28px 8px;
+  overflow-y: auto;
+  max-height: 62vh;
 }
 
-.af-action-btn.accept { background: #dcfce7; color: #16a34a; }
-.af-action-btn.accept:hover { background: #bbf7d0; }
-.af-action-btn.reject { background: #fee2e2; color: #ef4444; }
-.af-action-btn.reject:hover { background: #fecaca; }
+.af-detail-row {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 4px 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 13px;
+}
 
-@media (max-width: 900px) {
-  .af-stats { grid-template-columns: repeat(2, 1fr); }
+.af-detail-row:last-child { border-bottom: none; }
+
+.af-detail-label {
+  font-weight: 600;
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+.af-detail-val {
+  color: #111827;
+  word-break: break-word;
 }

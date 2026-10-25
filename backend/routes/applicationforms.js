@@ -252,4 +252,25 @@ router.put('/:id', protect, async (req, res) => {
   }
 });
 
+// DELETE /api/applicationforms/:id — protected, admin delete
+router.delete('/:id', protect, async (req, res) => {
+  try {
+    const form = await ApplicationForm.findByIdAndDelete(req.params.id);
+    if (!form) return res.status(404).json({ message: 'Application not found' });
+
+    await ActivityLog.create({
+      action:          'Application Deleted',
+      description:     `Application from ${form.name || 'unknown'} for "${form.internalizationActivity || 'activity'}" was deleted`,
+      performedBy:     req.user._id,
+      performedByName: req.user.name,
+      relatedTo:       form.name || '',
+      category:        'Other',
+    });
+
+    res.json({ message: 'Application deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;
