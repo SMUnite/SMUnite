@@ -43,7 +43,7 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <img src="/smunite-logo.png" alt="SMUnite" className="sidebar-logo-img" />
+        <img src="/SMUnite_Sidebar_Logo.png" alt="SMUnite" className="sidebar-logo-img" />
       </div>
 
       <nav className="sidebar-nav">
