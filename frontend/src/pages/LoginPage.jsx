@@ -114,12 +114,8 @@ export default function LoginPage() {
         <div className="login-globe-overlay" />
 
         <div className="login-left-top">
-          <div className="brand">
-            <img src="/SMUnite_Login_Logo.png" alt="SMUnite Logo" className="brand-logo-img" />
-          </div>
-          <p className="brand-tagline">
-            Internationalization Hub · Saint Mary's University
-          </p>
+          <img src="/SMUnite_Login_Logo.png" alt="SMUnite Logo" className="brand-logo-img" />
+          <p className="brand-tagline">Internationalization Hub · Saint Mary's University</p>
         </div>
 
         <div className="login-hero">

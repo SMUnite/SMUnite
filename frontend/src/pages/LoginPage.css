@@ -9,6 +9,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   padding: 32px 48px;
   color: #fff;
   position: relative;
@@ -51,12 +52,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-bottom: auto;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
+  /* no margin-bottom: auto — flex spacing handles distribution */
 }
 
 .brand-logo-img {
@@ -71,13 +67,11 @@
   color: rgba(255,255,255,0.45);
   font-weight: 500;
   letter-spacing: 0.04em;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .login-hero {
-  margin: auto 0;
-  padding: 32px 0 24px;
-  text-align: left;
+  padding: 0;
 }
 
 .hero-title {
@@ -97,7 +91,6 @@
 }
 
 .login-stats {
-  margin-bottom: 32px;
   background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.1);
   border-radius: 12px;
