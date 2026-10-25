@@ -74,11 +74,11 @@ export default function ActivityLogs() {
           <div className="stat-value">{stats.actionsToday}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">MOU Signings</div>
+          <div className="stat-label">Partner / Doc Actions</div>
           <div className="stat-value">{stats.mouSignings}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Pending Approvals</div>
+          <div className="stat-label">Application Decisions</div>
           <div className="stat-value">{stats.pendingApprovals}</div>
         </div>
       </div>

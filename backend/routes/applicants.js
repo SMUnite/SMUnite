@@ -90,7 +90,7 @@ router.get('/stats', protect, async (req, res) => {
     const inbound  = await Applicant.countDocuments({ mobilityType: 'Inbound Foreign Students' });
     const outbound = await Applicant.countDocuments({ mobilityType: 'Outbound Filipino Students' });
     const accepted = await Applicant.countDocuments({ status: 'Accepted' });
-    const pending  = await Applicant.countDocuments({ status: 'Under Review' });
+    const pending  = await Applicant.countDocuments({ status: { $in: ['New', 'Under Review'] } });
     const awardQualifiers = await Applicant.countDocuments({
       globalMobilityAwardQualifier: true,
     });

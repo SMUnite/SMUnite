@@ -765,9 +765,7 @@ export default function Applicants() {
                             <td>
                               {d.externalLink
                                 ? <a href={d.externalLink} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontSize: 12 }}>View ↗</a>
-                                : d.filePath
-                                  ? <a href={`http://localhost:5000/${d.filePath.replace(/\\/g,'/')}`} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontSize: 12 }}>Download ↗</a>
-                                  : '—'}
+                                : '—'}
                             </td>
                           </tr>
                         ))}

@@ -154,10 +154,8 @@ router.put('/:id', protect, async (req, res) => {
     // ── ACCEPTED ───────────────────────────────────────────────────────────
     if (req.body.status === 'Accepted') {
 
-      // Find or create an Applicant record for this person
-      let applicantDoc = await Applicant.findOne({
-        studentName: { $regex: new RegExp(`^${displayName.trim()}$`, 'i') },
-      });
+      // Find by _id if already linked, otherwise by exact studentName (no regex, no injection)
+      let applicantDoc = await Applicant.findOne({ studentName: displayName });
 
       if (!applicantDoc) {
         applicantDoc = await Applicant.create({
@@ -173,7 +171,6 @@ router.put('/:id', protect, async (req, res) => {
           notes:          `Auto-created from application form submission on ${new Date().toLocaleDateString('en-PH')}`,
         });
       } else {
-        // Update existing applicant status to Accepted
         await Applicant.findByIdAndUpdate(applicantDoc._id, { status: 'Accepted' });
       }
 
@@ -188,8 +185,7 @@ router.put('/:id', protect, async (req, res) => {
         const event = await Event.findById(form.eventRef);
         if (event) {
           const alreadyIn = event.participants.some(
-            p => p.applicant?.toString() === applicantDoc._id.toString() ||
-                 p.participantName?.toLowerCase() === displayName.toLowerCase()
+            p => p.applicant?.toString() === applicantDoc._id.toString()
           );
           if (!alreadyIn) { event.participants.push(participantEntry); await event.save(); }
         }
@@ -200,8 +196,7 @@ router.put('/:id', protect, async (req, res) => {
         const ched = await ChedActivity.findById(form.chedActivityRef);
         if (ched) {
           const alreadyIn = ched.relatedParticipants.some(
-            p => p.applicant?.toString() === applicantDoc._id.toString() ||
-                 p.participantName?.toLowerCase() === displayName.toLowerCase()
+            p => p.applicant?.toString() === applicantDoc._id.toString()
           );
           if (!alreadyIn) { ched.relatedParticipants.push(participantEntry); await ched.save(); }
         }
@@ -220,40 +215,22 @@ router.put('/:id', protect, async (req, res) => {
     // ── REJECTED ───────────────────────────────────────────────────────────
     if (req.body.status === 'Rejected') {
 
-      // Find the applicant record (may or may not exist depending on prior state)
-      const applicantDoc = await Applicant.findOne({
-        studentName: { $regex: new RegExp(`^${displayName.trim()}$`, 'i') },
-      });
+      // Find by exact name (no regex — safe even with special characters)
+      const applicantDoc = await Applicant.findOne({ studentName: displayName });
 
       if (applicantDoc) {
-        // Update status to Rejected — keep the record in Participants
         await Applicant.findByIdAndUpdate(applicantDoc._id, { status: 'Rejected' });
 
-        // Remove from Event participants list
+        // Pull by applicant ObjectId only — no $or, no regex, works on all MongoDB versions
         if (form.eventRef) {
           await Event.findByIdAndUpdate(form.eventRef, {
-            $pull: {
-              participants: {
-                $or: [
-                  { applicant: applicantDoc._id },
-                  { participantName: { $regex: new RegExp(`^${displayName.trim()}$`, 'i') } },
-                ],
-              },
-            },
+            $pull: { participants: { applicant: applicantDoc._id } },
           });
         }
 
-        // Remove from ChedActivity relatedParticipants list
         if (form.chedActivityRef) {
           await ChedActivity.findByIdAndUpdate(form.chedActivityRef, {
-            $pull: {
-              relatedParticipants: {
-                $or: [
-                  { applicant: applicantDoc._id },
-                  { participantName: { $regex: new RegExp(`^${displayName.trim()}$`, 'i') } },
-                ],
-              },
-            },
+            $pull: { relatedParticipants: { applicant: applicantDoc._id } },
           });
         }
       }

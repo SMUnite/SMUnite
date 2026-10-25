@@ -147,7 +147,7 @@ router.get('/enrollment-trend', protect, async (req, res) => {
     const raw = await Applicant.aggregate([
       {
         $match: {
-          schoolYear: { $exists: true, $ne: null, $ne: '' },
+          schoolYear: { $nin: [null, '', undefined] },
         },
       },
       {

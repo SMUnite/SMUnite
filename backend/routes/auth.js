@@ -3,15 +3,20 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const { protect } = require('../middleware/auth');
+const { protect, adminOnly } = require('../middleware/auth');
 
 const generateToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
-// POST /api/auth/register
-router.post('/register', async (req, res) => {
+// POST /api/auth/register — admin-only: only an existing admin can create new accounts
+// Role is NOT accepted from req.body — new accounts default to 'staff' unless the admin explicitly passes a valid role
+router.post('/register', protect, adminOnly, async (req, res) => {
   try {
-    const { name, email, password, role, title } = req.body;
+    const { name, email, password, title } = req.body;
+    // Only allow valid roles; never trust the client's role claim directly
+    const allowedRoles = ['admin', 'staff', 'viewer'];
+    const role = allowedRoles.includes(req.body.role) ? req.body.role : 'staff';
+
     const exists = await User.findOne({ email });
     if (exists) return res.status(400).json({ message: 'Email already in use' });
 

@@ -31,11 +31,12 @@ router.get('/stats', protect, async (req, res) => {
     const actionsToday = await ActivityLog.countDocuments({
       createdAt: { $gte: today },
     });
+    // Count actual application approvals and partner/MOU related actions
     const mouSignings = await ActivityLog.countDocuments({
-      category: 'MOU Signed',
+      category: { $in: ['Partner Added', 'MOU Signed', 'Document Upload'] },
     });
     const pendingApprovals = await ActivityLog.countDocuments({
-      category: 'Renewal Pending',
+      category: { $in: ['Application Approved', 'Application Rejected'] },
     });
     res.json({ actionsToday, mouSignings, pendingApprovals });
   } catch (err) {

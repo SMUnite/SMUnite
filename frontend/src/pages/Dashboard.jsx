@@ -200,7 +200,7 @@ export default function Dashboard() {
     { label: 'Total Partners',         value: stats.totalPartners        },
     { label: 'Active Collaborations',  value: stats.activeCollaborations },
     { label: 'Pending Renewals',       value: stats.pendingRenewals      },
-    { label: 'New Applicants',         value: stats.totalApplicants      },
+    { label: 'Total Participants',      value: stats.totalApplicants      },
   ];
 
   const timeAgo = (date) => {
