@@ -5,7 +5,6 @@ import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import LanguageIcon from '@mui/icons-material/Language';
 import './LoginPage.css';
 
 const STATUS_COLORS = { Active: '#22c55e', Pending: '#f59e0b', Expired: '#ef4444' };
@@ -116,13 +115,7 @@ export default function LoginPage() {
 
         <div className="login-left-top">
           <div className="brand">
-            <div className="brand-icon">
-              <LanguageIcon sx={{ fontSize: 22, color: '#fff' }} />
-            </div>
-            <div>
-              <div className="brand-name">SMUnite</div>
-              <div className="brand-sub">INTERNATIONALIZATION HUB</div>
-            </div>
+            <img src="/smunite-logo.svg" alt="SMUnite Logo" className="brand-logo-img" />
           </div>
         </div>
 

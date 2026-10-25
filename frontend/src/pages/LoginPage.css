@@ -66,6 +66,14 @@
   font-size: 22px;
 }
 
+.brand-logo-img {
+  height: 52px;
+  width: auto;
+  /* Invert to white so it shows on the dark left panel background */
+  filter: brightness(0) invert(1);
+  display: block;
+}
+
 .brand-name {
   font-size: 18px;
   font-weight: 800;

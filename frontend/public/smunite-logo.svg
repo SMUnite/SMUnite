@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200" fill="none">
+  <!-- Globe silhouette -->
+  <g opacity="0.22">
+    <!-- Globe outline circle -->
+    <circle cx="100" cy="100" r="88" stroke="#9ca3af" stroke-width="3" fill="none"/>
+    <!-- Landmass shapes roughly matching the logo's Asia/Australia silhouette -->
+    <!-- Main continent blob -->
+    <path d="M52 55 Q60 40 80 38 Q100 36 115 48 Q130 58 128 75 Q126 90 118 98 Q108 108 95 112 Q80 118 68 110 Q55 102 50 88 Q46 74 52 55Z" fill="#9ca3af"/>
+    <!-- Lower blob (Australia-like) -->
+    <path d="M90 128 Q102 122 114 128 Q124 134 120 148 Q116 160 104 162 Q92 164 86 154 Q80 144 90 128Z" fill="#9ca3af"/>
+    <!-- Small island -->
+    <path d="M118 115 Q124 112 128 118 Q130 124 124 126 Q118 128 116 122 Q114 116 118 115Z" fill="#9ca3af"/>
+    <!-- Top arc highlight -->
+    <path d="M38 72 Q55 28 100 18 Q145 8 170 42" stroke="#9ca3af" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- "SMU" in blue -->
+  <text x="108" y="118" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="72" fill="#2563eb" letter-spacing="-1">SMU</text>
+
+  <!-- "NITE" in gray -->
+  <text x="269" y="118" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="72" fill="#6b7280" letter-spacing="-1">NITE</text>
+
+  <!-- Red location pin on the U — circle top + teardrop bottom -->
+  <!-- Pin circle -->
+  <circle cx="256" cy="82" r="10" fill="#ef4444"/>
+  <!-- Pin hole -->
+  <circle cx="256" cy="82" r="4" fill="#fff"/>
+  <!-- Pin tail -->
+  <path d="M256 92 L251 104 L256 100 L261 104 Z" fill="#ef4444"/>
+</svg>
