@@ -50,15 +50,13 @@
 .login-left-top {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
   margin-bottom: auto;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  justify-content: center;
 }
 
 .brand-logo-img {
@@ -79,7 +77,7 @@
 .login-hero {
   margin: auto 0;
   padding: 32px 0 24px;
-  text-align: center;
+  text-align: left;
 }
 
 .hero-title {
@@ -96,7 +94,6 @@
   color: rgba(255,255,255,0.6);
   line-height: 1.75;
   max-width: 360px;
-  margin: 0 auto;
 }
 
 .login-stats {
