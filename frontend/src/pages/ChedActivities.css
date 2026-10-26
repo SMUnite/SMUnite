@@ -45,7 +45,8 @@
   border: 1px solid #e5e7eb;
   border-radius: 6px;
   padding: 6px 10px;
-  min-width: 200px;
+  min-width: 160px;
+  max-width: 200px;
   flex: 1;
 }
 .ched-search input {

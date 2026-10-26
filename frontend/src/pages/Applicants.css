@@ -29,16 +29,24 @@
 
 .applicants-toolbar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
 }
 
 .app-filters {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
+  flex: 1;
+}
+
+/* Cap the MultiSearchInput so it doesn't hog the row */
+.app-filters > div:first-child {
+  min-width: 160px;
+  max-width: 220px;
+  flex: 1;
 }
 
 .app-filters select {

@@ -576,33 +576,6 @@ export default function Events() {
       )}
 
       {/* Header */}
-      <div className="ev-header">
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          {/* View toggle */}
-          <div className="ev-view-toggle">
-            <button
-              className={`ev-view-btn${viewMode === 'card' ? ' active' : ''}`}
-              onClick={() => setViewMode('card')}
-              title="Card view"
-            >
-              <ViewModuleOutlinedIcon sx={{ fontSize: 16 }} />
-              Cards
-            </button>
-            <button
-              className={`ev-view-btn${viewMode === 'calendar' ? ' active' : ''}`}
-              onClick={() => setViewMode('calendar')}
-              title="Calendar view"
-            >
-              <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} />
-              Calendar
-            </button>
-          </div>
-          <button className="btn btn-primary" onClick={openAdd}>
-            <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Event
-          </button>
-        </div>
-      </div>
-
       {/* Toolbar */}
       <div className="ev-toolbar">
         <div className="ev-search">
@@ -628,6 +601,17 @@ export default function Events() {
           <option value="added-desc">Date Added (Newest)</option>
           <option value="added-asc">Date Added (Oldest)</option>
         </select>
+        <div className="ev-view-toggle">
+          <button className={`ev-view-btn${viewMode === 'card' ? ' active' : ''}`} onClick={() => setViewMode('card')} title="Card view">
+            <ViewModuleOutlinedIcon sx={{ fontSize: 16 }} /> Cards
+          </button>
+          <button className={`ev-view-btn${viewMode === 'calendar' ? ' active' : ''}`} onClick={() => setViewMode('calendar')} title="Calendar view">
+            <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} /> Calendar
+          </button>
+        </div>
+        <button className="btn btn-primary btn-sm" onClick={openAdd}>
+          <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Event
+        </button>
         <span className="ev-count">{displayed.length} event{displayed.length !== 1 ? 's' : ''}</span>
       </div>
 

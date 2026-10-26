@@ -60,7 +60,8 @@
   border: 1px solid #e5e7eb;
   border-radius: 6px;
   padding: 6px 10px;
-  min-width: 220px;
+  min-width: 160px;
+  max-width: 220px;
   flex: 1;
 }
 .ev-search input {
