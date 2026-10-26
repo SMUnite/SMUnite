@@ -277,10 +277,6 @@ export default function ChedActivities() {
 
       {/* Header */}
       <div className="ched-header">
-        <div>
-          <h2 className="ched-title">CHED Activities</h2>
-          <p className="ched-sub">Track CHED submissions, endorsements, and compliance activities.</p>
-        </div>
         <button className="btn btn-primary" onClick={openAdd}>
           <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Activity
         </button>

@@ -114,10 +114,6 @@ export default function ApplicationForms() {
 
       {/* ── Header ── */}
       <div className="af-header">
-        <div>
-          <h2 className="af-title">Application Forms</h2>
-          <p className="af-sub">Review and manage student internationalization activity applications.</p>
-        </div>
         <div className="af-header-actions">
           {syncMsg && <span className="af-sync-msg">{syncMsg}</span>}
           <button className="btn btn-outline btn-sm" onClick={syncAccepted} disabled={syncing} title="Backfill Participant records for accepted applications">

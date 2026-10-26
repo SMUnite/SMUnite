@@ -167,10 +167,6 @@ export default function Memberships() {
 
       {/* Header */}
       <div className="mb-header">
-        <div>
-          <h2 className="mb-title">Memberships</h2>
-          <p className="mb-sub">Track SMU's memberships in international networks and organizations.</p>
-        </div>
         <button className="btn btn-primary" onClick={openAdd}>
           <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Membership
         </button>

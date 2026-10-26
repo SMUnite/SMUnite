@@ -397,10 +397,6 @@ export default function Partners() {
     <div className="partners-page">
       <ConfirmDialog open={!!confirmDlg} title="Confirm Delete" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
       <div className="partners-header">
-        <div>
-          <h2 className="partners-title">Academic Collaboration Records</h2>
-          <p className="partners-sub">Manage bilateral exchange treaties, active MOUs, and dual degrees.</p>
-        </div>
         <div className="partners-header-actions">
           <button className="btn btn-outline" onClick={() => downloadCSV('reports/export/partners', 'partners.csv')}>
             <FileDownloadOutlinedIcon sx={{ fontSize: 15 }} /> Export List

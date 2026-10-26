@@ -577,10 +577,6 @@ export default function Events() {
 
       {/* Header */}
       <div className="ev-header">
-        <div>
-          <h2 className="ev-title">Events</h2>
-          <p className="ev-sub">Manage international events, collaborators, and participants.</p>
-        </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {/* View toggle */}
           <div className="ev-view-toggle">

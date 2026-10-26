@@ -690,8 +690,6 @@ export default function Reports() {
       {/* ── Top bar ── */}
       <div className="rpt-topbar">
         <div>
-          <h2 className="rpt-title">Reports & Analytics</h2>
-          <p className="rpt-sub">Live data across all modules. Click a tab to explore.</p>
         </div>
         <button className="btn btn-outline" onClick={() => window.print()}>
           <PrintOutlinedIcon sx={{ fontSize: 14 }} /> Print / Save PDF

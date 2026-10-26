@@ -210,13 +210,6 @@ export default function PartnerHistory() {
   return (
     <div className="ph-page">
       <ConfirmDialog open={!!confirmDlg} title="Delete Record" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
-      {/* ── Page Header ── */}
-      <div className="ph-header">
-        <div>
-          <h2 className="ph-title">Partner Renewal History</h2>
-          <p className="ph-sub">Track agreement cycles and renewal timelines for every partner institution.</p>
-        </div>
-      </div>
 
       {/* ── Toolbar ── */}
       <div className="ph-toolbar">
