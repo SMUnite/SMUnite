@@ -71,8 +71,8 @@
 .filter-count {
   font-size: 12px;
   color: #9ca3af;
-  margin-top: 8px;
-  text-align: right;
+  white-space: nowrap;
+  margin-left: auto;
 }
 
 .td-name {
