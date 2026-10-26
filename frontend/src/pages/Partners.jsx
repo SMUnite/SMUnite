@@ -396,14 +396,6 @@ export default function Partners() {
   return (
     <div className="partners-page">
       <ConfirmDialog open={!!confirmDlg} title="Confirm Delete" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
-      <div className="partners-header">
-        <div className="partners-header-actions">
-          <button className="btn btn-outline" onClick={() => downloadCSV('reports/export/partners', 'partners.csv')}>
-            <FileDownloadOutlinedIcon sx={{ fontSize: 15 }} /> Export List
-          </button>
-          <button className="btn btn-primary" onClick={openAdd}><AddOutlinedIcon sx={{ fontSize: 15 }} /> Add New Partner</button>
-        </div>
-      </div>
 
       {/* Filters */}
       <div className="partners-filters card">
@@ -433,6 +425,12 @@ export default function Partners() {
             <option value="added-desc">Date Added (Newest)</option>
             <option value="added-asc">Date Added (Oldest)</option>
           </select>
+          <button className="btn btn-outline btn-sm" type="button" onClick={() => downloadCSV('reports/export/partners', 'partners.csv')}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export
+          </button>
+          <button className="btn btn-primary btn-sm" type="button" onClick={openAdd}>
+            <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Partner
+          </button>
           <button type="submit" className="btn btn-primary btn-sm" style={{ display: 'none' }}>
             <SearchOutlinedIcon sx={{ fontSize: 14 }} /> Search
           </button>
