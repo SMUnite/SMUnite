@@ -32,24 +32,20 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.app-filters {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  flex: 1;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 6px 10px;
 }
 
 /* Cap the MultiSearchInput so it doesn't hog the row */
-.app-filters > div:first-child {
+.applicants-toolbar > div:first-child {
   min-width: 160px;
   max-width: 220px;
   flex: 1;
 }
 
-.app-filters select {
+.applicants-toolbar select {
   padding: 7px 10px;
   border: 1px solid #e5e7eb;
   border-radius: 6px;

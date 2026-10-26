@@ -369,34 +369,32 @@ export default function Applicants() {
 
       {/* Toolbar */}
       <div className="applicants-toolbar">
-        <div className="app-filters">
-          <MultiSearchInput
-            terms={searchTerms}
-            onTerms={setSearchTerms}
-            inputValue={search}
-            onInput={setSearch}
-            placeholder="Search participant name… (Enter to add)"
-          />
-          <select value={mobility} onChange={(e) => setMobility(e.target.value)}>
-            <option value="All">Mobility: All</option>
-            <option>Outbound Filipino Students</option>
-            <option>Inbound Foreign Students</option>
-            <option>IZN Involvement of Faculty</option>
-            <option>Foreign Visitors</option>
-          </select>
-          <select value={sort} onChange={e => setSort(e.target.value)}>
-            <option value="name-asc">Sort: Name A→Z</option>
-            <option value="name-desc">Sort: Name Z→A</option>
-            <option value="added-desc">Date Added (Newest)</option>
-            <option value="added-asc">Date Added (Oldest)</option>
-          </select>
-          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/applicants', 'participants.csv')}>
-            <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export CSV
-          </button>
-          <button className="btn btn-primary btn-sm" onClick={openAdd}>
-            <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Participant
-          </button>
-        </div>
+        <MultiSearchInput
+          terms={searchTerms}
+          onTerms={setSearchTerms}
+          inputValue={search}
+          onInput={setSearch}
+          placeholder="Search participant name… (Enter to add)"
+        />
+        <select value={mobility} onChange={(e) => setMobility(e.target.value)}>
+          <option value="All">Mobility: All</option>
+          <option>Outbound Filipino Students</option>
+          <option>Inbound Foreign Students</option>
+          <option>IZN Involvement of Faculty</option>
+          <option>Foreign Visitors</option>
+        </select>
+        <select value={sort} onChange={e => setSort(e.target.value)}>
+          <option value="name-asc">Sort: Name A→Z</option>
+          <option value="name-desc">Sort: Name Z→A</option>
+          <option value="added-desc">Date Added (Newest)</option>
+          <option value="added-asc">Date Added (Oldest)</option>
+        </select>
+        <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/applicants', 'participants.csv')}>
+          <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export CSV
+        </button>
+        <button className="btn btn-primary btn-sm" onClick={openAdd}>
+          <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Participant
+        </button>
       </div>
 
       {/* Table — 11 columns (normalized from 17) */}
