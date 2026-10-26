@@ -387,8 +387,6 @@ export default function Applicants() {
           <select value={sort} onChange={e => setSort(e.target.value)}>
             <option value="name-asc">Sort: Name A→Z</option>
             <option value="name-desc">Sort: Name Z→A</option>
-            <option value="lastname-asc">Last Name A→Z</option>
-            <option value="lastname-desc">Last Name Z→A</option>
             <option value="added-desc">Date Added (Newest)</option>
             <option value="added-asc">Date Added (Oldest)</option>
           </select>
