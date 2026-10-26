@@ -29,13 +29,13 @@
 /* ── Toolbar ── */
 .ched-toolbar {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   align-items: center;
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  padding: 10px 14px;
+  padding: 6px 10px;
 }
 .ched-search {
   display: flex;
