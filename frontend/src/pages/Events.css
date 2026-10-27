@@ -645,9 +645,9 @@
 
 /* Day-of-week headers */
 .ev-cal-dow-row {
-  border-bottom: 1px solid #f3f4f6;
-  background: #f9fafb;
-  flex: none; /* DOW row is fixed height, only cells flex-grow */
+  border-bottom: 1px solid #e5e7eb;
+  background: #eef2f7;
+  flex: none;
 }
 .ev-cal-dow {
   padding: 8px 4px;
@@ -661,7 +661,7 @@
 
 /* Date cells */
 .ev-cal-cells {
-  border-left: 1px solid #f3f4f6;
+  border-left: 1px solid #e5e7eb;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -669,18 +669,19 @@
   grid-auto-rows: 1fr;
 }
 .ev-cal-cell {
-  border-right: 1px solid #f3f4f6;
-  border-bottom: 1px solid #f3f4f6;
+  border-right: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
   padding: 6px 6px 4px;
   cursor: pointer;
   position: relative;
+  background: #f8fafc;
   transition: background 0.12s;
   overflow: hidden;
   min-height: 0;
 }
-.ev-cal-cell:hover { background: #f9fafb; }
-.ev-cal-cell-outside { background: #fafafa; }
-.ev-cal-cell-outside .ev-cal-cell-num { color: #d1d5db; }
+.ev-cal-cell:hover { background: #f1f5f9; }
+.ev-cal-cell-outside { background: #eef2f7; }
+.ev-cal-cell-outside .ev-cal-cell-num { color: #c1c9d4; }
 .ev-cal-cell-today .ev-cal-cell-num {
   background: #2563eb;
   color: #fff;
