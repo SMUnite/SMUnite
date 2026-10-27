@@ -425,13 +425,13 @@ export default function Partners() {
             <option value="added-desc">Date Added (Newest)</option>
             <option value="added-asc">Date Added (Oldest)</option>
           </select>
+          <span className="filter-count">{filteredPartners.length} result{filteredPartners.length !== 1 ? 's' : ''}{allTerms.length > 0 ? ` for ${allTerms.length} term${allTerms.length !== 1 ? 's' : ''}` : ''}</span>
           <button className="btn btn-outline btn-sm" type="button" style={{ marginLeft: 'auto' }} onClick={() => downloadCSV('reports/export/partners', 'partners.csv')}>
             <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export
           </button>
           <button className="btn btn-primary btn-sm" type="button" onClick={openAdd}>
             <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Partner
           </button>
-          <span className="filter-count">Showing {filteredPartners.length} result{filteredPartners.length !== 1 ? 's' : ''}{allTerms.length > 0 ? ` for ${allTerms.length} term${allTerms.length !== 1 ? 's' : ''}` : ''}</span>
           <button type="submit" className="btn btn-primary btn-sm" style={{ display: 'none' }}>
             <SearchOutlinedIcon sx={{ fontSize: 14 }} /> Search
           </button>

@@ -601,6 +601,7 @@ export default function Events() {
           <option value="added-desc">Date Added (Newest)</option>
           <option value="added-asc">Date Added (Oldest)</option>
         </select>
+        <span className="ev-count">{displayed.length} event{displayed.length !== 1 ? 's' : ''}</span>
         <div className="ev-view-toggle" style={{ marginLeft: 'auto' }}>
           <button className={`ev-view-btn${viewMode === 'card' ? ' active' : ''}`} onClick={() => setViewMode('card')} title="Card view">
             <ViewModuleOutlinedIcon sx={{ fontSize: 16 }} /> Cards
@@ -612,7 +613,6 @@ export default function Events() {
         <button className="btn btn-primary btn-sm" onClick={openAdd}>
           <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Event
         </button>
-        <span className="ev-count">{displayed.length} event{displayed.length !== 1 ? 's' : ''}</span>
       </div>
 
       {/* Card Grid / Calendar */}
