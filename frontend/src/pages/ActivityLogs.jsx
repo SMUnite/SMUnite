@@ -68,7 +68,7 @@ export default function ActivityLogs() {
   return (
     <div className="actlogs">
       {/* Stat Cards */}
-      <div className="actlogs-stats">
+      <div className="actlogs-stats stat-grid-compact">
         <div className="stat-card">
           <div className="stat-label">Actions Today</div>
           <div className="stat-value">{stats.actionsToday}</div>

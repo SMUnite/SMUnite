@@ -358,7 +358,7 @@ export default function Applicants() {
     <div className="applicants-page">
       <ConfirmDialog open={!!confirmDlg} title="Delete Participant" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
       {/* Stat Cards */}
-      <div className="stat-grid">
+      <div className="stat-grid stat-grid-compact">
         {statCards.map((s) => (
           <div className="stat-card" key={s.label}>
             <div className="stat-label">{s.label}</div>

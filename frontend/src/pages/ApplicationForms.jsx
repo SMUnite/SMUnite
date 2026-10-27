@@ -129,7 +129,7 @@ export default function ApplicationForms() {
       </div>
 
       {/* ── Stat cards ── */}
-      <div className="af-stats">
+      <div className="af-stats stat-grid-compact">
         <div className="stat-card">
           <div className="stat-label">Total</div>
           <div className="stat-value">{forms.length}</div>

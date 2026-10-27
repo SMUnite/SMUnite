@@ -156,7 +156,7 @@ export default function Memberships() {
     <div className="mb-page">
       <ConfirmDialog open={!!confirmDlg} title="Delete Membership" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
       {/* Stat cards */}
-      <div className="mb-stat-grid">
+      <div className="mb-stat-grid stat-grid-compact">
         {statCards.map(s => (
           <div className="stat-card" key={s.label}>
             <div className="stat-label">{s.label}</div>
