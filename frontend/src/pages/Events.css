@@ -85,8 +85,8 @@
 .ev-count {
   font-size: 12px;
   color: #9ca3af;
-  margin-left: auto;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ── Card grid ── */
