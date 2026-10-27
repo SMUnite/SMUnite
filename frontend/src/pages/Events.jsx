@@ -282,37 +282,39 @@ function CalendarView({ events, onEventClick }) {
         })}
       </div>
 
-      {/* Day popover */}
+      {/* Day modal — centered overlay */}
       {selectedDay && (
-        <div className="ev-cal-popover" ref={popoverRef}>
-          <div className="ev-cal-popover-header">
-            <span>
-              {selectedDay.toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-            </span>
-            <button className="ev-cal-popover-close" onClick={() => setSelectedDay(null)}>
-              <CloseIcon sx={{ fontSize: 14 }} />
-            </button>
-          </div>
-          {selectedEvents.length === 0 ? (
-            <p className="ev-cal-popover-empty">No events on this day.</p>
-          ) : (
-            <div className="ev-cal-popover-list">
-              {selectedEvents.map(ev => (
-                <div
-                  key={ev._id}
-                  className="ev-cal-popover-item"
-                  style={{ borderLeftColor: STATUS_DOT[statusKey(ev.status)] || '#9ca3af' }}
-                  onClick={() => { setSelectedDay(null); onEventClick(ev); }}
-                >
-                  <div className="ev-cal-popover-item-name">{ev.eventName}</div>
-                  <div className="ev-cal-popover-item-meta">
-                    {ev.venue && <span><PlaceOutlinedIcon sx={{ fontSize: 11, verticalAlign: 'middle' }} /> {ev.venue}</span>}
-                    <span className={`ev-badge ${statusKey(ev.status)}`} style={{ fontSize: 10 }}>{ev.status}</span>
-                  </div>
-                </div>
-              ))}
+        <div className="modal-overlay" onClick={() => setSelectedDay(null)}>
+          <div className="ev-cal-modal" onClick={e => e.stopPropagation()} ref={popoverRef}>
+            <div className="ev-cal-popover-header">
+              <span>
+                {selectedDay.toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+              </span>
+              <button className="ev-cal-popover-close" onClick={() => setSelectedDay(null)}>
+                <CloseIcon sx={{ fontSize: 16 }} />
+              </button>
             </div>
-          )}
+            {selectedEvents.length === 0 ? (
+              <p className="ev-cal-popover-empty">No events on this day.</p>
+            ) : (
+              <div className="ev-cal-popover-list">
+                {selectedEvents.map(ev => (
+                  <div
+                    key={ev._id}
+                    className="ev-cal-popover-item"
+                    style={{ borderLeftColor: STATUS_DOT[statusKey(ev.status)] || '#9ca3af' }}
+                    onClick={() => { setSelectedDay(null); onEventClick(ev); }}
+                  >
+                    <div className="ev-cal-popover-item-name">{ev.eventName}</div>
+                    <div className="ev-cal-popover-item-meta">
+                      {ev.venue && <span><PlaceOutlinedIcon sx={{ fontSize: 12, verticalAlign: 'middle' }} /> {ev.venue}</span>}
+                      <span className={`ev-badge ${statusKey(ev.status)}`} style={{ fontSize: 11 }}>{ev.status}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
