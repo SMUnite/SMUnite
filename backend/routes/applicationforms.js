@@ -10,6 +10,17 @@ const { protect } = require('../middleware/auth');
 // GET /api/applicationforms/public-events — no auth, for public form dropdowns
 router.get('/public-events', async (req, res) => {
   try {
+    // Auto-complete stale events before building the dropdown
+    const now = new Date();
+    await Event.updateMany(
+      { endDate: { $lt: now }, status: { $in: ['Upcoming', 'Ongoing'] } },
+      { $set: { status: 'Completed' } }
+    );
+    await Event.updateMany(
+      { startDate: { $lte: now }, endDate: { $gte: now }, status: 'Upcoming' },
+      { $set: { status: 'Ongoing' } }
+    );
+
     const [events, chedActivities] = await Promise.all([
       Event.find({ status: { $in: ['Upcoming', 'Ongoing'] } })
         .select('_id eventName startDate endDate venue status collaborators')

@@ -7,6 +7,18 @@ const { protect } = require('../middleware/auth');
 // ── GET /api/events ─────────────────────────────────────────────────────────
 router.get('/', protect, async (req, res) => {
   try {
+    // Auto-complete events whose end date has passed
+    const now = new Date();
+    await Event.updateMany(
+      { endDate: { $lt: now }, status: { $in: ['Upcoming', 'Ongoing'] } },
+      { $set: { status: 'Completed' } }
+    );
+    // Auto-set Upcoming → Ongoing when start date has passed but end date hasn't
+    await Event.updateMany(
+      { startDate: { $lte: now }, endDate: { $gte: now }, status: 'Upcoming' },
+      { $set: { status: 'Ongoing' } }
+    );
+
     const { status, search, from, to, sort } = req.query;
     const filter = {};
     if (status && status !== 'All') filter.status = status;
