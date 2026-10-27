@@ -389,7 +389,7 @@ export default function Applicants() {
           <option value="added-desc">Date Added (Newest)</option>
           <option value="added-asc">Date Added (Oldest)</option>
         </select>
-        <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/applicants', 'participants.csv')}>
+        <button className="btn btn-outline btn-sm" style={{ marginLeft: 'auto' }} onClick={() => downloadCSV('reports/export/applicants', 'participants.csv')}>
           <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export CSV
         </button>
         <button className="btn btn-primary btn-sm" onClick={openAdd}>

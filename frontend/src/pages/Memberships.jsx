@@ -200,7 +200,7 @@ export default function Memberships() {
           <option value="added-desc">Date Added (Newest)</option>
           <option value="added-asc">Date Added (Oldest)</option>
         </select>
-        <button className="btn btn-primary btn-sm" onClick={openAdd}>
+        <button className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} onClick={openAdd}>
           <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Membership
         </button>
         <span className="mb-count">{displayed.length} record{displayed.length !== 1 ? 's' : ''}</span>

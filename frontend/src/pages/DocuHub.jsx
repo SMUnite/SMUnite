@@ -230,7 +230,7 @@ export default function DocuHub() {
                 <option>Expired</option><option>Pending</option>
               </select>
             </div>
-            <div className="dh-actions">
+            <div className="dh-actions" style={{ marginLeft: 'auto' }}>
               <button className="btn btn-outline" onClick={() => {
                 const params = new URLSearchParams();
                 if (activeTypes) params.set('types', activeTypes.join(','));

@@ -425,7 +425,7 @@ export default function Partners() {
             <option value="added-desc">Date Added (Newest)</option>
             <option value="added-asc">Date Added (Oldest)</option>
           </select>
-          <button className="btn btn-outline btn-sm" type="button" onClick={() => downloadCSV('reports/export/partners', 'partners.csv')}>
+          <button className="btn btn-outline btn-sm" type="button" style={{ marginLeft: 'auto' }} onClick={() => downloadCSV('reports/export/partners', 'partners.csv')}>
             <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export
           </button>
           <button className="btn btn-primary btn-sm" type="button" onClick={openAdd}>

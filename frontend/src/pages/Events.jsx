@@ -601,7 +601,7 @@ export default function Events() {
           <option value="added-desc">Date Added (Newest)</option>
           <option value="added-asc">Date Added (Oldest)</option>
         </select>
-        <div className="ev-view-toggle">
+        <div className="ev-view-toggle" style={{ marginLeft: 'auto' }}>
           <button className={`ev-view-btn${viewMode === 'card' ? ' active' : ''}`} onClick={() => setViewMode('card')} title="Card view">
             <ViewModuleOutlinedIcon sx={{ fontSize: 16 }} /> Cards
           </button>
