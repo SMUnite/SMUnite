@@ -74,7 +74,8 @@ router.post('/', async (req, res) => {
 router.get('/', protect, async (req, res) => {
   try {
     const filter = {};
-    if (req.query.eventRef) filter.eventRef = req.query.eventRef;
+    if (req.query.eventRef)        filter.eventRef        = req.query.eventRef;
+    if (req.query.chedActivityRef) filter.chedActivityRef = req.query.chedActivityRef;
     const forms = await ApplicationForm.find(filter).sort({ createdAt: -1 });
     res.json(forms);
   } catch (err) {

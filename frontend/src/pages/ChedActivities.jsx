@@ -7,6 +7,9 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import SearchableSelect from '../components/SearchableSelect';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
+import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './ChedActivities.css';
 import { SkeletonTableRows } from '../components/Skeleton';
@@ -80,6 +83,58 @@ export default function ChedActivities() {
   // View details modal
   const [viewItem, setViewItem] = useState(null);
   const [confirmDlg, setConfirmDlg] = useState(null);
+
+  // CHED applications
+  const [chedApplications, setChedApplications] = useState([]);
+  const [appsLoading, setAppsLoading] = useState(false);
+
+  const formalFormName = (f) => {
+    const { firstName = '', middleName = '', lastName = '', suffix = '', name = '' } = f || {};
+    if (lastName) {
+      const given = [firstName, middleName].filter(Boolean).join(' ');
+      const base  = given ? `${lastName}, ${given}` : lastName;
+      return suffix ? `${base} ${suffix}` : base;
+    }
+    return name || '—';
+  };
+
+  const fetchChedApplications = async (chedId) => {
+    setAppsLoading(true);
+    try {
+      const res = await api.get('/applicationforms', { params: { chedActivityRef: chedId } });
+      setChedApplications(res.data);
+    } catch (err) { console.error(err); }
+    finally { setAppsLoading(false); }
+  };
+
+  const openViewItem = async (item) => {
+    setViewItem(item);
+    await fetchChedApplications(item._id);
+  };
+
+  const handleApplicationStatus = async (appId, status) => {
+    try {
+      await api.put(`/applicationforms/${appId}`, { status });
+      setChedApplications(prev => prev.map(a => a._id === appId ? { ...a, status } : a));
+      // Refresh the ched activity to show updated participants
+      const res = await api.get(`/chedactivities/${viewItem._id}`);
+      setViewItem(res.data);
+      fetchAll();
+    } catch (err) { console.error(err); }
+  };
+
+  const handleDeleteApplication = (appId, name) => {
+    setConfirmDlg({
+      message: `Delete the application from ${name}? This cannot be undone.`,
+      onConfirm: async () => {
+        setConfirmDlg(null);
+        try {
+          await api.delete(`/applicationforms/${appId}`);
+          setChedApplications(prev => prev.filter(a => a._id !== appId));
+        } catch (err) { console.error(err); }
+      },
+    });
+  };
 
   // ── Fetch ──
   const fetchAll = async () => {
@@ -342,7 +397,7 @@ export default function ChedActivities() {
                 <tr><td colSpan={11} className="ched-empty">No CHED activities found. Click "Add Activity" to create one.</td></tr>
               ) : (
                 displayed.map(a => (
-                  <tr key={a._id} style={{ cursor: 'pointer' }} onClick={() => setViewItem(a)}>
+                  <tr key={a._id} style={{ cursor: 'pointer' }} onClick={() => openViewItem(a)}>
                     <td style={{ fontWeight: 600, color: '#2563eb' }}>{a.activityName}</td>
                     <td><span className="ched-type-tag">{a.activityType}</span></td>
                     <td>{a.schoolYear || '—'}</td>
@@ -476,6 +531,64 @@ export default function ChedActivities() {
                   <p className="ched-detail-text">{viewItem.remarks}</p>
                 </div>
               )}
+
+              {/* ── Applications from Form ── */}
+              <div className="ched-detail-section">
+                <div className="ched-detail-section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <AssignmentOutlinedIcon sx={{ fontSize: 15 }} />
+                  Pending Applications
+                  {chedApplications.filter(a => a.status === 'Pending').length > 0 && (
+                    <span style={{
+                      background: '#fef3c7', color: '#d97706',
+                      fontSize: 10, fontWeight: 700, padding: '1px 7px',
+                      borderRadius: 10, marginLeft: 2,
+                    }}>
+                      {chedApplications.filter(a => a.status === 'Pending').length} pending
+                    </span>
+                  )}
+                </div>
+                {appsLoading ? (
+                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>Loading applications…</p>
+                ) : chedApplications.length === 0 ? (
+                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>No applications submitted for this activity yet.</p>
+                ) : (
+                  <div className="ev-apps-list">
+                    {chedApplications.map(app => (
+                      <div key={app._id} className="ev-app-row">
+                        <div className="ev-app-info">
+                          <div className="ev-app-name">{formalFormName(app)}</div>
+                          <div className="ev-app-meta">
+                            {app.courseAndYear && <span>{app.courseAndYear}</span>}
+                            {app.email && <span>{app.email}</span>}
+                            <span className={`badge ${
+                              app.status === 'Accepted' ? 'badge-accepted' :
+                              app.status === 'Rejected' ? 'badge-rejected' : 'badge-pending'
+                            }`}>{app.status}</span>
+                          </div>
+                        </div>
+                        <div className="ev-app-actions">
+                          {app.status !== 'Accepted' && (
+                            <button className="action-btn ev-app-accept" title="Accept"
+                              onClick={() => handleApplicationStatus(app._id, 'Accepted')}>
+                              <CheckCircleOutlinedIcon sx={{ fontSize: 16 }} />
+                            </button>
+                          )}
+                          {app.status !== 'Rejected' && (
+                            <button className="action-btn ev-app-reject" title="Reject"
+                              onClick={() => handleApplicationStatus(app._id, 'Rejected')}>
+                              <CancelOutlinedIcon sx={{ fontSize: 16 }} />
+                            </button>
+                          )}
+                          <button className="action-btn danger" title="Delete application"
+                            onClick={() => handleDeleteApplication(app._id, formalFormName(app))}>
+                            <DeleteForeverOutlinedIcon sx={{ fontSize: 16 }} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
 
             </div>
 

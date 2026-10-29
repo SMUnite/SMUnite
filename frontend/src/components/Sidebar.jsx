@@ -5,9 +5,7 @@ import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
-import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
-import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
@@ -27,7 +25,6 @@ const navItems = [
   { path: '/chedactivities', label: 'CHED Activities', Icon: FactCheckOutlinedIcon },
   { path: '/docuhub',        label: 'DocuHub',         Icon: FolderOutlinedIcon },
   { path: '/activitylogs',    label: 'Activity Logs',  Icon: AssignmentOutlinedIcon },
-  { path: '/applicationforms', label: 'Applications',  Icon: AssignmentTurnedInOutlinedIcon },
   { path: '/reports',          label: 'Reports',        Icon: BarChartOutlinedIcon },
 ];
 
