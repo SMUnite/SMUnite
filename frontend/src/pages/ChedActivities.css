@@ -74,7 +74,7 @@
   flex-shrink: 0;
 }
 
-/* ── Table card ── */
+/* ── Table card (kept for compatibility) ── */
 .ched-table-card {
   flex: 1;
   min-height: 0;
@@ -86,6 +86,108 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: auto;
+}
+
+/* ── Card grid (matches Events layout) ── */
+.ched-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  overflow-y: auto;
+  flex: 1;
+  align-content: start;
+}
+
+.ched-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: box-shadow 0.18s, border-color 0.18s, transform 0.18s;
+}
+.ched-card:hover {
+  box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+  border-color: #93c5fd;
+  transform: translateY(-2px);
+}
+
+.ched-card-strip {
+  height: 4px;
+  width: 100%;
+}
+.ched-card-strip.pending      { background: #d97706; }
+.ched-card-strip.submitted    { background: #2563eb; }
+.ched-card-strip.approved     { background: #16a34a; }
+.ched-card-strip.rejected     { background: #dc2626; }
+.ched-card-strip.for-revision { background: #7c3aed; }
+
+.ched-card-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.ched-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ched-card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.ched-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: #6b7280;
+}
+.ched-card-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ched-card-meta-label {
+  font-weight: 600;
+  color: #9ca3af;
+  min-width: 72px;
+  flex-shrink: 0;
+}
+
+.ched-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ched-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px 12px;
+  border-top: 1px solid #f3f4f6;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.ched-empty-state {
+  text-align: center;
+  padding: 60px 0;
+  color: #9ca3af;
+  font-size: 14px;
+  font-style: italic;
 }
 
 /* ── Status badges ── */

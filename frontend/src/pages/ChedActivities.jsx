@@ -12,7 +12,7 @@ import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './ChedActivities.css';
-import { SkeletonTableRows } from '../components/Skeleton';
+import { SkeletonCards } from '../components/Skeleton';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 const fmt = (d) =>
@@ -371,77 +371,72 @@ export default function ChedActivities() {
         </button>
       </div>
 
-      {/* Table */}
-      <div className="card ched-table-card">
-        <div className="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Activity Name</th>
-                <th>Type</th>
-                <th>School Year</th>
-                <th>Implementing Unit</th>
-                <th>Related Partner</th>
-                <th>Related Participant</th>
-                <th>Deadline</th>
-                <th>Date Submitted</th>
-                <th>Date Approved</th>
-                <th>Ref. No.</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <SkeletonTableRows rows={6} cols={11} />
-              ) : displayed.length === 0 ? (
-                <tr><td colSpan={11} className="ched-empty">No CHED activities found. Click "Add Activity" to create one.</td></tr>
-              ) : (
-                displayed.map(a => (
-                  <tr key={a._id} style={{ cursor: 'pointer' }} onClick={() => openViewItem(a)}>
-                    <td style={{ fontWeight: 600, color: '#2563eb' }}>{a.activityName}</td>
-                    <td><span className="ched-type-tag">{a.activityType}</span></td>
-                    <td>{a.schoolYear || '—'}</td>
-                    <td>{a.implementingUnit || '—'}</td>
-                    <td style={{ fontSize: 12 }}>
-                      {(a.relatedPartners || []).length === 0 ? '—' : (
-                        <div className="ched-chip-list">
-                          {(a.relatedPartners).slice(0, 2).map((p, i) => (
-                            <span key={i} className="ched-chip">{p.partnerName || '—'}</span>
-                          ))}
-                          {(a.relatedPartners).length > 2 && (
-                            <span className="ched-chip ched-chip-more">+{a.relatedPartners.length - 2}</span>
-                          )}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ fontSize: 12 }}>
-                      {(a.relatedParticipants || []).length === 0 ? '—' : (
-                        <div className="ched-chip-list">
-                          {(a.relatedParticipants).slice(0, 2).map((p, i) => (
-                            <span key={i} className="ched-chip">{p.participantName || '—'}</span>
-                          ))}
-                          {(a.relatedParticipants).length > 2 && (
-                            <span className="ched-chip ched-chip-more">+{a.relatedParticipants.length - 2}</span>
-                          )}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <span className={isDeadlineSoon(a.deadline) ? 'ched-deadline-warn' : ''}>
-                        {fmt(a.deadline)}
-                      </span>
-                    </td>
-                    <td>{fmt(a.dateSubmitted)}</td>
-                    <td>{fmt(a.dateApproved)}</td>
-                    <td style={{ fontSize: 12 }}>{a.referenceNumber || '—'}</td>
-                    <td><StatusBadge status={a.status} /></td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+      {/* Card Grid */}
+      {loading ? (
+        <SkeletonCards count={6} />
+      ) : displayed.length === 0 ? (
+        <div className="ched-empty-state">No CHED activities found. Click "Add Activity" to create one.</div>
+      ) : (
+        <div className="ched-grid">
+          {displayed.map(a => (
+            <div className="ched-card" key={a._id} onClick={() => openViewItem(a)}>
+              <div className={`ched-card-strip ${a.status.toLowerCase().replace(/\s+/g, '-')}`} />
+              <div className="ched-card-body">
+                <div className="ched-card-top">
+                  <div className="ched-card-name">{a.activityName}</div>
+                  <StatusBadge status={a.status} />
+                </div>
+                <div className="ched-card-meta">
+                  <div className="ched-card-meta-row">
+                    <span className="ched-card-meta-label">Type</span>
+                    <span className="ched-type-tag">{a.activityType}</span>
+                  </div>
+                  {a.schoolYear && (
+                    <div className="ched-card-meta-row">
+                      <span className="ched-card-meta-label">School Year</span>
+                      <span>{a.schoolYear}</span>
+                    </div>
+                  )}
+                  {a.implementingUnit && (
+                    <div className="ched-card-meta-row">
+                      <span className="ched-card-meta-label">Unit</span>
+                      <span>{a.implementingUnit}</span>
+                    </div>
+                  )}
+                  <div className="ched-card-meta-row">
+                    <span className="ched-card-meta-label">Deadline</span>
+                    <span className={isDeadlineSoon(a.deadline) ? 'ched-deadline-warn' : ''}>
+                      {fmt(a.deadline)}
+                    </span>
+                  </div>
+                  <div className="ched-card-meta-row">
+                    <span className="ched-card-meta-label">Partners</span>
+                    <span>{(a.relatedPartners || []).length || '—'}</span>
+                  </div>
+                  <div className="ched-card-meta-row">
+                    <span className="ched-card-meta-label">Participants</span>
+                    <span>{(a.relatedParticipants || []).length || '—'}</span>
+                  </div>
+                </div>
+                {(a.relatedPartners || []).length > 0 && (
+                  <div className="ched-card-chips">
+                    {a.relatedPartners.slice(0, 2).map((p, i) => (
+                      <span key={i} className="ev-chip blue">{p.partnerName || '—'}</span>
+                    ))}
+                    {a.relatedPartners.length > 2 && (
+                      <span className="ev-chip">+{a.relatedPartners.length - 2}</span>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className="ched-card-footer">
+                <span>Added {fmt(a.createdAt)}</span>
+                {a.referenceNumber && <span>{a.referenceNumber}</span>}
+              </div>
+            </div>
+          ))}
         </div>
-      </div>
+      )}
 
       {/* ── View Details Modal ── */}
       {viewItem && (
