@@ -73,7 +73,9 @@ router.post('/', async (req, res) => {
 // GET /api/applicationforms — protected, admin view
 router.get('/', protect, async (req, res) => {
   try {
-    const forms = await ApplicationForm.find().sort({ createdAt: -1 });
+    const filter = {};
+    if (req.query.eventRef) filter.eventRef = req.query.eventRef;
+    const forms = await ApplicationForm.find(filter).sort({ createdAt: -1 });
     res.json(forms);
   } catch (err) {
     res.status(500).json({ message: err.message });

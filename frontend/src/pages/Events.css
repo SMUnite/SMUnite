@@ -887,3 +887,58 @@
   font-weight: 600;
   color: #a16207;
 }
+
+/* ── Event Applications section (in view modal) ── */
+.ev-apps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.ev-app-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f3f4f6;
+  background: #fff;
+  transition: background 0.12s;
+}
+.ev-app-row:last-child { border-bottom: none; }
+.ev-app-row:hover { background: #f9fafb; }
+
+.ev-app-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ev-app-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.ev-app-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #6b7280;
+  flex-wrap: wrap;
+}
+
+.ev-app-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ev-app-accept:hover { background: #dcfce7 !important; color: #16a34a !important; }
+.ev-app-reject:hover { background: #fef3c7 !important; color: #d97706 !important; }

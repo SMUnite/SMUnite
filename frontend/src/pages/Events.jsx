@@ -16,6 +16,9 @@ import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import TodayOutlinedIcon from '@mui/icons-material/TodayOutlined';
+import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
+import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import useDebounce from '../hooks/useDebounce';
 import useCountdown from '../hooks/useCountdown';
 import './Events.css';
@@ -356,6 +359,63 @@ export default function Events() {
   const [viewEvent, setViewEvent] = useState(null);
   const [confirmDlg, setConfirmDlg] = useState(null); // { message, onConfirm }
 
+  // Event applications (from application forms)
+  const [eventApplications, setEventApplications] = useState([]);
+  const [appsLoading, setAppsLoading] = useState(false);
+
+  const formalFormName = (f) => {
+    const { firstName = '', middleName = '', lastName = '', suffix = '', name = '' } = f || {};
+    if (lastName) {
+      const given = [firstName, middleName].filter(Boolean).join(' ');
+      const base  = given ? `${lastName}, ${given}` : lastName;
+      return suffix ? `${base} ${suffix}` : base;
+    }
+    return name || '—';
+  };
+
+  const fetchEventApplications = async (eventId) => {
+    setAppsLoading(true);
+    try {
+      const res = await api.get('/applicationforms', { params: { eventRef: eventId } });
+      setEventApplications(res.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAppsLoading(false);
+    }
+  };
+
+  const openViewEvent = async (ev) => {
+    setViewEvent(ev);
+    await fetchEventApplications(ev._id);
+  };
+
+  const handleApplicationStatus = async (appId, status) => {
+    try {
+      await api.put(`/applicationforms/${appId}`, { status });
+      setEventApplications(prev => prev.map(a => a._id === appId ? { ...a, status } : a));
+      // Refresh event to get updated participants list
+      const res = await api.get(`/events/${viewEvent._id}`);
+      setViewEvent(res.data);
+      fetchEvents();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteApplication = (appId, name) => {
+    setConfirmDlg({
+      message: `Delete the application from ${name}? This cannot be undone.`,
+      onConfirm: async () => {
+        setConfirmDlg(null);
+        try {
+          await api.delete(`/applicationforms/${appId}`);
+          setEventApplications(prev => prev.filter(a => a._id !== appId));
+        } catch (err) { console.error(err); }
+      },
+    });
+  };
+
   // ── Fetch ──
   const fetchEvents = async () => {
     setLoading(true);
@@ -622,14 +682,14 @@ export default function Events() {
         <SkeletonCards count={6} />
       ) : viewMode === 'calendar' ? (
         <div className="ev-calendar-wrapper">
-          <CalendarView events={displayed} onEventClick={setViewEvent} />
+          <CalendarView events={displayed} onEventClick={openViewEvent} />
         </div>
       ) : displayed.length === 0 ? (
         <div className="ev-empty">No events found. Click "Add Event" to create one.</div>
       ) : (
         <div className="ev-grid">
           {displayed.map(ev => (
-            <div className="ev-card" key={ev._id} onClick={() => setViewEvent(ev)}>
+            <div className="ev-card" key={ev._id} onClick={() => openViewEvent(ev)}>
               <div className={`ev-card-strip ${statusKey(ev.status)}`} />
               <div className="ev-card-body">
                 <div className="ev-card-top">
@@ -783,6 +843,74 @@ export default function Events() {
                   <p style={{ fontSize: 13, color: '#374151', lineHeight: 1.6 }}>{viewEvent.notes}</p>
                 </div>
               )}
+
+              {/* ── Applications from Form ── */}
+              <div className="ev-detail-section">
+                <div className="ev-detail-section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <AssignmentOutlinedIcon sx={{ fontSize: 15 }} />
+                  Pending Applications
+                  {eventApplications.filter(a => a.status === 'Pending').length > 0 && (
+                    <span style={{
+                      background: '#fef3c7', color: '#d97706',
+                      fontSize: 10, fontWeight: 700, padding: '1px 7px',
+                      borderRadius: 10, marginLeft: 2,
+                    }}>
+                      {eventApplications.filter(a => a.status === 'Pending').length} pending
+                    </span>
+                  )}
+                </div>
+
+                {appsLoading ? (
+                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>Loading applications…</p>
+                ) : eventApplications.length === 0 ? (
+                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>No applications submitted for this event yet.</p>
+                ) : (
+                  <div className="ev-apps-list">
+                    {eventApplications.map(app => (
+                      <div key={app._id} className="ev-app-row">
+                        <div className="ev-app-info">
+                          <div className="ev-app-name">{formalFormName(app)}</div>
+                          <div className="ev-app-meta">
+                            {app.courseAndYear && <span>{app.courseAndYear}</span>}
+                            {app.email && <span>{app.email}</span>}
+                            <span className={`badge ${
+                              app.status === 'Accepted' ? 'badge-accepted' :
+                              app.status === 'Rejected' ? 'badge-rejected' : 'badge-pending'
+                            }`}>{app.status}</span>
+                          </div>
+                        </div>
+                        <div className="ev-app-actions">
+                          {app.status !== 'Accepted' && (
+                            <button
+                              className="action-btn ev-app-accept"
+                              title="Accept"
+                              onClick={() => handleApplicationStatus(app._id, 'Accepted')}
+                            >
+                              <CheckCircleOutlinedIcon sx={{ fontSize: 16 }} />
+                            </button>
+                          )}
+                          {app.status !== 'Rejected' && (
+                            <button
+                              className="action-btn ev-app-reject"
+                              title="Reject"
+                              onClick={() => handleApplicationStatus(app._id, 'Rejected')}
+                            >
+                              <CancelOutlinedIcon sx={{ fontSize: 16 }} />
+                            </button>
+                          )}
+                          <button
+                            className="action-btn danger"
+                            title="Delete application"
+                            onClick={() => handleDeleteApplication(app._id, formalFormName(app))}
+                          >
+                            <DeleteForeverOutlinedIcon sx={{ fontSize: 16 }} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
 
             </div>
 
