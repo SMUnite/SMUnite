@@ -223,28 +223,33 @@
 .input-wrap {
   display: flex;
   align-items: center;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
   padding: 0 12px;
-  background: #fff;
-  transition: border-color 0.2s;
+  background: #f9fafb;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  gap: 8px;
 }
 
-.input-wrap:focus-within { border-color: #2563eb; }
+.input-wrap:focus-within {
+  border-color: #2563eb;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+}
 
-.input-icon { font-size: 14px; color: #9ca3af; margin-right: 8px; }
+.input-icon { font-size: 14px; color: #9ca3af; flex-shrink: 0; }
 
 .input-wrap input {
   flex: 1;
   border: none;
   outline: none;
-  padding: 10px 0;
+  padding: 11px 0;
   font-size: 14px;
   color: #111827;
   background: transparent;
 }
 
-.input-wrap input::placeholder { color: #9ca3af; }
+.input-wrap input::placeholder { color: #c1c9d4; }
 
 .toggle-pass {
   background: none;
@@ -287,15 +292,19 @@
   padding: 12px;
   background: #2563eb;
   color: #fff;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 14.5px;
   font-weight: 700;
   border: none;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, box-shadow 0.2s;
   margin-bottom: 10px;
+  letter-spacing: 0.01em;
 }
-.btn-signin:hover:not(:disabled) { background: #1d4ed8; }
+.btn-signin:hover:not(:disabled) {
+  background: #1d4ed8;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+}
 .btn-signin:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .btn-sso {
