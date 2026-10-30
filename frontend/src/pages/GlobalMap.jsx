@@ -235,6 +235,8 @@ export default function GlobalMap() {
     setPhRegion(null);
     setSelected(null);
     setRegion('All');
+    // Reset intro animation flag so the new scope plays its fly-in
+    dataInitialized.current = false;
   }, [scope]);
 
   // ── Open partner detail ────────────────────────────────────────────────────
@@ -311,37 +313,39 @@ export default function GlobalMap() {
     // Polygon colors updated by the phRegion useEffect
   };
 
-  // ── Build globe ────────────────────────────────────────────────────────────
+  // Track whether the first data load animation has run
+  const dataInitialized = useRef(false);
+
+  // ── Effect 1: INIT — runs once when viewMode becomes 'map' ────────────────
   useEffect(() => {
-    if (viewMode !== 'map') return;
-
-    const withCoords = filtered.filter(p => p.latitude && p.longitude);
-    const isNational = scope === 'national';
-
-    const initGlobe = async () => {
-      const GlobeGL = (await import('globe.gl')).default;
-      if (!containerRef.current) return;
-
+    if (viewMode !== 'map') {
+      // Destroy globe when switching to grid
       if (globeInstance.current) {
         globeInstance.current._destructor?.();
         globeInstance.current = null;
         if (containerRef.current) containerRef.current.innerHTML = '';
       }
+      return;
+    }
 
-      const w = containerRef.current.clientWidth  || 600;
-      const h = containerRef.current.clientHeight || 500;
+    // Already initialized — don't rebuild
+    if (globeInstance.current) return;
+
+    let ro = null;
+
+    const buildGlobe = async (w, h) => {
+      const GlobeGL = (await import('globe.gl')).default;
+      if (!containerRef.current || globeInstance.current) return;
 
       const globe = GlobeGL()(containerRef.current)
         .width(w).height(h)
         .backgroundColor('#e8f4fd')
         .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
         .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
-        .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
+        // Static point accessors
         .pointLat(d => d.latitude)
         .pointLng(d => d.longitude)
         .pointColor(d => d._isSMU ? '#3b82f6' : d.mouStatus === 'Expired' ? '#ef4444' : d.mouStatus === 'Pending' ? '#f59e0b' : '#22c55e')
-        .pointAltitude(d => d._isSMU ? (isNational ? 0.005 : 0.04) : (isNational ? 0.005 : 0.04))
-        .pointRadius(d => d._isSMU ? (isNational ? 0.2 : 0.6) : (isNational ? 0.08 : 0.5))
         .pointResolution(12)
         .pointLabel(d => d._isSMU
           ? `<div style="background:#1e293b;border:1px solid #3b82f6;border-radius:8px;
@@ -363,8 +367,7 @@ export default function GlobalMap() {
               </div>
               <div style="font-size:10px;color:#64748b;margin-top:4px;">Click to view details</div>
             </div>`)
-        .onPointClick(point => { if (!point._isSMU) openPartner(point); })
-        .arcsData(withCoords)
+        // Static arc accessors
         .arcStartLat(() => SMU_LAT)
         .arcStartLng(() => SMU_LNG)
         .arcEndLat(d => d.latitude)
@@ -374,78 +377,57 @@ export default function GlobalMap() {
           if (d.mouStatus === 'Pending') return ['#f59e0b88', '#f59e0b88'];
           return ['#22c55e88', '#22c55e88'];
         })
-        .arcAltitudeAutoScale(isNational ? 0.0 : 0.35)
-        .arcAltitude(isNational ? 0.01 : null)
-        .arcStroke(isNational ? 0.25 : 0.4)
         .arcDashLength(0.6)
         .arcDashGap(0.15)
-        .arcDashAnimateTime(1500);
-
-      // ── Country polygons for continent highlight (international only) ──
-      if (!isNational && countriesGeo.length > 0) {
-        globe
-          .polygonsData(countriesGeo)
-          .polygonAltitude(0.005)
-          .polygonCapColor(feat => {
-            const c = feat.properties?.continent;
-            const active = continentPanelRef.current;
-            if (!active) return 'rgba(255,255,255,0.03)';
-            if (c === active) return `${CONTINENT_COLORS[active]}55`;
-            return 'rgba(255,255,255,0.01)';
-          })
-          .polygonSideColor(() => 'rgba(0,0,0,0)')
-          .polygonStrokeColor(feat => {
-            const c = feat.properties?.continent;
-            const active = continentPanelRef.current;
-            if (active && c === active) return `${CONTINENT_COLORS[active]}cc`;
-            return 'rgba(255,255,255,0.06)';
-          })
-          .polygonLabel(feat => {
-            const c = feat.properties?.continent;
-            if (!c) return '';
-            return `
-              <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
-                padding:6px 10px;font-family:sans-serif;pointer-events:none;">
-                <div style="font-size:12px;font-weight:700;color:#f1f5f9;">${feat.properties.name || ''}</div>
-                <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c}</div>
-              </div>`;
-          })
-          .onPolygonClick(feat => {
-            const c = feat.properties?.continent;
-            if (c) handleContinentClick(c);
-          });
-      }
-
-      // ── PH island group polygons (national only) — uses real province GeoJSON ──
-      if (isNational && phGeo.length > 0) {
-        globe
-          .polygonsData(phGeo)
-          .polygonAltitude(feat => {
-            const g = feat.properties?.islandGroup;
+        .arcDashAnimateTime(1500)
+        // Polygon accessors (close over refs which are always current)
+        .polygonAltitude(feat => {
+          if (feat.properties?.islandGroup) {
+            const g = feat.properties.islandGroup;
             const active = phRegionRef.current;
             return active && g === active ? 0.015 : 0.005;
-          })
-          .polygonCapColor(feat => {
-            const g = feat.properties?.islandGroup;
+          }
+          return 0.005;
+        })
+        .polygonCapColor(feat => {
+          if (feat.properties?.islandGroup) {
+            const g = feat.properties.islandGroup;
             const active = phRegionRef.current;
             if (!active) return 'rgba(255,255,255,0.08)';
             if (g === active) return `${PH_ISLAND_COLORS[active]}aa`;
             return 'rgba(255,255,255,0.02)';
-          })
-          .polygonSideColor(feat => {
-            const g = feat.properties?.islandGroup;
+          }
+          // continent polygon
+          const c = feat.properties?.continent;
+          const active = continentPanelRef.current;
+          if (!active) return 'rgba(255,255,255,0.03)';
+          if (c === active) return `${CONTINENT_COLORS[active]}55`;
+          return 'rgba(255,255,255,0.01)';
+        })
+        .polygonSideColor(feat => {
+          if (feat.properties?.islandGroup) {
+            const g = feat.properties.islandGroup;
             const active = phRegionRef.current;
             if (active && g === active) return `${PH_ISLAND_COLORS[active]}66`;
             return 'rgba(0,0,0,0)';
-          })
-          .polygonStrokeColor(feat => {
-            const g = feat.properties?.islandGroup;
+          }
+          return 'rgba(0,0,0,0)';
+        })
+        .polygonStrokeColor(feat => {
+          if (feat.properties?.islandGroup) {
+            const g = feat.properties.islandGroup;
             const active = phRegionRef.current;
             if (active && g === active) return `${PH_ISLAND_COLORS[active]}ff`;
             return 'rgba(255,255,255,0.25)';
-          })
-          .polygonLabel(feat => {
-            const g = feat.properties?.islandGroup || '';
+          }
+          const c = feat.properties?.continent;
+          const active = continentPanelRef.current;
+          if (active && c === active) return `${CONTINENT_COLORS[active]}cc`;
+          return 'rgba(255,255,255,0.06)';
+        })
+        .polygonLabel(feat => {
+          if (feat.properties?.islandGroup) {
+            const g = feat.properties.islandGroup || '';
             const name = feat.properties?.PROVINCE || feat.properties?.name || '';
             return `
               <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
@@ -453,41 +435,55 @@ export default function GlobalMap() {
                 <div style="font-size:12px;font-weight:700;color:#f1f5f9;">${name}</div>
                 <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${g} · Click to highlight</div>
               </div>`;
-          })
-          .onPolygonClick(feat => {
-            const g = feat.properties?.islandGroup;
-            if (g) handlePhRegionClick(g);
-          });
-      }
+          }
+          const c = feat.properties?.continent;
+          if (!c) return '';
+          return `
+            <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
+              padding:6px 10px;font-family:sans-serif;pointer-events:none;">
+              <div style="font-size:12px;font-weight:700;color:#f1f5f9;">${feat.properties.name || ''}</div>
+              <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c}</div>
+            </div>`;
+        })
+        .onPolygonClick(feat => {
+          if (feat.properties?.islandGroup) {
+            handlePhRegionClick(feat.properties.islandGroup);
+          } else {
+            const c = feat.properties?.continent;
+            if (c) handleContinentClick(c);
+          }
+        })
+        // Initial empty data — Effect 2 will populate
+        .pointsData([])
+        .arcsData([])
+        .polygonsData([])
+        // Interaction
+        .enablePointerInteraction(true)
+        .onPointClick(point => { if (!point._isSMU) openPartner(point); })
+        .onPointHover(hovered => {
+          globe.controls().autoRotate = !hovered && !false; // will be updated by Effect 2
+        });
 
-      globe.enablePointerInteraction(true);
-      globe.controls().autoRotate      = !isNational;
+      globe.controls().autoRotate      = false;
       globe.controls().autoRotateSpeed = 0.4;
       globe.controls().enableZoom      = true;
       globe.controls().enableRotate    = true;
 
-      globe.onPointHover(hovered => {
-        globe.controls().autoRotate = !hovered && !isNational;
-      });
-
-      if (isNational) {
-        // Zoom straight to Philippines
-        globe.pointOfView(PH_VIEW, 0);
-        setTimeout(() => globe.pointOfView(PH_VIEW, 1200), 100);
-      } else {
-        // Intro spin to Philippines
-        globe.pointOfView({ lat: 10, lng: -60, altitude: 2.5 }, 0);
-        setTimeout(() => {
-          globe.controls().autoRotate = false;
-          globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.6 }, 3000);
-          setTimeout(() => { globe.controls().autoRotate = true; }, 3200);
-        }, 200);
-      }
-
       globeInstance.current = globe;
     };
 
-    initGlobe();
+    // Wait for container to have real pixel dimensions
+    ro = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          ro.disconnect();
+          ro = null;
+          buildGlobe(Math.round(width), Math.round(height));
+        }
+      }
+    });
+    if (containerRef.current) ro.observe(containerRef.current);
 
     const onResize = () => {
       if (globeInstance.current && containerRef.current) {
@@ -497,8 +493,73 @@ export default function GlobalMap() {
       }
     };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [filtered, viewMode, scope, countriesGeo, phGeo]); // rebuild when geo loads
+
+    return () => {
+      if (ro) { ro.disconnect(); ro = null; }
+      window.removeEventListener('resize', onResize);
+      // Do NOT destroy the globe here — that would flicker on re-render
+    };
+  }, [viewMode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Effect 2: DATA UPDATE — runs when data or scope changes ───────────────
+  useEffect(() => {
+    if (!globeInstance.current) return;
+
+    const isNational = scope === 'national';
+    const withCoords = filtered.filter(p => p.latitude && p.longitude);
+
+    // Re-attach onPointClick since openPartner closes over current state
+    globeInstance.current.onPointClick(point => { if (!point._isSMU) openPartner(point); });
+
+    // Update hover handler with current isNational
+    globeInstance.current.onPointHover(hovered => {
+      globeInstance.current.controls().autoRotate = !hovered && !isNational;
+    });
+
+    // Update points
+    globeInstance.current
+      .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
+      .pointAltitude(d => d._isSMU ? (isNational ? 0.005 : 0.04) : (isNational ? 0.005 : 0.04))
+      .pointRadius(d => d._isSMU ? (isNational ? 0.2 : 0.6) : (isNational ? 0.08 : 0.5));
+
+    // Update arcs
+    globeInstance.current
+      .arcsData(withCoords)
+      .arcAltitudeAutoScale(isNational ? 0.0 : 0.35)
+      .arcAltitude(isNational ? 0.01 : null)
+      .arcStroke(isNational ? 0.25 : 0.4);
+
+    // Update polygons based on scope
+    if (!isNational && countriesGeo.length > 0) {
+      globeInstance.current.polygonsData(countriesGeo);
+    } else if (isNational && phGeo.length > 0) {
+      globeInstance.current.polygonsData(phGeo);
+    } else {
+      globeInstance.current.polygonsData([]);
+    }
+
+    // Update autoRotate based on scope
+    globeInstance.current.controls().autoRotate = !isNational;
+
+    // Intro animation — only on first data load
+    if (!dataInitialized.current && (withCoords.length > 0 || scope === 'national')) {
+      dataInitialized.current = true;
+      if (isNational) {
+        globeInstance.current.pointOfView(PH_VIEW, 0);
+        setTimeout(() => globeInstance.current && globeInstance.current.pointOfView(PH_VIEW, 1200), 100);
+      } else {
+        globeInstance.current.pointOfView({ lat: 10, lng: -60, altitude: 2.5 }, 0);
+        setTimeout(() => {
+          if (!globeInstance.current) return;
+          globeInstance.current.controls().autoRotate = false;
+          globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.6 }, 3000);
+          setTimeout(() => {
+            if (globeInstance.current) globeInstance.current.controls().autoRotate = true;
+          }, 3200);
+        }, 200);
+      }
+    }
+  }, [filtered, scope, countriesGeo, phGeo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Update continent polygon highlight when panel changes (no globe rebuild) ──
   useEffect(() => {
