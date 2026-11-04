@@ -358,3 +358,5 @@
 /* ── Loading / empty ── */
 .mb-loading { display: flex; justify-content: center; padding: 60px 0; color: #9ca3af; font-size: 14px; }
 .mb-empty   { text-align: center; padding: 60px 0; color: #9ca3af; font-size: 14px; font-style: italic; }
+
+.mb-expiry-warn { color: #dc2626; font-weight: 700; }
