@@ -24,6 +24,7 @@
   align-items: flex-start;
   flex-wrap: wrap;
   gap: 12px;
+  flex-shrink: 0;
 }
 .ched-title { font-size: 20px; font-weight: 700; color: #111827; }
 .ched-sub   { font-size: 13px; color: #6b7280; margin-top: 2px; }
@@ -38,6 +39,7 @@
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   padding: 6px 10px;
+  flex-shrink: 0;
 }
 .ched-search {
   display: flex;
