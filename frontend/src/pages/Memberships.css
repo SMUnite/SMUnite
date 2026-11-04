@@ -84,6 +84,7 @@
   gap: 16px;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
   padding-bottom: 8px;
   align-content: start;
 }
