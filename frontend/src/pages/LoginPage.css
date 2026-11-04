@@ -229,6 +229,7 @@
   background: #f9fafb;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
   gap: 8px;
+  overflow: hidden;
 }
 
 .input-wrap:focus-within {
@@ -241,13 +242,13 @@
 
 .input-wrap input {
   flex: 1;
-  border: 0 !important;
-  outline: 0 !important;
+  border: none !important;
+  outline: none !important;
   box-shadow: none !important;
   padding: 11px 0;
   font-size: 14px;
   color: #111827;
-  background: none !important;
+  background: #f9fafb !important;
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
@@ -255,9 +256,13 @@
   min-width: 0;
 }
 
+.input-wrap:focus-within input {
+  background: #fff !important;
+}
+
 .input-wrap input::placeholder { color: #c1c9d4; }
 
-/* Override Chrome/Safari autofill yellow/blue inner box */
+/* Override Chrome/Safari autofill inner box */
 .input-wrap input:-webkit-autofill,
 .input-wrap input:-webkit-autofill:hover,
 .input-wrap input:-webkit-autofill:focus,
