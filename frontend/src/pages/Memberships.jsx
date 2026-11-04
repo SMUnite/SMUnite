@@ -149,10 +149,10 @@ export default function Memberships() {
   );
 
   const statCards = [
-    { label: 'Total Memberships', value: stats.total    },
-    { label: 'Active',            value: stats.active   },
-    { label: 'Inactive',          value: stats.inactive },
-    { label: 'Expiring (90 days)',value: stats.expiring },
+    { label: 'Total Memberships',  value: stats.total,    icon: <CardMembershipOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Active',             value: stats.active,   icon: <CheckCircleOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Inactive',           value: stats.inactive, icon: <CancelOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Expiring (90 days)', value: stats.expiring, icon: <NotificationsActiveOutlinedIcon sx={{ fontSize: 20 }} /> },
   ];
 
   // ────────────────────────────────────────────────────────────────────────
