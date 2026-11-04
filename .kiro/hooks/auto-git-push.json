@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Auto Git Push on File Save",
+      "trigger": "PostToolUse",
+      "description": "Automatically stages, commits, and pushes any file changes made by the agent to git after each write/edit operation.",
+      "matcher": "fs_write|str_replace|fs_append",
+      "action": {
+        "type": "command",
+        "command": "cd \"c:\\Users\\Liatris\\Documents\\SMUnite\" && git add -A && git diff --cached --quiet || git commit -m \"auto: save changes\" && git push"
+      }
+    }
+  ]
+}
