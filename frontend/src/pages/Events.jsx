@@ -627,13 +627,14 @@ export default function Events() {
       {viewMode !== 'calendar' && (
         <div className="ev-stat-grid">
           {[
-            { label: 'Total',     value: stats.total     },
-            { label: 'Upcoming',  value: stats.upcoming  },
-            { label: 'Ongoing',   value: stats.ongoing   },
-            { label: 'Completed', value: stats.completed },
-            { label: 'Cancelled', value: stats.cancelled },
+            { label: 'Total',     value: stats.total,     icon: <EventOutlinedIcon sx={{ fontSize: 20 }} /> },
+            { label: 'Upcoming',  value: stats.upcoming,  icon: <UpcomingOutlinedIcon sx={{ fontSize: 20 }} /> },
+            { label: 'Ongoing',   value: stats.ongoing,   icon: <PlayCircleOutlineOutlinedIcon sx={{ fontSize: 20 }} /> },
+            { label: 'Completed', value: stats.completed, icon: <EventAvailableOutlinedIcon sx={{ fontSize: 20 }} /> },
+            { label: 'Cancelled', value: stats.cancelled, icon: <CancelOutlinedIcon sx={{ fontSize: 20 }} /> },
           ].map(s => (
             <div className="stat-card" key={s.label}>
+              <div className="stat-icon">{s.icon}</div>
               <div className="stat-label">{s.label}</div>
               <div className="stat-value">{s.value}</div>
             </div>
