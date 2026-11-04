@@ -91,8 +91,14 @@ input, select, textarea {
   flex-direction: column;
   gap: 6px;
 }
-.stat-card .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
-.stat-card .stat-value { font-size: 26px; font-weight: 700; color: var(--text-dark); }
+.stat-card .stat-icon {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2px;
+  color: var(--primary);
+}
+.stat-card .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+.stat-card .stat-value { font-size: 30px; font-weight: 700; color: var(--text-dark); }
 .stat-card .stat-change { font-size: 12px; }
 .stat-card .stat-change.up   { color: var(--success); }
 .stat-card .stat-change.down { color: var(--danger); }
@@ -102,8 +108,8 @@ input, select, textarea {
   padding: 10px 14px;
   gap: 2px;
 }
-.stat-grid-compact .stat-card .stat-label { font-size: 11px; }
-.stat-grid-compact .stat-card .stat-value { font-size: 20px; }
+.stat-grid-compact .stat-card .stat-label { font-size: 12px; }
+.stat-grid-compact .stat-card .stat-value { font-size: 24px; }
 
 /* Page layout */
 .app-layout { display: flex; height: 100vh; overflow: hidden; }
