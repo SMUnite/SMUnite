@@ -313,11 +313,11 @@ export default function ChedActivities() {
   );
 
   const statCards = [
-    { label: 'Total',          value: stats.total     },
-    { label: 'Pending',        value: stats.pending   },
-    { label: 'Submitted',      value: stats.submitted },
-    { label: 'Approved',       value: stats.approved  },
-    { label: 'For Revision',   value: stats.rejected  },
+    { label: 'Total',        value: stats.total,     icon: <ListAltOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Pending',      value: stats.pending,   icon: <HourglassEmptyOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Submitted',    value: stats.submitted, icon: <PublishedWithChangesOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Approved',     value: stats.approved,  icon: <TaskAltOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'For Revision', value: stats.rejected,  icon: <RateReviewOutlinedIcon sx={{ fontSize: 20 }} /> },
   ];
 
   // ─────────────────────────────────────────────────────────────────────────
