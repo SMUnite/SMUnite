@@ -114,6 +114,7 @@
   flex-direction: column;
   transition: box-shadow 0.18s, border-color 0.18s, transform 0.18s;
   cursor: pointer;
+  min-height: 240px;
 }
 .ev-card:hover {
   box-shadow: 0 4px 18px rgba(0,0,0,0.10);
