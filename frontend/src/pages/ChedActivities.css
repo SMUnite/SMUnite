@@ -4,6 +4,8 @@
   flex-direction: column;
   gap: 16px;
   height: 100%;
+  overflow: hidden;
+  min-height: 0;
 }
 
 /* ── Stat cards ── */
