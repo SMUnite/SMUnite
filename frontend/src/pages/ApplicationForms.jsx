@@ -6,6 +6,8 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import SyncOutlinedIcon from '@mui/icons-material/SyncOutlined';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import CloseIcon from '@mui/icons-material/Close';
+import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
+import HourglassEmptyOutlinedIcon from '@mui/icons-material/HourglassEmptyOutlined';
 import { ViewBtn, DeleteBtn } from '../components/TableActions';
 import ConfirmDialog from '../components/ConfirmDialog';
 import './ApplicationForms.css';
