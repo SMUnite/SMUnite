@@ -122,11 +122,9 @@ export default function LoginPage() {
         </div>
 
         <div className="login-hero">
-          <h2 className="hero-title">Streamline Your Global<br />Partnerships</h2>
+          <h2 className="hero-title">Your Gateway to Global<br />Academic Partnerships.</h2>
           <p className="hero-desc">
-            Centralizing partner institution records, student exchange
-            tracking, and international agreements. Empowering global
-            education through data-driven academic synergy.
+            Manage partner institutions, coordinate student exchanges, and strengthen international collaborations—all in one place.
           </p>
         </div>
 
