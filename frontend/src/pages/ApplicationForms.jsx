@@ -133,18 +133,22 @@ export default function ApplicationForms() {
       {/* ── Stat cards ── */}
       <div className="af-stats stat-grid-compact">
         <div className="stat-card">
+          <div className="stat-icon"><ListAltOutlinedIcon sx={{ fontSize: 20 }} /></div>
           <div className="stat-label">Total</div>
           <div className="stat-value">{forms.length}</div>
         </div>
         <div className="stat-card">
+          <div className="stat-icon"><HourglassEmptyOutlinedIcon sx={{ fontSize: 20, color: '#d97706' }} /></div>
           <div className="stat-label">Pending</div>
           <div className="stat-value" style={{ color: '#d97706' }}>{pending}</div>
         </div>
         <div className="stat-card">
+          <div className="stat-icon"><CheckCircleOutlinedIcon sx={{ fontSize: 20, color: '#16a34a' }} /></div>
           <div className="stat-label">Accepted</div>
           <div className="stat-value" style={{ color: '#16a34a' }}>{accepted}</div>
         </div>
         <div className="stat-card">
+          <div className="stat-icon"><CancelOutlinedIcon sx={{ fontSize: 20, color: '#ef4444' }} /></div>
           <div className="stat-label">Rejected</div>
           <div className="stat-value" style={{ color: '#ef4444' }}>{rejected}</div>
         </div>
