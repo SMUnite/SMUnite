@@ -99,7 +99,7 @@
 }
 
 .login-stat-label {
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 700;
   color: rgba(255,255,255,0.35);
   letter-spacing: 0.12em;
@@ -125,18 +125,23 @@
 }
 
 .login-stat-value {
-  font-size: 26px;
+  font-size: 32px;
   font-weight: 800;
   color: #fff;
   line-height: 1;
+  margin-bottom: 6px;
 }
 
 .login-stat-name {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.5);
   letter-spacing: 0.07em;
   margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
 .login-left-footer {
