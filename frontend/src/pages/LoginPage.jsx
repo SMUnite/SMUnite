@@ -137,21 +137,30 @@ export default function LoginPage() {
               <div className="login-stat-value">
                 {liveStats.partners !== null ? liveStats.partners : '—'}
               </div>
-              <div className="login-stat-name">PARTNER INSTITUTIONS</div>
+              <div className="login-stat-name">
+                <HandshakeOutlinedIcon sx={{ fontSize: 13, opacity: 0.7 }} />
+                PARTNER INSTITUTIONS
+              </div>
             </div>
             <div className="login-stat-divider" />
             <div className="login-stat">
               <div className="login-stat-value">
                 {liveStats.applicants !== null ? liveStats.applicants : '—'}
               </div>
-              <div className="login-stat-name">PARTICIPANTS</div>
+              <div className="login-stat-name">
+                <PeopleAltOutlinedIcon sx={{ fontSize: 13, opacity: 0.7 }} />
+                PARTICIPANTS
+              </div>
             </div>
             <div className="login-stat-divider" />
             <div className="login-stat">
               <div className="login-stat-value">
                 {liveStats.documents !== null ? liveStats.documents : '—'}
               </div>
-              <div className="login-stat-name">DOCUMENTS</div>
+              <div className="login-stat-name">
+                <FolderOpenOutlinedIcon sx={{ fontSize: 13, opacity: 0.7 }} />
+                DOCUMENTS
+              </div>
             </div>
           </div>
         </div>
