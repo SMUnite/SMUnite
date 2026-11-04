@@ -47,8 +47,22 @@ function CardCountdown({ event }) {
   const target     = isUpcoming ? event.startDate : isOngoing ? event.endDate : null;
   const cd         = useCountdown(target);
 
-  if (!isUpcoming && !isOngoing) return null;
-  if (!target) return null;
+  // Always render a row so card height is consistent
+  if (!isUpcoming && !isOngoing) {
+    return (
+      <div className="ev-countdown ev-countdown-expired">
+        <TimerOutlinedIcon sx={{ fontSize: 12 }} />
+        <span>{event.status === 'Completed' ? 'Completed' : event.status === 'Cancelled' ? 'Cancelled' : '—'}</span>
+      </div>
+    );
+  }
+
+  if (!target) return (
+    <div className="ev-countdown ev-countdown-expired">
+      <TimerOutlinedIcon sx={{ fontSize: 12 }} />
+      <span>No date set</span>
+    </div>
+  );
 
   if (cd?.expired) {
     return (
@@ -59,7 +73,12 @@ function CardCountdown({ event }) {
     );
   }
 
-  if (!cd) return null;
+  if (!cd) return (
+    <div className="ev-countdown ev-countdown-expired">
+      <TimerOutlinedIcon sx={{ fontSize: 12 }} />
+      <span>—</span>
+    </div>
+  );
 
   return (
     <div className={`ev-countdown ${isOngoing ? 'ev-countdown-ongoing' : 'ev-countdown-upcoming'}`}>
