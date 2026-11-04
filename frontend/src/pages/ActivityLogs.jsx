@@ -73,14 +73,17 @@ export default function ActivityLogs() {
       {/* Stat Cards */}
       <div className="actlogs-stats stat-grid-compact">
         <div className="stat-card">
+          <div className="stat-icon"><TodayOutlinedIcon sx={{ fontSize: 20 }} /></div>
           <div className="stat-label">Actions Today</div>
           <div className="stat-value">{stats.actionsToday}</div>
         </div>
         <div className="stat-card">
+          <div className="stat-icon"><FolderOpenOutlinedIcon sx={{ fontSize: 20 }} /></div>
           <div className="stat-label">Partner / Doc Actions</div>
           <div className="stat-value">{stats.mouSignings}</div>
         </div>
         <div className="stat-card">
+          <div className="stat-icon"><HowToVoteOutlinedIcon sx={{ fontSize: 20 }} /></div>
           <div className="stat-label">Application Decisions</div>
           <div className="stat-value">{stats.pendingApprovals}</div>
         </div>
