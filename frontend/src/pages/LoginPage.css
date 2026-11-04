@@ -241,28 +241,37 @@
 
 .input-wrap input {
   flex: 1;
-  border: none !important;
-  outline: none !important;
+  border: 0 !important;
+  outline: 0 !important;
   box-shadow: none !important;
   padding: 11px 0;
   font-size: 14px;
   color: #111827;
-  background: transparent !important;
+  background: none !important;
   -webkit-appearance: none;
+  -moz-appearance: none;
   appearance: none;
   border-radius: 0;
+  min-width: 0;
 }
 
 .input-wrap input::placeholder { color: #c1c9d4; }
 
+/* Override Chrome/Safari autofill yellow/blue inner box */
 .input-wrap input:-webkit-autofill,
 .input-wrap input:-webkit-autofill:hover,
-.input-wrap input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
-  box-shadow: 0 0 0 1000px transparent inset !important;
+.input-wrap input:-webkit-autofill:focus,
+.input-wrap input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #f9fafb inset !important;
+  box-shadow: 0 0 0 1000px #f9fafb inset !important;
   -webkit-text-fill-color: #111827 !important;
-  background-color: transparent !important;
-  transition: background-color 9999s ease-in-out 0s;
+  caret-color: #111827;
+}
+
+.input-wrap:focus-within input:-webkit-autofill,
+.input-wrap:focus-within input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+  box-shadow: 0 0 0 1000px #fff inset !important;
 }
 
 .toggle-pass {
