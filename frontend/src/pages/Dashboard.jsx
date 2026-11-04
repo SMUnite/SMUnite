@@ -201,10 +201,10 @@ export default function Dashboard() {
   const [dashSearch, setDashSearch] = useState('');
 
   const statCards = [
-    { label: 'Total Partners',         value: stats.totalPartners        },
-    { label: 'Active Collaborations',  value: stats.activeCollaborations },
-    { label: 'Pending Renewals',       value: stats.pendingRenewals      },
-    { label: 'Total Participants',      value: stats.totalApplicants      },
+    { label: 'Total Partners',        value: stats.totalPartners,        icon: <HandshakeOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Active Collaborations', value: stats.activeCollaborations, icon: <AutorenewOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Pending Renewals',      value: stats.pendingRenewals,      icon: <PendingActionsOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Total Participants',    value: stats.totalApplicants,      icon: <PeopleAltOutlinedIcon sx={{ fontSize: 20 }} /> },
   ];
 
   const timeAgo = (date) => {
