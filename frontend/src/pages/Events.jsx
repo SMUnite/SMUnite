@@ -697,60 +697,41 @@ export default function Events() {
             <div className="ev-card" key={ev._id} onClick={() => openViewEvent(ev)}>
               <div className={`ev-card-strip ${statusKey(ev.status)}`} />
               <div className="ev-card-body">
+
+                {/* Name + badge */}
                 <div className="ev-card-top">
                   <div className="ev-card-name">{ev.eventName}</div>
                   <StatusBadge status={ev.status} />
                 </div>
 
+                {/* Summary rows */}
                 <div className="ev-card-meta">
                   <div className="ev-card-meta-row">
+                    <TodayOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ev-card-meta-label">Date</span>
-                    <span>
-                      {fmt(ev.startDate)}
-                      {ev.endDate && ev.endDate !== ev.startDate ? ` – ${fmt(ev.endDate)}` : ''}
+                    <span className="ev-card-meta-val">
+                      {fmt(ev.startDate)}{ev.endDate && ev.endDate !== ev.startDate ? ` – ${fmt(ev.endDate)}` : ''}
                     </span>
                   </div>
-                  {ev.venue && (
-                    <div className="ev-card-meta-row">
-                      <span className="ev-card-meta-label">
-                        <PlaceOutlinedIcon sx={{ fontSize: 13, verticalAlign: 'middle', marginRight: 2 }} />
-                        Venue
-                      </span>
-                      <span>{ev.venue}</span>
-                    </div>
-                  )}
                   <div className="ev-card-meta-row">
-                    <span className="ev-card-meta-label">
-                      <HandshakeOutlinedIcon sx={{ fontSize: 13, verticalAlign: 'middle', marginRight: 2 }} />
-                      Collabs
-                    </span>
-                    <span>{(ev.collaborators || []).length || '—'}</span>
+                    <PlaceOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="ev-card-meta-label">Venue</span>
+                    <span className="ev-card-meta-val ev-card-meta-truncate">{ev.venue || '—'}</span>
                   </div>
                   <div className="ev-card-meta-row">
-                    <span className="ev-card-meta-label">
-                      <PeopleOutlinedIcon sx={{ fontSize: 13, verticalAlign: 'middle', marginRight: 2 }} />
-                      Participants
-                    </span>
-                    <span>{(ev.participants || []).length || '—'}</span>
+                    <HandshakeOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="ev-card-meta-label">Collabs</span>
+                    <span className="ev-card-meta-val">{(ev.collaborators || []).length || '—'}</span>
+                  </div>
+                  <div className="ev-card-meta-row">
+                    <PeopleOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="ev-card-meta-label">Participants</span>
+                    <span className="ev-card-meta-val">{(ev.participants || []).length || '—'}</span>
                   </div>
                 </div>
 
-                {(ev.collaborators || []).length > 0 && (
-                  <div className="ev-card-chips">
-                    {ev.collaborators.slice(0, 3).map((c, i) => (
-                      <span key={i} className="ev-chip blue">{c.partnerName || 'Partner'}</span>
-                    ))}
-                    {ev.collaborators.length > 3 && (
-                      <span className="ev-chip">+{ev.collaborators.length - 3}</span>
-                    )}
-                  </div>
-                )}
-
+                {/* Countdown */}
                 <CardCountdown event={ev} />
-              </div>
-
-              <div className="ev-card-footer" onClick={e => e.stopPropagation()}>
-                <span>Created {fmt(ev.createdAt)}</span>
               </div>
             </div>
           ))}
