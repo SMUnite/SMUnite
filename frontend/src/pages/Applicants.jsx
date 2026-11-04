@@ -365,6 +365,7 @@ export default function Applicants() {
       <div className="stat-grid stat-grid-compact">
         {statCards.map((s) => (
           <div className="stat-card" key={s.label}>
+            <div className="stat-icon">{s.icon}</div>
             <div className="stat-label">{s.label}</div>
             <div className="stat-value">{s.value}</div>
           </div>
