@@ -138,6 +138,7 @@
   flex-direction: column;
   gap: 10px;
   flex: 1;
+  min-height: 0;
 }
 
 .ched-card-top {
@@ -145,6 +146,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .ched-card-name {
@@ -163,6 +165,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .ched-card-meta-row {
@@ -172,6 +175,8 @@
   font-size: 12.5px;
   color: #374151;
   min-width: 0;
+  flex-shrink: 0;
+  min-height: 20px;
 }
 
 .ched-card-meta-label {
