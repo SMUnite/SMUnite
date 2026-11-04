@@ -138,7 +138,7 @@ export default function LoginPage() {
                 {liveStats.partners !== null ? liveStats.partners : '—'}
               </div>
               <div className="login-stat-name">
-                <HandshakeOutlinedIcon sx={{ fontSize: 13, opacity: 0.7 }} />
+                <HandshakeOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
                 PARTNER INSTITUTIONS
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function LoginPage() {
                 {liveStats.applicants !== null ? liveStats.applicants : '—'}
               </div>
               <div className="login-stat-name">
-                <PeopleAltOutlinedIcon sx={{ fontSize: 13, opacity: 0.7 }} />
+                <PeopleAltOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
                 PARTICIPANTS
               </div>
             </div>
@@ -158,7 +158,7 @@ export default function LoginPage() {
                 {liveStats.documents !== null ? liveStats.documents : '—'}
               </div>
               <div className="login-stat-name">
-                <FolderOpenOutlinedIcon sx={{ fontSize: 13, opacity: 0.7 }} />
+                <FolderOpenOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
                 DOCUMENTS
               </div>
             </div>
