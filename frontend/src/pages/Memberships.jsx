@@ -238,7 +238,7 @@ export default function Memberships() {
                   <div className="mb-card-meta-row">
                     <CategoryOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="mb-card-meta-label">Type</span>
-                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.organizationType} · {m.membershipType}</span>
+                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.organizationType ? `${m.organizationType} · ${m.membershipType}` : '—'}</span>
                   </div>
                   <div className="mb-card-meta-row">
                     <CheckCircleOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
@@ -248,22 +248,20 @@ export default function Memberships() {
                   <div className="mb-card-meta-row">
                     <CalendarTodayOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="mb-card-meta-label">Joined</span>
-                    <span className="mb-card-meta-val">{fmt(m.dateJoined)}</span>
+                    <span className="mb-card-meta-val">{fmt(m.dateJoined) || '—'}</span>
                   </div>
                   <div className="mb-card-meta-row">
                     <EventBusyOutlinedIcon sx={{ fontSize: 13, color: m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? '#dc2626' : '#9ca3af', flexShrink: 0 }} />
                     <span className="mb-card-meta-label">Expires</span>
                     <span className={`mb-card-meta-val ${m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? 'mb-expiry-warn' : ''}`}>
-                      {fmt(m.expiryDate)}{m.daysBeforeExpiry != null && m.daysBeforeExpiry >= 0 ? ` (${m.daysBeforeExpiry}d)` : ''}
+                      {fmt(m.expiryDate) || '—'}{m.daysBeforeExpiry != null && m.daysBeforeExpiry >= 0 ? ` (${m.daysBeforeExpiry}d)` : ''}
                     </span>
                   </div>
-                  {m.focalPerson && (
-                    <div className="mb-card-meta-row">
-                      <PersonOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
-                      <span className="mb-card-meta-label">Focal</span>
-                      <span className="mb-card-meta-val mb-card-meta-truncate">{m.focalPerson}</span>
-                    </div>
-                  )}
+                  <div className="mb-card-meta-row">
+                    <PersonOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Focal</span>
+                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.focalPerson || '—'}</span>
+                  </div>
                 </div>
               </div>
             </div>
