@@ -137,11 +137,12 @@
   font-weight: 600;
   color: rgba(255,255,255,0.5);
   letter-spacing: 0.07em;
-  margin-top: 4px;
+  margin-top: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .login-left-footer {
