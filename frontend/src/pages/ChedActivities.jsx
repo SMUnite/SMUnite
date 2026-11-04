@@ -393,56 +393,40 @@ export default function ChedActivities() {
             <div className="ched-card" key={a._id} onClick={() => openViewItem(a)}>
               <div className={`ched-card-strip ${a.status.toLowerCase().replace(/\s+/g, '-')}`} />
               <div className="ched-card-body">
+                {/* Name + badge */}
                 <div className="ched-card-top">
                   <div className="ched-card-name">{a.activityName}</div>
                   <StatusBadge status={a.status} />
                 </div>
+
+                {/* Summary rows */}
                 <div className="ched-card-meta">
                   <div className="ched-card-meta-row">
+                    <AssignmentOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Type</span>
-                    <span className="ched-type-tag">{a.activityType}</span>
+                    <span className="ched-card-meta-val ched-card-meta-truncate">{a.activityType || '—'}</span>
                   </div>
-                  {a.schoolYear && (
-                    <div className="ched-card-meta-row">
-                      <span className="ched-card-meta-label">School Year</span>
-                      <span>{a.schoolYear}</span>
-                    </div>
-                  )}
-                  {a.implementingUnit && (
-                    <div className="ched-card-meta-row">
-                      <span className="ched-card-meta-label">Unit</span>
-                      <span>{a.implementingUnit}</span>
-                    </div>
-                  )}
                   <div className="ched-card-meta-row">
+                    <SchoolOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="ched-card-meta-label">School Year</span>
+                    <span className="ched-card-meta-val">{a.schoolYear || '—'}</span>
+                  </div>
+                  <div className="ched-card-meta-row">
+                    <AccessTimeOutlinedIcon sx={{ fontSize: 13, color: isDeadlineSoon(a.deadline) ? '#dc2626' : '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Deadline</span>
-                    <span className={isDeadlineSoon(a.deadline) ? 'ched-deadline-warn' : ''}>
-                      {fmt(a.deadline)}
-                    </span>
+                    <span className={`ched-card-meta-val ${isDeadlineSoon(a.deadline) ? 'ched-deadline-warn' : ''}`}>{fmt(a.deadline)}</span>
                   </div>
                   <div className="ched-card-meta-row">
+                    <HandshakeOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Partners</span>
-                    <span>{(a.relatedPartners || []).length || '—'}</span>
+                    <span className="ched-card-meta-val">{(a.relatedPartners || []).length || '—'}</span>
                   </div>
                   <div className="ched-card-meta-row">
+                    <PeopleAltOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Participants</span>
-                    <span>{(a.relatedParticipants || []).length || '—'}</span>
+                    <span className="ched-card-meta-val">{(a.relatedParticipants || []).length || '—'}</span>
                   </div>
                 </div>
-                {(a.relatedPartners || []).length > 0 && (
-                  <div className="ched-card-chips">
-                    {a.relatedPartners.slice(0, 2).map((p, i) => (
-                      <span key={i} className="ev-chip blue">{p.partnerName || '—'}</span>
-                    ))}
-                    {a.relatedPartners.length > 2 && (
-                      <span className="ev-chip">+{a.relatedPartners.length - 2}</span>
-                    )}
-                  </div>
-                )}
-              </div>
-              <div className="ched-card-footer">
-                <span>Added {fmt(a.createdAt)}</span>
-                {a.referenceNumber && <span>{a.referenceNumber}</span>}
               </div>
             </div>
           ))}
