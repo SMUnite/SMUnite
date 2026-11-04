@@ -310,10 +310,10 @@ export default function Applicants() {
   };
 
   const statCards = [
-    { label: 'Total Participants', value: stats.total    },
-    { label: 'Outbound',           value: stats.outbound },
-    { label: 'Inbound',            value: stats.inbound  },
-    { label: 'Pending Review',     value: stats.pending  },
+    { label: 'Total Participants', value: stats.total,    icon: <PeopleAltOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Outbound',           value: stats.outbound, icon: <FlightTakeoffOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Inbound',            value: stats.inbound,  icon: <FlightLandOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Pending Review',     value: stats.pending,  icon: <PendingActionsOutlinedIcon sx={{ fontSize: 20 }} /> },
   ];
 
   const isInbound = form.mobilityType === 'Inbound Foreign Students';
