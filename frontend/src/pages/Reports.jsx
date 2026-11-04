@@ -687,16 +687,7 @@ export default function Reports() {
   return (
     <div className="rpt-page">
 
-      {/* ── Top bar ── */}
-      <div className="rpt-topbar">
-        <div>
-        </div>
-        <button className="btn btn-outline" onClick={() => window.print()}>
-          <PrintOutlinedIcon sx={{ fontSize: 14 }} /> Print / Save PDF
-        </button>
-      </div>
-
-      {/* ── Tab bar ── */}
+      {/* ── Tab bar + Print button ── */}
       <div className="rpt-tabbar">
         {TABS.map(({ key, label, Icon }) => (
           <button
@@ -708,6 +699,10 @@ export default function Reports() {
             {label}
           </button>
         ))}
+        <div className="rpt-tabbar-spacer" />
+        <button className="btn btn-outline btn-sm rpt-print-btn" onClick={() => window.print()}>
+          <PrintOutlinedIcon sx={{ fontSize: 14 }} /> Print / Save PDF
+        </button>
       </div>
 
       {/* ── Content area ── */}
