@@ -224,50 +224,47 @@ export default function Memberships() {
         <div className="mb-grid">
           {displayed.map(m => (
             <div className="mb-card" key={m._id} onClick={() => setViewItem(m)}>
-              <div className="mb-card-inner">
-                <div className={`mb-card-accent ${statusKey(m.membershipStatus)}`} />
-                <div className="mb-card-body">
-                  <div className="mb-card-top">
-                    <div className="mb-card-name">{m.organizationName}</div>
-                    {m.acronym && <span className="mb-card-acronym">{m.acronym}</span>}
-                  </div>
-                  <div className="mb-card-type">{m.organizationType} · {m.membershipType}</div>
+              <div className={`mb-card-accent ${statusKey(m.membershipStatus)}`} />
+              <div className="mb-card-body">
 
-                  <div className="mb-card-meta">
-                    <div className="mb-card-meta-row">
-                      <span className="mb-card-meta-label">Status</span>
-                      <StatusBadge status={m.membershipStatus} />
-                    </div>
-                    <div className="mb-card-meta-row">
-                      <span className="mb-card-meta-label">Joined</span>
-                      <span>{fmt(m.dateJoined)}</span>
-                    </div>
-                    <div className="mb-card-meta-row">
-                      <span className="mb-card-meta-label">Expires</span>
-                      <span className={m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? 'mb-expiry-warn' : ''}>
-                        {fmt(m.expiryDate)}
-                        {m.daysBeforeExpiry != null && m.daysBeforeExpiry >= 0
-                          ? ` (${m.daysBeforeExpiry}d)` : ''}
-                      </span>
-                    </div>
-                    {m.focalPerson && (
-                      <div className="mb-card-meta-row">
-                        <span className="mb-card-meta-label">Focal</span>
-                        <span>{m.focalPerson}</span>
-                      </div>
-                    )}
-                  </div>
+                {/* Name + acronym badge */}
+                <div className="mb-card-top">
+                  <div className="mb-card-name">{m.organizationName}</div>
+                  {m.acronym && <span className="mb-card-acronym">{m.acronym}</span>}
                 </div>
-              </div>
-              <div className="mb-card-footer">
-                <span>Added {fmt(m.createdAt)}</span>
-                {m.website && (
-                  <a href={m.website} target="_blank" rel="noopener noreferrer"
-                    style={{ color: '#2563eb', fontSize: 12, display: 'flex', alignItems: 'center', gap: 3 }}
-                    onClick={e => e.stopPropagation()}>
-                    <LinkOutlinedIcon sx={{ fontSize: 13 }} /> Website
-                  </a>
-                )}
+
+                {/* Summary rows */}
+                <div className="mb-card-meta">
+                  <div className="mb-card-meta-row">
+                    <CategoryOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Type</span>
+                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.organizationType} · {m.membershipType}</span>
+                  </div>
+                  <div className="mb-card-meta-row">
+                    <CheckCircleOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Status</span>
+                    <span className="mb-card-meta-val"><StatusBadge status={m.membershipStatus} /></span>
+                  </div>
+                  <div className="mb-card-meta-row">
+                    <CalendarTodayOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Joined</span>
+                    <span className="mb-card-meta-val">{fmt(m.dateJoined)}</span>
+                  </div>
+                  <div className="mb-card-meta-row">
+                    <EventBusyOutlinedIcon sx={{ fontSize: 13, color: m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? '#dc2626' : '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Expires</span>
+                    <span className={`mb-card-meta-val ${m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? 'mb-expiry-warn' : ''}`}>
+                      {fmt(m.expiryDate)}{m.daysBeforeExpiry != null && m.daysBeforeExpiry >= 0 ? ` (${m.daysBeforeExpiry}d)` : ''}
+                    </span>
+                  </div>
+                  {m.focalPerson && (
+                    <div className="mb-card-meta-row">
+                      <PersonOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                      <span className="mb-card-meta-label">Focal</span>
+                      <span className="mb-card-meta-val mb-card-meta-truncate">{m.focalPerson}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           ))}
