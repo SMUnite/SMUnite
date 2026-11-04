@@ -456,10 +456,12 @@
   gap: 5px;
   font-size: 12px;
   font-weight: 600;
-  padding: 5px 10px;
-  border-radius: 8px;
-  flex-wrap: wrap;
+  padding: 5px 8px;
+  border-radius: 6px;
   margin-top: auto;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  min-height: 28px;
 }
 .ev-countdown-upcoming {
   background: #eff6ff;
