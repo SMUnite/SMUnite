@@ -11,6 +11,10 @@ import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlin
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
+import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
+import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined';
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './Memberships.css';
 import { SkeletonCards } from '../components/Skeleton';
