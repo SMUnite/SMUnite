@@ -113,6 +113,7 @@
   flex-direction: column;
   cursor: pointer;
   transition: box-shadow 0.18s, border-color 0.18s, transform 0.18s;
+  min-height: 220px;
 }
 .ched-card:hover {
   box-shadow: 0 4px 18px rgba(0,0,0,0.10);
