@@ -23,6 +23,7 @@ import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import UpcomingOutlinedIcon from '@mui/icons-material/UpcomingOutlined';
 import PlayCircleOutlineOutlinedIcon from '@mui/icons-material/PlayCircleOutlineOutlined';
 import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined';
+import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import useDebounce from '../hooks/useDebounce';
 import useCountdown from '../hooks/useCountdown';
 import './Events.css';
