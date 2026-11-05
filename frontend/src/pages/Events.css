@@ -124,6 +124,7 @@
   height: 4px;
   width: 100%;
   flex-shrink: 0;
+  border-radius: 10px 10px 0 0;
 }
 .ev-card-strip.upcoming  { background: #2563eb; }
 .ev-card-strip.ongoing   { background: #16a34a; }
