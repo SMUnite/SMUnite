@@ -237,7 +237,7 @@ export default function LoginPage() {
                 />
                 <span>Keep me signed in</span>
               </label>
-              <a href="#" className="forgot-link">Forgot Password?</a>
+              <a href="#" className="forgot-link" onClick={e => { e.preventDefault(); setShowForgot(true); }}>Forgot Password?</a>
             </div>
 
             <button type="submit" className="btn-signin" disabled={loading}>
