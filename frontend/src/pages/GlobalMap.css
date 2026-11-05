@@ -66,7 +66,7 @@
 }
 
 .view-toggle button:last-child { border-right: none; }
-.view-toggle button.active { background: #2563eb; color: #fff; }
+.view-toggle button.active { background: #292974; color: #fff; }
 .view-toggle button:hover:not(.active) { background: #f3f4f6; }
 
 /* ── Body ── */
@@ -241,7 +241,7 @@
   background: #fff;
   color: #374151;
 }
-.map-grid-searchbar input:focus { border-color: #2563eb; }
+.map-grid-searchbar input:focus { border-color: #292974; }
 .map-grid-searchbar-count {
   font-size: 12px;
   color: #9ca3af;
@@ -374,7 +374,7 @@
 .map-grid-footer-cta {
   font-size: 11.5px;
   font-weight: 600;
-  color: #2563eb;
+  color: #292974;
 }
 
 /* ── Footer ── */
@@ -395,13 +395,13 @@
 .map-footer-sub   { font-size: 10px; font-weight: 600; color: #9ca3af; letter-spacing: 0.08em; margin-bottom: 2px; }
 
 .map-footer-stat  { text-align: center; }
-.map-footer-count { font-size: 20px; font-weight: 800; color: #2563eb; }
+.map-footer-count { font-size: 20px; font-weight: 800; color: #292974; }
 .map-footer-region{ font-size: 11px; color: #6b7280; margin-top: 2px; }
 
 /* ── Sidebar selected state ── */
 .map-partner-item.selected {
-  background: #eff6ff;
-  border-left: 3px solid #2563eb;
+  background: #eeeef8;
+  border-left: 3px solid #292974;
 }
 
 .map-no-pin {
@@ -505,8 +505,8 @@
 }
 .partner-dialog-tabs button:hover { color: #94a3b8; }
 .partner-dialog-tabs button.active {
-  color: #60a5fa;
-  border-bottom-color: #60a5fa;
+  color: #8080c0;
+  border-bottom-color: #8080c0;
 }
 
 /* ── Dialog body ── */
@@ -540,7 +540,7 @@
   flex-shrink: 0;
   padding-top: 1px;
 }
-.dialog-info-row a { color: #60a5fa; }
+.dialog-info-row a { color: #8080c0; }
 
 /* Docs tab */
 .dialog-doc-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
@@ -735,7 +735,7 @@
   transition: background 0.12s;
 }
 .continent-panel-item:hover  { background: #1e3a52; }
-.continent-panel-item.active { background: #1e3a52; border-left: 3px solid #60a5fa; }
+.continent-panel-item.active { background: #1e3a52; border-left: 3px solid #8080c0; }
 
 .continent-panel-item-name {
   font-size: 12.5px;
@@ -758,13 +758,13 @@
 }
 
 /* ── Footer stat active (clicked continent) ── */
-.map-footer-stat.active .map-footer-count { color: #2563eb; }
+.map-footer-stat.active .map-footer-count { color: #292974; }
 .map-footer-stat.active .map-footer-region {
-  color: #2563eb;
+  color: #292974;
   font-weight: 700;
 }
 .map-footer-stat.active {
-  border-bottom: 2px solid #2563eb;
+  border-bottom: 2px solid #292974;
   padding-bottom: 2px;
 }
 
@@ -834,4 +834,26 @@
   border-radius: 50%;
   flex-shrink: 0;
   border: 1.5px solid rgba(255,255,255,0.3);
+}
+
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+  .map-body {
+    flex-direction: column;
+  }
+  .map-sidebar {
+    width: 100%;
+    min-width: unset;
+    max-height: 300px;
+    overflow-y: auto;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .map-filters {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .map-filter-right {
+    flex-wrap: wrap;
+  }
 }

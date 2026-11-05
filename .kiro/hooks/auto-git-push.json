@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Auto Git Push on File Save",
+      "trigger": "PostToolUse",
+      "description": "Bumps patch version in package.json, builds frontend, stages, commits, and pushes after each write/edit operation.",
+      "matcher": "fs_write|str_replace|fs_append",
+      "action": {
+        "type": "command",
+        "command": "node -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('c:\\\\Users\\\\Liatris\\\\Documents\\\\SMUnite\\\\frontend\\\\package.json','utf8'));const[maj,min,pat]=p.version.split('.').map(Number);const newPat=pat+1;const newMin=newPat>=10?min+1:min;const newMaj=newMin>=10?maj+1:maj;p.version=`${newMaj}.${newMin%10}.${newPat%10}`;fs.writeFileSync('c:\\\\Users\\\\Liatris\\\\Documents\\\\SMUnite\\\\frontend\\\\package.json',JSON.stringify(p,null,2)+'\\n');\" && cd \"c:\\Users\\Liatris\\Documents\\SMUnite\\frontend\" && npm run build && cd \"c:\\Users\\Liatris\\Documents\\SMUnite\" && git add -A && git diff --cached --quiet || git commit -m \"auto: save changes\" && git push"
+      }
+    }
+  ]
+}

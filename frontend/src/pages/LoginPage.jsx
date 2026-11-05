@@ -5,6 +5,13 @@ import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
+import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
+import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
+import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
+import CloseIcon from '@mui/icons-material/Close';
 import './LoginPage.css';
 
 const STATUS_COLORS = { Active: '#22c55e', Pending: '#f59e0b', Expired: '#ef4444' };
@@ -19,6 +26,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [liveStats, setLiveStats] = useState({ partners: null, applicants: null, documents: null });
+  const [showForgot, setShowForgot] = useState(false);
 
   const globeContainerRef = useRef(null);
   const globeInstanceRef  = useRef(null);
@@ -53,7 +61,7 @@ export default function LoginPage() {
           .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
           .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
           .showAtmosphere(true)
-          .atmosphereColor('#1d4ed8')
+          .atmosphereColor('#1f1f5a')
           .atmosphereAltitude(0.18)
           .labelsData([])
           .enablePointerInteraction(false);
@@ -119,11 +127,9 @@ export default function LoginPage() {
         </div>
 
         <div className="login-hero">
-          <h2 className="hero-title">Streamline Your Global<br />Partnerships</h2>
+          <h2 className="hero-title">IO Management Portal</h2>
           <p className="hero-desc">
-            Centralizing partner institution records, student exchange
-            tracking, and international agreements. Empowering global
-            education through data-driven academic synergy.
+            Centralized workspace for managing Saint Mary's University's local and international partnerships, mobility records, and compliance activities.
           </p>
         </div>
 
@@ -134,34 +140,47 @@ export default function LoginPage() {
               <div className="login-stat-value">
                 {liveStats.partners !== null ? liveStats.partners : '—'}
               </div>
-              <div className="login-stat-name">PARTNER INSTITUTIONS</div>
+              <div className="login-stat-name">
+                <HandshakeOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
+                PARTNER INSTITUTIONS
+              </div>
             </div>
             <div className="login-stat-divider" />
             <div className="login-stat">
               <div className="login-stat-value">
                 {liveStats.applicants !== null ? liveStats.applicants : '—'}
               </div>
-              <div className="login-stat-name">PARTICIPANTS</div>
+              <div className="login-stat-name">
+                <PeopleAltOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
+                PARTICIPANTS
+              </div>
             </div>
             <div className="login-stat-divider" />
             <div className="login-stat">
               <div className="login-stat-value">
                 {liveStats.documents !== null ? liveStats.documents : '—'}
               </div>
-              <div className="login-stat-name">DOCUMENTS</div>
+              <div className="login-stat-name">
+                <FolderOpenOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
+                DOCUMENTS
+              </div>
             </div>
           </div>
         </div>
 
         <div className="login-left-footer">
           <span>Office of Internationalization &amp; Linkages · Saint Mary's University</span>
-          <span>v2.4.1</span>
+          <span>v{__APP_VERSION__}</span>
         </div>
       </div>
 
       {/* Right Panel */}
       <div className="login-right">
         <div className="login-card">
+          <div className="login-card-eyebrow">
+            <span className="login-card-eyebrow-dot" />
+            SMUnite Portal
+          </div>
           <h1 className="login-title">Sign In</h1>
           <p className="login-subtitle">Enter your credentials to access the SMUnite portal.</p>
 
@@ -174,7 +193,7 @@ export default function LoginPage() {
                 <EmailOutlinedIcon sx={{ fontSize: 17, color: '#9ca3af' }} />
                 <input
                   type="email"
-                  placeholder="name@smu.edu"
+                  placeholder="name@smu.edu.ph"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -218,7 +237,7 @@ export default function LoginPage() {
                 />
                 <span>Keep me signed in</span>
               </label>
-              <a href="#" className="forgot-link">Forgot Password?</a>
+              <a href="#" className="forgot-link" onClick={e => { e.preventDefault(); setShowForgot(true); }}>Forgot Password?</a>
             </div>
 
             <button type="submit" className="btn-signin" disabled={loading}>
@@ -228,13 +247,45 @@ export default function LoginPage() {
         </div>
 
         <div className="login-footer">
-          <a href="#">Terms of Service</a>
-          <span>•</span>
-          <a href="#">Privacy Policy</a>
-          <span>•</span>
           <span className="status-ok">&#9679; System Status: Operational</span>
         </div>
       </div>
+
+      {/* ── Forgot Password Modal ── */}
+      {showForgot && (
+        <div className="forgot-overlay" onClick={() => setShowForgot(false)}>
+          <div className="forgot-modal" onClick={e => e.stopPropagation()}>
+            <div className="forgot-modal-header">
+              <div>
+                <div className="forgot-modal-title">Reset Password</div>
+                <div className="forgot-modal-sub">Contact the IT Expert</div>
+              </div>
+              <button className="forgot-modal-close" onClick={() => setShowForgot(false)}>
+                <CloseIcon sx={{ fontSize: 18 }} />
+              </button>
+            </div>
+            <div className="forgot-modal-body">
+              <p className="forgot-modal-desc">
+                Password resets are managed by the IT Expert. Please reach out directly:
+              </p>
+              <div className="forgot-contact-list">
+                <div className="forgot-contact-row">
+                  <PersonOutlinedIcon sx={{ fontSize: 16, color: '#292974' }} />
+                  <span>Vhince Gabrielle Pascua</span>
+                </div>
+                <div className="forgot-contact-row">
+                  <PhoneOutlinedIcon sx={{ fontSize: 16, color: '#292974' }} />
+                  <a href="tel:09628827346">09628827346</a>
+                </div>
+                <div className="forgot-contact-row">
+                  <MailOutlineIcon sx={{ fontSize: 16, color: '#292974' }} />
+                  <a href="mailto:hed-vgpascua@smu.edu.ph">hed-vgpascua@smu.edu.ph</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

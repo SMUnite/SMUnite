@@ -10,14 +10,17 @@ import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import TodayOutlinedIcon from '@mui/icons-material/TodayOutlined';
+import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
+import HowToVoteOutlinedIcon from '@mui/icons-material/HowToVoteOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './ActivityLogs.css';
 import downloadCSV from '../utils/downloadCSV';
 import { SkeletonText } from '../components/Skeleton';
 
 const CATEGORY_ICONS = {
-  'Document Upload':      { Icon: DescriptionOutlinedIcon,  color: '#2563eb', bg: '#eff6ff' },
-  'Partner Added':        { Icon: BusinessOutlinedIcon,     color: '#2563eb', bg: '#eff6ff' },
+  'Document Upload':      { Icon: DescriptionOutlinedIcon,  color: '#292974', bg: '#eeeef8' },
+  'Partner Added':        { Icon: BusinessOutlinedIcon,     color: '#292974', bg: '#eeeef8' },
   'Renewal Pending':      { Icon: AccessTimeOutlinedIcon,   color: '#d97706', bg: '#fef9c3' },
   'Application Approved': { Icon: CheckCircleOutlinedIcon,  color: '#16a34a', bg: '#dcfce7' },
   'Application Rejected': { Icon: CancelOutlinedIcon,       color: '#dc2626', bg: '#fee2e2' },
@@ -70,14 +73,17 @@ export default function ActivityLogs() {
       {/* Stat Cards */}
       <div className="actlogs-stats stat-grid-compact">
         <div className="stat-card">
+          <div className="stat-icon"><TodayOutlinedIcon sx={{ fontSize: 20 }} /></div>
           <div className="stat-label">Actions Today</div>
           <div className="stat-value">{stats.actionsToday}</div>
         </div>
         <div className="stat-card">
+          <div className="stat-icon"><FolderOpenOutlinedIcon sx={{ fontSize: 20 }} /></div>
           <div className="stat-label">Partner / Doc Actions</div>
           <div className="stat-value">{stats.mouSignings}</div>
         </div>
         <div className="stat-card">
+          <div className="stat-icon"><HowToVoteOutlinedIcon sx={{ fontSize: 20 }} /></div>
           <div className="stat-label">Application Decisions</div>
           <div className="stat-value">{stats.pendingApprovals}</div>
         </div>

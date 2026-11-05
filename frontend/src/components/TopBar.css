@@ -64,7 +64,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #292974;
   color: #fff;
   display: flex;
   align-items: center;
@@ -131,7 +131,7 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 340px;
+  width: 420px;
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
@@ -176,21 +176,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 8px 6px;
+  gap: 3px;
+  padding: 8px 4px;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
   color: #6b7280;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
 }
 .notif-tab:hover { color: #374151; }
 .notif-tab.active {
-  color: #2563eb;
-  border-bottom-color: #2563eb;
+  color: #292974;
+  border-bottom-color: #292974;
   font-weight: 600;
 }
 
@@ -210,7 +211,7 @@
 
 /* ── List ── */
 .notif-list {
-  max-height: 320px;
+  max-height: 400px;
   overflow-y: auto;
   padding: 8px 0;
 }
@@ -270,8 +271,8 @@
   width: calc(100% - 32px);
   margin: 8px 16px 6px;
   padding: 8px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eeeef8;
+  color: #292974;
   border: none;
   border-radius: 7px;
   font-size: 12.5px;
@@ -280,10 +281,10 @@
   text-align: center;
   transition: background 0.15s;
 }
-.notif-action-btn:hover { background: #dbeafe; }
+.notif-action-btn:hover { background: #d1d5e8; }
 
 /* ── Blue badge variant for Events tab ── */
-.notif-tab-badge.blue { background: #dbeafe; color: #1d4ed8; }
+.notif-tab-badge.blue { background: #d1d5e8; color: #292974; }
 
 /* ── Green icon variant for ongoing events ── */
 .notif-item-icon.green { background: #dcfce7; color: #16a34a; }
@@ -294,8 +295,27 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #1d4ed8;
-  background: #eff6ff;
-  border-top: 1px solid #dbeafe;
+  color: #292974;
+  background: #eeeef8;
+  border-top: 1px solid #d1d5e8;
   padding: 6px 16px;
+}
+
+/* ── Hamburger button ── */
+.hamburger-btn {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.5rem;
+  padding: 4px 8px;
+  color: #374151;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .hamburger-btn {
+    display: flex;
+    align-items: center;
+  }
 }

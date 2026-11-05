@@ -96,7 +96,7 @@
   padding: 0;
   margin: 0;
   font-weight: 600;
-  color: #2563eb;
+  color: #292974;
   font-size: inherit;
   text-align: left;
   cursor: pointer;
@@ -111,7 +111,7 @@
 }
 
 .td-name-link:hover {
-  color: #1d4ed8;
+  color: #292974;
 }
 
 .expiry-warn { color: #dc2626; font-weight: 700; }
@@ -174,18 +174,18 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: #eeeef8;
+  border: 1px solid #c5c5e8;
   border-radius: 12px;
   padding: 3px 10px;
   font-size: 12px;
   font-weight: 600;
-  color: #2563eb;
+  color: #292974;
   cursor: pointer;
   transition: background 0.15s;
 }
 .applicant-count-btn:hover {
-  background: #dbeafe;
+  background: #d1d5e8;
 }
 
 /* ── Tag pills for documents / areas in table and details ── */
@@ -204,7 +204,7 @@
   white-space: nowrap;
 }
 
-.tag-blue  { background: #dbeafe; color: #1d4ed8; }
+.tag-blue  { background: #d1d5e8; color: #292974; }
 .tag-green { background: #dcfce7; color: #16a34a; }
 .tag-grey  { background: #f3f4f6; color: #6b7280; }
 .tag-lg    { font-size: 12px; padding: 3px 10px; }
@@ -274,20 +274,20 @@
   gap: 6px;
 }
 .detail-tab:hover { color: #374151; }
-.detail-tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+.detail-tab.active { color: #292974; border-bottom-color: #292974; }
 .detail-tab-count {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eeeef8;
+  color: #292974;
   font-size: 10px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 8px;
 }
-.detail-tab.active .detail-tab-count { background: #2563eb; color: #fff; }
+.detail-tab.active .detail-tab-count { background: #292974; color: #fff; }
 
 .detail-count {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eeeef8;
+  color: #292974;
   font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
@@ -325,7 +325,7 @@
 
 /* ── View button ── */
 .view-btn { color: #6b7280; }
-.view-btn:hover { color: #2563eb; background: #eff6ff; }
+.view-btn:hover { color: #292974; background: #eeeef8; }
 
 /* ── checkboxes row ── */
 .checkboxes-row {
@@ -366,7 +366,7 @@
   flex-shrink: 0;
   width: 22px;
   height: 22px;
-  background: #2563eb;
+  background: #292974;
   color: #fff;
   border-radius: 50%;
   font-size: 11px;
@@ -415,7 +415,7 @@
 }
 
 .contact-person-field-group input:focus {
-  border-color: #2563eb;
+  border-color: #292974;
 }
 
 .contact-remove-btn {
@@ -439,9 +439,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px dashed #93c5fd;
+  background: #eeeef8;
+  color: #292974;
+  border: 1px dashed #9999cc;
   border-radius: 6px;
   padding: 7px 14px;
   font-size: 13px;
@@ -453,8 +453,8 @@
 }
 
 .contact-add-btn:hover {
-  background: #dbeafe;
-  border-color: #2563eb;
+  background: #d1d5e8;
+  border-color: #292974;
 }
 
 /* Pills for multi-contact display in table */
@@ -473,8 +473,8 @@
 /* Stacked values in detail modal */
 .detail-contact-pill {
   display: inline-block;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #eeeef8;
+  color: #292974;
   border-radius: 10px;
   padding: 2px 8px;
   font-size: 11px;
@@ -531,7 +531,7 @@
 
 /* ── Website link in table ── */
 .website-link {
-  color: #2563eb;
+  color: #292974;
   text-decoration: underline;
   text-underline-offset: 2px;
   font-size: 12px;
@@ -543,5 +543,24 @@
 }
 
 .website-link:hover {
-  color: #1d4ed8;
+  color: #292974;
+}
+
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+  .partners-header,
+  .partners-header-actions,
+  .filter-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .partners-page > .card.partners-table-card .table-wrapper {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .partners-page > .card.partners-table-card .table-wrapper {
+    overflow-x: auto;
+  }
 }

@@ -10,6 +10,17 @@ import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
+import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
+import HourglassEmptyOutlinedIcon from '@mui/icons-material/HourglassEmptyOutlined';
+import PublishedWithChangesOutlinedIcon from '@mui/icons-material/PublishedWithChangesOutlined';
+import TaskAltOutlinedIcon from '@mui/icons-material/TaskAltOutlined';
+import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
+import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
+import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
+import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
+import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
+import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
+import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './ChedActivities.css';
 import { SkeletonCards } from '../components/Skeleton';
@@ -308,11 +319,11 @@ export default function ChedActivities() {
   );
 
   const statCards = [
-    { label: 'Total',          value: stats.total     },
-    { label: 'Pending',        value: stats.pending   },
-    { label: 'Submitted',      value: stats.submitted },
-    { label: 'Approved',       value: stats.approved  },
-    { label: 'For Revision',   value: stats.rejected  },
+    { label: 'Total',        value: stats.total,     icon: <ListAltOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Pending',      value: stats.pending,   icon: <HourglassEmptyOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Submitted',    value: stats.submitted, icon: <PublishedWithChangesOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Approved',     value: stats.approved,  icon: <TaskAltOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'For Revision', value: stats.rejected,  icon: <RateReviewOutlinedIcon sx={{ fontSize: 20 }} /> },
   ];
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -324,6 +335,7 @@ export default function ChedActivities() {
       <div className="ched-stat-grid stat-grid-compact">
         {statCards.map(s => (
           <div className="stat-card" key={s.label}>
+            <div className="stat-icon">{s.icon}</div>
             <div className="stat-label">{s.label}</div>
             <div className="stat-value">{s.value}</div>
           </div>
@@ -366,7 +378,10 @@ export default function ChedActivities() {
           <option value="added-asc">Date Added (Oldest)</option>
         </select>
         <span className="ched-count">{displayed.length} record{displayed.length !== 1 ? 's' : ''}</span>
-        <button className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} onClick={openAdd}>
+        <button className="btn btn-outline btn-sm" style={{ marginLeft: 'auto' }} onClick={() => window.open('/apply', '_blank')}>
+          <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} /> Public Form
+        </button>
+        <button className="btn btn-primary btn-sm" onClick={openAdd}>
           <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Activity
         </button>
       </div>
@@ -382,56 +397,40 @@ export default function ChedActivities() {
             <div className="ched-card" key={a._id} onClick={() => openViewItem(a)}>
               <div className={`ched-card-strip ${a.status.toLowerCase().replace(/\s+/g, '-')}`} />
               <div className="ched-card-body">
+                {/* Name + badge */}
                 <div className="ched-card-top">
                   <div className="ched-card-name">{a.activityName}</div>
                   <StatusBadge status={a.status} />
                 </div>
+
+                {/* Summary rows */}
                 <div className="ched-card-meta">
                   <div className="ched-card-meta-row">
+                    <AssignmentOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Type</span>
-                    <span className="ched-type-tag">{a.activityType}</span>
+                    <span className="ched-card-meta-val ched-card-meta-truncate">{a.activityType || '—'}</span>
                   </div>
-                  {a.schoolYear && (
-                    <div className="ched-card-meta-row">
-                      <span className="ched-card-meta-label">School Year</span>
-                      <span>{a.schoolYear}</span>
-                    </div>
-                  )}
-                  {a.implementingUnit && (
-                    <div className="ched-card-meta-row">
-                      <span className="ched-card-meta-label">Unit</span>
-                      <span>{a.implementingUnit}</span>
-                    </div>
-                  )}
                   <div className="ched-card-meta-row">
+                    <SchoolOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="ched-card-meta-label">School Year</span>
+                    <span className="ched-card-meta-val">{a.schoolYear || '—'}</span>
+                  </div>
+                  <div className="ched-card-meta-row">
+                    <AccessTimeOutlinedIcon sx={{ fontSize: 13, color: isDeadlineSoon(a.deadline) ? '#dc2626' : '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Deadline</span>
-                    <span className={isDeadlineSoon(a.deadline) ? 'ched-deadline-warn' : ''}>
-                      {fmt(a.deadline)}
-                    </span>
+                    <span className={`ched-card-meta-val ${isDeadlineSoon(a.deadline) ? 'ched-deadline-warn' : ''}`}>{fmt(a.deadline)}</span>
                   </div>
                   <div className="ched-card-meta-row">
+                    <HandshakeOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Partners</span>
-                    <span>{(a.relatedPartners || []).length || '—'}</span>
+                    <span className="ched-card-meta-val">{(a.relatedPartners || []).length || '—'}</span>
                   </div>
                   <div className="ched-card-meta-row">
+                    <PeopleAltOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Participants</span>
-                    <span>{(a.relatedParticipants || []).length || '—'}</span>
+                    <span className="ched-card-meta-val">{(a.relatedParticipants || []).length || '—'}</span>
                   </div>
                 </div>
-                {(a.relatedPartners || []).length > 0 && (
-                  <div className="ched-card-chips">
-                    {a.relatedPartners.slice(0, 2).map((p, i) => (
-                      <span key={i} className="ev-chip blue">{p.partnerName || '—'}</span>
-                    ))}
-                    {a.relatedPartners.length > 2 && (
-                      <span className="ev-chip">+{a.relatedPartners.length - 2}</span>
-                    )}
-                  </div>
-                )}
-              </div>
-              <div className="ched-card-footer">
-                <span>Added {fmt(a.createdAt)}</span>
-                {a.referenceNumber && <span>{a.referenceNumber}</span>}
               </div>
             </div>
           ))}

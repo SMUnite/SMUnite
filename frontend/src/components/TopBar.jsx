@@ -59,8 +59,8 @@ function NotifCountdown({ targetDate, label, color, bg }) {
 function EventNotifItem({ ev, onNavigate }) {
   const isStarting = ev.status === 'Upcoming';
   const target     = isStarting ? ev.startDate : ev.endDate;
-  const color      = isStarting ? '#1d4ed8' : '#16a34a';
-  const bg         = isStarting ? '#dbeafe' : '#dcfce7';
+  const color      = isStarting ? '#292974' : '#16a34a';
+  const bg         = isStarting ? '#d1d5e8' : '#dcfce7';
   const iconBg     = isStarting ? 'blue'    : 'green';
   const label      = isStarting ? 'Starts in' : 'Ends in';
 
@@ -86,7 +86,7 @@ function EventNotifItem({ ev, onNavigate }) {
 }
 
 // ── TopBar ────────────────────────────────────────────────────────────────
-export default function TopBar() {
+export default function TopBar({ onMenuToggle }) {
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -129,6 +129,13 @@ export default function TopBar() {
   return (
     <header className="topbar">
       <div className="topbar-left">
+        <button
+          className="hamburger-btn"
+          aria-label="Open menu"
+          onClick={onMenuToggle}
+        >
+          ☰
+        </button>
         <h1 className="topbar-title">{title}</h1>
       </div>
 

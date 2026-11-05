@@ -22,13 +22,13 @@ import downloadCSV from '../utils/downloadCSV';
 import { Skeleton } from '../components/Skeleton';
 
 // ── Palette ───────────────────────────────────────────────────────────────
-const COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
+const COLORS = ['#292974', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
 
 const fmt = (d) =>
   d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
 // ── Stat tile ─────────────────────────────────────────────────────────────
-const Tile = ({ label, value, color = '#2563eb' }) => (
+const Tile = ({ label, value, color = '#292974' }) => (
   <div className="rpt-tile" style={{ borderTopColor: color }}>
     <div className="rpt-tile-value" style={{ color }}>{value ?? '—'}</div>
     <div className="rpt-tile-label">{label}</div>
@@ -189,7 +189,7 @@ export default function Reports() {
                   <Legend iconSize={10} wrapperStyle={{ fontSize: 12 }} />
                   <ReferenceLine y={0} stroke="#e5e7eb" />
                   <Line type="monotone" dataKey="Outbound" name="Outbound"
-                    stroke="#2563eb" strokeWidth={2.5} dot={{ r: 4, fill: '#2563eb' }} activeDot={{ r: 6 }} />
+                    stroke="#292974" strokeWidth={2.5} dot={{ r: 4, fill: '#292974' }} activeDot={{ r: 6 }} />
                   <Line type="monotone" dataKey="Inbound"  name="Inbound"
                     stroke="#16a34a" strokeWidth={2.5} dot={{ r: 4, fill: '#16a34a' }} activeDot={{ r: 6 }} />
                   <Line type="monotone" dataKey="Faculty"  name="Faculty (IZN)"
@@ -219,10 +219,10 @@ export default function Reports() {
                     }}
                   />
                   <Line type="monotone" dataKey="total" name="Total"
-                    stroke="#2563eb" strokeWidth={3}
+                    stroke="#292974" strokeWidth={3}
                     dot={({ cx, cy, payload }) => {
                       const pct = payload.pctChange;
-                      const fill = pct == null ? '#2563eb' : pct > 0 ? '#16a34a' : pct < 0 ? '#dc2626' : '#6b7280';
+                      const fill = pct == null ? '#292974' : pct > 0 ? '#16a34a' : pct < 0 ? '#dc2626' : '#6b7280';
                       return <circle key={cx} cx={cx} cy={cy} r={5} fill={fill} stroke="#fff" strokeWidth={2} />;
                     }}
                     activeDot={{ r: 7 }}
@@ -303,7 +303,7 @@ export default function Reports() {
         </div>
 
         <div className="rpt-tiles">
-          <Tile label="Total Partners"  value={data?.totalPartners}   color="#2563eb" />
+          <Tile label="Total Partners"  value={data?.totalPartners}   color="#292974" />
           <Tile label="Active"          value={data?.activePartners}  color="#16a34a" />
           <Tile label="Pending"         value={data?.pendingPartners} color="#d97706" />
           <Tile label="Expired"         value={data?.expiredCount}    color="#dc2626" />
@@ -385,7 +385,7 @@ export default function Reports() {
         </div>
 
         <div className="rpt-tiles">
-          <Tile label="Outbound"         value={data?.outbound}        color="#2563eb" />
+          <Tile label="Outbound"         value={data?.outbound}        color="#292974" />
           <Tile label="Inbound"          value={data?.inbound}         color="#16a34a" />
           <Tile label="Faculty (IZN)"    value={data?.faculty}         color="#7c3aed" />
           <Tile label="Foreign Visitors" value={data?.foreignVisitors} color="#0891b2" />
@@ -426,7 +426,7 @@ export default function Reports() {
                   <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
                   <YAxis dataKey="name" type="category" tick={{ fontSize: 10 }} width={130} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#2563eb" radius={[0,6,6,0]} maxBarSize={20} />
+                  <Bar dataKey="count" fill="#292974" radius={[0,6,6,0]} maxBarSize={20} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -460,7 +460,7 @@ export default function Reports() {
 
         {/* Overall stat tiles (always from summary) */}
         <div className="rpt-tiles">
-          <Tile label="Total Events"    value={data?.totalEvents}     color="#2563eb" />
+          <Tile label="Total Events"    value={data?.totalEvents}     color="#292974" />
           <Tile label="Upcoming"        value={data?.upcomingEvents}  color="#d97706" />
           <Tile label="Ongoing"         value={data?.ongoingEvents}   color="#16a34a" />
           <Tile label="Completed"       value={data?.completedEvents} color="#6b7280" />
@@ -480,7 +480,7 @@ export default function Reports() {
                   <Bar dataKey="count" radius={[6,6,0,0]} maxBarSize={40}>
                     {eventStatusData.map((e, i) => (
                       <Cell key={i} fill={
-                        e.name==='Upcoming'?'#2563eb':e.name==='Ongoing'?'#16a34a':e.name==='Completed'?'#9ca3af':'#dc2626'
+                        e.name==='Upcoming'?'#292974':e.name==='Ongoing'?'#16a34a':e.name==='Completed'?'#9ca3af':'#dc2626'
                       } />
                     ))}
                   </Bar>
@@ -501,7 +501,7 @@ export default function Reports() {
                   <Tooltip />
                   <Bar dataKey="completed" name="Completed" stackId="a" fill="#9ca3af" radius={[0,0,0,0]} />
                   <Bar dataKey="ongoing"   name="Ongoing"   stackId="a" fill="#16a34a" />
-                  <Bar dataKey="upcoming"  name="Upcoming"  stackId="a" fill="#2563eb" />
+                  <Bar dataKey="upcoming"  name="Upcoming"  stackId="a" fill="#292974" />
                   <Bar dataKey="cancelled" name="Cancelled" stackId="a" fill="#dc2626" radius={[6,6,0,0]} />
                   <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
                 </BarChart>
@@ -547,7 +547,7 @@ export default function Reports() {
                     <tr key={e._id}>
                       <td style={{ fontWeight: 600 }}>{e.eventName}</td>
                       <td>
-                        <span style={{ fontSize: 11, fontWeight: 600, background: '#eff6ff', color: '#1d4ed8', padding: '2px 8px', borderRadius: 8 }}>
+                        <span style={{ fontSize: 11, fontWeight: 600, background: '#eeeef8', color: '#292974', padding: '2px 8px', borderRadius: 8 }}>
                           {e.schoolYear || '—'}
                         </span>
                       </td>
@@ -559,8 +559,8 @@ export default function Reports() {
                       <td>
                         <span style={{
                           fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 8,
-                          background: e.status==='Upcoming'?'#dbeafe':e.status==='Ongoing'?'#dcfce7':e.status==='Completed'?'#f3f4f6':'#fee2e2',
-                          color:      e.status==='Upcoming'?'#1d4ed8':e.status==='Ongoing'?'#16a34a':e.status==='Completed'?'#6b7280':'#dc2626',
+                          background: e.status==='Upcoming'?'#d1d5e8':e.status==='Ongoing'?'#dcfce7':e.status==='Completed'?'#f3f4f6':'#fee2e2',
+                          color:      e.status==='Upcoming'?'#292974':e.status==='Ongoing'?'#16a34a':e.status==='Completed'?'#6b7280':'#dc2626',
                         }}>{e.status}</span>
                       </td>
                     </tr>
@@ -584,7 +584,7 @@ export default function Reports() {
         </div>
 
         <div className="rpt-tiles">
-          <Tile label="Total Memberships"  value={data?.totalMemberships}  color="#2563eb" />
+          <Tile label="Total Memberships"  value={data?.totalMemberships}  color="#292974" />
           <Tile label="Active"             value={data?.activeMemberships} color="#16a34a" />
           <Tile label="Expiring (90 days)" value={(data?.expiringMemberships||[]).length} color="#d97706" />
         </div>
@@ -640,7 +640,7 @@ export default function Reports() {
         </div>
 
         <div className="rpt-tiles">
-          <Tile label="Total"      value={data?.totalChed}     color="#2563eb" />
+          <Tile label="Total"      value={data?.totalChed}     color="#292974" />
           <Tile label="Pending"    value={data?.pendingChed}   color="#d97706" />
           <Tile label="Submitted"  value={data?.submittedChed} color="#0891b2" />
           <Tile label="Approved"   value={data?.approvedChed}  color="#16a34a" />
@@ -656,7 +656,7 @@ export default function Reports() {
                   <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
                   <YAxis dataKey="name" type="category" tick={{ fontSize: 10 }} width={140} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#2563eb" radius={[0,6,6,0]} maxBarSize={22}>
+                  <Bar dataKey="count" fill="#292974" radius={[0,6,6,0]} maxBarSize={22}>
                     {chedTypeData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                   </Bar>
                 </BarChart>
@@ -687,16 +687,7 @@ export default function Reports() {
   return (
     <div className="rpt-page">
 
-      {/* ── Top bar ── */}
-      <div className="rpt-topbar">
-        <div>
-        </div>
-        <button className="btn btn-outline" onClick={() => window.print()}>
-          <PrintOutlinedIcon sx={{ fontSize: 14 }} /> Print / Save PDF
-        </button>
-      </div>
-
-      {/* ── Tab bar ── */}
+      {/* ── Tab bar + Print button ── */}
       <div className="rpt-tabbar">
         {TABS.map(({ key, label, Icon }) => (
           <button
@@ -708,6 +699,10 @@ export default function Reports() {
             {label}
           </button>
         ))}
+        <div className="rpt-tabbar-spacer" />
+        <button className="btn btn-outline btn-sm rpt-print-btn" onClick={() => window.print()}>
+          <PrintOutlinedIcon sx={{ fontSize: 14 }} /> Print / Save PDF
+        </button>
       </div>
 
       {/* ── Content area ── */}

@@ -1,14 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 
 export default function Layout() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const openSidebar  = () => setSidebarOpen(true);
+  const closeSidebar = () => setSidebarOpen(false);
+
   return (
     <div className="app-layout">
-      <Sidebar />
+      <Sidebar isOpen={sidebarOpen} />
+      <div
+        className={`sidebar-overlay${sidebarOpen ? ' open' : ''}`}
+        onClick={closeSidebar}
+      />
       <div className="main-content">
-        <TopBar />
+        <TopBar onMenuToggle={openSidebar} />
         <div className="page-body">
           <Outlet />
         </div>

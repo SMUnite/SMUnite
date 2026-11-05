@@ -17,7 +17,7 @@
 
 .actlogs > .card .actlogs-header {
   padding: 10px 16px;
-  border-bottom: 1px solid var(--border, #dbeafe);
+  border-bottom: 1px solid var(--border, #d1d5e8);
   flex-shrink: 0;
 }
 
@@ -165,4 +165,7 @@
 
 @media (max-width: 768px) {
   .actlogs-stats { grid-template-columns: 1fr; }
+  .feed-list { width: 100%; }
+  .actlogs-controls { flex-wrap: wrap; }
+  .actlogs-header { flex-direction: column; align-items: flex-start; }
 }

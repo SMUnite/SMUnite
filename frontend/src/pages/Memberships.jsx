@@ -7,6 +7,14 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
+import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlined';
+import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
+import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
+import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
+import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
+import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined';
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './Memberships.css';
 import { SkeletonCards } from '../components/Skeleton';
@@ -145,10 +153,10 @@ export default function Memberships() {
   );
 
   const statCards = [
-    { label: 'Total Memberships', value: stats.total    },
-    { label: 'Active',            value: stats.active   },
-    { label: 'Inactive',          value: stats.inactive },
-    { label: 'Expiring (90 days)',value: stats.expiring },
+    { label: 'Total Memberships',  value: stats.total,    icon: <CardMembershipOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Active',             value: stats.active,   icon: <CheckCircleOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Inactive',           value: stats.inactive, icon: <CancelOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Expiring (90 days)', value: stats.expiring, icon: <NotificationsActiveOutlinedIcon sx={{ fontSize: 20 }} /> },
   ];
 
   // ────────────────────────────────────────────────────────────────────────
@@ -159,6 +167,7 @@ export default function Memberships() {
       <div className="mb-stat-grid stat-grid-compact">
         {statCards.map(s => (
           <div className="stat-card" key={s.label}>
+            <div className="stat-icon">{s.icon}</div>
             <div className="stat-label">{s.label}</div>
             <div className="stat-value">{s.value}</div>
           </div>
@@ -215,50 +224,45 @@ export default function Memberships() {
         <div className="mb-grid">
           {displayed.map(m => (
             <div className="mb-card" key={m._id} onClick={() => setViewItem(m)}>
-              <div className="mb-card-inner">
-                <div className={`mb-card-accent ${statusKey(m.membershipStatus)}`} />
-                <div className="mb-card-body">
-                  <div className="mb-card-top">
-                    <div className="mb-card-name">{m.organizationName}</div>
-                    {m.acronym && <span className="mb-card-acronym">{m.acronym}</span>}
-                  </div>
-                  <div className="mb-card-type">{m.organizationType} · {m.membershipType}</div>
+              <div className={`mb-card-accent ${statusKey(m.membershipStatus)}`} />
+              <div className="mb-card-body">
 
-                  <div className="mb-card-meta">
-                    <div className="mb-card-meta-row">
-                      <span className="mb-card-meta-label">Status</span>
-                      <StatusBadge status={m.membershipStatus} />
-                    </div>
-                    <div className="mb-card-meta-row">
-                      <span className="mb-card-meta-label">Joined</span>
-                      <span>{fmt(m.dateJoined)}</span>
-                    </div>
-                    <div className="mb-card-meta-row">
-                      <span className="mb-card-meta-label">Expires</span>
-                      <span className={m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? 'mb-expiry-warn' : ''}>
-                        {fmt(m.expiryDate)}
-                        {m.daysBeforeExpiry != null && m.daysBeforeExpiry >= 0
-                          ? ` (${m.daysBeforeExpiry}d)` : ''}
-                      </span>
-                    </div>
-                    {m.focalPerson && (
-                      <div className="mb-card-meta-row">
-                        <span className="mb-card-meta-label">Focal</span>
-                        <span>{m.focalPerson}</span>
-                      </div>
-                    )}
+                {/* Name + acronym badge */}
+                <div className="mb-card-top">
+                  <div className="mb-card-name">{m.organizationName}</div>
+                  {m.acronym && <span className="mb-card-acronym">{m.acronym}</span>}
+                </div>
+
+                {/* Summary rows */}
+                <div className="mb-card-meta">
+                  <div className="mb-card-meta-row">
+                    <CategoryOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Type</span>
+                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.organizationType ? `${m.organizationType} · ${m.membershipType}` : '—'}</span>
+                  </div>
+                  <div className="mb-card-meta-row">
+                    <CheckCircleOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Status</span>
+                    <span className="mb-card-meta-val"><StatusBadge status={m.membershipStatus} /></span>
+                  </div>
+                  <div className="mb-card-meta-row">
+                    <CalendarTodayOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Joined</span>
+                    <span className="mb-card-meta-val">{fmt(m.dateJoined) || '—'}</span>
+                  </div>
+                  <div className="mb-card-meta-row">
+                    <EventBusyOutlinedIcon sx={{ fontSize: 13, color: m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? '#dc2626' : '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Expires</span>
+                    <span className={`mb-card-meta-val ${m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? 'mb-expiry-warn' : ''}`}>
+                      {fmt(m.expiryDate) || '—'}{m.daysBeforeExpiry != null && m.daysBeforeExpiry >= 0 ? ` (${m.daysBeforeExpiry}d)` : ''}
+                    </span>
+                  </div>
+                  <div className="mb-card-meta-row">
+                    <PersonOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="mb-card-meta-label">Focal</span>
+                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.focalPerson || '—'}</span>
                   </div>
                 </div>
-              </div>
-              <div className="mb-card-footer">
-                <span>Added {fmt(m.createdAt)}</span>
-                {m.website && (
-                  <a href={m.website} target="_blank" rel="noopener noreferrer"
-                    style={{ color: '#2563eb', fontSize: 12, display: 'flex', alignItems: 'center', gap: 3 }}
-                    onClick={e => e.stopPropagation()}>
-                    <LinkOutlinedIcon sx={{ fontSize: 13 }} /> Website
-                  </a>
-                )}
               </div>
             </div>
           ))}
@@ -275,7 +279,7 @@ export default function Memberships() {
                 <h3>
                   {viewItem.organizationName}
                   {viewItem.acronym && (
-                    <span style={{ fontSize: 13, fontWeight: 600, color: '#2563eb', marginLeft: 8 }}>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#292974', marginLeft: 8 }}>
                       ({viewItem.acronym})
                     </span>
                   )}
@@ -314,7 +318,7 @@ export default function Memberships() {
                     <span>Website</span>
                     {viewItem.website
                       ? <a href={viewItem.website} target="_blank" rel="noopener noreferrer"
-                          style={{ color: '#2563eb', textDecoration: 'underline', fontSize: 13 }}>
+                          style={{ color: '#292974', textDecoration: 'underline', fontSize: 13 }}>
                           {viewItem.website.replace(/^https?:\/\/(www\.)?/, '')}
                         </a>
                       : '—'}
@@ -333,7 +337,7 @@ export default function Memberships() {
                     <span>Social / Messenger</span>
                     {viewItem.focalSocial
                       ? <a href={viewItem.focalSocial.startsWith('http') ? viewItem.focalSocial : `https://${viewItem.focalSocial}`}
-                          target="_blank" rel="noreferrer" style={{ color: '#2563eb' }}>{viewItem.focalSocial}</a>
+                          target="_blank" rel="noreferrer" style={{ color: '#292974' }}>{viewItem.focalSocial}</a>
                       : '—'}
                   </div>
                 </div>

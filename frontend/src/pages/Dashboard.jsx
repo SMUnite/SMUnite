@@ -11,14 +11,18 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
+import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
+import AutorenewOutlinedIcon from '@mui/icons-material/AutorenewOutlined';
+import PendingActionsOutlinedIcon from '@mui/icons-material/PendingActionsOutlined';
+import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import './Dashboard.css';
 import downloadCSV from '../utils/downloadCSV';
 import { SkeletonDashboard } from '../components/Skeleton';
 
-const REGION_COLORS = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
+const REGION_COLORS = ['#292974', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
 
 const TYPE_COLORS = {
-  Research: '#3b82f6', Exchange: '#10b981',
+  Research: '#4a4aab', Exchange: '#10b981',
   MOU: '#f59e0b', 'Dual Degree': '#8b5cf6',
 };
 const STATUS_COLORS = {
@@ -26,8 +30,8 @@ const STATUS_COLORS = {
 };
 
 const CATEGORY_COLORS = {
-  'Document Upload':      '#2563eb',
-  'Partner Added':        '#2563eb',
+  'Document Upload':      '#292974',
+  'Partner Added':        '#292974',
   'Renewal Pending':      '#d97706',
   'Application Approved': '#16a34a',
   'Application Rejected': '#dc2626',
@@ -197,10 +201,10 @@ export default function Dashboard() {
   const [dashSearch, setDashSearch] = useState('');
 
   const statCards = [
-    { label: 'Total Partners',         value: stats.totalPartners        },
-    { label: 'Active Collaborations',  value: stats.activeCollaborations },
-    { label: 'Pending Renewals',       value: stats.pendingRenewals      },
-    { label: 'Total Participants',      value: stats.totalApplicants      },
+    { label: 'Total Partners',        value: stats.totalPartners,        icon: <HandshakeOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Active Collaborations', value: stats.activeCollaborations, icon: <AutorenewOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Pending Renewals',      value: stats.pendingRenewals,      icon: <PendingActionsOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Total Participants',    value: stats.totalApplicants,      icon: <PeopleAltOutlinedIcon sx={{ fontSize: 20 }} /> },
   ];
 
   const timeAgo = (date) => {
@@ -243,6 +247,7 @@ export default function Dashboard() {
       <div className="stat-grid">
         {statCards.map((s) => (
           <div className="stat-card" key={s.label}>
+            <div className="stat-icon">{s.icon}</div>
             <div className="stat-label">{s.label}</div>
             <div className="stat-value">{s.value}</div>
           </div>

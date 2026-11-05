@@ -19,6 +19,11 @@ import TodayOutlinedIcon from '@mui/icons-material/TodayOutlined';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
+import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
+import UpcomingOutlinedIcon from '@mui/icons-material/UpcomingOutlined';
+import PlayCircleOutlineOutlinedIcon from '@mui/icons-material/PlayCircleOutlineOutlined';
+import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined';
+import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import useDebounce from '../hooks/useDebounce';
 import useCountdown from '../hooks/useCountdown';
 import './Events.css';
@@ -43,8 +48,22 @@ function CardCountdown({ event }) {
   const target     = isUpcoming ? event.startDate : isOngoing ? event.endDate : null;
   const cd         = useCountdown(target);
 
-  if (!isUpcoming && !isOngoing) return null;
-  if (!target) return null;
+  // Always render a row so card height is consistent
+  if (!isUpcoming && !isOngoing) {
+    return (
+      <div className="ev-countdown ev-countdown-expired">
+        <TimerOutlinedIcon sx={{ fontSize: 12 }} />
+        <span>{event.status === 'Completed' ? 'Completed' : event.status === 'Cancelled' ? 'Cancelled' : '—'}</span>
+      </div>
+    );
+  }
+
+  if (!target) return (
+    <div className="ev-countdown ev-countdown-expired">
+      <TimerOutlinedIcon sx={{ fontSize: 12 }} />
+      <span>No date set</span>
+    </div>
+  );
 
   if (cd?.expired) {
     return (
@@ -55,7 +74,12 @@ function CardCountdown({ event }) {
     );
   }
 
-  if (!cd) return null;
+  if (!cd) return (
+    <div className="ev-countdown ev-countdown-expired">
+      <TimerOutlinedIcon sx={{ fontSize: 12 }} />
+      <span>—</span>
+    </div>
+  );
 
   return (
     <div className={`ev-countdown ${isOngoing ? 'ev-countdown-ongoing' : 'ev-countdown-upcoming'}`}>
@@ -80,9 +104,9 @@ function ModalCountdown({ event }) {
   if (!target) return null;
 
   const label = isUpcoming ? 'Event starts in' : 'Event ends in';
-  const color = isOngoing  ? '#16a34a'          : '#2563eb';
-  const bg    = isOngoing  ? '#dcfce7'           : '#eff6ff';
-  const border= isOngoing  ? '#bbf7d0'           : '#bfdbfe';
+  const color = isOngoing  ? '#16a34a'          : '#292974';
+  const bg    = isOngoing  ? '#dcfce7'           : '#eeeef8';
+  const border= isOngoing  ? '#bbf7d0'           : '#c5c5e8';
 
   if (cd?.expired) {
     return (
@@ -143,7 +167,7 @@ const MONTH_NAMES = ['January','February','March','April','May','June',
 const DAY_NAMES   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 const STATUS_DOT = {
-  upcoming:  '#2563eb',
+  upcoming:  '#292974',
   ongoing:   '#16a34a',
   completed: '#9ca3af',
   cancelled: '#dc2626',
@@ -623,13 +647,14 @@ export default function Events() {
       {viewMode !== 'calendar' && (
         <div className="ev-stat-grid">
           {[
-            { label: 'Total',     value: stats.total     },
-            { label: 'Upcoming',  value: stats.upcoming  },
-            { label: 'Ongoing',   value: stats.ongoing   },
-            { label: 'Completed', value: stats.completed },
-            { label: 'Cancelled', value: stats.cancelled },
+            { label: 'Total',     value: stats.total,     icon: <EventOutlinedIcon sx={{ fontSize: 20 }} /> },
+            { label: 'Upcoming',  value: stats.upcoming,  icon: <UpcomingOutlinedIcon sx={{ fontSize: 20 }} /> },
+            { label: 'Ongoing',   value: stats.ongoing,   icon: <PlayCircleOutlineOutlinedIcon sx={{ fontSize: 20 }} /> },
+            { label: 'Completed', value: stats.completed, icon: <EventAvailableOutlinedIcon sx={{ fontSize: 20 }} /> },
+            { label: 'Cancelled', value: stats.cancelled, icon: <CancelOutlinedIcon sx={{ fontSize: 20 }} /> },
           ].map(s => (
             <div className="stat-card" key={s.label}>
+              <div className="stat-icon">{s.icon}</div>
               <div className="stat-label">{s.label}</div>
               <div className="stat-value">{s.value}</div>
             </div>
@@ -672,6 +697,9 @@ export default function Events() {
             <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} /> Calendar
           </button>
         </div>
+        <button className="btn btn-outline btn-sm" onClick={() => window.open('/apply', '_blank')}>
+          <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} /> Public Form
+        </button>
         <button className="btn btn-primary btn-sm" onClick={openAdd}>
           <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Event
         </button>
@@ -692,60 +720,41 @@ export default function Events() {
             <div className="ev-card" key={ev._id} onClick={() => openViewEvent(ev)}>
               <div className={`ev-card-strip ${statusKey(ev.status)}`} />
               <div className="ev-card-body">
+
+                {/* Name + badge */}
                 <div className="ev-card-top">
                   <div className="ev-card-name">{ev.eventName}</div>
                   <StatusBadge status={ev.status} />
                 </div>
 
+                {/* Summary rows */}
                 <div className="ev-card-meta">
                   <div className="ev-card-meta-row">
+                    <TodayOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ev-card-meta-label">Date</span>
-                    <span>
-                      {fmt(ev.startDate)}
-                      {ev.endDate && ev.endDate !== ev.startDate ? ` – ${fmt(ev.endDate)}` : ''}
+                    <span className="ev-card-meta-val">
+                      {fmt(ev.startDate)}{ev.endDate && ev.endDate !== ev.startDate ? ` – ${fmt(ev.endDate)}` : ''}
                     </span>
                   </div>
-                  {ev.venue && (
-                    <div className="ev-card-meta-row">
-                      <span className="ev-card-meta-label">
-                        <PlaceOutlinedIcon sx={{ fontSize: 13, verticalAlign: 'middle', marginRight: 2 }} />
-                        Venue
-                      </span>
-                      <span>{ev.venue}</span>
-                    </div>
-                  )}
                   <div className="ev-card-meta-row">
-                    <span className="ev-card-meta-label">
-                      <HandshakeOutlinedIcon sx={{ fontSize: 13, verticalAlign: 'middle', marginRight: 2 }} />
-                      Collabs
-                    </span>
-                    <span>{(ev.collaborators || []).length || '—'}</span>
+                    <PlaceOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="ev-card-meta-label">Venue</span>
+                    <span className="ev-card-meta-val ev-card-meta-truncate">{ev.venue || '—'}</span>
                   </div>
                   <div className="ev-card-meta-row">
-                    <span className="ev-card-meta-label">
-                      <PeopleOutlinedIcon sx={{ fontSize: 13, verticalAlign: 'middle', marginRight: 2 }} />
-                      Participants
-                    </span>
-                    <span>{(ev.participants || []).length || '—'}</span>
+                    <HandshakeOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="ev-card-meta-label">Collabs</span>
+                    <span className="ev-card-meta-val">{(ev.collaborators || []).length || '—'}</span>
+                  </div>
+                  <div className="ev-card-meta-row">
+                    <PeopleOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
+                    <span className="ev-card-meta-label">Participants</span>
+                    <span className="ev-card-meta-val">{(ev.participants || []).length || '—'}</span>
                   </div>
                 </div>
 
-                {(ev.collaborators || []).length > 0 && (
-                  <div className="ev-card-chips">
-                    {ev.collaborators.slice(0, 3).map((c, i) => (
-                      <span key={i} className="ev-chip blue">{c.partnerName || 'Partner'}</span>
-                    ))}
-                    {ev.collaborators.length > 3 && (
-                      <span className="ev-chip">+{ev.collaborators.length - 3}</span>
-                    )}
-                  </div>
-                )}
-
+                {/* Countdown */}
                 <CardCountdown event={ev} />
-              </div>
-
-              <div className="ev-card-footer" onClick={e => e.stopPropagation()}>
-                <span>Created {fmt(ev.createdAt)}</span>
               </div>
             </div>
           ))}
