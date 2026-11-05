@@ -12,16 +12,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px 12px;
+  padding: 12px 16px 10px;
   border-bottom: 1px solid #1f2937;
 }
 
 .sidebar-logo-img {
-  width: 100%;
-  max-width: 160px;
-  height: auto;
+  width: auto;
+  max-width: 120px;
+  height: 52px;
+  object-fit: contain;
   display: block;
-  border-radius: 8px;
 }
 
 .logo-icon {
