@@ -481,6 +481,7 @@ export default function GlobalMap() {
       globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 2.2 }, 0);
 
       globeInstance.current = globe;
+      setGlobeReady(r => r + 1); // signal Effect 2 to load data into fresh globe
     };
 
     // Wait for container to have real pixel dimensions
