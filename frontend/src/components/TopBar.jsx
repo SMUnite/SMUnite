@@ -86,7 +86,7 @@ function EventNotifItem({ ev, onNavigate }) {
 }
 
 // ── TopBar ────────────────────────────────────────────────────────────────
-export default function TopBar() {
+export default function TopBar({ onMenuToggle }) {
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
