@@ -247,10 +247,6 @@ export default function LoginPage() {
         </div>
 
         <div className="login-footer">
-          <a href="#">Terms of Service</a>
-          <span>•</span>
-          <a href="#">Privacy Policy</a>
-          <span>•</span>
           <span className="status-ok">&#9679; System Status: Operational</span>
         </div>
       </div>
