@@ -425,3 +425,94 @@
   .login-title { font-size: 22px; }
   .login-subtitle { font-size: 12px; }
 }
+
+/* ── Forgot Password Modal ── */
+.forgot-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+}
+
+.forgot-modal {
+  background: #fff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+.forgot-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.forgot-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.forgot-modal-sub {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.forgot-modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #9ca3af;
+  padding: 2px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s;
+}
+.forgot-modal-close:hover { color: #374151; }
+
+.forgot-modal-body {
+  padding: 18px 22px 22px;
+}
+
+.forgot-modal-desc {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.forgot-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #f8faff;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.forgot-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #111827;
+  font-weight: 500;
+}
+
+.forgot-contact-row a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+.forgot-contact-row a:hover { text-decoration: underline; }
