@@ -172,6 +172,10 @@ export default function LoginPage() {
       {/* Right Panel */}
       <div className="login-right">
         <div className="login-card">
+          <div className="login-card-eyebrow">
+            <span className="login-card-eyebrow-dot" />
+            SMUnite Portal
+          </div>
           <h1 className="login-title">Sign In</h1>
           <p className="login-subtitle">Enter your credentials to access the SMUnite portal.</p>
 
