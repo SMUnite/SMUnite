@@ -170,7 +170,7 @@ export default function LoginPage() {
 
         <div className="login-left-footer">
           <span>Office of Internationalization &amp; Linkages · Saint Mary's University</span>
-          <span>v2.4.1</span>
+          <span>v{__APP_VERSION__}</span>
         </div>
       </div>
 
