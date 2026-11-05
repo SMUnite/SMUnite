@@ -545,3 +545,22 @@
 .website-link:hover {
   color: #1d4ed8;
 }
+
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+  .partners-header,
+  .partners-header-actions,
+  .filter-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .partners-page > .card.partners-table-card .table-wrapper {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .partners-page > .card.partners-table-card .table-wrapper {
+    overflow-x: auto;
+  }
+}
