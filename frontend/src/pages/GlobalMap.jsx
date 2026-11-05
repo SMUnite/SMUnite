@@ -246,6 +246,11 @@ export default function GlobalMap() {
     setPartnerDocs([]);
     setPartnerPeople([]);
     setDialogLoading(true);
+    // Close continent/region panel when opening a partner
+    continentPanelRef.current = null;
+    setContinentPanel(null);
+    phRegionRef.current = null;
+    setPhRegion(null);
 
     if (globeInstance.current && partner.latitude && partner.longitude) {
       globeInstance.current.controls().autoRotate = false;
