@@ -251,3 +251,33 @@
   white-space: nowrap;
   margin: 0;
 }
+
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+  .docuhub-body {
+    flex-direction: column;
+  }
+  .docuhub-sidebar {
+    width: 100%;
+    min-width: unset;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+    max-height: 220px;
+  }
+  .dh-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dh-filters {
+    flex-wrap: wrap;
+  }
+  .docuhub-main .table-wrapper {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .docuhub-main .table-wrapper {
+    overflow-x: auto;
+  }
+}
