@@ -28,7 +28,7 @@ const navItems = [
   { path: '/reports',          label: 'Reports',        Icon: BarChartOutlinedIcon },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen = false }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -38,7 +38,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${isOpen ? ' open' : ''}`}>
       <div className="sidebar-logo">
         <img src="/SMUnite_Sidebar_Logo.png" alt="SMUnite" className="sidebar-logo-img" />
       </div>
