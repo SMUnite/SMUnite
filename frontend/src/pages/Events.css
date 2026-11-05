@@ -939,3 +939,23 @@
 
 .ev-app-accept:hover { background: #dcfce7 !important; color: #16a34a !important; }
 .ev-app-reject:hover { background: #fef3c7 !important; color: #d97706 !important; }
+
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+  .ev-toolbar {
+    flex-wrap: wrap;
+  }
+  .ev-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .ev-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .ev-stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
