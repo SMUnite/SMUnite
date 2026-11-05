@@ -835,3 +835,25 @@
   flex-shrink: 0;
   border: 1.5px solid rgba(255,255,255,0.3);
 }
+
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+  .map-body {
+    flex-direction: column;
+  }
+  .map-sidebar {
+    width: 100%;
+    min-width: unset;
+    max-height: 300px;
+    overflow-y: auto;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .map-filters {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .map-filter-right {
+    flex-wrap: wrap;
+  }
+}
