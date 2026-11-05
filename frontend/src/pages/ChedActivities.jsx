@@ -378,7 +378,10 @@ export default function ChedActivities() {
           <option value="added-asc">Date Added (Oldest)</option>
         </select>
         <span className="ched-count">{displayed.length} record{displayed.length !== 1 ? 's' : ''}</span>
-        <button className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} onClick={openAdd}>
+        <button className="btn btn-outline btn-sm" style={{ marginLeft: 'auto' }} onClick={() => window.open('/apply', '_blank')}>
+          <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} /> Public Form
+        </button>
+        <button className="btn btn-primary btn-sm" onClick={openAdd}>
           <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Activity
         </button>
       </div>
