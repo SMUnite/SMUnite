@@ -571,7 +571,7 @@ export default function GlobalMap() {
         }, 300);
       }
     }
-  }, [filtered, scope, countriesGeo, phGeo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filtered, scope, countriesGeo, phGeo, globeReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Update continent polygon highlight when panel changes (no globe rebuild) ──
   useEffect(() => {
