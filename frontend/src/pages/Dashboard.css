@@ -206,7 +206,7 @@
 .activity-dot {
   width: 7px; height: 7px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #292974;
   margin-top: 4px;
   flex-shrink: 0;
 }
@@ -234,12 +234,12 @@
 }
 .quick-action:hover { background: #f3f4f6; }
 .quick-action.primary {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #1d4ed8;
+  background: #eeeef8;
+  border-color: #c5c5e8;
+  color: #292974;
   font-weight: 600;
 }
-.quick-action.primary:hover { background: #dbeafe; }
+.quick-action.primary:hover { background: #d1d5e8; }
 
 /* ── Loading ── */
 .page-loading {

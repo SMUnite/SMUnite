@@ -17,7 +17,7 @@
 
 .actlogs > .card .actlogs-header {
   padding: 10px 16px;
-  border-bottom: 1px solid var(--border, #dbeafe);
+  border-bottom: 1px solid var(--border, #d1d5e8);
   flex-shrink: 0;
 }
 

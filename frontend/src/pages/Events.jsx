@@ -104,9 +104,9 @@ function ModalCountdown({ event }) {
   if (!target) return null;
 
   const label = isUpcoming ? 'Event starts in' : 'Event ends in';
-  const color = isOngoing  ? '#16a34a'          : '#2563eb';
-  const bg    = isOngoing  ? '#dcfce7'           : '#eff6ff';
-  const border= isOngoing  ? '#bbf7d0'           : '#bfdbfe';
+  const color = isOngoing  ? '#16a34a'          : '#292974';
+  const bg    = isOngoing  ? '#dcfce7'           : '#eeeef8';
+  const border= isOngoing  ? '#bbf7d0'           : '#c5c5e8';
 
   if (cd?.expired) {
     return (
@@ -167,7 +167,7 @@ const MONTH_NAMES = ['January','February','March','April','May','June',
 const DAY_NAMES   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 const STATUS_DOT = {
-  upcoming:  '#2563eb',
+  upcoming:  '#292974',
   ongoing:   '#16a34a',
   completed: '#9ca3af',
   cancelled: '#dc2626',

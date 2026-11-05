@@ -40,7 +40,7 @@ const COLLAB_OPTIONS = [
 ];
 
 const ACTIVITY_STATUS_COLORS = {
-  Planned:   { bg: '#dbeafe', color: '#1d4ed8' },
+  Planned:   { bg: '#d1d5e8', color: '#292974' },
   Ongoing:   { bg: '#dcfce7', color: '#16a34a' },
   Completed: { bg: '#f3f4f6', color: '#6b7280' },
 };
@@ -779,7 +779,7 @@ export default function Partners() {
                         {detailChed.map((c) => {
                           const statusColors = {
                             Pending:       { bg: '#fef9c3', color: '#a16207' },
-                            Submitted:     { bg: '#dbeafe', color: '#1d4ed8' },
+                            Submitted:     { bg: '#d1d5e8', color: '#292974' },
                             Approved:      { bg: '#dcfce7', color: '#16a34a' },
                             Rejected:      { bg: '#fee2e2', color: '#dc2626' },
                             'For Revision':{ bg: '#f3e8ff', color: '#7c3aed' },
@@ -1236,7 +1236,7 @@ export default function Partners() {
                           onClick={() => setLocationMode('link')}
                           style={{
                             padding: '5px 16px', fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer',
-                            background: locationMode === 'link' ? '#2563eb' : '#f9fafb',
+                            background: locationMode === 'link' ? '#292974' : '#f9fafb',
                             color:      locationMode === 'link' ? '#fff'    : '#6b7280',
                             transition: 'background 0.15s, color 0.15s',
                           }}
@@ -1246,7 +1246,7 @@ export default function Partners() {
                           onClick={() => setLocationMode('latlng')}
                           style={{
                             padding: '5px 16px', fontSize: 12, fontWeight: 600, border: 'none', borderLeft: '1px solid #e5e7eb', cursor: 'pointer',
-                            background: locationMode === 'latlng' ? '#2563eb' : '#f9fafb',
+                            background: locationMode === 'latlng' ? '#292974' : '#f9fafb',
                             color:      locationMode === 'latlng' ? '#fff'    : '#6b7280',
                             transition: 'background 0.15s, color 0.15s',
                           }}

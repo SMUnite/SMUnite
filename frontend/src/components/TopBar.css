@@ -64,7 +64,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #292974;
   color: #fff;
   display: flex;
   align-items: center;
@@ -190,8 +190,8 @@
 }
 .notif-tab:hover { color: #374151; }
 .notif-tab.active {
-  color: #2563eb;
-  border-bottom-color: #2563eb;
+  color: #292974;
+  border-bottom-color: #292974;
   font-weight: 600;
 }
 
@@ -271,8 +271,8 @@
   width: calc(100% - 32px);
   margin: 8px 16px 6px;
   padding: 8px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eeeef8;
+  color: #292974;
   border: none;
   border-radius: 7px;
   font-size: 12.5px;
@@ -281,10 +281,10 @@
   text-align: center;
   transition: background 0.15s;
 }
-.notif-action-btn:hover { background: #dbeafe; }
+.notif-action-btn:hover { background: #d1d5e8; }
 
 /* ── Blue badge variant for Events tab ── */
-.notif-tab-badge.blue { background: #dbeafe; color: #1d4ed8; }
+.notif-tab-badge.blue { background: #d1d5e8; color: #292974; }
 
 /* ── Green icon variant for ongoing events ── */
 .notif-item-icon.green { background: #dcfce7; color: #16a34a; }
@@ -295,9 +295,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #1d4ed8;
-  background: #eff6ff;
-  border-top: 1px solid #dbeafe;
+  color: #292974;
+  background: #eeeef8;
+  border-top: 1px solid #d1d5e8;
   padding: 6px 16px;
 }
 

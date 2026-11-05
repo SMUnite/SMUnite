@@ -281,7 +281,7 @@ export default function DocuHub() {
                             borderRadius: 10, cursor: 'default',
                           }}>Linked</span>
                         ) : (d.partner || d.partnerName) ? (
-                          <span style={{ background: '#dbeafe', color: '#1d4ed8', fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10 }}>Partner</span>
+                          <span style={{ background: '#d1d5e8', color: '#292974', fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10 }}>Partner</span>
                         ) : (d.applicant || d.applicantName) ? (
                           <span style={{ background: '#fef9c3', color: '#a16207', fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10 }}>Participant</span>
                         ) : (

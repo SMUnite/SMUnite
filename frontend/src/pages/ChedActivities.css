@@ -118,7 +118,7 @@
 }
 .ched-card:hover {
   box-shadow: 0 4px 18px rgba(0,0,0,0.10);
-  border-color: #93c5fd;
+  border-color: #9999cc;
   transform: translateY(-2px);
 }
 
@@ -127,7 +127,7 @@
   width: 100%;
 }
 .ched-card-strip.pending      { background: #d97706; }
-.ched-card-strip.submitted    { background: #2563eb; }
+.ched-card-strip.submitted    { background: #292974; }
 .ched-card-strip.approved     { background: #16a34a; }
 .ched-card-strip.rejected     { background: #dc2626; }
 .ched-card-strip.for-revision { background: #7c3aed; }
@@ -217,7 +217,7 @@
   white-space: nowrap;
 }
 .ched-badge.pending      { background: #fef9c3; color: #a16207; }
-.ched-badge.submitted    { background: #dbeafe; color: #1d4ed8; }
+.ched-badge.submitted    { background: #d1d5e8; color: #292974; }
 .ched-badge.approved     { background: #dcfce7; color: #16a34a; }
 .ched-badge.rejected     { background: #fee2e2; color: #dc2626; }
 .ched-badge.for-revision { background: #f3e8ff; color: #7c3aed; }
@@ -324,7 +324,7 @@
 }
 .ched-form-group input:focus,
 .ched-form-group select:focus,
-.ched-form-group textarea:focus { border-color: #2563eb; }
+.ched-form-group textarea:focus { border-color: #292974; }
 .ched-form-group textarea { resize: vertical; min-height: 56px; }
 
 /* ── Detail view ── */
@@ -393,8 +393,8 @@
 }
 .ched-chip {
   display: inline-block;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #eeeef8;
+  color: #292974;
   border-radius: 8px;
   padding: 2px 7px;
   font-size: 11px;
@@ -461,7 +461,7 @@
   white-space: nowrap;
 }
 .ev-list-row select:focus,
-.ev-list-row input:focus { border-color: #2563eb; }
+.ev-list-row input:focus { border-color: #292974; }
 .ev-list-remove {
   background: none;
   border: none;
@@ -476,9 +476,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px dashed #93c5fd;
+  background: #eeeef8;
+  color: #292974;
+  border: 1px dashed #9999cc;
   border-radius: 6px;
   padding: 7px 14px;
   font-size: 13px;
@@ -488,7 +488,7 @@
   width: 100%;
   justify-content: center;
 }
-.ev-add-row-btn:hover { background: #dbeafe; }
+.ev-add-row-btn:hover { background: #d1d5e8; }
 .ev-list-empty {
   font-size: 12px;
   color: #9ca3af;

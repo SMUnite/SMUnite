@@ -19,8 +19,8 @@ import downloadCSV from '../utils/downloadCSV';
 import { SkeletonText } from '../components/Skeleton';
 
 const CATEGORY_ICONS = {
-  'Document Upload':      { Icon: DescriptionOutlinedIcon,  color: '#2563eb', bg: '#eff6ff' },
-  'Partner Added':        { Icon: BusinessOutlinedIcon,     color: '#2563eb', bg: '#eff6ff' },
+  'Document Upload':      { Icon: DescriptionOutlinedIcon,  color: '#292974', bg: '#eeeef8' },
+  'Partner Added':        { Icon: BusinessOutlinedIcon,     color: '#292974', bg: '#eeeef8' },
   'Renewal Pending':      { Icon: AccessTimeOutlinedIcon,   color: '#d97706', bg: '#fef9c3' },
   'Application Approved': { Icon: CheckCircleOutlinedIcon,  color: '#16a34a', bg: '#dcfce7' },
   'Application Rejected': { Icon: CancelOutlinedIcon,       color: '#dc2626', bg: '#fee2e2' },

@@ -87,7 +87,7 @@
 }
 .ph-card:hover {
   box-shadow: 0 4px 18px rgba(0,0,0,0.10);
-  border-color: #93c5fd;
+  border-color: #9999cc;
   transform: translateY(-2px);
 }
 
@@ -110,9 +110,9 @@
 }
 .ph-renewal-count {
   flex-shrink: 0;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  background: #eeeef8;
+  color: #292974;
+  border: 1px solid #c5c5e8;
   border-radius: 12px;
   padding: 3px 10px;
   font-size: 11px;
@@ -155,7 +155,7 @@
 .ph-view-link {
   font-size: 12px;
   font-weight: 600;
-  color: #2563eb;
+  color: #292974;
 }
 
 /* ── Status badges ── */
@@ -270,7 +270,7 @@
 }
 .ph-log-group input:focus,
 .ph-log-group select:focus,
-.ph-log-group textarea:focus { border-color: #2563eb; }
+.ph-log-group textarea:focus { border-color: #292974; }
 .ph-log-group textarea { resize: vertical; min-height: 60px; }
 .ph-log-actions {
   display: flex;
@@ -340,9 +340,9 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #292974;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 2px #bfdbfe;
+  box-shadow: 0 0 0 2px #c5c5e8;
 }
 .ph-tl-dot.expired  { background: #dc2626; box-shadow: 0 0 0 2px #fecaca; }
 .ph-tl-dot.pending  { background: #d97706; box-shadow: 0 0 0 2px #fde68a; }
@@ -388,8 +388,8 @@
   margin-top: 6px;
 }
 .ph-tl-tag {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #d1d5e8;
+  color: #292974;
   border-radius: 8px;
   padding: 1px 8px;
   font-size: 11px;
@@ -469,8 +469,8 @@
   flex-shrink: 0;
 }
 .ph-tl-type-badge.renewal {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eeeef8;
+  color: #292974;
 }
 .ph-tl-type-badge.event {
   background: #f3e8ff;

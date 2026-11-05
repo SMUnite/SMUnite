@@ -12,7 +12,7 @@
 /* ── Header ── */
 .afp-header {
   background: #fff;
-  border-bottom: 2px solid #1d4ed8;
+  border-bottom: 2px solid #292974;
   padding: 16px 32px;
   display: flex;
   align-items: center;
@@ -65,7 +65,7 @@
 .afp-section {
   background: #fff;
   border-radius: 10px;
-  border: 1px solid #dbeafe;
+  border: 1px solid #d1d5e8;
   padding: 24px;
   box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
@@ -73,12 +73,12 @@
 .afp-section-title {
   font-size: 13px;
   font-weight: 700;
-  color: #1d4ed8;
+  color: #292974;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin-bottom: 18px;
   padding-bottom: 8px;
-  border-bottom: 2px solid #eff6ff;
+  border-bottom: 2px solid #eeeef8;
 }
 
 /* ── Grid ── */
@@ -106,7 +106,7 @@
 .afp-group input,
 .afp-group select,
 .afp-group textarea {
-  border: 1px solid #dbeafe;
+  border: 1px solid #d1d5e8;
   border-radius: 6px;
   padding: 8px 10px;
   font-size: 13.5px;
@@ -130,7 +130,7 @@
 .afp-group input:focus,
 .afp-group select:focus,
 .afp-group textarea:focus {
-  border-color: #1d4ed8;
+  border-color: #292974;
 }
 
 /* ── Name row ── */
@@ -167,7 +167,7 @@
 
 .afp-name-row input,
 .afp-name-row select {
-  border: 1px solid #dbeafe;
+  border: 1px solid #d1d5e8;
   border-radius: 6px;
   padding: 8px 10px;
   font-size: 13.5px;
@@ -180,18 +180,18 @@
 
 .afp-name-row input:focus,
 .afp-name-row select:focus {
-  border-color: #1d4ed8;
+  border-color: #292974;
 }
 
 .afp-name-preview {
   margin-top: 6px;
   padding: 7px 10px;
   background: #f0f4ff;
-  border: 1px solid #dbeafe;
+  border: 1px solid #d1d5e8;
   border-radius: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #1d4ed8;
+  color: #292974;
 }
 
 .afp-name-preview-prefix {
@@ -234,7 +234,7 @@
 }
 
 .afp-btn {
-  background: #1d4ed8;
+  background: #292974;
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -247,7 +247,7 @@
 }
 
 .afp-btn:hover:not(:disabled) {
-  background: #1e40af;
+  background: #1f1f5a;
   transform: translateY(-1px);
 }
 
@@ -276,7 +276,7 @@
   border-radius: 16px;
   padding: 48px 40px;
   box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-  border: 1px solid #dbeafe;
+  border: 1px solid #d1d5e8;
 }
 
 .afp-success-icon {

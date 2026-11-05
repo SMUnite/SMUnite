@@ -47,11 +47,11 @@
   transition: color 0.15s, border-color 0.15s;
   white-space: nowrap;
 }
-.rpt-tab:hover { color: #2563eb; }
+.rpt-tab:hover { color: #292974; }
 .rpt-tab.active {
-  color: #2563eb;
+  color: #292974;
   font-weight: 700;
-  border-bottom-color: #2563eb;
+  border-bottom-color: #292974;
 }
 
 /* ── Scrollable body below tabs ── */
@@ -101,7 +101,7 @@
   flex: 1 1 110px;
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-top: 3px solid #2563eb;
+  border-top: 3px solid #292974;
   border-radius: 8px;
   padding: 14px 18px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.06);
@@ -222,7 +222,7 @@
   flex: 1 1 130px;
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-top: 3px solid #2563eb;
+  border-top: 3px solid #292974;
   border-radius: 8px;
   padding: 12px 16px;
   display: flex;

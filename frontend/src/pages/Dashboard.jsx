@@ -19,10 +19,10 @@ import './Dashboard.css';
 import downloadCSV from '../utils/downloadCSV';
 import { SkeletonDashboard } from '../components/Skeleton';
 
-const REGION_COLORS = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
+const REGION_COLORS = ['#292974', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
 
 const TYPE_COLORS = {
-  Research: '#3b82f6', Exchange: '#10b981',
+  Research: '#4a4aab', Exchange: '#10b981',
   MOU: '#f59e0b', 'Dual Degree': '#8b5cf6',
 };
 const STATUS_COLORS = {
@@ -30,8 +30,8 @@ const STATUS_COLORS = {
 };
 
 const CATEGORY_COLORS = {
-  'Document Upload':      '#2563eb',
-  'Partner Added':        '#2563eb',
+  'Document Upload':      '#292974',
+  'Partner Added':        '#292974',
   'Renewal Pending':      '#d97706',
   'Application Approved': '#16a34a',
   'Application Rejected': '#dc2626',

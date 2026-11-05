@@ -18,7 +18,7 @@ const STATUS_COLORS = {
 
 const DOC_STATUS_COLORS = {
   Signed:         { bg: '#dcfce7', color: '#16a34a' },
-  Draft:          { bg: '#dbeafe', color: '#1d4ed8' },
+  Draft:          { bg: '#d1d5e8', color: '#292974' },
   'Under Review': { bg: '#fef9c3', color: '#a16207' },
   Submitted:      { bg: '#dcfce7', color: '#16a34a' },
   Expired:        { bg: '#fee2e2', color: '#dc2626' },
@@ -36,7 +36,7 @@ const CONTINENTS = [
 
 // ── Continent highlight colours ──────────────────────────────────────────────
 const CONTINENT_COLORS = {
-  Asia:     '#3b82f6',
+  Asia:     '#4a4aab',
   Europe:   '#8b5cf6',
   Americas: '#f59e0b',
   Africa:   '#10b981',
@@ -90,13 +90,13 @@ const COUNTRY_CONTINENT = {
 
 // Philippines island groups — for footer/panel/fly-to
 const PH_ISLAND_GROUPS = [
-  { key: 'Luzon',    color: '#3b82f6', center: { lat: 16.0, lng: 121.0 } },
+  { key: 'Luzon',    color: '#4a4aab', center: { lat: 16.0, lng: 121.0 } },
   { key: 'Visayas',  color: '#10b981', center: { lat: 11.0, lng: 123.5 } },
   { key: 'Mindanao', color: '#f59e0b', center: { lat:  7.5, lng: 125.0 } },
 ];
 
 const PH_ISLAND_COLORS = {
-  Luzon:    '#3b82f6',
+  Luzon:    '#4a4aab',
   Visayas:  '#10b981',
   Mindanao: '#f59e0b',
 };
@@ -352,12 +352,12 @@ export default function GlobalMap() {
         // Static point accessors
         .pointLat(d => d.latitude)
         .pointLng(d => d.longitude)
-        .pointColor(d => d._isSMU ? '#3b82f6' : d.mouStatus === 'Expired' ? '#ef4444' : d.mouStatus === 'Pending' ? '#f59e0b' : '#22c55e')
+        .pointColor(d => d._isSMU ? '#4a4aab' : d.mouStatus === 'Expired' ? '#ef4444' : d.mouStatus === 'Pending' ? '#f59e0b' : '#22c55e')
         .pointResolution(12)
         .pointLabel(d => d._isSMU
-          ? `<div style="background:#1e293b;border:1px solid #3b82f6;border-radius:8px;
+          ? `<div style="background:#1e293b;border:1px solid #4a4aab;border-radius:8px;
               padding:8px 12px;font-family:sans-serif;pointer-events:none;">
-              <div style="font-size:13px;font-weight:700;color:#3b82f6;">Saint Mary's University</div>
+              <div style="font-size:13px;font-weight:700;color:#4a4aab;">Saint Mary's University</div>
               <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Bayombong, Nueva Vizcaya</div>
             </div>`
           : `<div style="background:#1e293b;border:1px solid #334155;border-radius:8px;
@@ -768,7 +768,7 @@ export default function GlobalMap() {
                 Expired
               </div>
               <div className="globe-legend-item">
-                <span className="globe-legend-dot" style={{ background: '#3b82f6' }} />
+                <span className="globe-legend-dot" style={{ background: '#4a4aab' }} />
                 SMU
               </div>
             </div>
@@ -936,7 +936,7 @@ export default function GlobalMap() {
                           <span>Agreements</span>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                             {selected.documents.map(d => (
-                              <span key={d} style={{ background: '#dbeafe', color: '#1d4ed8', fontSize: 10, fontWeight: 600, padding: '1px 6px', borderRadius: 8 }}>{d}</span>
+                              <span key={d} style={{ background: '#d1d5e8', color: '#292974', fontSize: 10, fontWeight: 600, padding: '1px 6px', borderRadius: 8 }}>{d}</span>
                             ))}
                           </div>
                         </div>
@@ -968,7 +968,7 @@ export default function GlobalMap() {
                               {docStatusBadge(d.status)}
                               {d.externalLink && (
                                 <a href={d.externalLink} target="_blank" rel="noreferrer"
-                                  style={{ fontSize: 11, color: '#2563eb' }}>View ↗</a>
+                                  style={{ fontSize: 11, color: '#292974' }}>View ↗</a>
                               )}
                             </div>
                           </li>
@@ -987,12 +987,12 @@ export default function GlobalMap() {
                               <span style={{ fontSize: 11, color: '#6b7280' }}>{a.school || '—'}</span>
                               <span style={{
                                 fontSize: 11, fontWeight: 600,
-                                color: a.activityStatus === 'Ongoing' ? '#16a34a' : a.activityStatus === 'Completed' ? '#6b7280' : '#1d4ed8',
+                                color: a.activityStatus === 'Ongoing' ? '#16a34a' : a.activityStatus === 'Completed' ? '#6b7280' : '#292974',
                               }}>{a.activityType || a.natureOfInvolvement || '—'}</span>
                               <span style={{
                                 fontSize: 10, fontWeight: 600,
-                                background: a.activityStatus === 'Ongoing' ? '#dcfce7' : a.activityStatus === 'Completed' ? '#f3f4f6' : '#dbeafe',
-                                color: a.activityStatus === 'Ongoing' ? '#16a34a' : a.activityStatus === 'Completed' ? '#6b7280' : '#1d4ed8',
+                                background: a.activityStatus === 'Ongoing' ? '#dcfce7' : a.activityStatus === 'Completed' ? '#f3f4f6' : '#d1d5e8',
+                                color: a.activityStatus === 'Ongoing' ? '#16a34a' : a.activityStatus === 'Completed' ? '#6b7280' : '#292974',
                                 padding: '1px 6px', borderRadius: 8,
                               }}>{a.activityStatus || 'Planned'}</span>
                             </div>

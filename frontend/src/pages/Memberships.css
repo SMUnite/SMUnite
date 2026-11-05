@@ -107,7 +107,7 @@
 }
 .mb-card:hover {
   box-shadow: 0 4px 18px rgba(0,0,0,0.10);
-  border-color: #93c5fd;
+  border-color: #9999cc;
   transform: translateY(-2px);
 }
 
@@ -153,8 +153,8 @@
 .mb-card-acronym {
   font-size: 11px;
   font-weight: 700;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eeeef8;
+  color: #292974;
   border-radius: 6px;
   padding: 2px 8px;
   white-space: nowrap;
@@ -304,7 +304,7 @@
 }
 .mb-form-group input:focus,
 .mb-form-group select:focus,
-.mb-form-group textarea:focus { border-color: #2563eb; }
+.mb-form-group textarea:focus { border-color: #292974; }
 .mb-form-group textarea { resize: vertical; min-height: 72px; }
 
 /* ── Detail view ── */

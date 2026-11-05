@@ -279,7 +279,7 @@ export default function Memberships() {
                 <h3>
                   {viewItem.organizationName}
                   {viewItem.acronym && (
-                    <span style={{ fontSize: 13, fontWeight: 600, color: '#2563eb', marginLeft: 8 }}>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#292974', marginLeft: 8 }}>
                       ({viewItem.acronym})
                     </span>
                   )}
@@ -318,7 +318,7 @@ export default function Memberships() {
                     <span>Website</span>
                     {viewItem.website
                       ? <a href={viewItem.website} target="_blank" rel="noopener noreferrer"
-                          style={{ color: '#2563eb', textDecoration: 'underline', fontSize: 13 }}>
+                          style={{ color: '#292974', textDecoration: 'underline', fontSize: 13 }}>
                           {viewItem.website.replace(/^https?:\/\/(www\.)?/, '')}
                         </a>
                       : '—'}
@@ -337,7 +337,7 @@ export default function Memberships() {
                     <span>Social / Messenger</span>
                     {viewItem.focalSocial
                       ? <a href={viewItem.focalSocial.startsWith('http') ? viewItem.focalSocial : `https://${viewItem.focalSocial}`}
-                          target="_blank" rel="noreferrer" style={{ color: '#2563eb' }}>{viewItem.focalSocial}</a>
+                          target="_blank" rel="noreferrer" style={{ color: '#292974' }}>{viewItem.focalSocial}</a>
                       : '—'}
                   </div>
                 </div>

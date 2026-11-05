@@ -57,7 +57,7 @@ const mobilityBadge = (t) => {
   const map = {
     'Outbound Filipino Students': { bg: '#fef9c3', color: '#a16207', short: 'Outbound' },
     'Inbound Foreign Students':   { bg: '#dcfce7', color: '#16a34a', short: 'Inbound' },
-    'IZN Involvement of Faculty': { bg: '#dbeafe', color: '#1d4ed8', short: 'Faculty' },
+    'IZN Involvement of Faculty': { bg: '#d1d5e8', color: '#292974', short: 'Faculty' },
     'Foreign Visitors':           { bg: '#f3e8ff', color: '#7c3aed', short: 'Visitor' },
   };
   const s = map[t] || { bg: '#f3f4f6', color: '#6b7280', short: t || '—' };
@@ -455,8 +455,8 @@ export default function Applicants() {
                     <td>
                       {a.activityStatus ? (
                         <span style={{
-                          background: a.activityStatus === 'Ongoing' ? '#dcfce7' : a.activityStatus === 'Completed' ? '#f3f4f6' : '#dbeafe',
-                          color: a.activityStatus === 'Ongoing' ? '#16a34a' : a.activityStatus === 'Completed' ? '#6b7280' : '#1d4ed8',
+                          background: a.activityStatus === 'Ongoing' ? '#dcfce7' : a.activityStatus === 'Completed' ? '#f3f4f6' : '#d1d5e8',
+                          color: a.activityStatus === 'Ongoing' ? '#16a34a' : a.activityStatus === 'Completed' ? '#6b7280' : '#292974',
                           fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10,
                         }}>{a.activityStatus}</span>
                       ) : '—'}
@@ -547,8 +547,8 @@ export default function Applicants() {
                   <span>Activity Status</span>
                   {detailApplicant.activityStatus ? (
                     <span style={{
-                      background: detailApplicant.activityStatus === 'Ongoing' ? '#dcfce7' : detailApplicant.activityStatus === 'Completed' ? '#f3f4f6' : '#dbeafe',
-                      color: detailApplicant.activityStatus === 'Ongoing' ? '#16a34a' : detailApplicant.activityStatus === 'Completed' ? '#6b7280' : '#1d4ed8',
+                      background: detailApplicant.activityStatus === 'Ongoing' ? '#dcfce7' : detailApplicant.activityStatus === 'Completed' ? '#f3f4f6' : '#d1d5e8',
+                      color: detailApplicant.activityStatus === 'Ongoing' ? '#16a34a' : detailApplicant.activityStatus === 'Completed' ? '#6b7280' : '#292974',
                       fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10,
                     }}>{detailApplicant.activityStatus}</span>
                   ) : '—'}
@@ -611,7 +611,7 @@ export default function Applicants() {
                 <div className="detail-row" style={{ marginTop: 8 }}>
                   <span>Social Media</span>
                   <a href={detailApplicant.socialMediaLink} target="_blank" rel="noopener noreferrer"
-                    style={{ color: '#2563eb', fontSize: 13, textDecoration: 'underline' }}>
+                    style={{ color: '#292974', fontSize: 13, textDecoration: 'underline' }}>
                     {detailApplicant.socialMediaLink}
                   </a>
                 </div>
@@ -696,7 +696,7 @@ export default function Applicants() {
                         {detailChed.map(c => {
                           const sc = {
                             Pending:        { bg: '#fef9c3', color: '#a16207' },
-                            Submitted:      { bg: '#dbeafe', color: '#1d4ed8' },
+                            Submitted:      { bg: '#d1d5e8', color: '#292974' },
                             Approved:       { bg: '#dcfce7', color: '#16a34a' },
                             Rejected:       { bg: '#fee2e2', color: '#dc2626' },
                             'For Revision': { bg: '#f3e8ff', color: '#7c3aed' },
@@ -756,15 +756,15 @@ export default function Applicants() {
                             </td>
                             <td>
                               <span style={{
-                                background: d.status === 'Signed' || d.status === 'Submitted' ? '#dcfce7' : d.status === 'Expired' ? '#fee2e2' : '#dbeafe',
-                                color:      d.status === 'Signed' || d.status === 'Submitted' ? '#16a34a' : d.status === 'Expired' ? '#dc2626' : '#1d4ed8',
+                                background: d.status === 'Signed' || d.status === 'Submitted' ? '#dcfce7' : d.status === 'Expired' ? '#fee2e2' : '#d1d5e8',
+                                color:      d.status === 'Signed' || d.status === 'Submitted' ? '#16a34a' : d.status === 'Expired' ? '#dc2626' : '#292974',
                                 borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
                               }}>{d.status}</span>
                             </td>
                             <td>{d.schoolYear || d.year || '—'}</td>
                             <td>
                               {d.externalLink
-                                ? <a href={d.externalLink} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontSize: 12 }}>View ↗</a>
+                                ? <a href={d.externalLink} target="_blank" rel="noreferrer" style={{ color: '#292974', fontSize: 12 }}>View ↗</a>
                                 : '—'}
                             </td>
                           </tr>

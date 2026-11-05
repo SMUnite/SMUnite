@@ -16,7 +16,7 @@
   transition: background 0.3s;
 }
 
-.msw-seg.active { background: #2563eb; }
+.msw-seg.active { background: #292974; }
 .msw-seg.done   { background: #16a34a; }
 
 /* Step meta row */
@@ -117,7 +117,7 @@
   padding: 0 20px;
   height: 42px;
   min-width: 120px;
-  background: #2563eb;
+  background: #292974;
   color: #fff;
   border: none;
   border-radius: 7px;
@@ -128,7 +128,7 @@
   margin-left: auto;
   white-space: nowrap;
 }
-.msw-next:hover:not(:disabled) { background: #1d4ed8; }
+.msw-next:hover:not(:disabled) { background: #292974; }
 .msw-next:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* Submit button */
@@ -169,5 +169,5 @@
 .msw-checkbox-label input[type="checkbox"] {
   width: 13px;
   height: 13px;
-  accent-color: #2563eb;
+  accent-color: #292974;
 }
