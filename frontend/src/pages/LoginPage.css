@@ -385,3 +385,17 @@
   .login-right { width: 100%; min-width: unset; padding: 24px 16px; }
   .hero-title { font-size: 26px; }
 }
+
+@media (max-width: 480px) {
+  .login-left { display: none; }
+  .login-right {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px 12px;
+  }
+  .login-card {
+    padding: 24px 16px;
+  }
+  .login-title { font-size: 20px; }
+  .login-subtitle { font-size: 12px; }
+}
