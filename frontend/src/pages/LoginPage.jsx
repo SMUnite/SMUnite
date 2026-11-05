@@ -26,6 +26,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [liveStats, setLiveStats] = useState({ partners: null, applicants: null, documents: null });
+  const [showForgot, setShowForgot] = useState(false);
 
   const globeContainerRef = useRef(null);
   const globeInstanceRef  = useRef(null);
