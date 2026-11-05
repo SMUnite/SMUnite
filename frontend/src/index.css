@@ -438,3 +438,43 @@ tbody tr:last-child td { border-bottom: none; }
 .cd-btn-danger:hover { background: #dc2626; }
 .cd-btn-primary { background: #2563eb; color: #fff; }
 .cd-btn-primary:hover { background: #1d4ed8; }
+
+/* ── Mobile responsive breakpoints ── */
+@media (max-width: 768px) {
+  .app-layout {
+    flex-direction: column;
+  }
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+  }
+  .page-body {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-body {
+    padding: 12px;
+  }
+  .modal {
+    padding: 8px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+/* ── Sidebar overlay (mobile) ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 999;
+}
+
+@media (max-width: 768px) {
+  .sidebar-overlay.open {
+    display: block;
+  }
+}
