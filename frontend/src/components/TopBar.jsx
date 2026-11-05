@@ -129,6 +129,13 @@ export default function TopBar({ onMenuToggle }) {
   return (
     <header className="topbar">
       <div className="topbar-left">
+        <button
+          className="hamburger-btn"
+          aria-label="Open menu"
+          onClick={onMenuToggle}
+        >
+          ☰
+        </button>
         <h1 className="topbar-title">{title}</h1>
       </div>
 
