@@ -141,6 +141,7 @@ export default function GlobalMap() {
   const [viewMode, setViewMode] = useState('map');   // 'map' | 'grid'
   const [scope,    setScope]    = useState('international'); // 'international' | 'national'
   const [loading,  setLoading]  = useState(true);
+  const [globeReady, setGlobeReady] = useState(false);
 
   // Clicked continent panel
   const [continentPanel, setContinentPanel] = useState(null);
