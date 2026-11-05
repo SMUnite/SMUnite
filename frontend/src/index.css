@@ -6,15 +6,15 @@
 
 :root {
   --sidebar-bg: #1a1a2e;
-  --sidebar-active: #1d4ed8;
+  --sidebar-active: #292974;
   --sidebar-text: #a0aec0;
   --sidebar-text-active: #ffffff;
   --topbar-bg: #ffffff;
-  --content-bg: #f0f4ff;
+  --content-bg: #f0f2f8;
   --card-bg: #ffffff;
-  --border: #dbeafe;
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
+  --border: #d1d5e8;
+  --primary: #292974;
+  --primary-hover: #1f1f5a;
   --text-dark: #111827;
   --text-muted: #6b7280;
   --success: #16a34a;
