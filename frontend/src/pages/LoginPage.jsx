@@ -254,6 +254,42 @@ export default function LoginPage() {
           <span className="status-ok">&#9679; System Status: Operational</span>
         </div>
       </div>
+
+      {/* ── Forgot Password Modal ── */}
+      {showForgot && (
+        <div className="forgot-overlay" onClick={() => setShowForgot(false)}>
+          <div className="forgot-modal" onClick={e => e.stopPropagation()}>
+            <div className="forgot-modal-header">
+              <div>
+                <div className="forgot-modal-title">Reset Password</div>
+                <div className="forgot-modal-sub">Contact your system administrator</div>
+              </div>
+              <button className="forgot-modal-close" onClick={() => setShowForgot(false)}>
+                <CloseIcon sx={{ fontSize: 18 }} />
+              </button>
+            </div>
+            <div className="forgot-modal-body">
+              <p className="forgot-modal-desc">
+                Password resets are managed by the system administrator. Please reach out directly:
+              </p>
+              <div className="forgot-contact-list">
+                <div className="forgot-contact-row">
+                  <PersonOutlinedIcon sx={{ fontSize: 16, color: '#2563eb' }} />
+                  <span>Vhince Gabrielle Pascua</span>
+                </div>
+                <div className="forgot-contact-row">
+                  <PhoneOutlinedIcon sx={{ fontSize: 16, color: '#2563eb' }} />
+                  <a href="tel:09628827346">09628827346</a>
+                </div>
+                <div className="forgot-contact-row">
+                  <MailOutlineIcon sx={{ fontSize: 16, color: '#2563eb' }} />
+                  <a href="mailto:hed-vgpascua@smu.edu.ph">hed-vgpascua@smu.edu.ph</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
