@@ -195,6 +195,22 @@
   .rpt-tile       { flex: 1 1 90px; }
 }
 
+@media (max-width: 768px) {
+  .rpt-tabbar {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .rpt-tab {
+    flex: 1 1 auto;
+  }
+  .rpt-charts-row {
+    flex-direction: column;
+  }
+  .rpt-chart-box {
+    width: 100%;
+  }
+}
+
 /* ── Enrollment Trend ── */
 .rpt-trend-changes {
   display: flex;
