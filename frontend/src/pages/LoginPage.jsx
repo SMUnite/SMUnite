@@ -129,7 +129,7 @@ export default function LoginPage() {
         <div className="login-hero">
           <h2 className="hero-title">IO Management Portal</h2>
           <p className="hero-desc">
-            Centralized workspace for managing Saint Mary's University's international partnerships, mobility records, and compliance activities.
+            Centralized workspace for managing Saint Mary's University's local and international partnerships, mobility records, and compliance activities.
           </p>
         </div>
 
