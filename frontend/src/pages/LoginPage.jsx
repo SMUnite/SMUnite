@@ -127,9 +127,9 @@ export default function LoginPage() {
         </div>
 
         <div className="login-hero">
-          <h2 className="hero-title">Your Gateway to Global<br />Academic Partnerships.</h2>
+          <h2 className="hero-title">IO Management Portal</h2>
           <p className="hero-desc">
-            Manage partner institutions, coordinate student exchanges, and strengthen international collaborations—all in one place.
+            Centralized workspace for managing Saint Mary's University's international partnerships, mobility records, and compliance activities.
           </p>
         </div>
 
