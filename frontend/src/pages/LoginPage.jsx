@@ -61,7 +61,7 @@ export default function LoginPage() {
           .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
           .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
           .showAtmosphere(true)
-          .atmosphereColor('#1d4ed8')
+          .atmosphereColor('#1f1f5a')
           .atmosphereAltitude(0.18)
           .labelsData([])
           .enablePointerInteraction(false);
@@ -270,15 +270,15 @@ export default function LoginPage() {
               </p>
               <div className="forgot-contact-list">
                 <div className="forgot-contact-row">
-                  <PersonOutlinedIcon sx={{ fontSize: 16, color: '#2563eb' }} />
+                  <PersonOutlinedIcon sx={{ fontSize: 16, color: '#292974' }} />
                   <span>Vhince Gabrielle Pascua</span>
                 </div>
                 <div className="forgot-contact-row">
-                  <PhoneOutlinedIcon sx={{ fontSize: 16, color: '#2563eb' }} />
+                  <PhoneOutlinedIcon sx={{ fontSize: 16, color: '#292974' }} />
                   <a href="tel:09628827346">09628827346</a>
                 </div>
                 <div className="forgot-contact-row">
-                  <MailOutlineIcon sx={{ fontSize: 16, color: '#2563eb' }} />
+                  <MailOutlineIcon sx={{ fontSize: 16, color: '#292974' }} />
                   <a href="mailto:hed-vgpascua@smu.edu.ph">hed-vgpascua@smu.edu.ph</a>
                 </div>
               </div>
