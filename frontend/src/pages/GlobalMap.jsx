@@ -332,6 +332,7 @@ export default function GlobalMap() {
         globeInstance.current._destructor?.();
         globeInstance.current = null;
         if (containerRef.current) containerRef.current.innerHTML = '';
+        setGlobeReady(0);
       }
       return;
     }
