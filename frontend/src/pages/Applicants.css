@@ -280,3 +280,22 @@
   border-radius: 8px;
 }
 .detail-tab.active .detail-tab-count { background: #2563eb; color: #fff; }
+
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .applicants-toolbar {
+    flex-wrap: wrap;
+  }
+  .applicants-page .table-wrapper {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
