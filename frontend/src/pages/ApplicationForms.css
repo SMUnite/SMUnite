@@ -94,3 +94,24 @@
   color: #111827;
   word-break: break-word;
 }
+
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+  .af-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .af-header,
+  .af-header-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .af-table-card .table-wrapper {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .af-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
