@@ -416,10 +416,12 @@
     width: 100%;
     max-width: 100%;
     padding: 16px 12px;
+    background: #f0f9ff;
   }
   .login-card {
     padding: 24px 16px;
+    border-radius: 12px;
   }
-  .login-title { font-size: 20px; }
+  .login-title { font-size: 22px; }
   .login-subtitle { font-size: 12px; }
 }
