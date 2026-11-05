@@ -262,7 +262,7 @@ export default function LoginPage() {
             <div className="forgot-modal-header">
               <div>
                 <div className="forgot-modal-title">Reset Password</div>
-                <div className="forgot-modal-sub">Contact your system administrator</div>
+                <div className="forgot-modal-sub">Contact the IT Expert</div>
               </div>
               <button className="forgot-modal-close" onClick={() => setShowForgot(false)}>
                 <CloseIcon sx={{ fontSize: 18 }} />
