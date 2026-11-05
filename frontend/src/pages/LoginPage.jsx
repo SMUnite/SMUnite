@@ -193,7 +193,7 @@ export default function LoginPage() {
                 <EmailOutlinedIcon sx={{ fontSize: 17, color: '#9ca3af' }} />
                 <input
                   type="email"
-                  placeholder="name@smu.edu"
+                  placeholder="name@smu.edu.ph"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
