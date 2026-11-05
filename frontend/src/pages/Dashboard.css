@@ -262,6 +262,19 @@
   .dash-bottom-right     { grid-template-columns: 1fr 1fr; }
   .dashboard             { height: auto; }
 }
+@media (max-width: 768px) {
+  .stat-grid             { grid-template-columns: repeat(2, 1fr); }
+  .dash-mid              { grid-template-columns: 1fr; flex-direction: column; }
+  .dash-bottom-right     { grid-template-columns: 1fr; flex-direction: column; }
+  .dashboard             { height: auto; }
+  .dash-map-card,
+  .dash-region-card,
+  .dash-activity-card,
+  .dash-quick-card       { width: 100%; }
+}
+@media (max-width: 480px) {
+  .stat-grid             { grid-template-columns: repeat(1, 1fr); }
+}
 
 /* ── Dashboard Search Bar ── */
 .dash-search-bar {
