@@ -270,7 +270,7 @@ export default function LoginPage() {
             </div>
             <div className="forgot-modal-body">
               <p className="forgot-modal-desc">
-                Password resets are managed by the system administrator. Please reach out directly:
+                Password resets are managed by the IT Expert. Please reach out directly:
               </p>
               <div className="forgot-contact-list">
                 <div className="forgot-contact-row">
