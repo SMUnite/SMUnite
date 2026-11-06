@@ -171,6 +171,16 @@ export default function ChedActivities() {
 
   useEffect(() => { fetchAll(); }, [statusFilter, typeFilter, yearFilter, debouncedSearch, sort]);
 
+  // Auto-open activity from notification deep-link (?open=<activityId>)
+  useEffect(() => {
+    if (loading || activities.length === 0) return;
+    const params = new URLSearchParams(location.search);
+    const openId = params.get('open');
+    if (!openId) return;
+    const match = activities.find(a => a._id === openId);
+    if (match) openViewItem(match);
+  }, [loading, activities, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     api.get('/partners').then(r => setPartners(r.data)).catch(() => {});
     api.get('/applicants').then(r => setApplicants(r.data)).catch(() => {});
