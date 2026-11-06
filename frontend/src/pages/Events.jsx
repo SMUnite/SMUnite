@@ -462,6 +462,16 @@ export default function Events() {
 
   useEffect(() => { fetchEvents(); }, [filter, debouncedSearch, sort]);
 
+  // Auto-open event from notification deep-link (?open=<eventId>)
+  useEffect(() => {
+    if (loading || events.length === 0) return;
+    const params = new URLSearchParams(location.search);
+    const openId = params.get('open');
+    if (!openId) return;
+    const match = events.find(e => e._id === openId);
+    if (match) openViewEvent(match);
+  }, [loading, events, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     api.get('/partners').then(r => setPartners(r.data)).catch(() => {});
     api.get('/applicants').then(r => setApplicants(r.data)).catch(() => {});
