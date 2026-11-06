@@ -366,6 +366,7 @@ export default function Events() {
   const [partners,  setPartners]  = useState([]);
   const [applicants,setApplicants]= useState([]);
   const [loading,   setLoading]   = useState(true);
+  const location = useLocation();
   const [search,    setSearch]    = useState('');
   const debouncedSearch = useDebounce(search, 400);
   const [filter,    setFilter]    = useState('All');
