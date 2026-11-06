@@ -318,17 +318,26 @@ export default function TopBar({ onMenuToggle }) {
                     <p className="notif-empty">No pending applications.</p>
                   ) : (
                     <>
-                      {pendingAppsItems.map(a => (
-                        <div key={a._id} className="notif-item" onClick={() => goTo('/applicationforms')}>
-                          <div className="notif-item-icon blue">
-                            <AssignmentTurnedInOutlinedIcon sx={{ fontSize: 14 }} />
+                      {pendingAppsItems.map(a => {
+                        const dest = a.eventRef
+                          ? `/events?open=${a.eventRef}`
+                          : a.chedActivityRef
+                          ? `/chedactivities?open=${a.chedActivityRef}`
+                          : '/applicationforms';
+                        return (
+                          <div key={a._id} className="notif-item" onClick={() => goTo(dest)}>
+                            <div className="notif-item-icon blue">
+                              <AssignmentTurnedInOutlinedIcon sx={{ fontSize: 14 }} />
+                            </div>
+                            <div className="notif-item-body">
+                              <div className="notif-item-name">{a.name}</div>
+                              <div className="notif-item-meta">
+                                {a.internalizationActivity || 'Application'} · Click to review
+                              </div>
+                            </div>
                           </div>
-                          <div className="notif-item-body">
-                            <div className="notif-item-name">{a.name}</div>
-                            <div className="notif-item-meta">{a.internalizationActivity || 'Application'} · Click to review</div>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                       <button className="notif-action-btn" onClick={() => goTo('/applicationforms')}>
                         View all applications →
                       </button>
