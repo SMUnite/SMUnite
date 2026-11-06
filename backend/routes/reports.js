@@ -537,7 +537,7 @@ router.get('/notifications', protect, async (req, res) => {
       ApplicationForm.find({ status: 'Pending' })
         .sort({ createdAt: -1 })
         .limit(10)
-        .select('_id name internalizationActivity dateOfApplication')
+        .select('_id name internalizationActivity dateOfApplication eventRef chedActivityRef')
         .lean(),
     ]);
 
