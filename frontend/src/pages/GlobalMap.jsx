@@ -206,7 +206,7 @@ export default function GlobalMap() {
   const [dialogLoading, setDialogLoading] = useState(false);
   const [dialogTab,     setDialogTab]     = useState('info');
 
-  // ── Fetch ──────────────────────────────────────────────────────────────────
+  // fetch partners
   useEffect(() => {
     api.get('/partners')
       .then(res => { setPartners(res.data); setLoading(false); })
