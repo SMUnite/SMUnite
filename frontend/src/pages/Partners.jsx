@@ -317,7 +317,7 @@ export default function Partners() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      // Filter out completely empty contact rows before saving
+      // remove empty contact rows
       const contactPersons = form.contactPersons.filter(
         c => c.name.trim() || c.email.trim() || c.phone.trim()
       );
