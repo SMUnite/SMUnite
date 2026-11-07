@@ -39,7 +39,7 @@ const complianceSummary = (a) => {
     a.chedR02Submission    && 'R02',
     a.chedEndorsement      && 'End',
   ].filter(Boolean);
-  if (!checks.length) return <span style={{ color: '#d1d5db' }}>—</span>;
+  if (!checks.length) return <span style={{ color: '#d1d5db' }}>ï¿½</span>;
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
       {checks.map(c => (
@@ -60,7 +60,7 @@ const mobilityBadge = (t) => {
     'IZN Involvement of Faculty': { bg: '#d1d5e8', color: '#292974', short: 'Faculty' },
     'Foreign Visitors':           { bg: '#f3e8ff', color: '#7c3aed', short: 'Visitor' },
   };
-  const s = map[t] || { bg: '#f3f4f6', color: '#6b7280', short: t || '—' };
+  const s = map[t] || { bg: '#f3f4f6', color: '#6b7280', short: t || 'ï¿½' };
   return (
     <span title={t} style={{
       background: s.bg, color: s.color,
@@ -119,7 +119,7 @@ const formalName = (nameOrApplicant) => {
 
   // plain string fallback path
   const name = nameOrApplicant;
-  if (!name) return '—';
+  if (!name) return 'ï¿½';
   const tokens = name.trim().split(/\s+/);
   if (tokens.length === 1) return name;
 
@@ -147,7 +147,7 @@ export default function Applicants() {
   });
   const [loading,    setLoading]    = useState(true);
   const [search,     setSearch]     = useState('');
-    // committed multi-search pills
+  const [searchTerms, setSearchTerms] = useState([]); // multi-search pills
   const debouncedSearch = useDebounce(search, 400);
   const [mobility,   setMobility]   = useState('All');
   const [sort,       setSort]       = useState('name-asc');
@@ -375,7 +375,7 @@ export default function Applicants() {
           onTerms={setSearchTerms}
           inputValue={search}
           onInput={setSearch}
-          placeholder="Search participant name… (Enter to add)"
+          placeholder="Search participant nameï¿½ (Enter to add)"
         />
         <select value={mobility} onChange={(e) => setMobility(e.target.value)}>
           <option value="All">Mobility: All</option>
@@ -399,7 +399,7 @@ export default function Applicants() {
         </button>
       </div>
 
-      {/* Table — 11 columns (normalized from 17) */}
+      {/* Table ï¿½ 11 columns (normalized from 17) */}
       <div className="card">
         <div className="table-wrapper">
           <table>
@@ -431,7 +431,7 @@ export default function Applicants() {
                       </button>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 500, fontSize: 13 }}>{a.courseAndYear || '—'}</div>
+                      <div style={{ fontWeight: 500, fontSize: 13 }}>{a.courseAndYear || 'ï¿½'}</div>
                       <div style={{ fontSize: 11, color: '#6b7280' }}>{a.school || ''}</div>
                     </td>
                     <td>{mobilityBadge(a.mobilityType)}</td>
@@ -443,11 +443,11 @@ export default function Applicants() {
                       {a.partnerInstitution ? (
                         <button className="partner-link"
                           onClick={() => navigate(`/partners?highlight=${a.partnerInstitution._id || a.partnerInstitution}`)}>
-                          {a.partnerInstitutionName || a.partnerInstitution?.institutionName || '—'}
+                          {a.partnerInstitutionName || a.partnerInstitution?.institutionName || 'ï¿½'}
                         </button>
-                      ) : (a.partnerInstitutionName || '—')}
+                      ) : (a.partnerInstitutionName || 'ï¿½')}
                     </td>
-                    <td>{a.platform || '—'}</td>
+                    <td>{a.platform || 'ï¿½'}</td>
                     <td>
                       {a.activityStatus ? (
                         <span style={{
@@ -455,9 +455,9 @@ export default function Applicants() {
                           color: a.activityStatus === 'Ongoing' ? '#16a34a' : a.activityStatus === 'Completed' ? '#6b7280' : '#292974',
                           fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10,
                         }}>{a.activityStatus}</span>
-                      ) : '—'}
+                      ) : 'ï¿½'}
                     </td>
-                    <td style={{ fontSize: 12 }}>{a.awardReceived || '—'}</td>
+                    <td style={{ fontSize: 12 }}>{a.awardReceived || 'ï¿½'}</td>
                     <td>{complianceSummary(a)}</td>
                     <td>{statusBadge(a.status)}</td>
                   </tr>
@@ -479,8 +479,8 @@ export default function Applicants() {
                 <h3>{formalName(detailApplicant)}</h3>
                 <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
                   {detailApplicant.mobilityType}
-                  {detailApplicant.school ? ` · ${detailApplicant.school}` : ''}
-                  {detailApplicant.schoolYear ? ` · ${detailApplicant.schoolYear}` : ''}
+                  {detailApplicant.school ? ` ï¿½ ${detailApplicant.school}` : ''}
+                  {detailApplicant.schoolYear ? ` ï¿½ ${detailApplicant.schoolYear}` : ''}
                 </p>
               </div>
               <div className="modal-header-actions">
@@ -506,7 +506,7 @@ export default function Applicants() {
                 >
                   {t.label}
                   {t.count !== null && (
-                    <span className="detail-tab-count">{detailLoading ? '…' : t.count}</span>
+                    <span className="detail-tab-count">{detailLoading ? 'ï¿½' : t.count}</span>
                   )}
                 </button>
               ))}
@@ -520,9 +520,9 @@ export default function Applicants() {
               <div className="detail-section-title">Participant Information</div>
               <div className="detail-grid">
                 <div className="detail-row"><span>Full Name</span>{formalName(detailApplicant)}</div>
-                <div className="detail-row"><span>Course & Year</span>{detailApplicant.courseAndYear || '—'}</div>
-                <div className="detail-row"><span>School</span>{detailApplicant.school || '—'}</div>
-                <div className="detail-row"><span>School Year</span>{detailApplicant.schoolYear || '—'}</div>
+                <div className="detail-row"><span>Course & Year</span>{detailApplicant.courseAndYear || 'ï¿½'}</div>
+                <div className="detail-row"><span>School</span>{detailApplicant.school || 'ï¿½'}</div>
+                <div className="detail-row"><span>School Year</span>{detailApplicant.schoolYear || 'ï¿½'}</div>
                 <div className="detail-row"><span>Mobility Type</span>{mobilityBadge(detailApplicant.mobilityType)}</div>
                 <div className="detail-row"><span>Status</span>{statusBadge(detailApplicant.status)}</div>
                 {detailApplicant.studentLeadership && (
@@ -535,10 +535,10 @@ export default function Applicants() {
             <section className="detail-section">
               <div className="detail-section-title">Activity & Partner</div>
               <div className="detail-grid">
-                <div className="detail-row"><span>Program / Activity</span>{detailApplicant.programType || '—'}</div>
-                <div className="detail-row"><span>Activity Type</span>{detailApplicant.activityType || '—'}</div>
-                <div className="detail-row"><span>Nature of Involvement</span>{detailApplicant.natureOfInvolvement || '—'}</div>
-                <div className="detail-row"><span>Platform</span>{detailApplicant.platform || '—'}</div>
+                <div className="detail-row"><span>Program / Activity</span>{detailApplicant.programType || 'ï¿½'}</div>
+                <div className="detail-row"><span>Activity Type</span>{detailApplicant.activityType || 'ï¿½'}</div>
+                <div className="detail-row"><span>Nature of Involvement</span>{detailApplicant.natureOfInvolvement || 'ï¿½'}</div>
+                <div className="detail-row"><span>Platform</span>{detailApplicant.platform || 'ï¿½'}</div>
                 <div className="detail-row">
                   <span>Activity Status</span>
                   {detailApplicant.activityStatus ? (
@@ -547,22 +547,22 @@ export default function Applicants() {
                       color: detailApplicant.activityStatus === 'Ongoing' ? '#16a34a' : detailApplicant.activityStatus === 'Completed' ? '#6b7280' : '#292974',
                       fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10,
                     }}>{detailApplicant.activityStatus}</span>
-                  ) : '—'}
+                  ) : 'ï¿½'}
                 </div>
                 <div className="detail-row">
                   <span>Partner Institution</span>
-                  {detailApplicant.partnerInstitutionName || detailApplicant.partnerInstitution?.institutionName || '—'}
+                  {detailApplicant.partnerInstitutionName || detailApplicant.partnerInstitution?.institutionName || 'ï¿½'}
                 </div>
                 {detailApplicant.sendingInstitution && (
                   <div className="detail-row"><span>Sending Institution</span>{detailApplicant.sendingInstitution}</div>
                 )}
                 <div className="detail-row">
                   <span>Start Date</span>
-                  {detailApplicant.activityStartDate ? detailApplicant.activityStartDate.slice(0, 10) : (detailApplicant.dateOfActivity || '—')}
+                  {detailApplicant.activityStartDate ? detailApplicant.activityStartDate.slice(0, 10) : (detailApplicant.dateOfActivity || 'ï¿½')}
                 </div>
                 <div className="detail-row">
                   <span>End Date</span>
-                  {detailApplicant.activityEndDate ? detailApplicant.activityEndDate.slice(0, 10) : '—'}
+                  {detailApplicant.activityEndDate ? detailApplicant.activityEndDate.slice(0, 10) : 'ï¿½'}
                 </div>
               </div>
             </section>
@@ -571,13 +571,13 @@ export default function Applicants() {
             <section className="detail-section">
               <div className="detail-section-title">Awards</div>
               <div className="detail-grid">
-                <div className="detail-row"><span>Award Received</span>{detailApplicant.awardReceived || '—'}</div>
-                <div className="detail-row"><span>IZN Award</span>{detailApplicant.iznAwardReceived || '—'}</div>
+                <div className="detail-row"><span>Award Received</span>{detailApplicant.awardReceived || 'ï¿½'}</div>
+                <div className="detail-row"><span>IZN Award</span>{detailApplicant.iznAwardReceived || 'ï¿½'}</div>
                 <div className="detail-row">
                   <span>Global Mobility Qualifier</span>
                   {detailApplicant.globalMobilityAwardQualifier ? (
                     <span style={{ background: '#dcfce7', color: '#16a34a', fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10 }}>Yes</span>
-                  ) : '—'}
+                  ) : 'ï¿½'}
                 </div>
               </div>
             </section>
@@ -647,14 +647,14 @@ export default function Applicants() {
                           return (
                             <tr key={ev._id}>
                               <td style={{ fontWeight: 600 }}>{ev.eventName}</td>
-                              <td>{ev.venue || '—'}</td>
+                              <td>{ev.venue || 'ï¿½'}</td>
                               <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                {ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                                {ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : 'ï¿½'}
                               </td>
                               <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                {ev.endDate ? new Date(ev.endDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                                {ev.endDate ? new Date(ev.endDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : 'ï¿½'}
                               </td>
-                              <td>{part?.role || '—'}</td>
+                              <td>{part?.role || 'ï¿½'}</td>
                               <td>
                                 <span style={{
                                   background: ev.status === 'Completed' ? '#dcfce7' : ev.status === 'Cancelled' ? '#fee2e2' : '#fef9c3',
@@ -705,11 +705,11 @@ export default function Applicants() {
                                   {c.activityType}
                                 </span>
                               </td>
-                              <td>{c.schoolYear || '—'}</td>
+                              <td>{c.schoolYear || 'ï¿½'}</td>
                               <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                {c.deadline ? new Date(c.deadline).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                                {c.deadline ? new Date(c.deadline).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : 'ï¿½'}
                               </td>
-                              <td style={{ fontSize: 12 }}>{c.referenceNumber || '—'}</td>
+                              <td style={{ fontSize: 12 }}>{c.referenceNumber || 'ï¿½'}</td>
                               <td>
                                 <span style={{ background: sc.bg, color: sc.color, borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
                                   {c.status}
@@ -757,11 +757,11 @@ export default function Applicants() {
                                 borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
                               }}>{d.status}</span>
                             </td>
-                            <td>{d.schoolYear || d.year || '—'}</td>
+                            <td>{d.schoolYear || d.year || 'ï¿½'}</td>
                             <td>
                               {d.externalLink
                                 ? <a href={d.externalLink} target="_blank" rel="noreferrer" style={{ color: '#292974', fontSize: 12 }}>View ?</a>
-                                : '—'}
+                                : 'ï¿½'}
                             </td>
                           </tr>
                         ))}
@@ -852,7 +852,7 @@ export default function Applicants() {
                         value={form.suffix}
                         onChange={e => setForm({ ...form, suffix: e.target.value })}
                       >
-                        <option value="">— None —</option>
+                        <option value="">ï¿½ None ï¿½</option>
                         <option>Jr.</option>
                         <option>Sr.</option>
                         <option>II</option>
@@ -873,7 +873,7 @@ export default function Applicants() {
                           fontWeight: 600,
                           color: '#111827',
                         }}>
-                          {buildFullName(form) || '—'}
+                          {buildFullName(form) || 'ï¿½'}
                         </div>
                       </div>
                     )}
@@ -885,14 +885,14 @@ export default function Applicants() {
                     <div className="form-group">
                       <label>School / College</label>
                       <select value={form.school} onChange={e => setForm({ ...form, school: e.target.value })}>
-                        <option value="">— Select —</option>
+                        <option value="">ï¿½ Select ï¿½</option>
                         <option>SAB</option><option>STEH</option>
                         <option>SEAIT</option><option>SHANS</option>
                       </select>
                     </div>
                     <div className="form-group">
                       <label>School Year</label>
-                      <input placeholder="e.g. 2024–2025" value={form.schoolYear}
+                      <input placeholder="e.g. 2024ï¿½2025" value={form.schoolYear}
                         onChange={e => setForm({ ...form, schoolYear: e.target.value })} />
                     </div>
                     <div className="form-group">
@@ -928,7 +928,7 @@ export default function Applicants() {
                       <label>Venue / Partner Institution</label>
                       <SearchableSelect
                         value={form.partnerInstitution || ''}
-                        placeholder="— Select Partner Institution —"
+                        placeholder="ï¿½ Select Partner Institution ï¿½"
                         options={partners.map(p => ({ value: p._id, label: `${p.institutionName} (${p.country})` }))}
                         onChange={(val, label) => setForm({ ...form, partnerInstitution: val, partnerInstitutionName: label.replace(/ \(.*\)$/, '') })}
                       />
@@ -946,7 +946,7 @@ export default function Applicants() {
                       <label>Nature of Involvement</label>
                       <select value={form.natureOfInvolvement}
                         onChange={e => setForm({ ...form, natureOfInvolvement: e.target.value })}>
-                        <option value="">— Select —</option>
+                        <option value="">ï¿½ Select ï¿½</option>
                         <option>Student Participant</option>
                         <option>Student Exchange</option>
                         <option>Participant</option>
@@ -956,7 +956,7 @@ export default function Applicants() {
                       <label>Activity Type</label>
                       <select value={form.activityType || ''}
                         onChange={e => setForm({ ...form, activityType: e.target.value })}>
-                        <option value="">— Select —</option>
+                        <option value="">ï¿½ Select ï¿½</option>
                         <option>Student Exchange</option><option>Faculty Exchange</option>
                         <option>Research</option><option>Internship / Practicum</option>
                         <option>Dual Degree</option><option>Joint Program</option>
@@ -973,7 +973,7 @@ export default function Applicants() {
                     <div className="form-group">
                       <label>Platform</label>
                       <select value={form.platform} onChange={e => setForm({ ...form, platform: e.target.value })}>
-                        <option value="">— Select —</option>
+                        <option value="">ï¿½ Select ï¿½</option>
                         <option>Physical</option><option>Online Course</option><option>Online</option>
                       </select>
                     </div>
@@ -989,7 +989,7 @@ export default function Applicants() {
                     </div>
                     <div className="form-group form-full">
                       <label>Date of Activity <span style={{ fontSize: 11, color: '#9ca3af' }}>(free-text range)</span></label>
-                      <input placeholder="e.g. Jan. 30–Feb. 10, 2023" value={form.dateOfActivity}
+                      <input placeholder="e.g. Jan. 30ï¿½Feb. 10, 2023" value={form.dateOfActivity}
                         onChange={e => setForm({ ...form, dateOfActivity: e.target.value })} />
                     </div>
                   </div>
@@ -1101,7 +1101,7 @@ export default function Applicants() {
                 </button>
               ) : (
                 <button className="msw-submit" type="button" disabled={saving} onClick={handleSave}>
-                  {saving ? 'Saving…' : editTarget ? 'Update Participant' : 'Add Participant'}
+                  {saving ? 'Savingï¿½' : editTarget ? 'Update Participant' : 'Add Participant'}
                 </button>
               )}
             </div>
