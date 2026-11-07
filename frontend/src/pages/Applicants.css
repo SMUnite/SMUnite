@@ -246,7 +246,7 @@
   padding: 0 24px;
 }
 
-/* ── Detail tabs (Info / Events / CHED / Documents) ── */
+/* Detail Tabs */
 .detail-tabs {
   display: flex;
   gap: 4px;
