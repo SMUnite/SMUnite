@@ -91,7 +91,7 @@ const EMPTY_FORM = {
   notes: '',
 };
 
-// Compose full name from parts — guard against undefined fields
+// build full name from parts
 const buildFullName = (f) => {
   const parts = [
     (f.firstName  || '').trim(),
