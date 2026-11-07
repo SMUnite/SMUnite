@@ -8,7 +8,7 @@ const baseURL = import.meta.env.VITE_API_URL
     ? 'http://localhost:5000/api'
     : '/api';
 
-const api = axios.create({ baseURL });
+const api = axios.create({ baseURL, timeout: 10000 }); // 10s timeout
 
 // Attach JWT token to every request
 api.interceptors.request.use((config) => {
