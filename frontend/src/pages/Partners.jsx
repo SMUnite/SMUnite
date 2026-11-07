@@ -133,7 +133,7 @@ export default function Partners() {
   const [renewalSaving,    setRenewalSaving]    = useState(false);
   const [renewalFormError, setRenewalFormError] = useState('');
 
-  // ── Fetch ──
+  // fetch partners
   const fetchPartners = async () => {
     setLoading(true);
     try {
