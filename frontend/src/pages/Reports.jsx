@@ -435,7 +435,7 @@ export default function Reports() {
       </div>
     ),
 
-    // ── EVENTS ────────────────────────────────────────────────────────────
+    // Events
     events: (
       <div className="rpt-panel">
         <div className="rpt-panel-header">
