@@ -235,7 +235,7 @@ export default function GlobalMap() {
     setPhRegion(null);
     setSelected(null);
     setRegion('All');
-    // Reset intro animation flag so the new scope plays its fly-in
+    // reset intro animation flag
     dataInitialized.current = false;
   }, [scope]);
 
