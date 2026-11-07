@@ -1,6 +1,7 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api/axios';
+import { notifyMutated } from '../utils/notifyMutated';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -32,7 +33,7 @@ import { SkeletonCards } from '../components/Skeleton';
 
 // Helpers
 const fmt = (d) =>
-  d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+  d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '�';
 
 const statusKey = (s = '') => s.toLowerCase();
 
@@ -54,7 +55,7 @@ function CardCountdown({ event }) {
     return (
       <div className="ev-countdown ev-countdown-expired">
         <TimerOutlinedIcon sx={{ fontSize: 12 }} />
-        <span>{event.status === 'Completed' ? 'Completed' : event.status === 'Cancelled' ? 'Cancelled' : '—'}</span>
+        <span>{event.status === 'Completed' ? 'Completed' : event.status === 'Cancelled' ? 'Cancelled' : '�'}</span>
       </div>
     );
   }
@@ -78,7 +79,7 @@ function CardCountdown({ event }) {
   if (!cd) return (
     <div className="ev-countdown ev-countdown-expired">
       <TimerOutlinedIcon sx={{ fontSize: 12 }} />
-      <span>—</span>
+      <span>�</span>
     </div>
   );
 
@@ -208,7 +209,7 @@ function CalendarView({ events, onEventClick }) {
   };
   const goToday = () => { setCalYear(today.getFullYear()); setCalMonth(today.getMonth()); setSelectedDay(null); };
 
-  // Build grid: 6 rows × 7 cols
+  // Build grid: 6 rows � 7 cols
   const firstDay = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   const daysInPrev  = new Date(calYear, calMonth, 0).getDate();
@@ -310,7 +311,7 @@ function CalendarView({ events, onEventClick }) {
         })}
       </div>
 
-      {/* Day modal — centered overlay */}
+      {/* Day modal � centered overlay */}
       {selectedDay && (
         <div className="modal-overlay" onClick={() => setSelectedDay(null)}>
           <div className="ev-cal-modal" onClick={e => e.stopPropagation()} ref={popoverRef}>
@@ -397,7 +398,7 @@ export default function Events() {
       const base  = given ? `${lastName}, ${given}` : lastName;
       return suffix ? `${base} ${suffix}` : base;
     }
-    return name || '—';
+    return name || '�';
   };
 
   const fetchEventApplications = async (eventId) => {
@@ -543,6 +544,7 @@ export default function Events() {
       }
       setShowModal(false);
       fetchEvents();
+      notifyMutated();
     } catch (err) { setSaveError(err.response?.data?.message || 'Save failed. Please try again.'); }
     finally { setSaving(false); }
   };
@@ -647,7 +649,7 @@ export default function Events() {
     !search || ev.eventName.toLowerCase().includes(search.toLowerCase())
   );
 
-  // ────────────────────────────────────────────────────────────────────────
+  // ------------------------------------------------------------------------
   return (
     <div className="ev-page">
       <ConfirmDialog
@@ -658,7 +660,7 @@ export default function Events() {
         onCancel={() => setConfirmDlg(null)}
       />
 
-      {/* Stat Cards — hidden in calendar view to give maximum space */}
+      {/* Stat Cards � hidden in calendar view to give maximum space */}
       {viewMode !== 'calendar' && (
         <div className="ev-stat-grid">
           {[
@@ -683,7 +685,7 @@ export default function Events() {
         <div className="ev-search">
           <SearchOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
           <input
-            placeholder="Search events…"
+            placeholder="Search events�"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -696,8 +698,8 @@ export default function Events() {
           <option>Cancelled</option>
         </select>
         <select value={sort} onChange={e => setSort(e.target.value)}>
-          <option value="name-asc">Sort: Name A→Z</option>
-          <option value="name-desc">Sort: Name Z→A</option>
+          <option value="name-asc">Sort: Name A?Z</option>
+          <option value="name-desc">Sort: Name Z?A</option>
           <option value="date-asc">Start Date (Soonest)</option>
           <option value="date-desc">Start Date (Latest)</option>
           <option value="added-desc">Date Added (Newest)</option>
@@ -748,23 +750,23 @@ export default function Events() {
                     <TodayOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ev-card-meta-label">Date</span>
                     <span className="ev-card-meta-val">
-                      {fmt(ev.startDate)}{ev.endDate && ev.endDate !== ev.startDate ? ` – ${fmt(ev.endDate)}` : ''}
+                      {fmt(ev.startDate)}{ev.endDate && ev.endDate !== ev.startDate ? ` � ${fmt(ev.endDate)}` : ''}
                     </span>
                   </div>
                   <div className="ev-card-meta-row">
                     <PlaceOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ev-card-meta-label">Venue</span>
-                    <span className="ev-card-meta-val ev-card-meta-truncate">{ev.venue || '—'}</span>
+                    <span className="ev-card-meta-val ev-card-meta-truncate">{ev.venue || '�'}</span>
                   </div>
                   <div className="ev-card-meta-row">
                     <HandshakeOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ev-card-meta-label">Collabs</span>
-                    <span className="ev-card-meta-val">{(ev.collaborators || []).length || '—'}</span>
+                    <span className="ev-card-meta-val">{(ev.collaborators || []).length || '�'}</span>
                   </div>
                   <div className="ev-card-meta-row">
                     <PeopleOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ev-card-meta-label">Participants</span>
-                    <span className="ev-card-meta-val">{(ev.participants || []).length || '—'}</span>
+                    <span className="ev-card-meta-val">{(ev.participants || []).length || '�'}</span>
                   </div>
                 </div>
 
@@ -785,8 +787,8 @@ export default function Events() {
                 <h3>{viewEvent.eventName}</h3>
                 <p>
                   {fmt(viewEvent.startDate)}
-                  {viewEvent.endDate ? ` – ${fmt(viewEvent.endDate)}` : ''}
-                  {viewEvent.venue ? ` · ${viewEvent.venue}` : ''}
+                  {viewEvent.endDate ? ` � ${fmt(viewEvent.endDate)}` : ''}
+                  {viewEvent.venue ? ` � ${viewEvent.venue}` : ''}
                 </p>
               </div>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -811,7 +813,7 @@ export default function Events() {
                   <div className="ev-detail-row"><span>Status</span><StatusBadge status={viewEvent.status} /></div>
                   <div className="ev-detail-row"><span>Start Date</span>{fmt(viewEvent.startDate)}</div>
                   <div className="ev-detail-row"><span>End Date</span>{fmt(viewEvent.endDate)}</div>
-                  <div className="ev-detail-row"><span>Venue</span>{viewEvent.venue || '—'}</div>
+                  <div className="ev-detail-row"><span>Venue</span>{viewEvent.venue || '�'}</div>
                 </div>
                 {viewEvent.description && (
                   <p style={{ fontSize: 13, color: '#374151', marginTop: 10, lineHeight: 1.6 }}>
@@ -832,7 +834,7 @@ export default function Events() {
                     {viewEvent.collaborators.map((c, i) => (
                       <div className="ev-detail-person-row" key={i}>
                         <HandshakeOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
-                        <span>{c.partnerName || '—'}</span>
+                        <span>{c.partnerName || '�'}</span>
                         {c.role && <span className="ev-detail-person-role">{c.role}</span>}
                       </div>
                     ))}
@@ -852,7 +854,7 @@ export default function Events() {
                     {viewEvent.participants.map((p, i) => (
                       <div className="ev-detail-person-row" key={i}>
                         <PeopleOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
-                        <span>{p.participantName || '—'}</span>
+                        <span>{p.participantName || '�'}</span>
                         {p.role && <span className="ev-detail-person-role">{p.role}</span>}
                       </div>
                     ))}
@@ -885,7 +887,7 @@ export default function Events() {
                 </div>
 
                 {appsLoading ? (
-                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>Loading applications…</p>
+                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>Loading applications�</p>
                 ) : eventApplications.length === 0 ? (
                   <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>No applications submitted for this event yet.</p>
                 ) : (
@@ -978,7 +980,7 @@ export default function Events() {
                   <div className="ev-form-group ev-form-full">
                     <label>Description</label>
                     <textarea
-                      placeholder="Brief description of the event…"
+                      placeholder="Brief description of the event�"
                       value={form.description}
                       onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                     />
@@ -1039,7 +1041,7 @@ export default function Events() {
                       <div className="ev-list-row">
                         <SearchableSelect
                           value={c.partner}
-                          placeholder="— Select Partner —"
+                          placeholder="� Select Partner �"
                           options={partners.map(p => ({ value: p._id, label: p.institutionName }))}
                           onChange={(val, label) => selectCollab(i, val, label)}
                         />
@@ -1080,7 +1082,7 @@ export default function Events() {
                       <div className="ev-list-row">
                         <SearchableSelect
                           value={p.applicant}
-                          placeholder="— Select Participant —"
+                          placeholder="� Select Participant �"
                           options={applicants.map(a => ({ value: a._id, label: a.studentName }))}
                           onChange={(val, label) => selectParticipant(i, val, label)}
                         />
@@ -1109,7 +1111,7 @@ export default function Events() {
                 <div className="ev-form-section-title">Notes</div>
                 <div className="ev-form-group">
                   <textarea
-                    placeholder="Any additional notes…"
+                    placeholder="Any additional notes�"
                     value={form.notes}
                     onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
                   />
@@ -1132,7 +1134,7 @@ export default function Events() {
                 }
                 onClick={handleSave}
               >
-                {saving ? 'Saving…' : editTarget ? 'Update Event' : 'Create Event'}
+                {saving ? 'Saving�' : editTarget ? 'Update Event' : 'Create Event'}
               </button>
             </div>
           </div>

@@ -1,5 +1,6 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
+import { notifyMutated } from '../utils/notifyMutated';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -21,7 +22,7 @@ import { SkeletonCards } from '../components/Skeleton';
 
 // Helpers
 const fmt = (d) =>
-  d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+  d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '�';
 
 const statusKey = (s = '') => s.toLowerCase();
 
@@ -162,7 +163,7 @@ export default function Memberships() {
     { label: 'Expiring (90 days)', value: stats.expiring, icon: <NotificationsActiveOutlinedIcon sx={{ fontSize: 20 }} /> },
   ];
 
-  // ────────────────────────────────────────────────────────────────────────
+  // ------------------------------------------------------------------------
   return (
     <div className="mb-page">
       <ConfirmDialog open={!!confirmDlg} title="Delete Membership" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
@@ -183,7 +184,7 @@ export default function Memberships() {
         <div className="mb-search">
           <SearchOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
           <input
-            placeholder="Search organization…"
+            placeholder="Search organization�"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -205,8 +206,8 @@ export default function Memberships() {
           <option>Other</option>
         </select>
         <select value={sort} onChange={e => setSort(e.target.value)}>
-          <option value="name-asc">Sort: Name A→Z</option>
-          <option value="name-desc">Sort: Name Z→A</option>
+          <option value="name-asc">Sort: Name A?Z</option>
+          <option value="name-desc">Sort: Name Z?A</option>
           <option value="joined-desc">Date Joined (Newest)</option>
           <option value="joined-asc">Date Joined (Oldest)</option>
           <option value="added-desc">Date Added (Newest)</option>
@@ -241,7 +242,7 @@ export default function Memberships() {
                   <div className="mb-card-meta-row">
                     <CategoryOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="mb-card-meta-label">Type</span>
-                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.organizationType ? `${m.organizationType} · ${m.membershipType}` : '—'}</span>
+                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.organizationType ? `${m.organizationType} � ${m.membershipType}` : '�'}</span>
                   </div>
                   <div className="mb-card-meta-row">
                     <CheckCircleOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
@@ -251,19 +252,19 @@ export default function Memberships() {
                   <div className="mb-card-meta-row">
                     <CalendarTodayOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="mb-card-meta-label">Joined</span>
-                    <span className="mb-card-meta-val">{fmt(m.dateJoined) || '—'}</span>
+                    <span className="mb-card-meta-val">{fmt(m.dateJoined) || '�'}</span>
                   </div>
                   <div className="mb-card-meta-row">
                     <EventBusyOutlinedIcon sx={{ fontSize: 13, color: m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? '#dc2626' : '#9ca3af', flexShrink: 0 }} />
                     <span className="mb-card-meta-label">Expires</span>
                     <span className={`mb-card-meta-val ${m.daysBeforeExpiry != null && m.daysBeforeExpiry <= 90 && m.daysBeforeExpiry >= 0 ? 'mb-expiry-warn' : ''}`}>
-                      {fmt(m.expiryDate) || '—'}{m.daysBeforeExpiry != null && m.daysBeforeExpiry >= 0 ? ` (${m.daysBeforeExpiry}d)` : ''}
+                      {fmt(m.expiryDate) || '�'}{m.daysBeforeExpiry != null && m.daysBeforeExpiry >= 0 ? ` (${m.daysBeforeExpiry}d)` : ''}
                     </span>
                   </div>
                   <div className="mb-card-meta-row">
                     <PersonOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="mb-card-meta-label">Focal</span>
-                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.focalPerson || '—'}</span>
+                    <span className="mb-card-meta-val mb-card-meta-truncate">{m.focalPerson || '�'}</span>
                   </div>
                 </div>
               </div>
@@ -287,7 +288,7 @@ export default function Memberships() {
                     </span>
                   )}
                 </h3>
-                <p>{viewItem.organizationType} · {viewItem.membershipType}</p>
+                <p>{viewItem.organizationType} � {viewItem.membershipType}</p>
               </div>
               <div className="mb-modal-header-actions">
                 <button className="action-btn" title="Edit" onClick={() => openEdit(viewItem)}>
@@ -313,10 +314,10 @@ export default function Memberships() {
                     <span className={viewItem.daysBeforeExpiry != null && viewItem.daysBeforeExpiry <= 90 && viewItem.daysBeforeExpiry >= 0 ? 'mb-expiry-warn' : ''}>
                       {fmt(viewItem.expiryDate)}
                       {viewItem.daysBeforeExpiry != null && viewItem.daysBeforeExpiry >= 0
-                        ? ` · ${viewItem.daysBeforeExpiry} days left` : ''}
+                        ? ` � ${viewItem.daysBeforeExpiry} days left` : ''}
                     </span>
                   </div>
-                  <div className="mb-detail-row"><span>Annual Fee</span>{viewItem.annualFee || '—'}</div>
+                  <div className="mb-detail-row"><span>Annual Fee</span>{viewItem.annualFee || '�'}</div>
                   <div className="mb-detail-row">
                     <span>Website</span>
                     {viewItem.website
@@ -324,7 +325,7 @@ export default function Memberships() {
                           style={{ color: '#292974', textDecoration: 'underline', fontSize: 13 }}>
                           {viewItem.website.replace(/^https?:\/\/(www\.)?/, '')}
                         </a>
-                      : '—'}
+                      : '�'}
                   </div>
                 </div>
               </div>
@@ -333,15 +334,15 @@ export default function Memberships() {
               <div className="mb-detail-section">
                 <div className="mb-detail-section-title">SMU Focal Person</div>
                 <div className="mb-detail-grid">
-                  <div className="mb-detail-row"><span>Name</span>{viewItem.focalPerson || '—'}</div>
-                  <div className="mb-detail-row"><span>Email</span>{viewItem.focalEmail || '—'}</div>
-                  <div className="mb-detail-row"><span>Phone</span>{viewItem.focalPhone || '—'}</div>
+                  <div className="mb-detail-row"><span>Name</span>{viewItem.focalPerson || '�'}</div>
+                  <div className="mb-detail-row"><span>Email</span>{viewItem.focalEmail || '�'}</div>
+                  <div className="mb-detail-row"><span>Phone</span>{viewItem.focalPhone || '�'}</div>
                   <div className="mb-detail-row">
                     <span>Social / Messenger</span>
                     {viewItem.focalSocial
                       ? <a href={viewItem.focalSocial.startsWith('http') ? viewItem.focalSocial : `https://${viewItem.focalSocial}`}
                           target="_blank" rel="noreferrer" style={{ color: '#292974' }}>{viewItem.focalSocial}</a>
-                      : '—'}
+                      : '�'}
                   </div>
                 </div>
               </div>
@@ -440,7 +441,7 @@ export default function Memberships() {
                   <div className="mb-form-group mb-form-full">
                     <label>Description</label>
                     <textarea
-                      placeholder="Brief description of the organization…"
+                      placeholder="Brief description of the organization�"
                       value={form.description}
                       onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                     />
@@ -539,7 +540,7 @@ export default function Memberships() {
                   <div className="mb-form-group mb-form-full">
                     <label>Benefits & Obligations</label>
                     <textarea
-                      placeholder="Describe the benefits SMU receives and obligations required…"
+                      placeholder="Describe the benefits SMU receives and obligations required�"
                       value={form.benefits}
                       onChange={e => setForm(f => ({ ...f, benefits: e.target.value }))}
                     />
@@ -547,7 +548,7 @@ export default function Memberships() {
                   <div className="mb-form-group mb-form-full">
                     <label>Notes</label>
                     <textarea
-                      placeholder="Any additional notes…"
+                      placeholder="Any additional notes�"
                       value={form.notes}
                       onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
                     />
@@ -565,7 +566,7 @@ export default function Memberships() {
                 disabled={saving || !form.organizationName.trim()}
                 onClick={handleSave}
               >
-                {saving ? 'Saving…' : editTarget ? 'Update Membership' : 'Add Membership'}
+                {saving ? 'Saving�' : editTarget ? 'Update Membership' : 'Add Membership'}
               </button>
             </div>
           </div>
