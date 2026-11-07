@@ -117,7 +117,7 @@ export default function PartnerHistory() {
     setYearFilter('All');
   };
 
-  // ── Auto-open from notification bell (?partnerId=<id> in URL) ──
+  // auto-open from notification URL
   const _autoOpenFired = useRef(false);
   useLayoutEffect(() => {
     if (_autoOpenFired.current) return;
