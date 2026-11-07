@@ -186,7 +186,7 @@ export default function PartnerHistory() {
     });
   };
 
-  // ── Derive available years from renewals for the year filter ──
+  // get unique years from renewals
   const renewalYears = [...new Set(
     renewals.map(r => {
       const d = r.recordedDate || r.dateSigned || r.createdAt;
