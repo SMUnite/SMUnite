@@ -69,7 +69,7 @@ export default function Memberships() {
   // View details modal
   const [viewItem, setViewItem] = useState(null);
 
-  // ── Fetch ──
+  // fetch all memberships
   const fetchAll = async () => {
     setLoading(true);
     try {
