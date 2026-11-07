@@ -154,7 +154,7 @@ export default function PartnerHistory() {
     try {
       const res = await api.post(`/partners/${selected._id}/renewals`, form);
       setRenewals(prev => [res.data, ...prev]);
-      // Re-fetch partner so header status reflects the update immediately
+      // refresh partner status
       const partnerRes = await api.get(`/partners/${selected._id}`);
       setSelected(partnerRes.data);
       // Also update the card in the list
