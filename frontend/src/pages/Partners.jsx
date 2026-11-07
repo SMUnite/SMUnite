@@ -18,7 +18,7 @@ import '../components/MultiStepModal.css';
 import './PartnerHistory.css';
 import downloadCSV from '../utils/downloadCSV';
 
-// ── Constants ──────────────────────────────────────────────────────────────
+// Constants
 const DOCUMENT_OPTIONS = [
   'Memorandum of Understanding (MOU)',
   'Memorandum of Agreement (MOA)',
