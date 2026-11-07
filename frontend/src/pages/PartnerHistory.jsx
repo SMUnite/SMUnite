@@ -130,7 +130,7 @@ export default function PartnerHistory() {
       .catch(() => {});
   });
 
-  // ── Pre-fill form with partner's current agreement when opening ──
+  // pre-fill form from partner data
   const handleOpenForm = () => {
     setForm({
       titleOfAgreement: selected.titleOfAgreement || '',
