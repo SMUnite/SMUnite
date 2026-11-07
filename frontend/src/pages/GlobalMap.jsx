@@ -323,7 +323,7 @@ export default function GlobalMap() {
   // Track whether the first data load animation has run
   const dataInitialized = useRef(false);
 
-  // ── Effect 1: INIT — runs once when viewMode becomes 'map' ────────────────
+  // Effect 1: init globe when view is map
   useEffect(() => {
     if (viewMode !== 'map') {
       // Destroy globe when switching to grid
