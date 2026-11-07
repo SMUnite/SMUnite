@@ -157,7 +157,7 @@
   color: #374151;
 }
 
-/* Clickable participant name in table — mirrors Partners td-name-link */
+/* participant name link in table */
 .td-name-link {
   background: none;
   border: none;
