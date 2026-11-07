@@ -155,7 +155,7 @@ export default function Partners() {
 
   const handleSearch = (e) => { e.preventDefault(); };
 
-  // ── Open Details ──
+  // open partner details modal
   const openDetails = async (p) => {
     setDetailPartner(p);
     setShowDetails(true);
