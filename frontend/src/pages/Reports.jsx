@@ -50,7 +50,7 @@ const TABS = [
   { key: 'ched',        label: 'CHED',              Icon: FactCheckOutlinedIcon },
 ];
 
-// ── Component ─────────────────────────────────────────────────────────────
+// Component
 export default function Reports() {
   const [data,    setData]    = useState(null);
   const [loading, setLoading] = useState(true);
