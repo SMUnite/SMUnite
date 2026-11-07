@@ -1085,7 +1085,6 @@ export default function Applicants() {
 
             {/* Footer navigation */}
             <div className="msw-footer">
-              {saveError && <div className="form-save-error">{saveError}</div>}
               {saveError && (
                 <p style={{ color: '#dc2626', fontSize: 12, margin: '0 0 8px', width: '100%' }}>
                   {saveError}
