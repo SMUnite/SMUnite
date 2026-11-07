@@ -105,7 +105,7 @@ const buildFullName = (f) => {
 // format name as "Last, First Middle Suffix"
 const SUFFIXES = ['Jr.', 'Sr.', 'II', 'III', 'IV'];
 const formalName = (nameOrApplicant) => {
-  // Object with stored parts — use directly (handles compound last names like "Delos Santos")
+  // use stored name parts directly
   if (nameOrApplicant && typeof nameOrApplicant === 'object') {
     const { firstName = '', middleName = '', lastName = '', suffix = '', studentName = '' } = nameOrApplicant;
     if (lastName) {
