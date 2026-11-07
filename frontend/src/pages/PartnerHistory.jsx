@@ -144,7 +144,7 @@ export default function PartnerHistory() {
     setShowForm(true);
   };
 
-  // ── Save renewal ──
+  // save renewal record
   const handleSaveRenewal = async () => {
     if (!form.dateSigned && !form.expirationDate && !form.recordedDate) {
       setFormError('Please enter at least a Date Signed, Expiration Date, or Record Date.');
