@@ -149,7 +149,7 @@ export default function ChedActivities() {
     });
   };
 
-  // ── Fetch ──
+  // fetch all activities
   const fetchAll = async () => {
     setLoading(true);
     try {
