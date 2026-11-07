@@ -317,7 +317,7 @@ export default function GlobalMap() {
         globeInstance.current.pointOfView(PH_VIEW, 800);
       }
     }
-    // Polygon colors updated by the phRegion useEffect
+    // update polygon colors on phRegion change
   };
 
   // Track whether the first data load animation has run
