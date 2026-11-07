@@ -200,7 +200,7 @@ export default function Reports() {
               </ResponsiveContainer>
             </div>
 
-            {/* ── Total enrollment line chart ── */}
+            {/* Total Enrollment Chart */}
             <div className="rpt-chart-box">
               <div className="rpt-chart-label">Total Enrollment per School Year (All Types)</div>
               <ResponsiveContainer width="100%" height={200}>
