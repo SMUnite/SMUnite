@@ -147,7 +147,7 @@ export default function Applicants() {
   });
   const [loading,    setLoading]    = useState(true);
   const [search,     setSearch]     = useState('');
-  const [searchTerms, setSearchTerms] = useState([]); // committed multi-search pills
+    // committed multi-search pills
   const debouncedSearch = useDebounce(search, 400);
   const [mobility,   setMobility]   = useState('All');
   const [sort,       setSort]       = useState('name-asc');
