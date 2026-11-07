@@ -97,12 +97,16 @@ export default function TopBar({ onMenuToggle }) {
   const [tab,        setTab]        = useState('events');
   const dropdownRef = useRef(null);
 
-  // load notifications
+  // load notifications — poll every 30s, also refresh on tab focus
+  const loadNotifs = () => api.get('/reports/notifications').then(r => setNotifs(r.data)).catch(() => {});
+
   useEffect(() => {
-    const load = () => api.get('/reports/notifications').then(r => setNotifs(r.data)).catch(() => {});
-    load();
-    const id = setInterval(load, 5 * 60 * 1000);
-    return () => clearInterval(id);
+    loadNotifs();
+    const id = setInterval(loadNotifs, 30 * 1000);
+    // refresh when user comes back to the tab
+    const onVisible = () => { if (document.visibilityState === 'visible') loadNotifs(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
 
   // close on outside click
