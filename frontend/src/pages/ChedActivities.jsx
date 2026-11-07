@@ -296,7 +296,7 @@ export default function ChedActivities() {
     setForm(f => ({ ...f, relatedPartners: f.relatedPartners.filter((_, idx) => idx !== i) }));
   };
 
-  // ── Related Participant helpers ──
+  // related participant helpers
   const addRelatedParticipant = () =>
     setForm(f => ({ ...f, relatedParticipants: [...f.relatedParticipants, { ...EMPTY_PARTICIPANT }] }));
 
