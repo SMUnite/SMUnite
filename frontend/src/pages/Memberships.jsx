@@ -65,6 +65,7 @@ export default function Memberships() {
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [saving,     setSaving]     = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   // View details modal
   const [viewItem, setViewItem] = useState(null);
@@ -95,6 +96,7 @@ export default function Memberships() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setShowModal(true);
+    setSaveError('');
   };
 
   // open edit modal
@@ -120,6 +122,7 @@ export default function Memberships() {
       notes:            m.notes        || '',
     });
     setShowModal(true);
+    setSaveError('');
   };
 
   // save membership
@@ -134,7 +137,7 @@ export default function Memberships() {
       }
       setShowModal(false);
       fetchAll();
-    } catch (err) { console.error(err); }
+    } catch (err) { setSaveError(err.response?.data?.message || 'Save failed. Please try again.'); }
     finally { setSaving(false); }
   };
 
@@ -370,6 +373,7 @@ export default function Memberships() {
             </div>
 
             <div className="mb-modal-footer">
+              {saveError && <div className="form-save-error">{saveError}</div>}
               <button className="btn btn-primary" onClick={() => setViewItem(null)}>Close</button>
             </div>
           </div>
@@ -554,6 +558,7 @@ export default function Memberships() {
             </div>
 
             <div className="mb-modal-footer">
+              {saveError && <div className="form-save-error">{saveError}</div>}
               <button className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
               <button
                 className="btn btn-primary"

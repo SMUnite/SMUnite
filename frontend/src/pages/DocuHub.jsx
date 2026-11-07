@@ -69,6 +69,7 @@ export default function DocuHub() {
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [file,       setFile]       = useState(null);
   const [saving,     setSaving]     = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [dragOver,   setDragOver]   = useState(false);
   const [stats,      setStats]      = useState({ total: 0, byType: [] });
   const [storage,    setStorage]    = useState({ usedGB: 0, capGB: 50, percent: 0, displayUsed: '0 MB', displayCap: '50 GB' });
@@ -119,6 +120,7 @@ export default function DocuHub() {
     setForm(EMPTY_FORM);
     setFile(null);
     setShowModal(true);
+    setSaveError('');
   };
 
   const openEdit = (d) => {
@@ -133,6 +135,7 @@ export default function DocuHub() {
     });
     setFile(null);
     setShowModal(true);
+    setSaveError('');
   };
 
   const handleSave = async (e) => {
@@ -486,6 +489,7 @@ export default function DocuHub() {
               </div>
 
               <div className="modal-actions">
+              {saveError && <div className="form-save-error">{saveError}</div>}
                 <button type="button" className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
                   {saving ? 'Saving…' : editTarget ? 'Update' : 'Upload'}

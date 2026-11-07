@@ -89,6 +89,7 @@ export default function ChedActivities() {
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [saving,     setSaving]     = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [dupError,   setDupError]   = useState('');
   const [partnerDupErrors,     setPartnerDupErrors]     = useState({});
   const [participantDupErrors, setParticipantDupErrors] = useState({});
@@ -197,6 +198,7 @@ export default function ChedActivities() {
     setPartnerDupErrors({});
     setParticipantDupErrors({});
     setShowModal(true);
+    setSaveError('');
   };
 
   // open edit modal
@@ -226,6 +228,7 @@ export default function ChedActivities() {
       remarks:         a.remarks        || '',
     });
     setShowModal(true);
+    setSaveError('');
   };
 
   // save activity
@@ -254,7 +257,7 @@ export default function ChedActivities() {
       }
       setShowModal(false);
       fetchAll();
-    } catch (err) { console.error(err); }
+    } catch (err) { setSaveError(err.response?.data?.message || 'Save failed. Please try again.'); }
     finally { setSaving(false); }
   };
 
@@ -599,6 +602,7 @@ export default function ChedActivities() {
             </div>
 
             <div className="ched-modal-footer">
+              {saveError && <div className="form-save-error">{saveError}</div>}
               <button className="btn btn-primary" onClick={() => setViewItem(null)}>Close</button>
             </div>
           </div>
@@ -807,6 +811,7 @@ export default function ChedActivities() {
             </div>
 
             <div className="ched-modal-footer">
+              {saveError && <div className="form-save-error">{saveError}</div>}
               <button className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
               <button
                 className="btn btn-primary"

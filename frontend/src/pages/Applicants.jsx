@@ -155,8 +155,8 @@ export default function Applicants() {
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [saving,     setSaving]     = useState(false);
-  const [saveError,  setSaveError]  = useState('');
-  const [step,       setStep]       = useState(1);
+  const [saveError, setSaveError] = useState('');
+    const [step,       setStep]       = useState(1);
   const [stepErrors, setStepErrors] = useState({});
 
   // Participant details view modal
@@ -201,6 +201,7 @@ export default function Applicants() {
     setStepErrors({});
     setSaveError('');
     setShowModal(true);
+    setSaveError('');
   };
 
   const openDetails = async (a) => {
@@ -262,6 +263,7 @@ export default function Applicants() {
     setStep(1);
     setStepErrors({});
     setShowModal(true);
+    setSaveError('');
   };
 
   const handleSave = async () => {
@@ -1083,6 +1085,7 @@ export default function Applicants() {
 
             {/* Footer navigation */}
             <div className="msw-footer">
+              {saveError && <div className="form-save-error">{saveError}</div>}
               {saveError && (
                 <p style={{ color: '#dc2626', fontSize: 12, margin: '0 0 8px', width: '100%' }}>
                   {saveError}

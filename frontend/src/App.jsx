@@ -8,7 +8,6 @@ import GlobalMap from './pages/GlobalMap';
 import Partners from './pages/Partners';
 import PartnerHistory from './pages/PartnerHistory';
 import ApplicationFormPage from './pages/ApplicationFormPage';
-import ApplicationForms from './pages/ApplicationForms';
 import Events from './pages/Events';
 import Memberships from './pages/Memberships';
 import ChedActivities from './pages/ChedActivities';
@@ -43,7 +42,6 @@ export default function App() {
             <Route path="partners"        element={<Partners />} />
             <Route path="partnerhistory"  element={<PartnerHistory />} />
             <Route path="applicants"      element={<Applicants />} />
-            <Route path="applicationforms" element={<ApplicationForms />} />
             <Route path="events"          element={<Events />} />
             <Route path="memberships"     element={<Memberships />} />
             <Route path="chedactivities"  element={<ChedActivities />} />

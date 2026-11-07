@@ -378,6 +378,7 @@ export default function Events() {
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [saving,     setSaving]     = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [collabDupErrors,      setCollabDupErrors]      = useState({}); // { rowIndex: message }
   const [participantDupErrors, setParticipantDupErrors] = useState({}); // { rowIndex: message }
 
@@ -484,6 +485,7 @@ export default function Events() {
     setCollabDupErrors({});
     setParticipantDupErrors({});
     setShowModal(true);
+    setSaveError('');
   };
 
   // open edit modal
@@ -510,6 +512,7 @@ export default function Events() {
       notes: ev.notes || '',
     });
     setShowModal(true);
+    setSaveError('');
     setCollabDupErrors({});
     setParticipantDupErrors({});
   };
@@ -540,7 +543,7 @@ export default function Events() {
       }
       setShowModal(false);
       fetchEvents();
-    } catch (err) { console.error(err); }
+    } catch (err) { setSaveError(err.response?.data?.message || 'Save failed. Please try again.'); }
     finally { setSaving(false); }
   };
 
@@ -936,6 +939,7 @@ export default function Events() {
             </div>
 
             <div className="ev-modal-footer">
+              {saveError && <div className="form-save-error">{saveError}</div>}
               <button className="btn btn-primary" onClick={() => setViewEvent(null)}>Close</button>
             </div>
           </div>
@@ -1115,6 +1119,7 @@ export default function Events() {
             </div>
 
             <div className="ev-modal-footer">
+              {saveError && <div className="form-save-error">{saveError}</div>}
               <button className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
               <button
                 className="btn btn-primary"
