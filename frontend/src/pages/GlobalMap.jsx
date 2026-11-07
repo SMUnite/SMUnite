@@ -213,7 +213,7 @@ export default function GlobalMap() {
       .catch(() => setLoading(false));
   }, []);
 
-  // ── Filter (scope-aware) ───────────────────────────────────────────────────
+  // apply filters
   useEffect(() => {
     let data = [...partners];
     // scope filter
