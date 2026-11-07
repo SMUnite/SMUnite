@@ -35,7 +35,7 @@ const Tile = ({ label, value, color = '#292974' }) => (
   </div>
 );
 
-// ── Empty chart placeholder ───────────────────────────────────────────────
+// Empty Chart Placeholder
 const Empty = () => (
   <div className="rpt-empty">No data available yet</div>
 );
