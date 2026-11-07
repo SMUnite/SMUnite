@@ -9,7 +9,7 @@ import MyLocationOutlinedIcon from '@mui/icons-material/MyLocationOutlined';
 import './GlobalMap.css';
 import { Skeleton, SkeletonDetailRows } from '../components/Skeleton';
 
-// ── Status colours ──────────────────────────────────────────────────────────
+// Status Colors
 const STATUS_COLORS = {
   Active:  '#22c55e',
   Pending: '#f59e0b',
