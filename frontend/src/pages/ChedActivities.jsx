@@ -266,7 +266,7 @@ export default function ChedActivities() {
     });
   };
 
-  // ── Related Partner helpers ──
+  // related partner helpers
   const addRelatedPartner = () =>
     setForm(f => ({ ...f, relatedPartners: [...f.relatedPartners, { ...EMPTY_PARTNER }] }));
 
