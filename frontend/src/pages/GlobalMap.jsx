@@ -43,8 +43,7 @@ const CONTINENT_COLORS = {
   Oceania:  '#ec4899',
 };
 
-// ── ISO-3 country code → continent mapping ───────────────────────────────────
-// Covers all countries that could appear as partner institutions
+// ISO-3 country to continent map
 const COUNTRY_CONTINENT = {
   // Asia
   AFG:'Asia',ARM:'Asia',AZE:'Asia',BHR:'Asia',BGD:'Asia',BTN:'Asia',BRN:'Asia',
