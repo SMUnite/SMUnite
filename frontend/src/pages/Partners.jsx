@@ -392,7 +392,7 @@ export default function Partners() {
     setStep(s => s + 1);
   };
 
-  // ── Render ─────────────────────────────────────────────────────────────
+  // Render
   return (
     <div className="partners-page">
       <ConfirmDialog open={!!confirmDlg} title="Confirm Delete" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
