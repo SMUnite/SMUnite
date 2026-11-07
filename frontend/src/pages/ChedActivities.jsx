@@ -26,7 +26,7 @@ import useDebounce from '../hooks/useDebounce';
 import './ChedActivities.css';
 import { SkeletonCards } from '../components/Skeleton';
 
-// ── Helpers ───────────────────────────────────────────────────────────────
+// Helpers
 const fmt = (d) =>
   d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
