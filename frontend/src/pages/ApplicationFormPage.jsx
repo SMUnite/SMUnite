@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './ApplicationFormPage.css';
 
-// Compute base API URL — same logic as axios.js but without auth
+// get base API URL
 const getBaseURL = () => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL + '/api';
   return '/api'; // Always use relative URL — works on Vercel and avoids CORS issues
