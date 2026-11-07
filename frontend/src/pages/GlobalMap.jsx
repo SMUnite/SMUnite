@@ -590,7 +590,7 @@ export default function GlobalMap() {
       });
   }, [continentPanel, countriesGeo]);
 
-  // ── Update PH island group highlight when phRegion changes (no globe rebuild) ──
+  // update PH island group highlight
   useEffect(() => {
     if (!globeInstance.current || phGeo.length === 0) return;
     const active = phRegionRef.current;
