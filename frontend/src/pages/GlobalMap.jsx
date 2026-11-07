@@ -572,7 +572,7 @@ export default function GlobalMap() {
     }
   }, [filtered, scope, countriesGeo, phGeo, globeReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Update continent polygon highlight when panel changes (no globe rebuild) ──
+  // update continent polygon highlight
   useEffect(() => {
     if (!globeInstance.current || countriesGeo.length === 0) return;
     const active = continentPanelRef.current;
