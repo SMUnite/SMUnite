@@ -114,7 +114,7 @@ export default function Partners() {
   const [detailTab, setDetailTab] = useState('participants'); // 'participants' | 'events' | 'ched'
   const [detailLoading, setDetailLoading] = useState(false);
 
-  // ── Renewal History ──
+  // Renewal History
   const [showHistory,    setShowHistory]    = useState(false);
   const [historyPartner, setHistoryPartner] = useState(null);
   const [renewals,       setRenewals]       = useState([]);
