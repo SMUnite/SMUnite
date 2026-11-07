@@ -553,7 +553,7 @@ export default function GlobalMap() {
     // update autoRotate by scope
     globeInstance.current.controls().autoRotate = !isNational;
 
-    // Intro animation — only on first data load
+    // intro animation on first data load
     if (!dataInitialized.current && (withCoords.length > 0 || scope === 'national')) {
       dataInitialized.current = true;
       if (isNational) {
