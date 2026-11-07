@@ -534,7 +534,7 @@ export default function GlobalMap() {
       .pointAltitude(d => d._isSMU ? (isNational ? 0.005 : 0.04) : (isNational ? 0.005 : 0.04))
       .pointRadius(d => d._isSMU ? (isNational ? 0.2 : 0.6) : (isNational ? 0.08 : 0.5));
 
-    // Update arcs
+    // update arcs
     globeInstance.current
       .arcsData(withCoords)
       .arcAltitudeAutoScale(isNational ? 0.0 : 0.35)
