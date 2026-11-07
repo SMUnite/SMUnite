@@ -518,7 +518,7 @@ export default function Events() {
     if (Object.keys(collabDupErrors).length || Object.keys(participantDupErrors).length) return;
     setSaving(true);
     try {
-      // Denormalise names before save
+      // denormalize names before save
       const collaborators = form.collaborators
         .filter(c => c.partner || c.partnerName.trim())
         .map(c => {
