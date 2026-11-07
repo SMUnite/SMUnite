@@ -94,7 +94,7 @@ function CardCountdown({ event }) {
   );
 }
 
-// ── Full countdown for detail modal ──────────────────────────────────────
+// full countdown for detail modal
 function ModalCountdown({ event }) {
   const isUpcoming = event.status === 'Upcoming';
   const isOngoing  = event.status === 'Ongoing';
