@@ -199,7 +199,7 @@ export default function ChedActivities() {
     setShowModal(true);
   };
 
-  // ── Open Edit ──
+  // open edit modal
   const openEdit = (a) => {
     setViewItem(null);
     setEditTarget(a);
