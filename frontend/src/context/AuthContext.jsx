@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../api/axios';
 
 const AuthContext = createContext(null);
@@ -14,6 +14,15 @@ export const AuthProvider = ({ children }) => {
       return null;
     }
   });
+
+  // keep backend warm — ping every 4 minutes while logged in
+  useEffect(() => {
+    if (!user) return;
+    const ping = () => api.get('/health').catch(() => {});
+    ping(); // ping immediately on login
+    const id = setInterval(ping, 4 * 60 * 1000);
+    return () => clearInterval(id);
+  }, [user]);
 
   const login = async (email, password, remember = false) => {
     const { data } = await api.post('/auth/login', { email, password });
