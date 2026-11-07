@@ -40,7 +40,7 @@ const StatusBadge = ({ status }) => (
   <span className={`ev-badge ${statusKey(status)}`}>{status}</span>
 );
 
-// ── Compact countdown for cards ───────────────────────────────────────────
+// compact countdown for cards
 const pad = (n) => String(n).padStart(2, '0');
 
 function CardCountdown({ event }) {
