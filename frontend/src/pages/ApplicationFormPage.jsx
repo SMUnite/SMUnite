@@ -4,7 +4,7 @@ import './ApplicationFormPage.css';
 // get base API URL
 const getBaseURL = () => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL + '/api';
-  return '/api'; // Always use relative URL — works on Vercel and avoids CORS issues
+  return '/api'; // use relative URL
 };
 
 const BASE_URL = getBaseURL();
