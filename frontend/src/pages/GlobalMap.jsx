@@ -528,7 +528,7 @@ export default function GlobalMap() {
       globeInstance.current.controls().autoRotate = !hovered && !isNational;
     });
 
-    // Update points
+    // update points
     globeInstance.current
       .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
       .pointAltitude(d => d._isSMU ? (isNational ? 0.005 : 0.04) : (isNational ? 0.005 : 0.04))
