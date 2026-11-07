@@ -228,7 +228,7 @@ export default function ChedActivities() {
     setShowModal(true);
   };
 
-  // ── Save ──
+  // save activity
   const handleSave = async () => {
     if (!form.activityName.trim()) return;
     setSaving(true);
