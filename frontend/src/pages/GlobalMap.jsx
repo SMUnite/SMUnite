@@ -287,7 +287,7 @@ export default function GlobalMap() {
     const next = continentPanelRef.current === key ? null : key;
     continentPanelRef.current = next;
     setContinentPanel(next);
-    // Close any open partner dialog
+    // close open partner dialog
     setSelected(null);
     // Fly to continent centre
     if (globeInstance.current && next) {
