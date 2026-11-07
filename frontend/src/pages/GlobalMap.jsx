@@ -34,7 +34,7 @@ const CONTINENTS = [
   { label: 'Oceania',  key: 'Oceania',  lat: -22, lng: 140 },
 ];
 
-// ── Continent highlight colours ──────────────────────────────────────────────
+// Continent highlight colors
 const CONTINENT_COLORS = {
   Asia:     '#4a4aab',
   Europe:   '#8b5cf6',
