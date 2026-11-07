@@ -138,7 +138,7 @@ export default function Memberships() {
     finally { setSaving(false); }
   };
 
-  // ── Delete ──
+  // delete membership
   const handleDelete = async (id) => {
     setConfirmDlg({
       message: 'Are you sure you want to delete this membership record?',
