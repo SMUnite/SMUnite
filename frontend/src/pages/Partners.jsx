@@ -324,7 +324,7 @@ export default function Partners() {
       const payload = {
         ...form,
         contactPersons,
-        // Keep legacy fields in sync with the first contact for backwards compat
+      // keep legacy fields in sync
         contactPerson: contactPersons[0]?.name  || '',
         contactEmail:  contactPersons[0]?.email || '',
         contactPhone:  contactPersons[0]?.phone || '',
