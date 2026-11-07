@@ -520,7 +520,7 @@ export default function GlobalMap() {
     const isNational = scope === 'national';
     const withCoords = filtered.filter(p => p.latitude && p.longitude);
 
-    // Re-attach onPointClick since openPartner closes over current state
+    // update click handler
     globeInstance.current.onPointClick(point => { if (!point._isSMU) openPartner(point); });
 
     // Update hover handler with current isNational
