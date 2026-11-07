@@ -275,7 +275,7 @@ export default function Applicants() {
         middleName:  (form.middleName || '').trim(),
         lastName:    (form.lastName   || '').trim(),
       };
-      // Strip empty string fields that have ObjectId or enum constraints
+      // remove empty contact rows
       if (!payload.partnerInstitution) delete payload.partnerInstitution;
       if (!payload.activityType)       delete payload.activityType;
       if (!payload.platform)           delete payload.platform;
