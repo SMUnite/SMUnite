@@ -69,7 +69,7 @@ const EMPTY_FORM = {
   remarks:             '',
 };
 
-// ── Component ─────────────────────────────────────────────────────────────
+// Component
 export default function ChedActivities() {
   const [activities,  setActivities]  = useState([]);
   const [stats,       setStats]       = useState({ total: 0, pending: 0, submitted: 0, approved: 0, rejected: 0 });
