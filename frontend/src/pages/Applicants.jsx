@@ -165,7 +165,7 @@ export default function Applicants() {
   const [detailEvents,    setDetailEvents]    = useState([]);
   const [detailChed,      setDetailChed]      = useState([]);
   const [detailDocs,      setDetailDocs]      = useState([]);
-  const [detailTab,       setDetailTab]       = useState('info'); // 'info' | 'events' | 'ched' | 'docs'
+  const [detailTab,       setDetailTab]       = useState('info'); // info | events | ched | docs
   const [detailLoading,   setDetailLoading]   = useState(false);
 
   useEffect(() => {
