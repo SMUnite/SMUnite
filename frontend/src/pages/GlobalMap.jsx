@@ -239,7 +239,7 @@ export default function GlobalMap() {
     dataInitialized.current = false;
   }, [scope]);
 
-  // ── Open partner detail ────────────────────────────────────────────────────
+  // open partner detail
   const openPartner = async (partner) => {
     setSelected(partner);
     setDialogTab('info');
