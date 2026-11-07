@@ -29,7 +29,7 @@ import { SkeletonCards } from '../components/Skeleton';
 
 // Helpers
 const fmt = (d) =>
-  d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+  d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : 'ï¿½';
 
 const statusKey = (s = '') => s.toLowerCase().replace(/\s+/g, '-');
 
@@ -110,7 +110,7 @@ export default function ChedActivities() {
       const base  = given ? `${lastName}, ${given}` : lastName;
       return suffix ? `${base} ${suffix}` : base;
     }
-    return name || '—';
+    return name || 'ï¿½';
   };
 
   const fetchChedApplications = async (chedId) => {
@@ -258,6 +258,7 @@ export default function ChedActivities() {
       }
       setShowModal(false);
       fetchAll();
+      notifyMutated();
     } catch (err) { setSaveError(err.response?.data?.message || 'Save failed. Please try again.'); }
     finally { setSaving(false); }
   };
@@ -364,7 +365,7 @@ export default function ChedActivities() {
         <div className="ched-search">
           <SearchOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
           <input
-            placeholder="Search activity name…"
+            placeholder="Search activity nameï¿½"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -424,12 +425,12 @@ export default function ChedActivities() {
                   <div className="ched-card-meta-row">
                     <AssignmentOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Type</span>
-                    <span className="ched-card-meta-val ched-card-meta-truncate">{a.activityType || '—'}</span>
+                    <span className="ched-card-meta-val ched-card-meta-truncate">{a.activityType || 'ï¿½'}</span>
                   </div>
                   <div className="ched-card-meta-row">
                     <SchoolOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">School Year</span>
-                    <span className="ched-card-meta-val">{a.schoolYear || '—'}</span>
+                    <span className="ched-card-meta-val">{a.schoolYear || 'ï¿½'}</span>
                   </div>
                   <div className="ched-card-meta-row">
                     <AccessTimeOutlinedIcon sx={{ fontSize: 13, color: isDeadlineSoon(a.deadline) ? '#dc2626' : '#9ca3af', flexShrink: 0 }} />
@@ -439,12 +440,12 @@ export default function ChedActivities() {
                   <div className="ched-card-meta-row">
                     <HandshakeOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Partners</span>
-                    <span className="ched-card-meta-val">{(a.relatedPartners || []).length || '—'}</span>
+                    <span className="ched-card-meta-val">{(a.relatedPartners || []).length || 'ï¿½'}</span>
                   </div>
                   <div className="ched-card-meta-row">
                     <PeopleAltOutlinedIcon sx={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }} />
                     <span className="ched-card-meta-label">Participants</span>
-                    <span className="ched-card-meta-val">{(a.relatedParticipants || []).length || '—'}</span>
+                    <span className="ched-card-meta-val">{(a.relatedParticipants || []).length || 'ï¿½'}</span>
                   </div>
                 </div>
               </div>
@@ -460,7 +461,7 @@ export default function ChedActivities() {
             <div className="ched-modal-header">
               <div>
                 <h3>{viewItem.activityName}</h3>
-                <p>{viewItem.activityType}{viewItem.schoolYear ? ` · ${viewItem.schoolYear}` : ''}</p>
+                <p>{viewItem.activityType}{viewItem.schoolYear ? ` ï¿½ ${viewItem.schoolYear}` : ''}</p>
               </div>
               <div className="ched-modal-header-actions">
                 <button className="action-btn" title="Edit" onClick={() => openEdit(viewItem)}>
@@ -479,9 +480,9 @@ export default function ChedActivities() {
                 <div className="ched-detail-grid">
                   <div className="ched-detail-row"><span>Status</span><StatusBadge status={viewItem.status} /></div>
                   <div className="ched-detail-row"><span>Type</span>{viewItem.activityType}</div>
-                  <div className="ched-detail-row"><span>School Year</span>{viewItem.schoolYear || '—'}</div>
-                  <div className="ched-detail-row"><span>Implementing Unit</span>{viewItem.implementingUnit || '—'}</div>
-                  <div className="ched-detail-row"><span>Reference No.</span>{viewItem.referenceNumber || '—'}</div>
+                  <div className="ched-detail-row"><span>School Year</span>{viewItem.schoolYear || 'ï¿½'}</div>
+                  <div className="ched-detail-row"><span>Implementing Unit</span>{viewItem.implementingUnit || 'ï¿½'}</div>
+                  <div className="ched-detail-row"><span>Reference No.</span>{viewItem.referenceNumber || 'ï¿½'}</div>
                 </div>
               </div>
 
@@ -509,7 +510,7 @@ export default function ChedActivities() {
                   <div className="ched-detail-people">
                     {(viewItem.relatedPartners || []).map((p, i) => (
                       <div className="ched-detail-person-row" key={i}>
-                        <span style={{ fontWeight: 500 }}>{p.partnerName || '—'}</span>
+                        <span style={{ fontWeight: 500 }}>{p.partnerName || 'ï¿½'}</span>
                         {p.role && <span className="ched-detail-person-role">{p.role}</span>}
                       </div>
                     ))}
@@ -527,7 +528,7 @@ export default function ChedActivities() {
                   <div className="ched-detail-people">
                     {(viewItem.relatedParticipants || []).map((p, i) => (
                       <div className="ched-detail-person-row" key={i}>
-                        <span style={{ fontWeight: 500 }}>{p.participantName || '—'}</span>
+                        <span style={{ fontWeight: 500 }}>{p.participantName || 'ï¿½'}</span>
                         {p.role && <span className="ched-detail-person-role">{p.role}</span>}
                       </div>
                     ))}
@@ -558,7 +559,7 @@ export default function ChedActivities() {
                   )}
                 </div>
                 {appsLoading ? (
-                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>Loading applications…</p>
+                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>Loading applicationsï¿½</p>
                 ) : chedApplications.length === 0 ? (
                   <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>No applications submitted for this activity yet.</p>
                 ) : (
@@ -663,7 +664,7 @@ export default function ChedActivities() {
                   <div className="ched-form-group">
                     <label>School Year</label>
                     <input
-                      placeholder="e.g. 2024–2025"
+                      placeholder="e.g. 2024ï¿½2025"
                       value={form.schoolYear}
                       onChange={e => setForm(f => ({ ...f, schoolYear: e.target.value }))}
                     />
@@ -726,7 +727,7 @@ export default function ChedActivities() {
                       <div className="ev-list-row">
                         <SearchableSelect
                           value={p.partner}
-                          placeholder="— Select Partner —"
+                          placeholder="ï¿½ Select Partner ï¿½"
                           options={partners.map(x => ({ value: x._id, label: x.institutionName }))}
                           onChange={(val, label) => selectRelatedPartner(i, val, label)}
                         />
@@ -770,7 +771,7 @@ export default function ChedActivities() {
                       <div className="ev-list-row">
                         <SearchableSelect
                           value={p.applicant}
-                          placeholder="— Select Participant —"
+                          placeholder="ï¿½ Select Participant ï¿½"
                           options={applicants.map(x => ({ value: x._id, label: x.studentName }))}
                           onChange={(val, label) => selectRelatedParticipant(i, val, label)}
                         />
@@ -802,7 +803,7 @@ export default function ChedActivities() {
                 <div className="ched-form-section-title">Remarks</div>
                 <div className="ched-form-group">
                   <textarea
-                    placeholder="Any additional remarks or notes…"
+                    placeholder="Any additional remarks or notesï¿½"
                     value={form.remarks}
                     onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))}
                   />
@@ -819,7 +820,7 @@ export default function ChedActivities() {
                 disabled={saving || !form.activityName.trim()}
                 onClick={handleSave}
               >
-                {saving ? 'Saving…' : editTarget ? 'Update Activity' : 'Add Activity'}
+                {saving ? 'Savingï¿½' : editTarget ? 'Update Activity' : 'Add Activity'}
               </button>
             </div>
           </div>
