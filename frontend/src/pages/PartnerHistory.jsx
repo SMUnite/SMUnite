@@ -65,7 +65,7 @@ export default function PartnerHistory() {
   const [saving,    setSaving]    = useState(false);
   const [formError, setFormError] = useState('');
 
-  // ── Fetch all partners ──
+  // fetch all partners
   const fetchPartners = async () => {
     setLoading(true);
     try {
