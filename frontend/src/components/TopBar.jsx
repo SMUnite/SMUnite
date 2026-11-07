@@ -97,7 +97,7 @@ export default function TopBar({ onMenuToggle }) {
   const [tab,        setTab]        = useState('events');
   const dropdownRef = useRef(null);
 
-  // load notifications — poll every 30s, also refresh on tab focus
+  // load notifications — poll every 30s, also refresh on tab focus and after mutations
   const loadNotifs = () => api.get('/reports/notifications').then(r => setNotifs(r.data)).catch(() => {});
 
   useEffect(() => {
@@ -105,8 +105,15 @@ export default function TopBar({ onMenuToggle }) {
     const id = setInterval(loadNotifs, 30 * 1000);
     // refresh when user comes back to the tab
     const onVisible = () => { if (document.visibilityState === 'visible') loadNotifs(); };
+    // refresh after any mutation event dispatched by pages
+    const onMutation = () => loadNotifs();
     document.addEventListener('visibilitychange', onVisible);
-    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
+    window.addEventListener('smunite:mutated', onMutation);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('smunite:mutated', onMutation);
+    };
   }, []);
 
   // close on outside click
