@@ -561,7 +561,7 @@ export default function Events() {
   const addCollab = () =>
     setForm(f => ({ ...f, collaborators: [...f.collaborators, { ...EMPTY_COLLABORATOR }] }));
 
-  // Called when the SearchableSelect picks a partner (both id + label at once)
+  // select collaborator partner
   const selectCollab = (i, partnerId, partnerName) => {
     const isDup = form.collaborators.some((c, idx) => idx !== i && c.partner === partnerId && partnerId !== '');
     if (isDup) {
