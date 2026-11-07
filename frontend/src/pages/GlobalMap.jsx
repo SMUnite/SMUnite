@@ -648,7 +648,7 @@ export default function GlobalMap() {
     );
   };
 
-  // ── Render ─────────────────────────────────────────────────────────────────
+  // Render
   return (
     <div className="globalmap">
 
