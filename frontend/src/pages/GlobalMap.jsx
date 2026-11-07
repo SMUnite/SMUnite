@@ -336,7 +336,7 @@ export default function GlobalMap() {
       return;
     }
 
-    // Already initialized — don't rebuild
+    // skip if already built
     if (globeInstance.current) return;
 
     let ro = null;
