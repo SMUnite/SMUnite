@@ -189,7 +189,7 @@ export default function ChedActivities() {
   // Unique school years from loaded activities for the filter dropdown
   const schoolYears = [...new Set(activities.map(a => a.schoolYear).filter(Boolean))].sort().reverse();
 
-  // ── Open Add ──
+  // open add modal
   const openAdd = () => {
     setEditTarget(null);
     setForm(EMPTY_FORM);
