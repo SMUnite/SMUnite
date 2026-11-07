@@ -523,7 +523,7 @@ export default function GlobalMap() {
     // update click handler
     globeInstance.current.onPointClick(point => { if (!point._isSMU) openPartner(point); });
 
-    // Update hover handler with current isNational
+    // update hover handler
     globeInstance.current.onPointHover(hovered => {
       globeInstance.current.controls().autoRotate = !hovered && !isNational;
     });
