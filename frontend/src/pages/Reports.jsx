@@ -137,7 +137,7 @@ export default function Reports() {
   // tab panels
   const panels = {
 
-    // ── ENROLLMENT TREND ─────────────────────────────────────────────────
+    // Enrollment Trend
     trend: (
       <div className="rpt-panel">
         <div className="rpt-panel-header">
