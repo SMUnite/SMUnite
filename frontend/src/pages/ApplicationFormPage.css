@@ -306,7 +306,7 @@
   margin-bottom: 28px;
 }
 
-/* ── Responsive ── */
+/* Responsive */
 @media (max-width: 640px) {
   .afp-grid { grid-template-columns: 1fr; }
   .afp-full { grid-column: 1; }
