@@ -86,7 +86,7 @@ export default function Dashboard() {
   /* Globe Init */
   useEffect(() => {
     if (loading || partners.length === 0) return;
-    // Only international partners (exclude national/PH) for the dashboard preview
+    // international partners only
     const withCoords = partners.filter(p => p.latitude && p.longitude && !p.isNational);
 
     let cancelled = false;
