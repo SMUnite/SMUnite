@@ -617,7 +617,7 @@ export default function GlobalMap() {
       });
   }, [phRegion, phGeo]);
 
-  // ── Cleanup ────────────────────────────────────────────────────────────────
+  // cleanup on unmount
   useEffect(() => {
     return () => {
       if (globeInstance.current) {
