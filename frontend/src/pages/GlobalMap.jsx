@@ -246,7 +246,7 @@ export default function GlobalMap() {
     setPartnerDocs([]);
     setPartnerPeople([]);
     setDialogLoading(true);
-    // Close continent/region panel when opening a partner
+    // close continent/region panel
     continentPanelRef.current = null;
     setContinentPanel(null);
     phRegionRef.current = null;
