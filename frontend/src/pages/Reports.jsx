@@ -134,7 +134,7 @@ export default function Reports() {
     );
   };
 
-  // ── Tab panels ────────────────────────────────────────────────────────
+  // tab panels
   const panels = {
 
     // ── ENROLLMENT TREND ─────────────────────────────────────────────────
