@@ -58,7 +58,7 @@ export default function Reports() {
   const [trend,      setTrend]      = useState([]);
   const [trendLoad,  setTrendLoad]  = useState(true);
 
-  // ── Events by school year ──
+  // events by school year
   const [eventsYear,     setEventsYear]     = useState('All');
   const [eventsByYear,   setEventsByYear]   = useState(null);
   const [eventsByYearLoad, setEventsByYearLoad] = useState(false);
