@@ -97,7 +97,7 @@ export default function Memberships() {
     setShowModal(true);
   };
 
-  // ── Open Edit ──
+  // open edit modal
   const openEdit = (m) => {
     setViewItem(null);
     setEditTarget(m);
