@@ -87,7 +87,7 @@ const COUNTRY_CONTINENT = {
   SLB:'Oceania',TON:'Oceania',TUV:'Oceania',VUT:'Oceania',
 };
 
-// Philippines island groups — for footer/panel/fly-to
+// PH island groups
 const PH_ISLAND_GROUPS = [
   { key: 'Luzon',    color: '#4a4aab', center: { lat: 16.0, lng: 121.0 } },
   { key: 'Visayas',  color: '#10b981', center: { lat: 11.0, lng: 123.5 } },
