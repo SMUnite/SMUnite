@@ -566,7 +566,7 @@ export default function Events() {
     const isDup = form.collaborators.some((c, idx) => idx !== i && c.partner === partnerId && partnerId !== '');
     if (isDup) {
       setCollabDupErrors(prev => ({ ...prev, [i]: 'This partner is already added.' }));
-      return; // block — don't apply the selection
+      return; // block duplicate
     }
     setCollabDupErrors(prev => { const n = { ...prev }; delete n[i]; return n; });
     setForm(f => ({
