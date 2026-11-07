@@ -573,7 +573,7 @@ export default function Reports() {
       </div>
     ),
 
-    // ── MEMBERSHIPS ───────────────────────────────────────────────────────
+    // Memberships
     memberships: (
       <div className="rpt-panel">
         <div className="rpt-panel-header">
