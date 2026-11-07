@@ -201,7 +201,6 @@ export default function Applicants() {
     setStepErrors({});
     setSaveError('');
     setShowModal(true);
-    setSaveError('');
   };
 
   const openDetails = async (a) => {
