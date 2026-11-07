@@ -541,7 +541,7 @@ export default function GlobalMap() {
       .arcAltitude(isNational ? 0.01 : null)
       .arcStroke(isNational ? 0.25 : 0.4);
 
-    // Update polygons based on scope
+    // update polygons by scope
     if (!isNational && countriesGeo.length > 0) {
       globeInstance.current.polygonsData(countriesGeo);
     } else if (isNational && phGeo.length > 0) {
