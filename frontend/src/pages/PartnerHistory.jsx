@@ -194,7 +194,7 @@ export default function PartnerHistory() {
     }).filter(Boolean)
   )].sort((a, b) => b - a);
 
-  // ── Apply year filter ──
+  // apply year filter
   const filteredRenewals = yearFilter === 'All'
     ? renewals
     : renewals.filter(r => {
