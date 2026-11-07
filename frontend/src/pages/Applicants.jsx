@@ -52,7 +52,7 @@ const complianceSummary = (a) => {
   );
 };
 
-// Badge for mobility type
+// mobility type badge
 const mobilityBadge = (t) => {
   const map = {
     'Outbound Filipino Students': { bg: '#fef9c3', color: '#a16207', short: 'Outbound' },
