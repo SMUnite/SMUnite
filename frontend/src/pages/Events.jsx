@@ -557,7 +557,7 @@ export default function Events() {
     });
   };
 
-  // ── Collaborator helpers ──
+  // collaborator helpers
   const addCollab = () =>
     setForm(f => ({ ...f, collaborators: [...f.collaborators, { ...EMPTY_COLLABORATOR }] }));
 
