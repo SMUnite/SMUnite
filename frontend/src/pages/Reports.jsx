@@ -154,7 +154,7 @@ export default function Reports() {
           </div>
         ) : (
           <>
-            {/* ── YoY change cards — only shown when 2+ years exist ── */}
+            {/* YoY Change Cards */}
             {trend.length >= 2 && (
               <div className="rpt-trend-changes">
                 {trend.slice(1).map(row => {
