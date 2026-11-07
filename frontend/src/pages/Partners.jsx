@@ -84,7 +84,7 @@ const actStatusBadge = (s) => {
   );
 };
 
-// ── Component ──────────────────────────────────────────────────────────────
+// Component
 export default function Partners() {
   const [partners, setPartners] = useState([]);
   const [confirmDlg, setConfirmDlg] = useState(null);
