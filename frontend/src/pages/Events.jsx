@@ -544,7 +544,7 @@ export default function Events() {
     finally { setSaving(false); }
   };
 
-  // ── Delete ──
+  // delete event
   const handleDelete = async (id) => {
     setConfirmDlg({
       message: 'Are you sure you want to delete this event? This cannot be undone.',
