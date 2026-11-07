@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import api from '../api/axios';
 import { ViewBtn, EditBtn, DeleteBtn } from '../components/TableActions';
 import { SkeletonTableRows, SkeletonDetailRows } from '../components/Skeleton';
