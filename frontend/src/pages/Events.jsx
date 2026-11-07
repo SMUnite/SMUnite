@@ -602,7 +602,7 @@ export default function Events() {
   const addParticipant = () =>
     setForm(f => ({ ...f, participants: [...f.participants, { ...EMPTY_PARTICIPANT }] }));
 
-  // Called when the SearchableSelect picks a participant (both id + label at once)
+  // select participant
   const selectParticipant = (i, applicantId, participantName) => {
     const isDup = form.participants.some((p, idx) => idx !== i && p.applicant === applicantId && applicantId !== '');
     if (isDup) {
