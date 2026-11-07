@@ -124,7 +124,7 @@
 }
 .partner-link:hover { color: #292974; }
 
-/* Activity / section label inside applicant form */
+/* section label in applicant form */
 .form-section-label-app {
   grid-column: 1 / -1;
   font-size: 11px;
