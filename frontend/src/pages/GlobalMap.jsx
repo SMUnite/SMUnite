@@ -282,7 +282,7 @@ export default function GlobalMap() {
     }
   };
 
-  // ── Continent click ────────────────────────────────────────────────────────
+  // continent click handler
   const handleContinentClick = (key) => {
     const next = continentPanelRef.current === key ? null : key;
     continentPanelRef.current = next;
