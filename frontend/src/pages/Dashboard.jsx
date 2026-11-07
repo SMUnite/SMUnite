@@ -186,7 +186,7 @@ export default function Dashboard() {
     };
   }, [loading, partners]);
 
-  /* ── Cleanup on unmount ── */
+  /* Cleanup on Unmount */
   useEffect(() => {
     return () => {
       if (globeInstanceRef.current) {
