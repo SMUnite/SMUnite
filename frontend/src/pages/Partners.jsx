@@ -95,6 +95,14 @@ export default function Partners() {
   const debouncedSearch = useDebounce(search, 400);
   const [region, setRegion] = useState('All');
   const [status, setStatus] = useState('All');
+  const location = useLocation();
+
+  // pre-fill search from dashboard ?search= param
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const s = params.get('search');
+    if (s) setSearch(s);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [sort,   setSort]   = useState('name-asc');
 
   // Add / Edit modal
