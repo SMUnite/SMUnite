@@ -122,7 +122,7 @@ export default function Memberships() {
     setShowModal(true);
   };
 
-  // ── Save ──
+  // save membership
   const handleSave = async () => {
     if (!form.organizationName.trim()) return;
     setSaving(true);
