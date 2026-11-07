@@ -629,7 +629,7 @@ export default function Reports() {
       </div>
     ),
 
-    // ── CHED ──────────────────────────────────────────────────────────────
+    // CHED
     ched: (
       <div className="rpt-panel">
         <div className="rpt-panel-header">
