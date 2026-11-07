@@ -187,7 +187,7 @@ export default function Partners() {
     notes: '',
   };
 
-  // ── Open History ──
+  // open history modal
   const openHistory = async (p) => {
     setHistoryPartner(p);
     setShowHistory(true);
