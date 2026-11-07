@@ -598,7 +598,7 @@ export default function Events() {
     setForm(f => ({ ...f, collaborators: f.collaborators.filter((_, idx) => idx !== i) }));
   };
 
-  // ── Participant helpers ──
+  // participant helpers
   const addParticipant = () =>
     setForm(f => ({ ...f, participants: [...f.participants, { ...EMPTY_PARTICIPANT }] }));
 
