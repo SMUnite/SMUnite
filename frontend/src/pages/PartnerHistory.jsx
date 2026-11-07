@@ -84,7 +84,7 @@ export default function PartnerHistory() {
 
   useEffect(() => { fetchPartners(); }, [region, debouncedSearch, sort]);
 
-  // ── Fetch renewals for a partner (also re-fetches partner for live status) ──
+  // fetch renewals for a partner
   const openTimeline = async (partner) => {
     setSelected(partner);
     setRenewals([]);
