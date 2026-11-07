@@ -484,7 +484,7 @@ export default function GlobalMap() {
       setGlobeReady(r => r + 1); // signal Effect 2 to load data
     };
 
-    // Wait for container to have real pixel dimensions
+    // wait for container size
     ro = new ResizeObserver(entries => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
