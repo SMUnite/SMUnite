@@ -227,7 +227,7 @@ export default function GlobalMap() {
     setFiltered(data);
   }, [partners, region, status, search, scope]);
 
-  // Reset region/continent panel when switching scope
+  // reset panels on scope change
   useEffect(() => {
     continentPanelRef.current = null;
     setContinentPanel(null);
