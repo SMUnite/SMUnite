@@ -277,7 +277,7 @@ export default function Partners() {
     });
   };
 
-  // ── Open Add / Edit ──
+  // open add modal
   const openAdd = () => {
     setEditTarget(null);
     setForm(EMPTY_FORM);
