@@ -172,7 +172,7 @@ export default function PartnerHistory() {
     }
   };
 
-  // ── Delete renewal ──
+  // delete renewal record
   const handleDeleteRenewal = async (renewalId) => {
     setConfirmDlg({
       message: 'Are you sure you want to delete this renewal record?',
