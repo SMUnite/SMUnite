@@ -69,9 +69,7 @@ const mobilityBadge = (t) => {
   );
 };
 
-// Normalized EMPTY_FORM — removed redundant fields:
-// - removed: submittedDate (= createdAt), isFaculty/isForeignVisitor (= mobilityType),
-//   preMobility/duringMobility/afterMobility/mobilityRequirement/filesSubmitted/filesRequired/summaryPerPerson (never shown in UI)
+// normalized empty form
 const EMPTY_FORM = {
   firstName: '', middleName: '', lastName: '', suffix: '',
   studentName: '', courseAndYear: '', studentLeadership: '',
