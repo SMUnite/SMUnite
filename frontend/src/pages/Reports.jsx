@@ -106,7 +106,7 @@ export default function Reports() {
   const chedTypeData     = (data?.chedByType         || []).map(c => ({ name: c._id,  count: c.count }));
   const chedStatusData   = (data?.chedByStatus       || []).map(c => ({ name: c._id,  value: c.count }));
 
-  // ── Trend tooltip ──────────────────────────────────────────────────────
+  // trend tooltip
   const TrendTooltip = ({ active, payload, label }) => {
     if (!active || !payload?.length) return null;
     const row = trend.find(r => r.schoolYear === label);
