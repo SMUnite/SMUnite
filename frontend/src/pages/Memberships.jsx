@@ -48,7 +48,7 @@ const EMPTY_FORM = {
   notes: '',
 };
 
-// ── Component ─────────────────────────────────────────────────────────────
+// Component
 export default function Memberships() {
   const [memberships, setMemberships] = useState([]);
   const [confirmDlg, setConfirmDlg] = useState(null);
