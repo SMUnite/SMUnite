@@ -359,7 +359,7 @@ function CalendarView({ events, onEventClick }) {
   );
 }
 
-// ── Component ─────────────────────────────────────────────────────────────
+// Component
 export default function Events() {
   const [events,    setEvents]    = useState([]);
   const [stats,     setStats]     = useState({ total: 0, upcoming: 0, ongoing: 0, completed: 0, cancelled: 0 });
