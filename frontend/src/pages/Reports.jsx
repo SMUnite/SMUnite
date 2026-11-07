@@ -40,7 +40,7 @@ const Empty = () => (
   <div className="rpt-empty">No data available yet</div>
 );
 
-// ── Tab definitions ───────────────────────────────────────────────────────
+// Tab Definitions
 const TABS = [
   { key: 'trend',       label: 'Enrollment Trend', Icon: TrendingUpOutlinedIcon },
   { key: 'partners',    label: 'Partners',          Icon: HandshakeOutlinedIcon },
