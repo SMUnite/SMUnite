@@ -155,8 +155,8 @@ export default function Applicants() {
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [saving,     setSaving]     = useState(false);
-  const [saveError, setSaveError] = useState('');
-    const [step,       setStep]       = useState(1);
+  const [saveError,  setSaveError]  = useState('');
+  const [step,       setStep]       = useState(1);
   const [stepErrors, setStepErrors] = useState({});
 
   // Participant details view modal
