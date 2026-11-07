@@ -469,7 +469,7 @@ export default function GlobalMap() {
         .enablePointerInteraction(true)
         .onPointClick(point => { if (!point._isSMU) openPartner(point); })
         .onPointHover(hovered => {
-          globeInstance.current.controls().autoRotate = !hovered && !false; // updated by Effect 2
+          globe.controls().autoRotate = !hovered && !false; // updated by Effect 2
         });
 
       globe.controls().autoRotate      = false;
