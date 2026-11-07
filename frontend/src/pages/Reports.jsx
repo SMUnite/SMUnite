@@ -292,7 +292,7 @@ export default function Reports() {
       </div>
     ),
 
-    // ── PARTNERS ──────────────────────────────────────────────────────────
+    // Partners
     partners: (
       <div className="rpt-panel">
         <div className="rpt-panel-header">
