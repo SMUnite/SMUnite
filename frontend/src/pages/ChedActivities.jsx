@@ -233,7 +233,7 @@ export default function ChedActivities() {
     if (!form.activityName.trim()) return;
     setSaving(true);
     try {
-      // Denormalise names before save
+      // denormalize names before save
       const relatedPartners = form.relatedPartners
         .filter(p => p.partner || p.partnerName.trim())
         .map(p => {
