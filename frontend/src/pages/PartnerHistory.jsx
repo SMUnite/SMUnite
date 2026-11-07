@@ -157,7 +157,7 @@ export default function PartnerHistory() {
       // refresh partner status
       const partnerRes = await api.get(`/partners/${selected._id}`);
       setSelected(partnerRes.data);
-      // Also update the card in the list
+      // update card in list
       setPartners(prev => prev.map(p => p._id === partnerRes.data._id
         ? { ...p, ...partnerRes.data, renewalCount: (renewals.length + 1) }
         : p
