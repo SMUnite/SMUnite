@@ -627,7 +627,7 @@ export default function GlobalMap() {
     };
   }, []);
 
-  // ── Continent panel partners ───────────────────────────────────────────────
+  // continent panel partners
   const continentPartners = continentPanel
     ? filtered.filter(p => p.region === continentPanel)
     : [];
