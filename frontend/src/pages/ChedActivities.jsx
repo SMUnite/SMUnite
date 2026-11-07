@@ -267,7 +267,7 @@ export default function ChedActivities() {
   const handleDelete = async (id) => {
     setConfirmDlg({
       message: 'Are you sure you want to delete this CHED activity record?',
-      onConfirm: async () => { setConfirmDlg(null); await api.delete(`/chedactivities/${id}`); setViewItem(null); fetchAll(); },
+      onConfirm: async () => { setConfirmDlg(null); await api.delete(`/chedactivities/${id}`); setViewItem(null); fetchAll(); notifyMutated(); },
     });
   };
 

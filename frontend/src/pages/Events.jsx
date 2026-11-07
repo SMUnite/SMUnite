@@ -558,6 +558,7 @@ export default function Events() {
         await api.delete(`/events/${id}`);
         setViewEvent(null);
         fetchEvents();
+        notifyMutated();
       },
     });
   };

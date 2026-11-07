@@ -147,7 +147,7 @@ export default function Memberships() {
   const handleDelete = async (id) => {
     setConfirmDlg({
       message: 'Are you sure you want to delete this membership record?',
-      onConfirm: async () => { setConfirmDlg(null); await api.delete(`/memberships/${id}`); setViewItem(null); fetchAll(); },
+      onConfirm: async () => { setConfirmDlg(null); await api.delete(`/memberships/${id}`); setViewItem(null); fetchAll(); notifyMutated(); },
     });
   };
 
