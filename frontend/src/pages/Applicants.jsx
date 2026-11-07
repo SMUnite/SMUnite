@@ -340,8 +340,7 @@ export default function Applicants() {
     setStep(s => s + 1);
   };
 
-  // ── Multi-term client-side filter ──────────────────────────────────────
-  // All committed pills + the live input text are treated as OR terms.
+  // multi-term client-side filter
   const allTerms = [...searchTerms, ...(search.trim() ? [search.trim()] : [])];
   const displayedApplicants = allTerms.length === 0
     ? applicants
