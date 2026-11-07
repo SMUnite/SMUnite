@@ -308,7 +308,7 @@ export default function Partners() {
     });
     setStep(1);
     setStepErrors({});
-    // Auto-select mode based on existing data
+    // auto-select location mode
     setLocationMode(p.latitude && p.longitude ? 'latlng' : 'link');
     setShowModal(true);
   };
