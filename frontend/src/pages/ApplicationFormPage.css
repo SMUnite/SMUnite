@@ -117,7 +117,7 @@
   resize: vertical;
 }
 
-/* Constrain select width and truncate long option text */
+/* constrain select width */
 .afp-group select {
   width: 100%;
   max-width: 100%;
