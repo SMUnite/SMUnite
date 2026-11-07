@@ -477,7 +477,7 @@ export default function Events() {
     api.get('/applicants').then(r => setApplicants(r.data)).catch(() => {});
   }, []);
 
-  // ── Open Add ──
+  // open add modal
   const openAdd = () => {
     setEditTarget(null);
     setForm(EMPTY_FORM);
