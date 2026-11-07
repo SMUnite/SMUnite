@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
@@ -97,7 +97,7 @@ export default function TopBar({ onMenuToggle }) {
   const [tab,        setTab]        = useState('events');
   const dropdownRef = useRef(null);
 
-  // Fetch notifications on mount and refresh every 5 minutes
+  // load notifications
   useEffect(() => {
     const load = () => api.get('/reports/notifications').then(r => setNotifs(r.data)).catch(() => {});
     load();
@@ -105,7 +105,7 @@ export default function TopBar({ onMenuToggle }) {
     return () => clearInterval(id);
   }, []);
 
-  // Close dropdown on outside click
+  // close on outside click
   useEffect(() => {
     const handler = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setOpen(false);
@@ -140,7 +140,7 @@ export default function TopBar({ onMenuToggle }) {
       </div>
 
       <div className="topbar-right">
-        {/* ── Notification bell ── */}
+        {/* Notification bell */}
         <div className="notif-wrapper" ref={dropdownRef}>
           <button className="notif-btn" title="Notifications" onClick={() => setOpen(o => !o)}>
             <NotificationsOutlinedIcon sx={{ fontSize: 20, color: '#6b7280' }} />
@@ -158,7 +158,7 @@ export default function TopBar({ onMenuToggle }) {
                 )}
               </div>
 
-              {/* ── Tab bar ── */}
+              {/* Tab bar */}
               <div className="notif-tabs">
                 <button
                   className={`notif-tab${tab === 'events' ? ' active' : ''}`}
@@ -202,7 +202,7 @@ export default function TopBar({ onMenuToggle }) {
                 </button>
               </div>
 
-              {/* ── Content ── */}
+              {/* Content */}
               <div className="notif-list">
 
                 {/* EVENTS tab */}
@@ -350,7 +350,7 @@ export default function TopBar({ onMenuToggle }) {
           )}
         </div>
 
-        {/* ── User info ── */}
+        {/* User info */}
         <div className="user-info">
           <div className="user-avatar">
             {user?.name?.charAt(0).toUpperCase() || 'U'}

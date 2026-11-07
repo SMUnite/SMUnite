@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import SearchableSelect from '../components/SearchableSelect';
@@ -467,7 +467,7 @@ export default function Applicants() {
         </div>
       </div>
 
-      {/* ── Participant Details Modal ── */}
+      {/* Participant Details Modal */}
       {showDetails && detailApplicant && (
         <div className="modal-overlay" onClick={() => setShowDetails(false)}>
           <div className="modal modal-applicant-details" onClick={e => e.stopPropagation()}>
@@ -490,7 +490,7 @@ export default function Applicants() {
 
             <div className="modal-scrollable-body">
 
-            {/* ── Tab bar ── */}
+            {/* Tab bar */}
             <div className="detail-tabs" style={{ padding: '0 24px', borderBottom: '2px solid #f3f4f6', marginBottom: 0 }}>
               {[
                 { key: 'info',   label: 'Info',            count: null },
@@ -511,7 +511,7 @@ export default function Applicants() {
               ))}
             </div>
 
-            {/* ── Info tab (existing sections) ── */}
+            {/* Info tab (existing sections) */}
             {detailTab === 'info' && (<>
 
             {/* Identity */}
@@ -622,7 +622,7 @@ export default function Applicants() {
             )}
             </>)}
 
-            {/* ── Events tab ── */}
+            {/* Events tab */}
             {detailTab === 'events' && (
               <section className="detail-section">
                 {detailLoading ? (
@@ -671,7 +671,7 @@ export default function Applicants() {
               </section>
             )}
 
-            {/* ── CHED Activities tab ── */}
+            {/* CHED Activities tab */}
             {detailTab === 'ched' && (
               <section className="detail-section">
                 {detailLoading ? (
@@ -724,7 +724,7 @@ export default function Applicants() {
               </section>
             )}
 
-            {/* ── Documents tab ── */}
+            {/* Documents tab */}
             {detailTab === 'docs' && (
               <section className="detail-section">
                 {detailLoading ? (
@@ -780,7 +780,7 @@ export default function Applicants() {
         </div>
       )}
 
-      {/* ── Add / Edit Modal (Multi-Step) ── */}
+      {/* Add / Edit Modal (Multi-Step) */}
       {showModal && (
         <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
@@ -814,7 +814,7 @@ export default function Applicants() {
             {/* Step body */}
             <div className="msw-modal-body" style={{ paddingBottom: 4 }}>
 
-              {/* ── Step 1: Participant Identity ── */}
+              {/* Step 1: Participant Identity */}
               {step === 1 && (
                 <>
                   <div className="msw-title">1. Participant Identity</div>
@@ -912,7 +912,7 @@ export default function Applicants() {
                 </>
               )}
 
-              {/* ── Step 2: Activity & Partner ── */}
+              {/* Step 2: Activity & Partner */}
               {step === 2 && (
                 <>
                   <div className="msw-title">2. Activity & Partner</div>
@@ -995,7 +995,7 @@ export default function Applicants() {
                 </>
               )}
 
-              {/* ── Step 3: Awards & Status ── */}
+              {/* Step 3: Awards & Status */}
               {step === 3 && (
                 <>
                   <div className="msw-title">3. Awards & Status</div>
@@ -1026,7 +1026,7 @@ export default function Applicants() {
                 </>
               )}
 
-              {/* ── Step 4: Compliance ── */}
+              {/* Step 4: Compliance */}
               {step === 4 && (
                 <>
                   <div className="msw-title">4. Compliance Checklists</div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import {
   BarChart, Bar, PieChart, Pie, Cell,
@@ -510,7 +510,7 @@ export default function Reports() {
           )}
         </div>
 
-        {/* ── Filtered event list by school year ── */}
+        {/* Filtered event list by school year */}
         <div className="rpt-table-section">
           <div className="rpt-table-label">
             {eventsYear === 'All'
@@ -687,7 +687,7 @@ export default function Reports() {
   return (
     <div className="rpt-page">
 
-      {/* ── Tab bar + Print button ── */}
+      {/* Tab bar + Print button */}
       <div className="rpt-tabbar">
         {TABS.map(({ key, label, Icon }) => (
           <button
@@ -705,7 +705,7 @@ export default function Reports() {
         </button>
       </div>
 
-      {/* ── Content area ── */}
+      {/* Content area */}
       <div className="rpt-body">
         {loading ? (
           <div className="rpt-loading">Loading report data…</div>

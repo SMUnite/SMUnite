@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+﻿import React, { useEffect, useState, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api/axios';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -171,7 +171,7 @@ export default function ChedActivities() {
 
   useEffect(() => { fetchAll(); }, [statusFilter, typeFilter, yearFilter, debouncedSearch, sort]);
 
-  // Auto-open activity from notification deep-link (?open=<activityId>)
+  // auto-open from notification link
   useEffect(() => {
     if (loading || activities.length === 0) return;
     const params = new URLSearchParams(location.search);
@@ -449,7 +449,7 @@ export default function ChedActivities() {
         </div>
       )}
 
-      {/* ── View Details Modal ── */}
+      {/* View Details Modal */}
       {viewItem && (
         <div className="ched-modal-overlay" onClick={() => setViewItem(null)}>
           <div className="ched-modal" style={{ maxWidth: 740 }} onClick={e => e.stopPropagation()}>
@@ -538,7 +538,7 @@ export default function ChedActivities() {
                 </div>
               )}
 
-              {/* ── Applications from Form ── */}
+              {/* Applications from Form */}
               <div className="ched-detail-section">
                 <div className="ched-detail-section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <AssignmentOutlinedIcon sx={{ fontSize: 15 }} />
@@ -605,7 +605,7 @@ export default function ChedActivities() {
         </div>
       )}
 
-      {/* ── Add / Edit Modal ── */}
+      {/* Add / Edit Modal */}
       {showModal && (
         <div className="ched-modal-overlay">
           <div className="ched-modal" onClick={e => e.stopPropagation()}>

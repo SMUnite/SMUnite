@@ -1,4 +1,4 @@
-/* ── Page shell ── */
+﻿/* Page shell */
 .ched-page {
   display: flex;
   flex-direction: column;
@@ -8,7 +8,7 @@
   min-height: 0;
 }
 
-/* ── Stat cards ── */
+/* Stat cards */
 .ched-stat-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -18,7 +18,7 @@
 @media (max-width: 1200px) { .ched-stat-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 768px)  { .ched-stat-grid { grid-template-columns: repeat(2, 1fr); } }
 
-/* ── Header ── */
+/* Header */
 .ched-header {
   display: flex;
   justify-content: space-between;
@@ -30,7 +30,7 @@
 .ched-title { font-size: 20px; font-weight: 700; color: #111827; }
 .ched-sub   { font-size: 13px; color: #6b7280; margin-top: 2px; }
 
-/* ── Toolbar ── */
+/* Toolbar */
 .ched-toolbar {
   display: flex;
   gap: 8px;
@@ -79,7 +79,7 @@
   flex-shrink: 0;
 }
 
-/* ── Table card (kept for compatibility) ── */
+/* Table card (kept for compatibility) */
 .ched-table-card {
   flex: 1;
   min-height: 0;
@@ -93,7 +93,7 @@
   overflow-x: auto;
 }
 
-/* ── Card grid (matches Events layout) ── */
+/* Card grid (matches Events layout) */
 .ched-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -207,7 +207,7 @@
   font-style: italic;
 }
 
-/* ── Status badges ── */
+/* Status badges */
 .ched-badge {
   display: inline-block;
   padding: 2px 9px;
@@ -222,7 +222,7 @@
 .ched-badge.rejected     { background: #fee2e2; color: #dc2626; }
 .ched-badge.for-revision { background: #f3e8ff; color: #7c3aed; }
 
-/* ── Type tag ── */
+/* Type tag */
 .ched-type-tag {
   display: inline-block;
   background: #f3f4f6;
@@ -233,10 +233,10 @@
   font-weight: 500;
 }
 
-/* ── Deadline warning ── */
+/* Deadline warning */
 .ched-deadline-warn { color: #dc2626; font-weight: 700; }
 
-/* ── Modal overlay ── */
+/* Modal overlay */
 .ched-modal-overlay {
   position: fixed;
   inset: 0;
@@ -283,7 +283,7 @@
   gap: 14px;
 }
 
-/* ── Form ── */
+/* Form */
 .ched-form-section-title {
   font-size: 10px;
   font-weight: 700;
@@ -327,7 +327,7 @@
 .ched-form-group textarea:focus { border-color: #292974; }
 .ched-form-group textarea { resize: vertical; min-height: 56px; }
 
-/* ── Detail view ── */
+/* Detail view */
 .ched-detail-section { margin-bottom: 20px; }
 .ched-detail-section:last-child { margin-bottom: 0; }
 .ched-detail-section-title {
@@ -371,7 +371,7 @@
   margin-top: 4px;
 }
 
-/* ── Modal footer ── */
+/* Modal footer */
 .ched-modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -381,11 +381,11 @@
   flex-shrink: 0;
 }
 
-/* ── Loading / empty ── */
+/* Loading / empty */
 .ched-loading { display: flex; justify-content: center; padding: 60px 0; color: #9ca3af; font-size: 14px; }
 .ched-empty   { text-align: center; padding: 40px 0; color: #9ca3af; font-size: 14px; font-style: italic; }
 
-/* ── Multi-entry chip list (table cells) ── */
+/* Multi-entry chip list (table cells) */
 .ched-chip-list {
   display: flex;
   flex-wrap: wrap;
@@ -406,7 +406,7 @@
   color: #6b7280;
 }
 
-/* ── People list (view modal) ── */
+/* People list (view modal) */
 .ched-detail-people {
   display: flex;
   flex-direction: column;
@@ -428,7 +428,7 @@
   border-radius: 8px;
 }
 
-/* ── Multi-entry list rows (reused from Events pattern) ── */
+/* Multi-entry list rows (reused from Events pattern) */
 .ev-list-rows {
   display: flex;
   flex-direction: column;
@@ -496,7 +496,7 @@
   padding: 4px 0;
 }
 
-/* ── Mobile responsive ── */
+/* Mobile responsive */
 @media (max-width: 768px) {
   .ched-toolbar {
     flex-wrap: wrap;

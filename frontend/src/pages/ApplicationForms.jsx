@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
@@ -114,7 +114,7 @@ export default function ApplicationForms() {
         onCancel={() => setConfirmDlg(null)}
       />
 
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="af-header">
         <div className="af-header-actions">
           {syncMsg && <span className="af-sync-msg">{syncMsg}</span>}
@@ -130,7 +130,7 @@ export default function ApplicationForms() {
         </div>
       </div>
 
-      {/* ── Stat cards ── */}
+      {/* Stat cards */}
       <div className="af-stats stat-grid-compact">
         <div className="stat-card">
           <div className="stat-icon"><ListAltOutlinedIcon sx={{ fontSize: 20 }} /></div>
@@ -154,7 +154,7 @@ export default function ApplicationForms() {
         </div>
       </div>
 
-      {/* ── Table ── */}
+      {/* Table */}
       <div className="card af-table-card">
         <div className="table-wrapper">
           <table>
@@ -208,7 +208,7 @@ export default function ApplicationForms() {
         </div>
       </div>
 
-      {/* ── Detail modal ── */}
+      {/* Detail modal */}
       {selected && (
         <div className="modal-overlay" onClick={() => setSelected(null)}>
           <div className="modal" style={{ maxWidth: 660 }} onClick={e => e.stopPropagation()}>

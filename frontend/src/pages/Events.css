@@ -1,4 +1,4 @@
-/* ── Page shell ── */
+﻿/* Page shell */
 .ev-page {
   display: flex;
   flex-direction: column;
@@ -8,7 +8,7 @@
   min-height: 0;
 }
 
-/* ── Stat grid ── */
+/* Stat grid */
 .ev-stat-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -30,7 +30,7 @@
   font-size: 20px;
 }
 
-/* ── Header ── */
+/* Header */
 .ev-header {
   display: flex;
   justify-content: space-between;
@@ -40,7 +40,7 @@
   flex-shrink: 0;
 }
 
-/* ── Toolbar ── */
+/* Toolbar */
 .ev-toolbar {
   display: flex;
   gap: 8px;
@@ -103,7 +103,7 @@
   align-content: start;
 }
 
-/* ── Event card ── */
+/* Event card */
 .ev-card {
   background: #fff;
   border: 1px solid #e5e7eb;
@@ -193,7 +193,7 @@
   text-overflow: ellipsis;
 }
 
-/* ── Status badges ── */
+/* Status badges */
 .ev-badge {
   display: inline-block;
   padding: 2px 9px;
@@ -208,7 +208,7 @@
 .ev-badge.completed { background: #f3f4f6; color: #6b7280; }
 .ev-badge.cancelled { background: #fee2e2; color: #dc2626; }
 
-/* ── Add/Edit Modal ── */
+/* Add/Edit Modal */
 .ev-modal-overlay {
   position: fixed;
   inset: 0;
@@ -262,7 +262,7 @@
   gap: 20px;
 }
 
-/* ── Form sections ── */
+/* Form sections */
 .ev-form-section-title {
   font-size: 11px;
   font-weight: 700;
@@ -306,7 +306,7 @@
 .ev-form-group textarea:focus { border-color: #292974; }
 .ev-form-group textarea { resize: vertical; min-height: 72px; }
 
-/* ── Dynamic list rows (collaborators / participants) ── */
+/* Dynamic list rows (collaborators / participants) */
 .ev-list-rows {
   display: flex;
   flex-direction: column;
@@ -374,7 +374,7 @@
   padding: 4px 0;
 }
 
-/* ── View-details modal (wider) ── */
+/* View-details modal (wider) */
 .ev-modal.ev-modal-view {
   max-width: 780px;
 }
@@ -434,7 +434,7 @@
   font-weight: 500;
 }
 
-/* ── Modal footer ── */
+/* Modal footer */
 .ev-modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -444,11 +444,11 @@
   flex-shrink: 0;
 }
 
-/* ── Loading / empty ── */
+/* Loading / empty */
 .ev-loading { display: flex; justify-content: center; padding: 60px 0; color: #9ca3af; font-size: 14px; }
 .ev-empty   { text-align: center; padding: 60px 0; color: #9ca3af; font-size: 14px; font-style: italic; }
 
-/* ── Card countdown ── */
+/* Card countdown */
 .ev-countdown {
   display: flex;
   align-items: center;
@@ -483,7 +483,7 @@
   letter-spacing: 0.01em;
 }
 
-/* ── Modal countdown ── */
+/* Modal countdown */
 .ev-modal-countdown {
   display: flex;
   align-items: center;
@@ -529,7 +529,7 @@
   margin-top: 2px;
 }
 
-/* ── View toggle button group ── */
+/* View toggle button group */
 .ev-view-toggle {
   display: flex;
   background: #f3f4f6;
@@ -561,7 +561,7 @@
   box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 
-/* ── Calendar wrapper ── */
+/* Calendar wrapper */
 .ev-calendar-wrapper {
   flex: 1;
   min-height: 0;
@@ -570,7 +570,7 @@
   overflow: hidden;
 }
 
-/* ── Calendar container ── */
+/* Calendar container */
 .ev-calendar {
   background: #fff;
   border: 1px solid #e5e7eb;
@@ -583,7 +583,7 @@
   flex-direction: column;
 }
 
-/* ── Calendar header ── */
+/* Calendar header */
 .ev-cal-header {
   display: flex;
   justify-content: space-between;
@@ -631,7 +631,7 @@
 }
 .ev-cal-today-btn:hover { background: #eeeef8; }
 
-/* ── Calendar grid ── */
+/* Calendar grid */
 .ev-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -730,7 +730,7 @@
   padding: 0 4px;
 }
 
-/* ── Day modal (centered overlay) ── */
+/* Day modal (centered overlay) */
 .ev-cal-modal {
   background: #fff;
   border-radius: 12px;
@@ -807,7 +807,7 @@
   color: #6b7280;
 }
 
-/* ── Legend ── */
+/* Legend */
 .ev-cal-legend {
   display: flex;
   gap: 16px;
@@ -829,7 +829,7 @@
   flex-shrink: 0;
 }
 
-/* ── Duplicate entry warning ── */
+/* Duplicate entry warning */
 .ev-dup-error {
   margin: 6px 0 0;
   padding: 6px 10px;
@@ -841,7 +841,7 @@
   color: #a16207;
 }
 
-/* ── Duplicate entry banner (sticks to top of modal body) ── */
+/* Duplicate entry banner (sticks to top of modal body) */
 .ev-dup-banner {
   display: flex;
   align-items: center;
@@ -868,7 +868,7 @@
 }
 .ev-dup-banner-close:hover { color: #78350f; }
 
-/* ── Per-row duplicate inline error ── */
+/* Per-row duplicate inline error */
 .ev-list-row-wrap {
   display: flex;
   flex-direction: column;
@@ -885,7 +885,7 @@
   color: #a16207;
 }
 
-/* ── Event Applications section (in view modal) ── */
+/* Event Applications section (in view modal) */
 .ev-apps-list {
   display: flex;
   flex-direction: column;
@@ -940,7 +940,7 @@
 .ev-app-accept:hover { background: #dcfce7 !important; color: #16a34a !important; }
 .ev-app-reject:hover { background: #fef3c7 !important; color: #d97706 !important; }
 
-/* ── Mobile responsive ── */
+/* Mobile responsive */
 @media (max-width: 768px) {
   .ev-toolbar {
     flex-wrap: wrap;

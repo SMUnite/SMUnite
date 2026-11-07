@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api/axios';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -462,7 +462,7 @@ export default function Events() {
 
   useEffect(() => { fetchEvents(); }, [filter, debouncedSearch, sort]);
 
-  // Auto-open event from notification deep-link (?open=<eventId>)
+  // auto-open from notification link
   useEffect(() => {
     if (loading || events.length === 0) return;
     const params = new URLSearchParams(location.search);
@@ -773,7 +773,7 @@ export default function Events() {
         </div>
       )}
 
-      {/* ── View Details Modal ── */}
+      {/* View Details Modal */}
       {viewEvent && (
         <div className="ev-modal-overlay" onClick={() => setViewEvent(null)}>
           <div className="ev-modal ev-modal-view" onClick={e => e.stopPropagation()}>
@@ -865,7 +865,7 @@ export default function Events() {
                 </div>
               )}
 
-              {/* ── Applications from Form ── */}
+              {/* Applications from Form */}
               <div className="ev-detail-section">
                 <div className="ev-detail-section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <AssignmentOutlinedIcon sx={{ fontSize: 15 }} />
@@ -942,7 +942,7 @@ export default function Events() {
         </div>
       )}
 
-      {/* ── Add / Edit Modal ── */}
+      {/* Add / Edit Modal */}
       {showModal && (
         <div className="ev-modal-overlay">
           <div className="ev-modal" onClick={e => e.stopPropagation()}>
@@ -959,7 +959,7 @@ export default function Events() {
 
             <div className="ev-modal-body">
 
-              {/* ── Basic Info ── */}
+              {/* Basic Info */}
               <div>
                 <div className="ev-form-section-title">Basic Information</div>
                 <div className="ev-form-grid">
@@ -1018,7 +1018,7 @@ export default function Events() {
                 </div>
               </div>
 
-              {/* ── Collaborators ── */}
+              {/* Collaborators */}
               <div>
                 <div className="ev-form-section-title">
                   Collaborators
@@ -1059,7 +1059,7 @@ export default function Events() {
                 </button>
               </div>
 
-              {/* ── Participants ── */}
+              {/* Participants */}
               <div>
                 <div className="ev-form-section-title">
                   Participants
@@ -1100,7 +1100,7 @@ export default function Events() {
                 </button>
               </div>
 
-              {/* ── Notes ── */}
+              {/* Notes */}
               <div>
                 <div className="ev-form-section-title">Notes</div>
                 <div className="ev-form-group">

@@ -1,4 +1,4 @@
-/* Shimmer keyframe */
+﻿/* Shimmer keyframe */
 @keyframes sk-shimmer {
   0%   { background-position: -600px 0; }
   100% { background-position:  600px 0; }
@@ -37,7 +37,7 @@
   box-shadow: 0 1px 3px rgba(0,0,0,0.06);
 }
 
-/* ── Dashboard skeleton ──────────────────────────────────────────────────── */
+/* Dashboard skeleton */
 .sk-dashboard {
   display: flex;
   flex-direction: column;
@@ -90,7 +90,7 @@
   min-width: 0;
 }
 
-/* ── Timeline skeleton ───────────────────────────────────────────────────── */
+/* Timeline skeleton */
 .sk-timeline-item {
   display: flex;
   gap: 14px;

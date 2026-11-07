@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
@@ -211,7 +211,7 @@ export default function PartnerHistory() {
     <div className="ph-page">
       <ConfirmDialog open={!!confirmDlg} title="Delete Record" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
 
-      {/* ── Toolbar ── */}
+      {/* Toolbar */}
       <div className="ph-toolbar">
         <div className="ph-search">
           <SearchOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
@@ -240,7 +240,7 @@ export default function PartnerHistory() {
         <span className="ph-count">{filtered.length} partners</span>
       </div>
 
-      {/* ── Card Grid ── */}
+      {/* Card Grid */}
       {loading ? (
         <SkeletonPartnerHistory count={8} />
       ) : filtered.length === 0 ? (
@@ -286,7 +286,7 @@ export default function PartnerHistory() {
         </div>
       )}
 
-      {/* ── Timeline Modal ── */}
+      {/* Timeline Modal */}
       {selected && (
         <div className="ph-modal-overlay" onClick={closeTimeline}>
           <div className="ph-modal" onClick={e => e.stopPropagation()}>
@@ -304,7 +304,7 @@ export default function PartnerHistory() {
 
             <div className="ph-modal-body">
 
-              {/* ── Log New Renewal ── */}
+              {/* Log New Renewal */}
               {!showForm ? (
                 <button
                   className="btn btn-primary"
@@ -391,7 +391,7 @@ export default function PartnerHistory() {
                 </div>
               )}
 
-              {/* ── Timeline header + year filter ── */}
+              {/* Timeline header + year filter */}
               <div className="ph-timeline-header">
                 <div className="ph-timeline-label">
                   Renewal History ({renewalLoading ? '…' : filteredRenewals.length}{yearFilter !== 'All' ? ` in ${yearFilter}` : ` total`})

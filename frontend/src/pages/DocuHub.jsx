@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { ViewBtn, EditBtn, DeleteBtn, DownloadBtn } from '../components/TableActions';
 import { SkeletonTableRows } from '../components/Skeleton';
@@ -183,7 +183,7 @@ export default function DocuHub() {
     <div className="docuhub">
       <ConfirmDialog open={!!confirmDlg} title="Delete Document" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
       <div className="docuhub-body">
-        {/* ── Left Sidebar ── */}
+        {/* Left Sidebar */}
         <div className="docuhub-sidebar">
           <div className="dh-section">
             <div className="dh-section-title">Directories</div>
@@ -219,7 +219,7 @@ export default function DocuHub() {
           </div>
         </div>
 
-        {/* ── Main Content ── */}
+        {/* Main Content */}
         <div className="docuhub-main">
           <div className="dh-toolbar">
             <div className="dh-filters">
@@ -333,7 +333,7 @@ export default function DocuHub() {
         </div>
       </div>
 
-      {/* ── Upload / Edit Modal ── */}
+      {/* Upload / Edit Modal */}
       {showModal && (
         <div className="modal-overlay">
           <div className="modal dh-modal" onClick={e => e.stopPropagation()}>
@@ -345,7 +345,7 @@ export default function DocuHub() {
             </div>
 
             <form onSubmit={handleSave}>
-              {/* ── Row 1: Document Name (full width) ── */}
+              {/* Row 1: Document Name (full width) */}
               <div className="dh-form-grid">
                 <div className="form-group dh-full">
                   <label>Document Name *</label>
@@ -353,7 +353,7 @@ export default function DocuHub() {
                     onChange={e => setForm({ ...form, documentName: e.target.value })} />
                 </div>
 
-                {/* ── Row 2: Partner + Participant ── */}
+                {/* Row 2: Partner + Participant */}
                 <div className="form-group">
                   <label>Partner Institution</label>
                   <SearchableSelect
@@ -376,7 +376,7 @@ export default function DocuHub() {
                   {form.applicant && <span className="dh-linked">✓ Linked</span>}
                 </div>
 
-                {/* ── Row 3: Type + Status ── */}
+                {/* Row 3: Type + Status */}
                 <div className="form-group">
                   <label>Type *</label>
                   <select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>
@@ -412,7 +412,7 @@ export default function DocuHub() {
                   </select>
                 </div>
 
-                {/* ── Row 4: School Year + Mobility ── */}
+                {/* Row 4: School Year + Mobility */}
                 <div className="form-group">
                   <label>School Year</label>
                   <input placeholder="e.g. 2024–2025" value={form.schoolYear}
@@ -427,7 +427,7 @@ export default function DocuHub() {
                   </select>
                 </div>
 
-                {/* ── Row 5: External Link (full width) ── */}
+                {/* Row 5: External Link (full width) */}
                 <div className="form-group dh-full">
                   <label>External Link (Google Drive / URL)</label>
                   <input type="url" placeholder="https://drive.google.com/…"
@@ -435,7 +435,7 @@ export default function DocuHub() {
                     onChange={e => setForm({ ...form, externalLink: e.target.value })} />
                 </div>
 
-                {/* ── Row 6: Drag & Drop File Area (full width) ── */}
+                {/* Row 6: Drag & Drop File Area (full width) */}
                 <div className="form-group dh-full">
                   <label>
                     File Upload
@@ -473,7 +473,7 @@ export default function DocuHub() {
                     onChange={e => setFile(e.target.files[0])} />
                 </div>
 
-                {/* ── Accomplishment flag ── */}
+                {/* Accomplishment flag */}
                 <div className="dh-checkbox-row dh-full">
                   <input
                     type="checkbox"

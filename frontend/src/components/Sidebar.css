@@ -1,4 +1,4 @@
-.sidebar {
+﻿.sidebar {
   width: 200px;
   min-width: 200px;
   background: #111827;
@@ -134,7 +134,7 @@
   color: #f87171;
 }
 
-/* ── Mobile responsive ── */
+/* Mobile responsive */
 @media (max-width: 768px) {
   .sidebar {
     position: fixed;

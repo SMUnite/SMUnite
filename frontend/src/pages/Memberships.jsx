@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
@@ -269,7 +269,7 @@ export default function Memberships() {
         </div>
       )}
 
-      {/* ── View Details Modal ── */}
+      {/* View Details Modal */}
       {viewItem && (
         <div className="mb-modal-overlay" onClick={() => setViewItem(null)}>
           <div className="mb-modal mb-modal-wide" onClick={e => e.stopPropagation()}>
@@ -376,7 +376,7 @@ export default function Memberships() {
         </div>
       )}
 
-      {/* ── Add / Edit Modal ── */}
+      {/* Add / Edit Modal */}
       {showModal && (
         <div className="mb-modal-overlay">
           <div className="mb-modal" onClick={e => e.stopPropagation()}>

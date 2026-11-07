@@ -1,4 +1,4 @@
-.partners-page {
+﻿.partners-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -188,7 +188,7 @@
   background: #d1d5e8;
 }
 
-/* ── Tag pills for documents / areas in table and details ── */
+/* Tag pills for documents / areas in table and details */
 .tag-list {
   display: flex;
   flex-wrap: wrap;
@@ -209,7 +209,7 @@
 .tag-grey  { background: #f3f4f6; color: #6b7280; }
 .tag-lg    { font-size: 12px; padding: 3px 10px; }
 
-/* ── Form section labels (visual separator) ── */
+/* Form section labels (visual separator) */
 .form-section-label {
   grid-column: 1 / -1;
   font-size: 11px;
@@ -228,7 +228,7 @@
   margin-top: 0;
 }
 
-/* ── Partner Details modal sections ── */
+/* Partner Details modal sections */
 .detail-section {
   padding: 14px 0;
   border-bottom: 1px solid #f3f4f6;
@@ -250,7 +250,7 @@
   gap: 8px;
 }
 
-/* ── Detail tabs (Participants / Events / CHED) ── */
+/* Detail tabs (Participants / Events / CHED) */
 .detail-tabs {
   display: flex;
   gap: 4px;
@@ -323,11 +323,11 @@
   font-style: italic;
 }
 
-/* ── View button ── */
+/* View button */
 .view-btn { color: #6b7280; }
 .view-btn:hover { color: #292974; background: #eeeef8; }
 
-/* ── checkboxes row ── */
+/* checkboxes row */
 .checkboxes-row {
   display: flex;
   flex-wrap: wrap;
@@ -343,7 +343,7 @@
   cursor: pointer;
 }
 
-/* ── Multi-contact persons UI ── */
+/* Multi-contact persons UI */
 .contact-persons-list {
   display: flex;
   flex-direction: column;
@@ -489,7 +489,7 @@
   font-size: 13px;
 }
 
-/* ── Details modal header action buttons (edit, delete, close) ── */
+/* Details modal header action buttons (edit, delete, close) */
 .modal-header-actions {
   display: flex;
   align-items: center;
@@ -497,7 +497,7 @@
   flex-shrink: 0;
 }
 
-/* ── Partners table column widths — percentage based, fits without horizontal scroll ── */
+/* Partners table column widths — percentage based, fits without horizontal scroll */
 .partners-table-card table {
   table-layout: fixed;
   width: 100%;
@@ -529,7 +529,7 @@
   overflow: visible;
 }
 
-/* ── Website link in table ── */
+/* Website link in table */
 .website-link {
   color: #292974;
   text-decoration: underline;
@@ -546,7 +546,7 @@
   color: #292974;
 }
 
-/* ── Mobile responsive ── */
+/* Mobile responsive */
 @media (max-width: 768px) {
   .partners-header,
   .partners-header-actions,

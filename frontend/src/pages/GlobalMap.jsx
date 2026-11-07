@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import api from '../api/axios';
 import GridViewOutlinedIcon from '@mui/icons-material/GridViewOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
@@ -142,11 +142,11 @@ export default function GlobalMap() {
   const [loading,  setLoading]  = useState(true);
   const [globeReady, setGlobeReady] = useState(false);
 
-  // Clicked continent panel
+  // continent panel state
   const [continentPanel, setContinentPanel] = useState(null);
   const continentPanelRef = useRef(null);
 
-  // Clicked PH island group panel (national view)
+  // island group panel state
   const [phRegion, setPhRegion] = useState(null);
   const phRegionRef = useRef(null);
 
@@ -199,7 +199,7 @@ export default function GlobalMap() {
       .catch(() => {});
   }, []);
 
-  // Partner dialogue
+  // partner dialog state
   const [selected,      setSelected]      = useState(null);
   const [partnerDocs,   setPartnerDocs]   = useState([]);
   const [partnerPeople, setPartnerPeople] = useState([]);
@@ -289,7 +289,7 @@ export default function GlobalMap() {
     setContinentPanel(next);
     // close open partner dialog
     setSelected(null);
-    // Fly to continent centre
+    // fly to continent
     if (globeInstance.current && next) {
       const c = CONTINENTS.find(c => c.key === next);
       if (c) {
@@ -350,7 +350,7 @@ export default function GlobalMap() {
         .backgroundColor('#e8f4fd')
         .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
         .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
-        // Static point accessors
+        // point settings
         .pointLat(d => d.latitude)
         .pointLng(d => d.longitude)
         .pointColor(d => d._isSMU ? '#4a4aab' : d.mouStatus === 'Expired' ? '#ef4444' : d.mouStatus === 'Pending' ? '#f59e0b' : '#22c55e')
@@ -375,7 +375,7 @@ export default function GlobalMap() {
               </div>
               <div style="font-size:10px;color:#64748b;margin-top:4px;">Click to view details</div>
             </div>`)
-        // Static arc accessors
+        // arc settings
         .arcStartLat(() => SMU_LAT)
         .arcStartLng(() => SMU_LNG)
         .arcEndLat(d => d.latitude)
@@ -388,7 +388,7 @@ export default function GlobalMap() {
         .arcDashLength(0.6)
         .arcDashGap(0.15)
         .arcDashAnimateTime(1500)
-        // Polygon accessors (close over refs which are always current)
+        // polygon settings
         .polygonAltitude(feat => {
           if (feat.properties?.islandGroup) {
             const g = feat.properties.islandGroup;
@@ -528,13 +528,13 @@ export default function GlobalMap() {
       globeInstance.current.controls().autoRotate = !hovered && !isNational;
     });
 
-    // update points
+    // update globe points
     globeInstance.current
       .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
       .pointAltitude(d => d._isSMU ? (isNational ? 0.005 : 0.04) : (isNational ? 0.005 : 0.04))
       .pointRadius(d => d._isSMU ? (isNational ? 0.2 : 0.6) : (isNational ? 0.08 : 0.5));
 
-    // update arcs
+    // update globe arcs
     globeInstance.current
       .arcsData(withCoords)
       .arcAltitudeAutoScale(isNational ? 0.0 : 0.35)
@@ -652,7 +652,7 @@ export default function GlobalMap() {
   return (
     <div className="globalmap">
 
-      {/* ── Filters bar ── */}
+      {/* Filters bar */}
       <div className="map-filters">
         <div className="filter-group">
           <label>Filter By:</label>
@@ -700,7 +700,7 @@ export default function GlobalMap() {
 
       <div className={`map-body${viewMode === 'grid' ? ' map-body-grid-mode' : ''}`}>
 
-        {/* ── Sidebar (map mode only) ── */}
+        {/* Sidebar (map mode only) */}
         {viewMode === 'map' && (
           <div className="map-sidebar">
             <div className="map-sidebar-header">
@@ -745,7 +745,7 @@ export default function GlobalMap() {
           </div>
         )}
 
-        {/* ── Globe or Grid ── */}
+        {/* Globe or Grid */}
         {viewMode === 'map' ? (
           <div className="globe-wrapper">
             <div ref={containerRef} className="globe-container" />
@@ -755,7 +755,7 @@ export default function GlobalMap() {
               {scope === 'national' ? 'National View — Philippines' : 'International View'}
             </div>
 
-            {/* ── Pin status legend ── */}
+            {/* Pin status legend */}
             <div className="globe-legend">
               <div className="globe-legend-item">
                 <span className="globe-legend-dot" style={{ background: '#22c55e' }} />
@@ -789,7 +789,7 @@ export default function GlobalMap() {
               </div>
             )}
 
-            {/* ── Continent panel (slide-in from right) ── */}
+            {/* Continent panel (slide-in from right) */}
             {continentPanel && scope === 'international' && (
               <div className="continent-panel">
                 <div className="continent-panel-header">
@@ -826,7 +826,7 @@ export default function GlobalMap() {
               </div>
             )}
 
-            {/* ── PH Island Group panel (national view) ── */}
+            {/* PH Island Group panel (national view) */}
             {phRegion && scope === 'national' && (
               <div className="continent-panel">
                 <div className="continent-panel-header">
@@ -882,7 +882,7 @@ export default function GlobalMap() {
               </div>
             )}
 
-            {/* ── Partner Dialogue Box ── */}
+            {/* Partner Dialogue Box */}
             {selected && (
               <div className="partner-dialog">
                 <div className="partner-dialog-header">
@@ -1064,7 +1064,7 @@ export default function GlobalMap() {
         )}
       </div>
 
-      {/* ── Continental Footprint (international only) ── */}
+      {/* Continental Footprint (international only) */}
       {scope === 'international' && (
         <div className="map-footer">
           <div className="map-footer-label">
@@ -1090,7 +1090,7 @@ export default function GlobalMap() {
         </div>
       )}
 
-      {/* ── National footer ── */}
+      {/* National footer */}
       {scope === 'national' && (
         <div className="map-footer">
           <div className="map-footer-label">

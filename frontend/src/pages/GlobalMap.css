@@ -1,11 +1,11 @@
-.globalmap {
+﻿.globalmap {
   display: flex;
   flex-direction: column;
   gap: 16px;
   height: calc(100vh - 112px);
 }
 
-/* ── Filters ── */
+/* Filters */
 .map-filters {
   display: flex;
   justify-content: space-between;
@@ -69,7 +69,7 @@
 .view-toggle button.active { background: #292974; color: #fff; }
 .view-toggle button:hover:not(.active) { background: #f3f4f6; }
 
-/* ── Body ── */
+/* Body */
 .map-body {
   display: flex;
   flex: 1;
@@ -80,7 +80,7 @@
   background: #e8f4fd;
 }
 
-/* ── Sidebar ── */
+/* Sidebar */
 .map-sidebar {
   width: 260px;
   min-width: 260px;
@@ -175,7 +175,7 @@
   color: #9ca3af;
 }
 
-/* ── Globe ── */
+/* Globe */
 .globe-wrapper {
   flex: 1;
   position: relative;
@@ -211,7 +211,7 @@
   pointer-events: none;
 }
 
-/* ── Body — grid mode takes full width, no sidebar ── */
+/* Body — grid mode takes full width, no sidebar */
 .map-body-grid-mode {
   background: #f9fafb !important;
   overflow: auto !important;   /* must not be 'hidden' — that breaks position:sticky */
@@ -248,7 +248,7 @@
   white-space: nowrap;
 }
 
-/* ── Grid view ── */
+/* Grid view */
 .map-grid-view {
   width: 100%;
   padding: 20px;
@@ -377,7 +377,7 @@
   color: #292974;
 }
 
-/* ── Footer ── */
+/* Footer */
 .map-footer {
   display: flex;
   align-items: center;
@@ -398,7 +398,7 @@
 .map-footer-count { font-size: 20px; font-weight: 800; color: #292974; }
 .map-footer-region{ font-size: 11px; color: #6b7280; margin-top: 2px; }
 
-/* ── Sidebar selected state ── */
+/* Sidebar selected state */
 .map-partner-item.selected {
   background: #eeeef8;
   border-left: 3px solid #292974;
@@ -412,7 +412,7 @@
   border-radius: 8px;
 }
 
-/* ── Partner Dialogue Box (floating over globe) ── */
+/* Partner Dialogue Box (floating over globe) */
 .partner-dialog {
   position: absolute;
   top: 16px;
@@ -480,7 +480,7 @@
   flex-shrink: 0;
 }
 
-/* ── Tabs ── */
+/* Tabs */
 .partner-dialog-tabs {
   display: flex;
   border-bottom: 1px solid #334155;
@@ -509,7 +509,7 @@
   border-bottom-color: #8080c0;
 }
 
-/* ── Dialog body ── */
+/* Dialog body */
 .partner-dialog-body {
   padding: 10px 14px;
   overflow-y: auto;
@@ -587,7 +587,7 @@
   flex-wrap: wrap;
 }
 
-/* ── Filter bar right group ── */
+/* Filter bar right group */
 .map-filter-right {
   display: flex;
   align-items: center;
@@ -595,7 +595,7 @@
   flex-wrap: wrap;
 }
 
-/* ── Scope toggle (International / National) ── */
+/* Scope toggle (International / National) */
 .scope-toggle {
   display: flex;
   border: 1px solid #e5e7eb;
@@ -622,7 +622,7 @@
 .scope-toggle button.active { background: #0f172a; color: #fff; }
 .scope-toggle button:hover:not(.active) { background: #f3f4f6; }
 
-/* ── Globe overlay badges ── */
+/* Globe overlay badges */
 .globe-scope-badge {
   position: absolute;
   top: 12px;
@@ -656,7 +656,7 @@
   z-index: 10;
 }
 
-/* ── Continent panel (slide-in over globe) ── */
+/* Continent panel (slide-in over globe) */
 .continent-panel {
   position: absolute;
   top: 16px;
@@ -757,7 +757,7 @@
   font-size: 11px;
 }
 
-/* ── Footer stat active (clicked continent) ── */
+/* Footer stat active (clicked continent) */
 .map-footer-stat.active .map-footer-count { color: #292974; }
 .map-footer-stat.active .map-footer-region {
   color: #292974;
@@ -768,7 +768,7 @@
   padding-bottom: 2px;
 }
 
-/* ── Leaflet flat map (national view) ── */
+/* Leaflet flat map (national view) */
 .flat-map-container {
   width: 100%;
   height: 100%;
@@ -801,7 +801,7 @@
   color: #94a3b8 !important;
 }
 
-/* ── Pin status legend ── */
+/* Pin status legend */
 .globe-legend {
   position: absolute;
   bottom: 16px;
@@ -836,7 +836,7 @@
   border: 1.5px solid rgba(255,255,255,0.3);
 }
 
-/* ── Mobile responsive ── */
+/* Mobile responsive */
 @media (max-width: 768px) {
   .map-body {
     flex-direction: column;

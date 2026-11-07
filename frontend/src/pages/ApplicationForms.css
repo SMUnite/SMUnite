@@ -1,4 +1,4 @@
-/* ── Application Forms Page ── */
+﻿/* Application Forms Page */
 .af-page {
   display: flex;
   flex-direction: column;
@@ -6,7 +6,7 @@
   height: 100%;
 }
 
-/* ── Header ── */
+/* Header */
 .af-header {
   display: flex;
   justify-content: space-between;
@@ -31,7 +31,7 @@
   font-weight: 600;
 }
 
-/* ── Stat cards ── */
+/* Stat cards */
 .af-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -43,7 +43,7 @@
   .af-stats { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* ── Table card ── */
+/* Table card */
 .af-table-card {
   flex: 1;
   min-height: 0;
@@ -59,14 +59,14 @@
   overflow-x: auto;
 }
 
-/* ── Inline action buttons — match app-wide action-btn style ── */
+/* Inline action buttons — match app-wide action-btn style */
 /* Accept: green tint on hover (matches badge colour) */
 .af-accept-btn:hover { background: #dcfce7 !important; color: #16a34a !important; }
 
 /* Reject: amber tint on hover (softer than delete red) */
 .af-reject-btn:hover { background: #fef3c7 !important; color: #d97706 !important; }
 
-/* ── Detail modal body ── */
+/* Detail modal body */
 .af-detail-body {
   padding: 0 28px 8px;
   overflow-y: auto;
@@ -95,7 +95,7 @@
   word-break: break-word;
 }
 
-/* ── Mobile responsive ── */
+/* Mobile responsive */
 @media (max-width: 768px) {
   .af-stats {
     grid-template-columns: repeat(2, 1fr);

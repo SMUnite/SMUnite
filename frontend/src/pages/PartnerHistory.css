@@ -1,11 +1,11 @@
-.ph-page {
+﻿.ph-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
   height: 100%;
 }
 
-/* ── Header ── */
+/* Header */
 .ph-header {
   display: flex;
   justify-content: space-between;
@@ -16,7 +16,7 @@
 .ph-title  { font-size: 20px; font-weight: 700; color: #111827; }
 .ph-sub    { font-size: 13px; color: #6b7280; margin-top: 2px; }
 
-/* ── Search / filter bar ── */
+/* Search / filter bar */
 .ph-toolbar {
   display: flex;
   gap: 10px;
@@ -63,7 +63,7 @@
   margin-left: auto;
 }
 
-/* ── Card grid ── */
+/* Card grid */
 .ph-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -158,13 +158,13 @@
   color: #292974;
 }
 
-/* ── Status badges ── */
+/* Status badges */
 .badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; }
 .badge-active   { background: #dcfce7; color: #16a34a; }
 .badge-pending  { background: #fef9c3; color: #a16207; }
 .badge-expired  { background: #fee2e2; color: #dc2626; }
 
-/* ── Timeline Modal ── */
+/* Timeline Modal */
 .ph-modal-overlay {
   position: fixed;
   inset: 0;
@@ -222,7 +222,7 @@
   padding: 20px 24px;
 }
 
-/* ── Log Renewal form ── */
+/* Log Renewal form */
 .ph-log-form {
   background: #f9fafb;
   border: 1px solid #e5e7eb;
@@ -278,7 +278,7 @@
   margin-top: 12px;
 }
 
-/* ── Timeline ── */
+/* Timeline */
 .ph-timeline-header {
   display: flex;
   align-items: center;
@@ -432,7 +432,7 @@
   flex-shrink: 0;
 }
 
-/* ── Loading / empty states ── */
+/* Loading / empty states */
 .ph-loading {
   display: flex;
   align-items: center;
@@ -449,13 +449,13 @@
   font-style: italic;
 }
 
-/* ── Event/Activity entry dot ── */
+/* Event/Activity entry dot */
 .ph-tl-dot.event {
   background: #7c3aed;
   box-shadow: 0 0 0 2px #ede9fe;
 }
 
-/* ── Entry type badge in timeline card header ── */
+/* Entry type badge in timeline card header */
 .ph-tl-type-badge {
   display: inline-flex;
   align-items: center;
@@ -477,7 +477,7 @@
   color: #7c3aed;
 }
 
-/* ── Event activity type chip ── */
+/* Event activity type chip */
 .ph-tl-activity-type {
   display: inline-block;
   background: #f3e8ff;
@@ -489,7 +489,7 @@
   margin-top: 4px;
 }
 
-/* ── Mobile responsive ── */
+/* Mobile responsive */
 @media (max-width: 768px) {
   .ph-toolbar {
     flex-wrap: wrap;

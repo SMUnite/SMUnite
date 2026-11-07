@@ -521,19 +521,19 @@ router.get('/notifications', protect, async (req, res) => {
         { expiryDate: { $gte: now, $lte: soon } },
         'organizationName acronym expiryDate membershipStatus'
       ).lean(),
-      // Upcoming events starting within 7 days
+      // upcoming events soon
       Event.find(
         { status: 'Upcoming', startDate: { $gte: now, $lte: eventStartSoon } },
         'eventName startDate endDate status venue'
       ).sort({ startDate: 1 }).lean(),
-      // Ongoing events ending within 3 days
+      // ongoing events ending soon
       Event.find(
         { status: 'Ongoing', endDate: { $gte: now, $lte: eventEndSoon } },
         'eventName startDate endDate status venue'
       ).sort({ endDate: 1 }).lean(),
-      // Pending application form count
+      // count pending applications
       ApplicationForm.countDocuments({ status: 'Pending' }),
-      // 10 most recent pending applications
+      // recent pending applications
       ApplicationForm.find({ status: 'Pending' })
         .sort({ createdAt: -1 })
         .limit(10)

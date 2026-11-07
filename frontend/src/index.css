@@ -1,4 +1,4 @@
-*, *::before, *::after {
+﻿*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -224,9 +224,9 @@ tbody tr:last-child td { border-bottom: none; }
 .pagination button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* ── Print styles ── */
+/* Print styles */
 @media print {
-  /* ── Hide chrome ── */
+  /* Hide chrome */
   .sidebar,
   .topbar,
   .notif-wrapper,
@@ -236,7 +236,7 @@ tbody tr:last-child td { border-bottom: none; }
     display: none !important;
   }
 
-  /* ── Blow out every overflow/height constraint so full page renders ── */
+  /* Blow out every overflow/height constraint so full page renders */
   html, body {
     height: auto !important;
     overflow: visible !important;
@@ -287,30 +287,30 @@ tbody tr:last-child td { border-bottom: none; }
     padding-top: 12px !important;
   }
 
-  /* ── Collapse the topbar so it doesn't push content down ── */
+  /* Collapse the topbar so it doesn't push content down */
   .rpt-topbar {
     padding-bottom: 8px !important;
     margin-bottom: 0 !important;
   }
 
-  /* ── Page setup ── */
+  /* Page setup */
   @page { margin: 14mm 16mm; size: A4 portrait; }
 
-  /* ── Keep sections together ── */
+  /* Keep sections together */
   .rpt-panel         { break-inside: avoid; }
   .rpt-chart-box     { break-inside: avoid; }
   .rpt-tiles         { break-inside: avoid; }
   .rpt-table-section { break-inside: avoid; }
   .rpt-trend-changes { break-inside: avoid; }
 
-  /* ── Charts: fix recharts SVG sizing for print ── */
+  /* Charts: fix recharts SVG sizing for print */
   .recharts-responsive-container {
     width: 100% !important;
     height: 220px !important;
   }
 }
 
-/* ── SearchableSelect component ── */
+/* SearchableSelect component */
 .ss-wrap {
   position: relative;
   flex: 1;
@@ -390,7 +390,7 @@ tbody tr:last-child td { border-bottom: none; }
 .ss-no-results        { color: #9ca3af; font-style: italic; cursor: default; }
 .ss-no-results:hover  { background: transparent; }
 
-/* ── ConfirmDialog ── */
+/* ConfirmDialog */
 .cd-overlay {
   position: fixed; inset: 0;
   background: rgba(0,0,0,0.45);
@@ -439,7 +439,7 @@ tbody tr:last-child td { border-bottom: none; }
 .cd-btn-primary { background: #292974; color: #fff; }
 .cd-btn-primary:hover { background: #292974; }
 
-/* ── Mobile responsive breakpoints ── */
+/* Mobile responsive breakpoints */
 @media (max-width: 768px) {
   .app-layout {
     flex-direction: column;
@@ -464,7 +464,7 @@ tbody tr:last-child td { border-bottom: none; }
   }
 }
 
-/* ── Sidebar overlay (mobile) ── */
+/* Sidebar overlay (mobile) */
 .sidebar-overlay {
   display: none;
   position: fixed;

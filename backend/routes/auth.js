@@ -13,7 +13,7 @@ const generateToken = (id) =>
 router.post('/register', protect, adminOnly, async (req, res) => {
   try {
     const { name, email, password, title } = req.body;
-    // Only allow valid roles; never trust the client's role claim directly
+    // validate role
     const allowedRoles = ['admin', 'staff', 'viewer'];
     const role = allowedRoles.includes(req.body.role) ? req.body.role : 'staff';
 
@@ -39,7 +39,7 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Use lean() + select password explicitly so it works regardless of how the doc was inserted
+    // find user by email with password
     const user = await User.findOne({ email }).select('+password').lean();
 
     if (!user) {

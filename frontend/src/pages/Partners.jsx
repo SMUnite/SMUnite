@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { ViewBtn, EditBtn, DeleteBtn } from '../components/TableActions';
 import { SkeletonTableRows, SkeletonDetailRows } from '../components/Skeleton';
@@ -544,7 +544,7 @@ export default function Partners() {
         </div>
       </div>
 
-      {/* ── Partner Details Modal ─────────────────────────────────────────── */}
+      {/* Partner Details Modal */}
       {showDetails && detailPartner && (
         <div className="modal-overlay" onClick={() => setShowDetails(false)}>
           <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
@@ -661,7 +661,7 @@ export default function Partners() {
               )}
             </section>
 
-            {/* ── Tabbed section: Participants / Events / CHED ── */}
+            {/* Tabbed section: Participants / Events / CHED */}
             <section className="detail-section">
               <div className="detail-tabs">
                 <button
@@ -820,7 +820,7 @@ export default function Partners() {
         </div>
       )}
 
-      {/* ── Renewal History Modal ──────────────────────────────────────────── */}
+      {/* Renewal History Modal */}
       {showHistory && historyPartner && (() => {
         const fmt = (d) => d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
@@ -858,7 +858,7 @@ export default function Partners() {
 
               <div className="ph-modal-body">
 
-                {/* ── Toggle button ── */}
+                {/* Toggle button */}
                 {!showRenewalForm ? (
                   <button
                     className="btn btn-primary"
@@ -925,7 +925,7 @@ export default function Partners() {
                   </div>
                 )}
 
-                {/* ── Timeline header + filters ── */}
+                {/* Timeline header + filters */}
                 <div className="ph-timeline-header">
                   <div className="ph-timeline-label">
                     Partnership History ({renewalLoading ? '…' : filteredRenewals.length}{yearFilter !== 'All' ? ` in ${yearFilter}` : ' total'})
@@ -938,7 +938,7 @@ export default function Partners() {
                   )}
                 </div>
 
-                {/* ── Timeline ── */}
+                {/* Timeline */}
                 {renewalLoading ? (
                   <div className="ph-timeline-empty">Loading history…</div>
                 ) : renewals.length === 0 ? (
@@ -1007,7 +1007,7 @@ export default function Partners() {
         );
       })()}
 
-      {/* ── Add / Edit Modal (Multi-Step) ── */}
+      {/* Add / Edit Modal (Multi-Step) */}
       {showModal && (
         <div className="modal-overlay">
           <div className="modal modal-wide" onClick={e => e.stopPropagation()}>
@@ -1041,7 +1041,7 @@ export default function Partners() {
             {/* Step body */}
             <div className="msw-modal-body" style={{ paddingBottom: 4 }}>
 
-              {/* ── Step 1: Basic Information ── */}
+              {/* Step 1: Basic Information */}
               {step === 1 && (
                 <>
                   <div className="msw-title">1. Basic Information</div>
@@ -1100,7 +1100,7 @@ export default function Partners() {
                 </>
               )}
 
-              {/* ── Step 2: Documents & Agreements ── */}
+              {/* Step 2: Documents & Agreements */}
               {step === 2 && (
                 <>
                   <div className="msw-title">2. Documents & Agreements</div>
@@ -1141,7 +1141,7 @@ export default function Partners() {
                 </>
               )}
 
-              {/* ── Step 3: Contact & Compliance ── */}
+              {/* Step 3: Contact & Compliance */}
               {step === 3 && (
                 <>
                   <div className="msw-title">3. Contact & Compliance</div>
@@ -1304,7 +1304,7 @@ export default function Partners() {
                 </>
               )}
 
-              {/* ── Step 4: Notes & Review ── */}
+              {/* Step 4: Notes & Review */}
               {step === 4 && (
                 <>
                   <div className="msw-title">4. Notes</div>

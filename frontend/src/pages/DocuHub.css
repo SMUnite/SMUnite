@@ -1,4 +1,4 @@
-.docuhub { height: 100%; display: flex; flex-direction: column; }
+﻿.docuhub { height: 100%; display: flex; flex-direction: column; }
 
 .docuhub-body {
   display: flex;
@@ -127,7 +127,7 @@
   border-top: 1px solid #e5e7eb;
 }
 
-/* ── Upload modal compact layout ── */
+/* Upload modal compact layout */
 .dh-modal {
   max-width: 440px;
   width: calc(100% - 48px);
@@ -252,7 +252,7 @@
   margin: 0;
 }
 
-/* ── Mobile responsive ── */
+/* Mobile responsive */
 @media (max-width: 768px) {
   .docuhub-body {
     flex-direction: column;

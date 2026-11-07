@@ -1,10 +1,10 @@
-.login-root {
+﻿.login-root {
   display: flex;
   min-height: 100vh;
   background: #111827;
 }
 
-/* ── Left Panel ── */
+/* Left Panel */
 .login-left {
   flex: 1;
   display: flex;
@@ -155,7 +155,7 @@
   border-top: 1px solid rgba(255,255,255,0.08);
 }
 
-/* ── Right Panel ── */
+/* Right Panel */
 .login-right {
   width: 560px;
   min-width: 440px;
@@ -426,7 +426,7 @@
   .login-subtitle { font-size: 12px; }
 }
 
-/* ── Forgot Password Modal ── */
+/* Forgot Password Modal */
 .forgot-overlay {
   position: fixed;
   inset: 0;

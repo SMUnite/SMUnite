@@ -1,4 +1,4 @@
-/* ── Page shell ── */
+﻿/* Page shell */
 .mb-page {
   display: flex;
   flex-direction: column;
@@ -8,7 +8,7 @@
   min-height: 0;
 }
 
-/* ── Stat cards ── */
+/* Stat cards */
 .mb-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -19,7 +19,7 @@
   .mb-stat-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* ── Header ── */
+/* Header */
 .mb-header {
   display: flex;
   justify-content: space-between;
@@ -31,7 +31,7 @@
 .mb-title { font-size: 20px; font-weight: 700; color: #111827; }
 .mb-sub   { font-size: 13px; color: #6b7280; margin-top: 2px; }
 
-/* ── Toolbar ── */
+/* Toolbar */
 .mb-toolbar {
   display: flex;
   gap: 8px;
@@ -80,7 +80,7 @@
   flex-shrink: 0;
 }
 
-/* ── Card grid ── */
+/* Card grid */
 .mb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -93,7 +93,7 @@
   align-content: start;
 }
 
-/* ── Membership card ── */
+/* Membership card */
 .mb-card {
   background: #fff;
   border: 1px solid #e5e7eb;
@@ -199,7 +199,7 @@
   text-overflow: ellipsis;
 }
 
-/* ── Status badges ── */
+/* Status badges */
 .mb-badge {
   display: inline-block;
   padding: 2px 9px;
@@ -214,7 +214,7 @@
 .mb-badge.pending  { background: #fef9c3; color: #a16207; }
 .mb-badge.expired  { background: #fee2e2; color: #dc2626; }
 
-/* ── Modal overlay ── */
+/* Modal overlay */
 .mb-modal-overlay {
   position: fixed;
   inset: 0;
@@ -263,7 +263,7 @@
   gap: 20px;
 }
 
-/* ── Form ── */
+/* Form */
 .mb-form-section-title {
   font-size: 11px;
   font-weight: 700;
@@ -307,7 +307,7 @@
 .mb-form-group textarea:focus { border-color: #292974; }
 .mb-form-group textarea { resize: vertical; min-height: 72px; }
 
-/* ── Detail view ── */
+/* Detail view */
 .mb-detail-section { margin-bottom: 20px; }
 .mb-detail-section:last-child { margin-bottom: 0; }
 .mb-detail-section-title {
@@ -351,7 +351,7 @@
   margin-top: 4px;
 }
 
-/* ── Modal footer ── */
+/* Modal footer */
 .mb-modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -361,13 +361,13 @@
   flex-shrink: 0;
 }
 
-/* ── Loading / empty ── */
+/* Loading / empty */
 .mb-loading { display: flex; justify-content: center; padding: 60px 0; color: #9ca3af; font-size: 14px; }
 .mb-empty   { text-align: center; padding: 60px 0; color: #9ca3af; font-size: 14px; font-style: italic; }
 
 .mb-expiry-warn { color: #dc2626; font-weight: 700; }
 
-/* ── Mobile responsive ── */
+/* Mobile responsive */
 @media (max-width: 768px) {
   .mb-toolbar {
     flex-wrap: wrap;

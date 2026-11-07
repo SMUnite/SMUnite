@@ -1,4 +1,4 @@
-.topbar {
+﻿.topbar {
   height: 60px;
   background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
@@ -87,7 +87,7 @@
   white-space: nowrap;
 }
 
-/* ── Notification bell ── */
+/* Notification bell */
 .notif-wrapper {
   position: relative;
 }
@@ -126,7 +126,7 @@
   pointer-events: none;
 }
 
-/* ── Dropdown panel ── */
+/* Dropdown panel */
 .notif-dropdown {
   position: absolute;
   top: calc(100% + 8px);
@@ -165,7 +165,7 @@
   border-radius: 8px;
 }
 
-/* ── Tabs ── */
+/* Tabs */
 .notif-tabs {
   display: flex;
   border-bottom: 1px solid #f3f4f6;
@@ -209,7 +209,7 @@
 .notif-tab-badge.red   { background: #fee2e2; color: #dc2626; }
 .notif-tab-badge.amber { background: #fef9c3; color: #a16207; }
 
-/* ── List ── */
+/* List */
 .notif-list {
   max-height: 400px;
   overflow-y: auto;
@@ -283,13 +283,13 @@
 }
 .notif-action-btn:hover { background: #d1d5e8; }
 
-/* ── Blue badge variant for Events tab ── */
+/* Blue badge variant for Events tab */
 .notif-tab-badge.blue { background: #d1d5e8; color: #292974; }
 
-/* ── Green icon variant for ongoing events ── */
+/* Green icon variant for ongoing events */
 .notif-item-icon.green { background: #dcfce7; color: #16a34a; }
 
-/* ── Group label separator inside notification list ── */
+/* Group label separator inside notification list */
 .notif-group-label {
   font-size: 10.5px;
   font-weight: 700;
@@ -301,7 +301,7 @@
   padding: 6px 16px;
 }
 
-/* ── Hamburger button ── */
+/* Hamburger button */
 .hamburger-btn {
   display: none;
   background: none;
