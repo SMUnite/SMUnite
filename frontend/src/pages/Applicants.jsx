@@ -117,8 +117,7 @@ const formalName = (nameOrApplicant) => {
     return formalName(studentName);
   }
 
-  // Plain string — format as "Last, First Middle"
-  // For legacy records stored as "First [Middle] Last [Suffix]"
+  // plain string fallback path
   const name = nameOrApplicant;
   if (!name) return '—';
   const tokens = name.trim().split(/\s+/);
