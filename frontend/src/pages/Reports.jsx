@@ -87,7 +87,7 @@ export default function Reports() {
     if (tab === 'events') fetchEventsByYear(eventsYear);
   }, [tab, eventsYear]);
 
-  // ── Derived chart datasets ──
+  // derived chart datasets
   const regionData     = (data?.partnersByRegion    || []).map(r => ({ name: r._id,  value: r.count }));
   const statusData     = (data?.partnersByStatus    || []).map(s => ({ name: s._id,  value: s.count }));
   const mobilityData   = (data?.applicantsByMobility|| []).map(m => ({
