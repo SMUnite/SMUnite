@@ -40,7 +40,7 @@ export default function LoginPage() {
       .catch(() => {});
   }, []);
 
-  // ── Globe init ──────────────────────────────────────────────────────────
+  // Globe Init
   useEffect(() => {
     let cancelled = false;
 
