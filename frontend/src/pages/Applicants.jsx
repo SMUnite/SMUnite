@@ -236,7 +236,7 @@ export default function Applicants() {
     let suffix     = '';
 
     if (!firstName && !lastName) {
-      // Legacy record — decompose stored studentName
+    // handle legacy contact format
       const raw = a.studentName || '';
       const tokens = raw.trim().split(/\s+/);
       let nameParts = tokens;
