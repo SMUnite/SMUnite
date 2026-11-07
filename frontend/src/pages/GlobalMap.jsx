@@ -550,7 +550,7 @@ export default function GlobalMap() {
       globeInstance.current.polygonsData([]);
     }
 
-    // Update autoRotate based on scope
+    // update autoRotate by scope
     globeInstance.current.controls().autoRotate = !isNational;
 
     // Intro animation — only on first data load
