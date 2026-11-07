@@ -100,7 +100,7 @@ const PH_ISLAND_COLORS = {
   Mindanao: '#f59e0b',
 };
 
-// Assign island group by latitude centroid — matches actual PH geography
+// assign island group by latitude
 const phIslandGroupByLat = (lat) => {
   if (lat >= 13.5) return 'Luzon';
   if (lat >= 9.0)  return 'Visayas';
