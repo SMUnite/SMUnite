@@ -5,7 +5,7 @@
   height: 100%;
 }
 
-/* Feed card fills remaining space and scrolls internally */
+/* feed card fills remaining space and scrolls */
 .actlogs > .card {
   flex: 1;
   min-height: 0;
