@@ -29,7 +29,7 @@ const statusBadge = (s) => {
   return <span className={`badge ${map[s] || ''}`}>{s}</span>;
 };
 
-// Compact compliance summary — shows only ticked items as small badges
+// compact compliance badge summary
 const complianceSummary = (a) => {
   const checks = [
     a.narrativeReport      && 'NR',
