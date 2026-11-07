@@ -326,7 +326,7 @@ export default function GlobalMap() {
   // Effect 1: init globe when view is map
   useEffect(() => {
     if (viewMode !== 'map') {
-      // Destroy globe when switching to grid
+      // destroy globe on grid view
       if (globeInstance.current) {
         globeInstance.current._destructor?.();
         globeInstance.current = null;
