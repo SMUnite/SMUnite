@@ -43,6 +43,7 @@ export default function App() {
             <Route path="partners"        element={<Partners />} />
             <Route path="partnerhistory"  element={<PartnerHistory />} />
             <Route path="applicants"      element={<Applicants />} />
+            <Route path="applicationforms" element={<ApplicationForms />} />
             <Route path="events"          element={<Events />} />
             <Route path="memberships"     element={<Memberships />} />
             <Route path="chedactivities"  element={<ChedActivities />} />
