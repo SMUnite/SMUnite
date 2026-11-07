@@ -513,7 +513,7 @@ export default function GlobalMap() {
     };
   }, [viewMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Effect 2: DATA UPDATE — runs when data or scope changes ───────────────
+  // Effect 2: update data when scope or filters change
   useEffect(() => {
     if (!globeInstance.current) return;
 
