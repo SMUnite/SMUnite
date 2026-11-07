@@ -313,7 +313,7 @@ export default function Partners() {
     setShowModal(true);
   };
 
-  // ── Save ──
+  // save partner
   const handleSave = async () => {
     setSaving(true);
     try {
