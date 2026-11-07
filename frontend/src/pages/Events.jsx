@@ -486,7 +486,7 @@ export default function Events() {
     setShowModal(true);
   };
 
-  // ── Open Edit ──
+  // open edit modal
   const openEdit = (ev) => {
     setViewEvent(null);
     setEditTarget(ev);
