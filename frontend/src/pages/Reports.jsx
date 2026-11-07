@@ -374,7 +374,7 @@ export default function Reports() {
       </div>
     ),
 
-    // ── APPLICANTS ────────────────────────────────────────────────────────
+    // Applicants
     applicants: (
       <div className="rpt-panel">
         <div className="rpt-panel-header">
