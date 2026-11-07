@@ -177,7 +177,7 @@ export default function Reports() {
               </div>
             )}
 
-            {/* ── Main line chart ── */}
+            {/* Main Line Chart */}
             <div className="rpt-chart-box">
               <div className="rpt-chart-label">Participants per School Year by Mobility Type</div>
               <ResponsiveContainer width="100%" height={300}>
