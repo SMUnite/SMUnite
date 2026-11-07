@@ -442,7 +442,7 @@ export default function Events() {
     });
   };
 
-  // ── Fetch ──
+  // fetch events
   const fetchEvents = async () => {
     setLoading(true);
     try {
