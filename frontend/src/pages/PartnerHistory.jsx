@@ -40,7 +40,7 @@ const EMPTY_RENEWAL = {
   notes: '',
 };
 
-// ── Component ─────────────────────────────────────────────────────────────
+// Component
 export default function PartnerHistory() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [partners,  setPartners]  = useState([]);
