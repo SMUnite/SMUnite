@@ -99,7 +99,7 @@ export default function PartnerHistory() {
         api.get(`/partners/${partner._id}`),
       ]);
       setRenewals(renewalRes.data);
-      // Use live partner data so status always reflects latest changes
+      // use live partner data for status
       setSelected(partnerRes.data);
     } catch (err) {
       console.error(err);
