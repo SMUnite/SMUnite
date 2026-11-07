@@ -607,7 +607,7 @@ export default function Events() {
     const isDup = form.participants.some((p, idx) => idx !== i && p.applicant === applicantId && applicantId !== '');
     if (isDup) {
       setParticipantDupErrors(prev => ({ ...prev, [i]: 'This participant is already added.' }));
-      return; // block — don't apply the selection
+      return; // block duplicate
     }
     setParticipantDupErrors(prev => { const n = { ...prev }; delete n[i]; return n; });
     setForm(f => ({
