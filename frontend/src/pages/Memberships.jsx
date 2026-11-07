@@ -90,7 +90,7 @@ export default function Memberships() {
 
   useEffect(() => { fetchAll(); }, [statusFilter, typeFilter, debouncedSearch, sort]);
 
-  // ── Open Add ──
+  // open add modal
   const openAdd = () => {
     setEditTarget(null);
     setForm(EMPTY_FORM);
