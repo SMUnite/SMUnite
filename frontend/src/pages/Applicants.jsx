@@ -102,8 +102,7 @@ const buildFullName = (f) => {
   return f.suffix ? `${base} ${f.suffix}` : base;
 };
 
-// Format name for display as "Last, First Middle Suffix"
-// Accepts either an applicant object (preferred — uses stored parts) or a plain string (legacy fallback)
+// format name as "Last, First Middle Suffix"
 const SUFFIXES = ['Jr.', 'Sr.', 'II', 'III', 'IV'];
 const formalName = (nameOrApplicant) => {
   // Object with stored parts — use directly (handles compound last names like "Delos Santos")
