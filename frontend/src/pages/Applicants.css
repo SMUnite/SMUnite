@@ -5,7 +5,7 @@
   height: 100%;
 }
 
-/* The card containing the table fills remaining space */
+/* card fills remaining space */
 .applicants-page > .card:last-of-type {
   flex: 1;
   min-height: 0;
