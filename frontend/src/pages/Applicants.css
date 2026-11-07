@@ -281,7 +281,7 @@
 }
 .detail-tab.active .detail-tab-count { background: #292974; color: #fff; }
 
-/* ── Mobile responsive ── */
+/* Mobile Responsive */
 @media (max-width: 768px) {
   .stat-grid {
     grid-template-columns: repeat(2, 1fr);
