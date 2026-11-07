@@ -110,7 +110,7 @@
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Clickable partner name in table */
+/* partner link in table */
 .partner-link {
   background: none;
   border: none;
