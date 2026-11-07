@@ -235,7 +235,7 @@ export default function Reports() {
               </div>
             </div>
 
-            {/* ── Data table ── */}
+            {/* Data Table */}
             <div className="rpt-table-section">
               <div className="rpt-table-label">Year-over-Year Summary</div>
               <div className="table-wrapper">
