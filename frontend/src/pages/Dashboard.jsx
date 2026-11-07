@@ -83,7 +83,7 @@ export default function Dashboard() {
     fetchAll();
   }, []);
 
-  /* ── Globe init ── */
+  /* Globe Init */
   useEffect(() => {
     if (loading || partners.length === 0) return;
     // Only international partners (exclude national/PH) for the dashboard preview
