@@ -32,7 +32,7 @@ export default function LoginPage() {
   const globeInstanceRef  = useRef(null);
 
   useEffect(() => {
-    // Use relative URL when VITE_API_URL is empty (Vercel) or fall back to it for local dev
+    // use relative URL for API
     const base = import.meta.env.VITE_API_URL || '';
     fetch(`${base}/api/stats`)
       .then(r => r.json())
