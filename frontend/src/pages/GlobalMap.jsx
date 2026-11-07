@@ -299,7 +299,7 @@ export default function GlobalMap() {
     }
   };
 
-  // ── PH island group click (national view) ─────────────────────────────────
+  // PH island group click handler
   const handlePhRegionClick = (key) => {
     const next = phRegionRef.current === key ? null : key;
     phRegionRef.current = next;
