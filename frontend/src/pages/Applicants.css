@@ -38,7 +38,7 @@
   padding: 6px 10px;
 }
 
-/* Cap the MultiSearchInput so it doesn't hog the row */
+/* limit toolbar search width */
 .applicants-toolbar > div:first-child {
   min-width: 160px;
   max-width: 220px;
