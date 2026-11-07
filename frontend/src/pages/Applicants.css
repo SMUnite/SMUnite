@@ -14,7 +14,7 @@
   overflow: hidden;
 }
 
-/* Table wrapper scrolls, not the page */
+/* table scrolls internally */
 .applicants-page .table-wrapper {
   flex: 1;
   overflow-y: auto;
