@@ -146,7 +146,7 @@ export default function Memberships() {
     });
   };
 
-  // ── Client-side search filter ──
+  // client-side search filter
   const displayed = memberships.filter(m =>
     !search || m.organizationName.toLowerCase().includes(search.toLowerCase()) ||
     (m.acronym || '').toLowerCase().includes(search.toLowerCase())
