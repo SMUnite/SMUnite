@@ -159,7 +159,7 @@ export default function Dashboard() {
       });
     };
 
-    // Wait for the container to have real pixel dimensions before init
+    // wait for container size
     const ro = new ResizeObserver(entries => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
