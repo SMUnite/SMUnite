@@ -639,7 +639,7 @@ export default function Events() {
     setForm(f => ({ ...f, participants: f.participants.filter((_, idx) => idx !== i) }));
   };
 
-  // ── Filtered list ──
+  // filtered event list
   const displayed = events.filter(ev =>
     !search || ev.eventName.toLowerCase().includes(search.toLowerCase())
   );
