@@ -354,7 +354,7 @@ export default function Partners() {
     });
   };
 
-  // ── Multi-term client-side filter ──────────────────────────────────────
+  // multi-term client-side filter
   const allTerms = [...searchTerms, ...(search.trim() ? [search.trim()] : [])];
   const filteredPartners = allTerms.length === 0
     ? partners
