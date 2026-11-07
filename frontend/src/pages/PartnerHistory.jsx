@@ -202,7 +202,7 @@ export default function PartnerHistory() {
         return d && new Date(d).getFullYear() === parseInt(yearFilter);
       });
 
-  // ── Filtered partners list ──
+  // filtered partners list
   const filtered = partners.filter(p =>
     !search || p.institutionName.toLowerCase().includes(search.toLowerCase())
   );
