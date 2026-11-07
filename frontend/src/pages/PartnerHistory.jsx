@@ -11,7 +11,7 @@ import useDebounce from '../hooks/useDebounce';
 import './PartnerHistory.css';
 import { SkeletonPartnerHistory, SkeletonTimeline } from '../components/Skeleton';
 
-// ── Helpers ──────────────────────────────────────────────────────────────
+// Helpers
 const statusBadge = (s) => {
   const map = {
     Active:         'badge-active',
