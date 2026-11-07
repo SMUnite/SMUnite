@@ -117,7 +117,7 @@ const inPhGroup = (key, p) => {
   return phIslandGroupByLat(p.latitude) === key;
 };
 
-// Get bounding box of a PH island group from its multiCoords
+// get bounds of a PH island group
 const phGroupBounds = (g) => {
   const allCoords = (g.multiCoords || []).flat();
   return {
