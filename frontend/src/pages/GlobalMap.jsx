@@ -320,18 +320,8 @@ export default function GlobalMap() {
     // update polygon colors on phRegion change
   };
 
-  // Sync selectedRef and refresh pin altitude whenever the selected partner changes
-  useEffect(() => {
-    selectedRef.current = selected;
-    if (!globeInstance.current) return;
-    const isNational = scope === 'national';
-    globeInstance.current.pointAltitude(d => {
-      if (d._isSMU) return isNational ? 0.003 : 0.04;
-      if (selectedRef.current && d._id === selectedRef.current._id)
-        return isNational ? 0.03 : 0.12; // selected pin — taller
-      return isNational ? 0.003 : 0.04;
-    });
-  }, [selected, scope]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Track whether the first data load animation has run
+  const dataInitialized = useRef(false);
 
   // Effect 1: init globe when view is map
   useEffect(() => {
@@ -400,7 +390,11 @@ export default function GlobalMap() {
         .arcDashAnimateTime(1500)
         // polygon settings
         .polygonAltitude(feat => {
-          if (feat.properties?.islandGroup) return 0; // always flat — pins must stay clickable
+          if (feat.properties?.islandGroup) {
+            const g = feat.properties.islandGroup;
+            const active = phRegionRef.current;
+            return active && g === active ? 0.015 : 0.005;
+          }
           return 0.005;
         })
         .polygonCapColor(feat => {
@@ -537,29 +531,21 @@ export default function GlobalMap() {
     // update globe points
     globeInstance.current
       .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
-      .pointAltitude(d => {
-        if (d._isSMU) return isNational ? 0.003 : 0.04;
-        if (selectedRef.current && d._id === selectedRef.current._id)
-          return isNational ? 0.03 : 0.12; // selected pin — taller
-        return isNational ? 0.003 : 0.04;
-      })
-      .pointRadius(d => d._isSMU ? (isNational ? 0.12 : 0.6) : (isNational ? 0.04 : 0.5));
+      .pointAltitude(d => d._isSMU ? (isNational ? 0.005 : 0.04) : (isNational ? 0.005 : 0.04))
+      .pointRadius(d => d._isSMU ? (isNational ? 0.2 : 0.6) : (isNational ? 0.08 : 0.5));
 
     // update globe arcs
     globeInstance.current
       .arcsData(withCoords)
       .arcAltitudeAutoScale(isNational ? 0.0 : 0.35)
-      .arcAltitude(isNational ? 0.005 : null)
-      .arcStroke(isNational ? 0.1 : 0.4);
+      .arcAltitude(isNational ? 0.01 : null)
+      .arcStroke(isNational ? 0.25 : 0.4);
 
-    // update polygons by scope — in national view keep altitude at 0 so polygons
-    // never sit above the pins and block click raycasts
+    // update polygons by scope
     if (!isNational && countriesGeo.length > 0) {
       globeInstance.current.polygonsData(countriesGeo);
     } else if (isNational && phGeo.length > 0) {
-      globeInstance.current
-        .polygonAltitude(0)   // flat cap — pins always win the raycast
-        .polygonsData(phGeo);
+      globeInstance.current.polygonsData(phGeo);
     } else {
       globeInstance.current.polygonsData([]);
     }
@@ -604,12 +590,15 @@ export default function GlobalMap() {
       });
   }, [continentPanel, countriesGeo]);
 
-  // update PH island group highlight — keep altitude at 0 so pins stay clickable
+  // update PH island group highlight
   useEffect(() => {
     if (!globeInstance.current || phGeo.length === 0) return;
     const active = phRegionRef.current;
     globeInstance.current
-      .polygonAltitude(0)   // always flat — never block pin clicks
+      .polygonAltitude(feat => {
+        const g = feat.properties?.islandGroup;
+        return active && g === active ? 0.015 : 0.005;
+      })
       .polygonCapColor(feat => {
         const g = feat.properties?.islandGroup;
         if (!active) return 'rgba(255,255,255,0.08)';
