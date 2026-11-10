@@ -149,3 +149,26 @@
     transform: translateX(0);
   }
 }
+
+/* Tutorial replay button */
+.tutorial-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  color: #9ca3af;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 4px;
+  transition: background 0.15s, color 0.15s;
+}
+.tutorial-btn:hover {
+  background: #1f1f4a;
+  color: #c7c9e0;
+}

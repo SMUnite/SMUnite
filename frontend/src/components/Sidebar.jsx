@@ -1,23 +1,26 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTour } from '../context/TourContext';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
+import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import CardMembershipOutlinedIcon from '@mui/icons-material/CardMembershipOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
+import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import './Sidebar.css';
 
 const navItems = [
   { path: '/dashboard',      label: 'Dashboard',       Icon: DashboardOutlinedIcon },
   { path: '/globalmap',      label: 'Global Map',      Icon: PublicOutlinedIcon },
-  { path: '/partners',        label: 'Partners',        Icon: HandshakeOutlinedIcon },
+  { path: '/partners',        label: 'Partners',        Icon: HandshakeOutlinedIcon, tour: 'partners-nav' },
   { path: '/partnerhistory',  label: 'Partner History', Icon: HistoryOutlinedIcon },
   { path: '/applicants',      label: 'Participants',    Icon: PeopleOutlinedIcon },
   { path: '/events',         label: 'Events',          Icon: EventOutlinedIcon },
@@ -30,6 +33,7 @@ const navItems = [
 
 export default function Sidebar({ isOpen = false }) {
   const { logout } = useAuth();
+  const { startTour } = useTour();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -43,11 +47,12 @@ export default function Sidebar({ isOpen = false }) {
         <img src="/SMUnite_Sidebar_Logo.png" alt="SMUnite" className="sidebar-logo-img" />
       </div>
 
-      <nav className="sidebar-nav">
-        {navItems.map(({ path, label, Icon }) => (
+      <nav className="sidebar-nav" data-tour="sidebar-nav">
+        {navItems.map(({ path, label, Icon, tour }) => (
           <NavLink
             key={path}
             to={path}
+            data-tour={tour || undefined}
             className={({ isActive }) =>
               `sidebar-item${isActive ? ' active' : ''}`
             }
@@ -59,6 +64,10 @@ export default function Sidebar({ isOpen = false }) {
       </nav>
 
       <div className="sidebar-footer">
+        <button className="tutorial-btn" onClick={startTour} title="Replay the app tutorial">
+          <HelpOutlineOutlinedIcon sx={{ fontSize: 18 }} />
+          <span>Tutorial</span>
+        </button>
         <button className="logout-btn" onClick={handleLogout}>
           <LogoutOutlinedIcon sx={{ fontSize: 18 }} />
           <span>Logout</span>

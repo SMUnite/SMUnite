@@ -1,7 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { TourProvider } from './context/TourContext';
 import Layout from './components/Layout';
+import Tour from './components/Tour';
 import LoginPage from './pages/LoginPage';
 import Dashboard from './pages/Dashboard';
 import GlobalMap from './pages/GlobalMap';
@@ -24,34 +26,37 @@ const PrivateRoute = ({ children }) => {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/apply" element={<ApplicationFormPage />} />
-          <Route
-            path="/"
-            element={
-              <PrivateRoute>
-                <Layout />
-              </PrivateRoute>
-            }
-          >
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="globalmap" element={<GlobalMap />} />
-            <Route path="partners"        element={<Partners />} />
-            <Route path="partnerhistory"  element={<PartnerHistory />} />
-            <Route path="applicants"      element={<Applicants />} />
-            <Route path="events"          element={<Events />} />
-            <Route path="memberships"     element={<Memberships />} />
-            <Route path="chedactivities"  element={<ChedActivities />} />
-            <Route path="docuhub"         element={<DocuHub />} />
-            <Route path="activitylogs"    element={<ActivityLogs />} />
-            <Route path="reports"         element={<Reports />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
-      </BrowserRouter>
+      <TourProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/apply" element={<ApplicationFormPage />} />
+            <Route
+              path="/"
+              element={
+                <PrivateRoute>
+                  <Layout />
+                </PrivateRoute>
+              }
+            >
+              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="globalmap" element={<GlobalMap />} />
+              <Route path="partners"        element={<Partners />} />
+              <Route path="partnerhistory"  element={<PartnerHistory />} />
+              <Route path="applicants"      element={<Applicants />} />
+              <Route path="events"          element={<Events />} />
+              <Route path="memberships"     element={<Memberships />} />
+              <Route path="chedactivities"  element={<ChedActivities />} />
+              <Route path="docuhub"         element={<DocuHub />} />
+              <Route path="activitylogs"    element={<ActivityLogs />} />
+              <Route path="reports"         element={<Reports />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </BrowserRouter>
+        <Tour />
+      </TourProvider>
     </AuthProvider>
   );
 }
