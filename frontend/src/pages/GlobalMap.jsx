@@ -255,7 +255,7 @@ export default function GlobalMap() {
     if (globeInstance.current && partner.latitude && partner.longitude) {
       globeInstance.current.controls().autoRotate = false;
       globeInstance.current.pointOfView(
-        { lat: partner.latitude, lng: partner.longitude, altitude: scope === 'national' ? 0.15 : 1.2 },
+        { lat: partner.latitude, lng: partner.longitude, altitude: scope === 'national' ? 0.08 : 0.6 },
         1200
       );
     }
