@@ -103,20 +103,6 @@ export const tourSteps = [
     placement: 'bottom',
   },
   {
-    selector: '[data-tour="public-form-btn"]',
-    route: '/events',
-    title: "Public Application Form",
-    body: "This button opens the public application form in a new tab. Share that link with external applicants — they can apply without a portal account. Click Next to preview the form.",
-    placement: 'bottom',
-    scrollIntoView: true,
-  },
-  {
-    route: '/apply',
-    title: "Public Application Form — Preview",
-    body: "This is what applicants see. Share the URL of this page with anyone who needs to apply. You will be returned to the dashboard when you finish the tour.",
-    placement: 'center',
-  },
-  {
     title: "You're all set!",
     body: "That covers every page in SMUnite. Whenever you need a refresher, click the Tutorial button at the bottom of the sidebar.",
     placement: 'center',
