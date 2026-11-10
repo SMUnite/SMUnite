@@ -54,8 +54,8 @@ export default function App() {
             </Route>
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
+          <Tour />
         </BrowserRouter>
-        <Tour />
       </TourProvider>
     </AuthProvider>
   );
