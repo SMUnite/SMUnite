@@ -11,7 +11,7 @@ const SEEN_KEY = 'smunite_tour_seen';
 //                     Steps without a selector are centered (welcome / farewell).
 export const tourSteps = [
   {
-    title: 'Welcome to SMUnite 👋',
+    title: 'Welcome to SMUnite',
     body:
       "Take a quick tour to learn your way around — it only takes a few seconds. " +
       "You can skip now and replay it anytime from the Tutorial button in the sidebar.",
@@ -49,7 +49,7 @@ export const tourSteps = [
     placement: 'bottom',
   },
   {
-    title: "You’re all set! 🎉",
+    title: "You’re all set!",
     body:
       'That’s the gist of SMUnite. Whenever you need a refresher, click the Tutorial button at the bottom of the sidebar.',
     placement: 'center',
