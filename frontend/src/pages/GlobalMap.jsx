@@ -608,15 +608,12 @@ export default function GlobalMap() {
       });
   }, [continentPanel, countriesGeo]);
 
-  // update PH island group highlight
+  // update PH island group highlight — keep altitude at 0 so pins stay clickable
   useEffect(() => {
     if (!globeInstance.current || phGeo.length === 0) return;
     const active = phRegionRef.current;
     globeInstance.current
-      .polygonAltitude(feat => {
-        const g = feat.properties?.islandGroup;
-        return active && g === active ? 0.015 : 0.005;
-      })
+      .polygonAltitude(0)   // always flat — never block pin clicks
       .polygonCapColor(feat => {
         const g = feat.properties?.islandGroup;
         if (!active) return 'rgba(255,255,255,0.08)';
