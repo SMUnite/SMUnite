@@ -715,7 +715,7 @@ export default function Events() {
             <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} /> Calendar
           </button>
         </div>
-        <button className="btn btn-outline btn-sm" data-tour="public-form-btn" onClick={() => window.open('/apply', '_blank')}>
+        <button className="btn btn-outline btn-sm" onClick={() => window.open('/apply', '_blank')}>
           <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} /> Public Form
         </button>
         <button className="btn btn-primary btn-sm" onClick={openAdd}>
