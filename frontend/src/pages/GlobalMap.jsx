@@ -531,15 +531,15 @@ export default function GlobalMap() {
     // update globe points
     globeInstance.current
       .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
-      .pointAltitude(d => d._isSMU ? (isNational ? 0.005 : 0.04) : (isNational ? 0.005 : 0.04))
-      .pointRadius(d => d._isSMU ? (isNational ? 0.2 : 0.6) : (isNational ? 0.08 : 0.5));
+      .pointAltitude(d => d._isSMU ? (isNational ? 0.003 : 0.04) : (isNational ? 0.003 : 0.04))
+      .pointRadius(d => d._isSMU ? (isNational ? 0.12 : 0.6) : (isNational ? 0.04 : 0.5));
 
     // update globe arcs
     globeInstance.current
       .arcsData(withCoords)
       .arcAltitudeAutoScale(isNational ? 0.0 : 0.35)
-      .arcAltitude(isNational ? 0.01 : null)
-      .arcStroke(isNational ? 0.25 : 0.4);
+      .arcAltitude(isNational ? 0.005 : null)
+      .arcStroke(isNational ? 0.1 : 0.4);
 
     // update polygons by scope
     if (!isNational && countriesGeo.length > 0) {
