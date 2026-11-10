@@ -132,6 +132,9 @@ export const TourProvider = ({ children }) => {
   }, []);
 
   const startTour = useCallback(() => {
+    // Mark as seen immediately so the Layout auto-start effect never re-fires
+    // mid-tour (e.g. when the tour navigates back from /apply to /dashboard).
+    try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* ignore */ }
     setStepIndex(0);
     setIsTourOpen(true);
   }, []);
