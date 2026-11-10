@@ -438,11 +438,7 @@ export default function GlobalMap() {
         .arcDashAnimateTime(1500)
         // polygon settings
         .polygonAltitude(feat => {
-          if (feat.properties?.islandGroup) {
-            const g = feat.properties.islandGroup;
-            const active = phRegionRef.current;
-            return active && g === active ? 0.015 : 0.005;
-          }
+          if (feat.properties?.islandGroup) return 0; // flat — pins must stay above polygons
           return 0.005;
         })
         .polygonCapColor(feat => {
