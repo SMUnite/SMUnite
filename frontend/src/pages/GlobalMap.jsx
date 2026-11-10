@@ -639,10 +639,7 @@ export default function GlobalMap() {
     if (!globeInstance.current || phGeo.length === 0) return;
     const active = phRegionRef.current;
     globeInstance.current
-      .polygonAltitude(feat => {
-        const g = feat.properties?.islandGroup;
-        return active && g === active ? 0.015 : 0.005;
-      })
+      .polygonAltitude(0) // always flat so pins stay above and remain clickable
       .polygonCapColor(feat => {
         const g = feat.properties?.islandGroup;
         if (!active) return 'rgba(255,255,255,0.08)';
