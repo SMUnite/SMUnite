@@ -322,6 +322,8 @@ export default function GlobalMap() {
 
   // Track whether the first data load animation has run
   const dataInitialized = useRef(false);
+  // Mirror selected state in a ref so globe callbacks always read the latest value
+  const selectedRef = useRef(null);
 
   // Effect 1: init globe when view is map
   useEffect(() => {
