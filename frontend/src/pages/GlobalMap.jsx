@@ -229,6 +229,8 @@ export default function GlobalMap() {
 
   // reset panels on scope change
   useEffect(() => {
+    stopBlink();
+    selectedRef.current = null;
     continentPanelRef.current = null;
     setContinentPanel(null);
     phRegionRef.current = null;
@@ -237,7 +239,7 @@ export default function GlobalMap() {
     setRegion('All');
     // reset intro animation flag
     dataInitialized.current = false;
-  }, [scope]);
+  }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // open partner detail
   const openPartner = async (partner) => {
