@@ -660,12 +660,13 @@ export default function GlobalMap() {
   // cleanup on unmount
   useEffect(() => {
     return () => {
+      stopBlink();
       if (globeInstance.current) {
         globeInstance.current._destructor?.();
         globeInstance.current = null;
       }
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // continent panel partners
   const continentPartners = continentPanel
