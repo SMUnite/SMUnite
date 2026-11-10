@@ -107,7 +107,8 @@ export const tourSteps = [
     route: '/events',
     title: "Public Application Form",
     body: "This button opens the public application form in a new tab. Share that link with external applicants — they can apply without a portal account. Click Next to preview the form.",
-    placement: 'top',
+    placement: 'bottom',
+    scrollIntoView: true,
   },
   {
     route: '/apply',
