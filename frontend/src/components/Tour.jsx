@@ -31,6 +31,12 @@ export default function Tour() {
 
     if (!target) { setRect(null); return; } // centered step
 
+    // Scroll the target into view if the step requests it (e.g. button in a toolbar
+    // that may be above the visible scroll area).
+    if (step.scrollIntoView) {
+      target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+
     const r = target.getBoundingClientRect();
     const onScreen =
       r.bottom > 0 &&
