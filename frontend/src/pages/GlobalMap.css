@@ -619,7 +619,7 @@
   white-space: nowrap;
 }
 .scope-toggle button:last-child { border-right: none; }
-.scope-toggle button.active { background: #0f172a; color: #fff; }
+.scope-toggle button.active { background: #292974; color: #fff; }
 .scope-toggle button:hover:not(.active) { background: #f3f4f6; }
 
 /* Globe overlay badges */
