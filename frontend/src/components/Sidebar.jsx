@@ -18,17 +18,17 @@ import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import './Sidebar.css';
 
 const navItems = [
-  { path: '/dashboard',      label: 'Dashboard',       Icon: DashboardOutlinedIcon },
-  { path: '/globalmap',      label: 'Global Map',      Icon: PublicOutlinedIcon },
-  { path: '/partners',        label: 'Partners',        Icon: HandshakeOutlinedIcon, tour: 'partners-nav' },
-  { path: '/partnerhistory',  label: 'Partner History', Icon: HistoryOutlinedIcon },
-  { path: '/applicants',      label: 'Participants',    Icon: PeopleOutlinedIcon },
-  { path: '/events',         label: 'Events',          Icon: EventOutlinedIcon },
-  { path: '/chedactivities', label: 'CHED Activities', Icon: FactCheckOutlinedIcon },
-  { path: '/memberships',    label: 'Memberships',     Icon: CardMembershipOutlinedIcon },
-  { path: '/docuhub',        label: 'DocuHub',         Icon: FolderOutlinedIcon },
-  { path: '/activitylogs',    label: 'Activity Logs',  Icon: AssignmentOutlinedIcon },
-  { path: '/reports',          label: 'Reports',        Icon: BarChartOutlinedIcon },
+  { path: '/dashboard',      label: 'Dashboard',       Icon: DashboardOutlinedIcon,      tour: 'nav-dashboard' },
+  { path: '/globalmap',      label: 'Global Map',       Icon: PublicOutlinedIcon,          tour: 'nav-globalmap' },
+  { path: '/partners',       label: 'Partners',         Icon: HandshakeOutlinedIcon,       tour: 'nav-partners' },
+  { path: '/partnerhistory', label: 'Partner History',  Icon: HistoryOutlinedIcon,        tour: 'nav-partnerhistory' },
+  { path: '/applicants',     label: 'Participants',     Icon: PeopleOutlinedIcon,         tour: 'nav-applicants' },
+  { path: '/events',         label: 'Events',           Icon: EventOutlinedIcon,          tour: 'nav-events' },
+  { path: '/chedactivities', label: 'CHED Activities',  Icon: FactCheckOutlinedIcon,      tour: 'nav-chedactivities' },
+  { path: '/memberships',    label: 'Memberships',      Icon: CardMembershipOutlinedIcon, tour: 'nav-memberships' },
+  { path: '/docuhub',        label: 'DocuHub',          Icon: FolderOutlinedIcon,         tour: 'nav-docuhub' },
+  { path: '/activitylogs',   label: 'Activity Logs',    Icon: AssignmentOutlinedIcon,     tour: 'nav-activitylogs' },
+  { path: '/reports',        label: 'Reports',           Icon: BarChartOutlinedIcon,      tour: 'nav-reports' },
 ];
 
 export default function Sidebar({ isOpen = false }) {

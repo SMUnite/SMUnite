@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import { useTour, tourSteps } from '../context/TourContext';
 import './Tour.css';
@@ -10,9 +11,13 @@ const GAP = 14;
 
 export default function Tour() {
   const { isTourOpen, stepIndex, totalSteps, nextStep, prevStep, closeTour } = useTour();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [rect, setRect] = useState(null);     // spotlight box (null = centered step)
   const [tipPos, setTipPos] = useState({ top: 0, left: 0 });
   const rafRef = useRef(0);
+  const startPathRef = useRef(null);          // route the user was on when the tour started
 
   const step = isTourOpen ? tourSteps[stepIndex] : null;
 
@@ -24,10 +29,7 @@ export default function Tour() {
     const sel = isMobile && step.mobileSelector ? step.mobileSelector : step.selector;
     const target = sel ? document.querySelector(sel) : null;
 
-    if (!target) {
-      setRect(null); // centered step
-      return;
-    }
+    if (!target) { setRect(null); return; } // centered step
 
     const r = target.getBoundingClientRect();
     const onScreen =
@@ -35,11 +37,7 @@ export default function Tour() {
       r.top < window.innerHeight &&
       r.right > 0 &&
       r.left < window.innerWidth;
-    if (!onScreen) {
-      // target not visible (e.g. mobile sidebar closed) → graceful centered fallback
-      setRect(null);
-      return;
-    }
+    if (!onScreen) { setRect(null); return; } // graceful centered fallback
 
     setRect({
       top: r.top - PADDING,
@@ -75,13 +73,33 @@ export default function Tour() {
     setTipPos({ top, left });
   }, [isTourOpen, step, stepIndex]);
 
-  // Recompute when the step changes.
+  // Remember the route the tour started on; return there if we drifted to /apply on close.
   useEffect(() => {
-    if (!isTourOpen) return;
+    if (isTourOpen) {
+      if (startPathRef.current === null) startPathRef.current = location.pathname;
+    } else {
+      if (location.pathname === '/apply' && startPathRef.current) {
+        navigate(startPathRef.current);
+      }
+      startPathRef.current = null;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTourOpen]);
+
+  // Navigate per-step (for the public-form step) and recompute the spotlight.
+  useEffect(() => {
+    if (!isTourOpen || !step) return;
+    const target = step.route || startPathRef.current || '/dashboard';
+    const navigated = location.pathname !== target;
+    if (navigated) navigate(target);
+
     cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(compute);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [isTourOpen, stepIndex, compute]);
+    // when we changed route, give the new page a beat to mount before measuring
+    const t = setTimeout(compute, navigated ? 450 : 0);
+    return () => { cancelAnimationFrame(rafRef.current); clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTourOpen, stepIndex, step]);
 
   // Recompute on resize / scroll so the spotlight stays aligned.
   useEffect(() => {
