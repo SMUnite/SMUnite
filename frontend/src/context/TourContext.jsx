@@ -103,9 +103,16 @@ export const tourSteps = [
     placement: 'bottom',
   },
   {
-    route: '/apply',
+    selector: '[data-tour="public-form-btn"]',
+    route: '/events',
     title: "Public Application Form",
-    body: "This is the public application form. Share its link with external applicants — they can apply without a portal account. You will be returned to the dashboard after this step.",
+    body: "This button opens the public application form in a new tab. Share that link with external applicants — they can apply without a portal account. Click Next to preview the form.",
+    placement: 'top',
+  },
+  {
+    route: '/apply',
+    title: "Public Application Form — Preview",
+    body: "This is what applicants see. Share the URL of this page with anyone who needs to apply. You will be returned to the dashboard when you finish the tour.",
     placement: 'center',
   },
   {
