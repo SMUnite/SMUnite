@@ -152,7 +152,7 @@ export default function TopBar({ onMenuToggle }) {
 
       <div className="topbar-right">
         {/* Notification bell */}
-        <div className="notif-wrapper" ref={dropdownRef}>
+        <div className="notif-wrapper" ref={dropdownRef} data-tour="notif-bell">
           <button className="notif-btn" title="Notifications" onClick={() => setOpen(o => !o)}>
             <NotificationsOutlinedIcon sx={{ fontSize: 20, color: '#6b7280' }} />
             {totalAlerts > 0 && (
