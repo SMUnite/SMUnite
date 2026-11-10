@@ -541,7 +541,12 @@ export default function GlobalMap() {
     // update globe points
     globeInstance.current
       .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
-      .pointAltitude(d => d._isSMU ? (isNational ? 0.003 : 0.04) : (isNational ? 0.003 : 0.04))
+      .pointAltitude(d => {
+        if (d._isSMU) return isNational ? 0.003 : 0.04;
+        if (selectedRef.current && d._id === selectedRef.current._id)
+          return isNational ? 0.03 : 0.12; // selected pin — taller
+        return isNational ? 0.003 : 0.04;
+      })
       .pointRadius(d => d._isSMU ? (isNational ? 0.12 : 0.6) : (isNational ? 0.04 : 0.5));
 
     // update globe arcs
@@ -551,11 +556,14 @@ export default function GlobalMap() {
       .arcAltitude(isNational ? 0.005 : null)
       .arcStroke(isNational ? 0.1 : 0.4);
 
-    // update polygons by scope
+    // update polygons by scope — in national view keep altitude at 0 so polygons
+    // never sit above the pins and block click raycasts
     if (!isNational && countriesGeo.length > 0) {
       globeInstance.current.polygonsData(countriesGeo);
     } else if (isNational && phGeo.length > 0) {
-      globeInstance.current.polygonsData(phGeo);
+      globeInstance.current
+        .polygonAltitude(0)   // flat cap — pins always win the raycast
+        .polygonsData(phGeo);
     } else {
       globeInstance.current.polygonsData([]);
     }
