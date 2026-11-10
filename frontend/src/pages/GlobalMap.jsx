@@ -320,10 +320,18 @@ export default function GlobalMap() {
     // update polygon colors on phRegion change
   };
 
-  // Track whether the first data load animation has run
-  const dataInitialized = useRef(false);
-  // Mirror selected state in a ref so globe callbacks always read the latest value
-  const selectedRef = useRef(null);
+  // Sync selectedRef and refresh pin altitude whenever the selected partner changes
+  useEffect(() => {
+    selectedRef.current = selected;
+    if (!globeInstance.current) return;
+    const isNational = scope === 'national';
+    globeInstance.current.pointAltitude(d => {
+      if (d._isSMU) return isNational ? 0.003 : 0.04;
+      if (selectedRef.current && d._id === selectedRef.current._id)
+        return isNational ? 0.03 : 0.12; // selected pin — taller
+      return isNational ? 0.003 : 0.04;
+    });
+  }, [selected, scope]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Effect 1: init globe when view is map
   useEffect(() => {
