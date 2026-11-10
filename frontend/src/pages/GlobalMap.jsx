@@ -275,6 +275,8 @@ export default function GlobalMap() {
   };
 
   const closePartner = () => {
+    stopBlink();
+    selectedRef.current = null;
     setSelected(null);
     if (globeInstance.current) {
       const home = scope === 'national'
