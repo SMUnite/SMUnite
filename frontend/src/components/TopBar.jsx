@@ -142,6 +142,7 @@ export default function TopBar({ onMenuToggle }) {
       <div className="topbar-left">
         <button
           className="hamburger-btn"
+          data-tour="hamburger"
           aria-label="Open menu"
           onClick={onMenuToggle}
         >
