@@ -362,7 +362,7 @@ export default function TopBar({ onMenuToggle }) {
         </div>
 
         {/* User info */}
-        <div className="user-info">
+        <div className="user-info" data-tour="user-info">
           <div className="user-avatar">
             {user?.name?.charAt(0).toUpperCase() || 'U'}
           </div>
