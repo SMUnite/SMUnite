@@ -27,9 +27,29 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [liveStats, setLiveStats] = useState({ partners: null, applicants: null, documents: null });
   const [showForgot, setShowForgot] = useState(false);
+  const [logoFlash, setLogoFlash] = useState(false); // brief feedback after triple-click
 
   const globeContainerRef = useRef(null);
   const globeInstanceRef  = useRef(null);
+  const logoClickCount    = useRef(0);
+  const logoClickTimer    = useRef(null);
+
+  // Triple-click on the logo resets the tour so it fires again on next login.
+  const handleLogoClick = () => {
+    logoClickCount.current += 1;
+    clearTimeout(logoClickTimer.current);
+
+    if (logoClickCount.current >= 3) {
+      logoClickCount.current = 0;
+      try { localStorage.removeItem('smunite_tour_seen'); } catch { /* ignore */ }
+      setLogoFlash(true);
+      setTimeout(() => setLogoFlash(false), 1800);
+      return;
+    }
+
+    // Reset count if 1.5s passes without reaching 3
+    logoClickTimer.current = setTimeout(() => { logoClickCount.current = 0; }, 1500);
+  };
 
   useEffect(() => {
     // use relative URL for API
