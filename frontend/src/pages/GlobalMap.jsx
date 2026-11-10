@@ -311,6 +311,12 @@ export default function GlobalMap() {
     const next = phRegionRef.current === key ? null : key;
     phRegionRef.current = next;
     setPhRegion(next);
+    // close open partner dialog so it doesn't overlap
+    if (next) {
+      stopBlink();
+      selectedRef.current = null;
+      setSelected(null);
+    }
     if (globeInstance.current) {
       if (next) {
         const g = PH_ISLAND_GROUPS.find(g => g.key === next);
