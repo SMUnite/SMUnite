@@ -294,7 +294,9 @@ export default function GlobalMap() {
     const next = continentPanelRef.current === key ? null : key;
     continentPanelRef.current = next;
     setContinentPanel(next);
-    // close open partner dialog
+    // close open partner dialog and stop any blink
+    stopBlink();
+    selectedRef.current = null;
     setSelected(null);
     // fly to continent
     if (globeInstance.current && next) {
