@@ -322,6 +322,39 @@ export default function GlobalMap() {
 
   // Track whether the first data load animation has run
   const dataInitialized = useRef(false);
+  // Refs for selected-pin blink
+  const selectedRef    = useRef(null);
+  const blinkIntervalRef = useRef(null);
+  const blinkStateRef  = useRef(false); // toggles high/low
+
+  // Helper — apply pointAltitude based on current selected + blink state
+  const applyPinAltitude = useCallback((isNational) => {
+    if (!globeInstance.current) return;
+    const hi  = isNational ? 0.025 : 0.10;
+    const lo  = isNational ? 0.003 : 0.04;
+    const sel = selectedRef.current;
+    globeInstance.current.pointAltitude(d => {
+      if (d._isSMU) return lo;
+      if (sel && d._id === sel._id) return blinkStateRef.current ? hi : lo * 0.4;
+      return lo;
+    });
+  }, []);
+
+  // Start blinking the selected pin; stop any previous blink first
+  const startBlink = useCallback((isNational) => {
+    if (blinkIntervalRef.current) clearInterval(blinkIntervalRef.current);
+    blinkStateRef.current = true;
+    applyPinAltitude(isNational);
+    blinkIntervalRef.current = setInterval(() => {
+      blinkStateRef.current = !blinkStateRef.current;
+      applyPinAltitude(isNational);
+    }, 500); // toggle every 500 ms
+  }, [applyPinAltitude]);
+
+  const stopBlink = useCallback(() => {
+    if (blinkIntervalRef.current) { clearInterval(blinkIntervalRef.current); blinkIntervalRef.current = null; }
+    blinkStateRef.current = false;
+  }, []);
 
   // Effect 1: init globe when view is map
   useEffect(() => {
