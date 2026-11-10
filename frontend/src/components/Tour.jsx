@@ -102,7 +102,8 @@ export default function Tour() {
     cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(compute);
     // when we changed route, give the new page a beat to mount before measuring
-    const t = setTimeout(compute, navigated ? 450 : 0);
+    const delay = navigated ? 450 : step.scrollIntoView ? 120 : 0;
+    const t = setTimeout(compute, delay);
     return () => { cancelAnimationFrame(rafRef.current); clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTourOpen, stepIndex, step]);
