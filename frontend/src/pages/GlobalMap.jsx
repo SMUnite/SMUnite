@@ -259,6 +259,9 @@ export default function GlobalMap() {
         1200
       );
     }
+    // start pin blink after fly-in settles
+    selectedRef.current = partner;
+    setTimeout(() => startBlink(scope === 'national'), 1300);
 
     try {
       const [docsRes, peopleRes] = await Promise.all([
