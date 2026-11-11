@@ -16,7 +16,7 @@ import ChedActivities from './pages/ChedActivities';
 import DocuHub from './pages/DocuHub';
 import ActivityLogs from './pages/ActivityLogs';
 import Applicants from './pages/Applicants';
-import Reports from './pages/Reports';
+import Manual from './pages/Manual';
 
 const PrivateRoute = ({ children }) => {
   const { user } = useAuth();
@@ -51,6 +51,7 @@ export default function App() {
               <Route path="docuhub"         element={<DocuHub />} />
               <Route path="activitylogs"    element={<ActivityLogs />} />
               <Route path="reports"         element={<Reports />} />
+              <Route path="manual"          element={<Manual />} />
             </Route>
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
