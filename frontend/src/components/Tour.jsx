@@ -45,17 +45,28 @@ export default function Tour() {
     if (placement === 'right') {
       top = r.top + r.height / 2 - TIP_EST_HEIGHT / 2;
       left = r.right + GAP;
+      // flip left if no room on right
       if (left + TIP_WIDTH > window.innerWidth - 12) left = r.left - TIP_WIDTH - GAP;
+      // flip above if tooltip would go off bottom
+      if (top + TIP_EST_HEIGHT > window.innerHeight - 12) top = r.bottom - TIP_EST_HEIGHT;
+      // flip below if tooltip would go off top
+      if (top < 12) top = 12;
     } else if (placement === 'left') {
       top = r.top + r.height / 2 - TIP_EST_HEIGHT / 2;
       left = r.left - TIP_WIDTH - GAP;
       if (left < 12) left = r.right + GAP;
+      if (top + TIP_EST_HEIGHT > window.innerHeight - 12) top = r.bottom - TIP_EST_HEIGHT;
+      if (top < 12) top = 12;
     } else if (placement === 'top') {
       top = r.top - TIP_EST_HEIGHT - GAP;
       left = r.left + r.width / 2 - TIP_WIDTH / 2;
+      // flip below if not enough room above
+      if (top < 12) top = r.bottom + GAP;
     } else {
+      // bottom (default)
       top = r.bottom + GAP;
       left = r.left + r.width / 2 - TIP_WIDTH / 2;
+      // flip above if not enough room below
       if (top + TIP_EST_HEIGHT > window.innerHeight - 12) top = r.top - TIP_EST_HEIGHT - GAP;
     }
 
