@@ -5,6 +5,7 @@
   min-height: 0;
   margin: -24px;          /* cancel the page-body padding */
   overflow: hidden;
+  border-top: 1px solid #e5e7eb;
 }
 
 /* ── Left nav ───────────────────────────────────────────────────────────── */
