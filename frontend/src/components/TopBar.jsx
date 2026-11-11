@@ -20,6 +20,7 @@ const pageTitles = {
   '/activitylogs':     'Activity Logs & Portal Audit Trail',
   '/applicants':       'Global Mobility Participants Tracking',
   '/reports':          'Reports & Analytics',
+  '/manual':           'User Manual',
   '/events':           'Events Management',
   '/memberships':      'Memberships Registry',
   '/chedactivities':   'CHED Activities Tracking',
