@@ -716,7 +716,7 @@ export default function GlobalMap() {
           <div className="scope-toggle">
             <button
               className={scope === 'international' ? 'active' : ''}
-              onClick={() => setScope('international')}
+              onClick={() => { scopeRef.current = 'international'; setScope('international'); }}
               title="Show international partners"
             >
               International
