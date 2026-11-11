@@ -528,17 +528,20 @@
 .partners-table-card thead th:nth-child(10) { width: 11%; } /* Contact Person */
 .partners-table-card thead th:nth-child(11) { width: 8%;  } /* Website */
 
-/* Prevent overflow in fixed cells */
+/* Prevent overflow in fixed cells — lock row height */
 .partners-table-card tbody td {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  height: 48px;
+  max-height: 48px;
 }
 
-/* Tag cells should wrap, not truncate */
+/* Tag cells — single line, no wrapping */
 .partners-table-card tbody td .tag-list {
-  white-space: normal;
-  overflow: visible;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 
 /* Website link in table */
