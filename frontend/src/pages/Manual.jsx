@@ -78,7 +78,7 @@ function Block({ block }) {
   switch (block.type) {
     case 'heading':    return <h3 className="man-heading">{block.text}</h3>;
     case 'paragraph':  return <p className="man-paragraph">{block.text}</p>;
-    case 'figure':     return <Figure caption={block.caption} />;
+    case 'figure':     return <Figure caption={block.caption} src={block.src} />;
     case 'table':      return <ManTable headers={block.headers} rows={block.rows} />;
     case 'steps':      return <Steps items={block.items} />;
     case 'tip':        return <Callout type="tip"     text={block.text} />;
