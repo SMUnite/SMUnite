@@ -3,9 +3,8 @@
   display: flex;
   height: 100%;
   min-height: 0;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  /* Bleed to the edges of page-body by cancelling its 24px padding */
+  margin: -24px;
   overflow: hidden;
 }
 
