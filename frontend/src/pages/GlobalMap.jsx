@@ -723,7 +723,7 @@ export default function GlobalMap() {
             </button>
             <button
               className={scope === 'national' ? 'active' : ''}
-              onClick={() => setScope('national')}
+              onClick={() => { scopeRef.current = 'national'; setScope('national'); }}
               title="Show national (Philippine) partners"
             >
               National
