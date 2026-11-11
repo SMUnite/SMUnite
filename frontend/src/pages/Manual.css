@@ -204,6 +204,12 @@
   font-size: 12px;
 }
 
+.man-figure-img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
+}
+
 .man-figure-caption {
   padding: 8px 14px;
   font-size: 12px;
