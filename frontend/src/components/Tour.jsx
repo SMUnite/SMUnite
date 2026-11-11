@@ -70,7 +70,7 @@ export default function Tour() {
       if (top + TIP_EST_HEIGHT > window.innerHeight - 12) top = r.top - TIP_EST_HEIGHT - GAP;
     }
 
-    left = Math.max(12, Math.min(left, window.innerWidth - TIP_WIDTH - 12));
+    left = Math.max(step.minLeft ?? 12, Math.min(left, window.innerWidth - TIP_WIDTH - 12));
     top  = Math.max(12, Math.min(top,  window.innerHeight - TIP_EST_HEIGHT - 12));
     setTipPos({ top, left });
   }, [isTourOpen, step, stepIndex]);
