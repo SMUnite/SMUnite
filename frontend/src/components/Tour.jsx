@@ -43,7 +43,7 @@ export default function Tour() {
     let top, left;
 
     if (placement === 'right') {
-      top = r.top + r.height / 2 - TIP_EST_HEIGHT / 2;
+      top = r.top + r.height / 2 - TIP_EST_HEIGHT / 2 + (step.offsetY ?? 0);
       left = r.right + GAP;
       // flip left if no room on right
       if (left + TIP_WIDTH > window.innerWidth - 12) left = r.left - TIP_WIDTH - GAP;
