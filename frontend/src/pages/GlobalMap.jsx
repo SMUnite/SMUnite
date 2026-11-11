@@ -139,6 +139,7 @@ export default function GlobalMap() {
   const [search,   setSearch]   = useState('');
   const [viewMode, setViewMode] = useState('map');   // 'map' | 'grid'
   const [scope,    setScope]    = useState('international'); // 'international' | 'national'
+  const scopeRef = useRef('international'); // always current — safe to read inside async callbacks
   const [loading,  setLoading]  = useState(true);
   const [globeReady, setGlobeReady] = useState(false);
 
