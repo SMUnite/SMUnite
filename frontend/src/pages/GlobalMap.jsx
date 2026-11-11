@@ -609,7 +609,8 @@ export default function GlobalMap() {
           if (!globeInstance.current) return;
           globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.6 }, 2000);
           setTimeout(() => {
-            if (globeInstance.current) globeInstance.current.controls().autoRotate = true;
+            if (globeInstance.current && scope !== 'national')
+              globeInstance.current.controls().autoRotate = true;
           }, 2200);
         }, 300);
       }
