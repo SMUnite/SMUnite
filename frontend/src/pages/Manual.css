@@ -20,24 +20,6 @@
   overflow: hidden;
 }
 
-.man-nav-header {
-  padding: 16px 16px 12px;
-  border-bottom: 1px solid #f3f4f6;
-  flex-shrink: 0;
-}
-
-.man-nav-title {
-  font-size: 14px;
-  font-weight: 800;
-  color: #111827;
-}
-
-.man-nav-version {
-  font-size: 11px;
-  color: #9ca3af;
-  margin-top: 2px;
-}
-
 .man-nav-list {
   flex: 1;
   overflow-y: auto;
