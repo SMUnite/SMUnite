@@ -65,11 +65,11 @@ export default function Sidebar({ isOpen = false }) {
       </nav>
 
       <div className="sidebar-footer">
-        <NavLink to="/manual" className={({ isActive }) => `manual-btn${isActive ? ' active' : ''}`} title="User Manual">
+        <NavLink to="/manual" className={({ isActive }) => `manual-btn${isActive ? ' active' : ''}`} title="User Manual" data-tour="manual-btn">
           <MenuBookOutlinedIcon sx={{ fontSize: 18 }} />
           <span>Manual</span>
         </NavLink>
-        <button className="tutorial-btn" onClick={startTour} title="Replay the app tutorial">
+        <button className="tutorial-btn" onClick={startTour} title="Replay the app tutorial" data-tour="tutorial-btn">
           <HelpOutlineOutlinedIcon sx={{ fontSize: 18 }} />
           <span>Tutorial</span>
         </button>
