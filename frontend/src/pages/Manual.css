@@ -136,8 +136,8 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  padding: 16px 20px 12px;
-  gap: 10px;
+  padding: 10px 16px 8px;
+  gap: 8px;
 }
 
 .man-imgview-frame {
