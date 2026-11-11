@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+ï»¿import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { notifyMutated } from '../utils/notifyMutated';
 import { ViewBtn, EditBtn, DeleteBtn } from '../components/TableActions';
@@ -81,7 +81,7 @@ const actStatusBadge = (s) => {
     <span style={{
       background: c.bg, color: c.color,
       padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600,
-    }}>{s || '—'}</span>
+    }}>{s || 'â€”'}</span>
   );
 };
 
@@ -406,7 +406,7 @@ export default function Partners() {
             onTerms={(t) => { setSearchTerms(t); }}
             inputValue={search}
             onInput={(v) => { setSearch(v); }}
-            placeholder="Search institution… (Enter to add)"
+            placeholder="Search institutionâ€” (Enter to add)"
           />
           <select value={region} onChange={(e) => setRegion(e.target.value)}>
             <option value="All">Region: All</option>
@@ -481,7 +481,7 @@ export default function Partners() {
                         {(p.documents || []).length > 2 && (
                           <span className="tag tag-grey">+{p.documents.length - 2}</span>
                         )}
-                        {!(p.documents || []).length && '—'}
+                        {!(p.documents || []).length && 'â€”'}
                       </div>
                     </td>
                     <td>
@@ -492,15 +492,15 @@ export default function Partners() {
                         {(p.areasOfCollaboration || []).length > 2 && (
                           <span className="tag tag-grey">+{p.areasOfCollaboration.length - 2}</span>
                         )}
-                        {!(p.areasOfCollaboration || []).length && '—'}
+                        {!(p.areasOfCollaboration || []).length && 'â€”'}
                       </div>
                     </td>
                     <td>{statusBadge(p.mouStatus)}</td>
-                    <td>{p.expirationDate ? p.expirationDate.slice(0, 10) : '—'}</td>
+                    <td>{p.expirationDate ? p.expirationDate.slice(0, 10) : 'â€”'}</td>
                     <td>
                       {p.daysBeforeExpiry != null
                         ? <span className={p.daysBeforeExpiry <= 30 ? 'expiry-warn' : ''}>{p.daysBeforeExpiry}d</span>
-                        : '—'}
+                        : 'â€”'}
                     </td>
                     <td>
                       <button className="applicant-count-btn" onClick={() => openDetails(p)} title="View participants">
@@ -513,7 +513,7 @@ export default function Partners() {
                         ? p.contactPersons.map(c => c.name).filter(Boolean)
                         : p.contactPerson ? [p.contactPerson] : []
                       ).length === 0
-                        ? '—'
+                        ? 'â€”'
                         : (p.contactPersons?.length
                             ? p.contactPersons.map(c => c.name).filter(Boolean)
                             : [p.contactPerson]
@@ -527,7 +527,7 @@ export default function Partners() {
                         ? <a href={p.website} target="_blank" rel="noopener noreferrer" className="website-link">
                             {p.website.replace(/^https?:\/\/(www\.)?/, '')}
                           </a>
-                        : '—'}
+                        : 'â€”'}
                     </td>
 
                   </tr>
@@ -553,7 +553,7 @@ export default function Partners() {
               <div>
                 <h3>{detailPartner.institutionName}</h3>
                 <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
-                  {detailPartner.country} · {detailPartner.region}
+                  {detailPartner.country} â€” {detailPartner.region}
                 </p>
               </div>
               <div className="modal-header-actions">
@@ -574,8 +574,8 @@ export default function Partners() {
               <div className="detail-section-title">Partner Information</div>
               <div className="detail-grid">
                 <div className="detail-row"><span>Status</span>{statusBadge(detailPartner.mouStatus)}</div>
-                <div className="detail-row"><span>Expiry Date</span>{detailPartner.expirationDate?.slice(0,10) || '—'}</div>
-                <div className="detail-row"><span>Date Signed</span>{detailPartner.dateSigned?.slice(0,10) || '—'}</div>
+                <div className="detail-row"><span>Expiry Date</span>{detailPartner.expirationDate?.slice(0,10) || 'â€”'}</div>
+                <div className="detail-row"><span>Date Signed</span>{detailPartner.dateSigned?.slice(0,10) || 'â€”'}</div>
                 <div className="detail-row"><span>Contact Person</span>
                   {(detailPartner.contactPersons?.length
                     ? detailPartner.contactPersons
@@ -583,12 +583,12 @@ export default function Partners() {
                       ? [{ name: detailPartner.contactPerson, email: detailPartner.contactEmail, phone: detailPartner.contactPhone }]
                       : []
                   ).length === 0
-                    ? '—'
+                    ? 'â€”'
                     : (detailPartner.contactPersons?.length
                         ? detailPartner.contactPersons
                         : [{ name: detailPartner.contactPerson, email: detailPartner.contactEmail, phone: detailPartner.contactPhone }]
                       ).map((c, i) => (
-                        <span key={i} className="detail-contact-pill">{c.name || '—'}</span>
+                        <span key={i} className="detail-contact-pill">{c.name || 'â€”'}</span>
                       ))
                   }
                 </div>
@@ -600,9 +600,9 @@ export default function Partners() {
                         ? [{ email: detailPartner.contactEmail }]
                         : []
                     ).map((c, i) => (
-                      <span key={i}>{c.email || '—'}</span>
+                      <span key={i}>{c.email || 'â€”'}</span>
                     ))}
-                    {!(detailPartner.contactPersons?.length || detailPartner.contactEmail) && '—'}
+                    {!(detailPartner.contactPersons?.length || detailPartner.contactEmail) && 'â€”'}
                   </div>
                 </div>
                 <div className="detail-row"><span>Phone</span>
@@ -613,13 +613,13 @@ export default function Partners() {
                         ? [{ phone: detailPartner.contactPhone }]
                         : []
                     ).map((c, i) => (
-                      <span key={i}>{c.phone || '—'}</span>
+                      <span key={i}>{c.phone || 'â€”'}</span>
                     ))}
-                    {!(detailPartner.contactPersons?.length || detailPartner.contactPhone) && '—'}
+                    {!(detailPartner.contactPersons?.length || detailPartner.contactPhone) && 'â€”'}
                   </div>
                 </div>
-                <div className="detail-row"><span>Implementing Unit</span>{detailPartner.implementingUnit || '—'}</div>
-                <div className="detail-row"><span>School Year</span>{detailPartner.schoolYear || '—'}</div>
+                <div className="detail-row"><span>Implementing Unit</span>{detailPartner.implementingUnit || 'â€”'}</div>
+                <div className="detail-row"><span>School Year</span>{detailPartner.schoolYear || 'â€”'}</div>
               </div>
             </section>
 
@@ -708,14 +708,14 @@ export default function Partners() {
                                 {a.isFaculty ? 'Faculty' : a.mobilityType}
                               </span>
                             </td>
-                            <td>{a.school || '—'}</td>
-                            <td>{a.programType || '—'}</td>
-                            <td>{a.activityType || a.natureOfInvolvement || '—'}</td>
+                            <td>{a.school || 'â€”'}</td>
+                            <td>{a.programType || 'â€”'}</td>
+                            <td>{a.activityType || a.natureOfInvolvement || 'â€”'}</td>
                             <td style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
-                              {a.activityStartDate ? a.activityStartDate.slice(0, 10) : (a.dateOfActivity || '—')}
+                              {a.activityStartDate ? a.activityStartDate.slice(0, 10) : (a.dateOfActivity || 'â€”')}
                             </td>
                             <td style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
-                              {a.activityEndDate ? a.activityEndDate.slice(0, 10) : '—'}
+                              {a.activityEndDate ? a.activityEndDate.slice(0, 10) : 'â€”'}
                             </td>
                             <td>{actStatusBadge(a.activityStatus)}</td>
                           </tr>
@@ -744,14 +744,14 @@ export default function Partners() {
                           return (
                             <tr key={ev._id}>
                               <td style={{ fontWeight: 600 }}>{ev.eventName}</td>
-                              <td>{ev.venue || '—'}</td>
+                              <td>{ev.venue || 'â€”'}</td>
                               <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                {ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                                {ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : 'â€”'}
                               </td>
                               <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                {ev.endDate ? new Date(ev.endDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                                {ev.endDate ? new Date(ev.endDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : 'â€”'}
                               </td>
-                              <td>{collab?.role || '—'}</td>
+                              <td>{collab?.role || 'â€”'}</td>
                               <td>
                                 <span className={`badge ${ev.status === 'Completed' ? 'badge-active' : ev.status === 'Cancelled' ? 'badge-expired' : 'badge-pending'}`}>
                                   {ev.status}
@@ -794,11 +794,11 @@ export default function Partners() {
                                   {c.activityType}
                                 </span>
                               </td>
-                              <td>{c.schoolYear || '—'}</td>
+                              <td>{c.schoolYear || 'â€”'}</td>
                               <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                {c.deadline ? new Date(c.deadline).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                                {c.deadline ? new Date(c.deadline).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : 'â€”'}
                               </td>
-                              <td style={{ fontSize: 12 }}>{c.referenceNumber || '—'}</td>
+                              <td style={{ fontSize: 12 }}>{c.referenceNumber || 'â€”'}</td>
                               <td>
                                 <span style={{ background: sc.bg, color: sc.color, borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
                                   {c.status}
@@ -823,7 +823,7 @@ export default function Partners() {
 
       {/* Renewal History Modal */}
       {showHistory && historyPartner && (() => {
-        const fmt = (d) => d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+        const fmt = (d) => d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : 'â€”';
 
         // Dot color: expired = red, pending = amber, default = blue
         const dotClass = (r) => {
@@ -852,7 +852,7 @@ export default function Partners() {
               <div className="ph-modal-header">
                 <div>
                   <h3>{historyPartner.institutionName}</h3>
-                  <p>{historyPartner.country} · {historyPartner.region} · Current status: {historyPartner.mouStatus || '—'}</p>
+                  <p>{historyPartner.country} â€” {historyPartner.region} â€” Current status: {historyPartner.mouStatus || 'â€”'}</p>
                 </div>
                 <button className="ph-modal-close" onClick={closeHistory}><CloseIcon sx={{ fontSize: 18 }} /></button>
               </div>
@@ -880,7 +880,7 @@ export default function Partners() {
                     <div className="ph-log-grid">
                       <div className="ph-log-group ph-log-full">
                         <label>Title of Agreement</label>
-                        <input placeholder="e.g. MOU between SMU and…" value={renewalForm.titleOfAgreement}
+                        <input placeholder="e.g. MOU between SMU andâ€”" value={renewalForm.titleOfAgreement}
                           onChange={e => setRenewalForm({ ...renewalForm, titleOfAgreement: e.target.value })} />
                       </div>
                       <div className="ph-log-group">
@@ -909,7 +909,7 @@ export default function Partners() {
                       <div className="ph-log-group" />
                       <div className="ph-log-group ph-log-full">
                         <label>Notes</label>
-                        <textarea placeholder="Optional notes about this renewal…" value={renewalForm.notes}
+                        <textarea placeholder="Optional notes about this renewalâ€”" value={renewalForm.notes}
                           onChange={e => setRenewalForm({ ...renewalForm, notes: e.target.value })} />
                       </div>
                     </div>
@@ -920,7 +920,7 @@ export default function Partners() {
                         Cancel
                       </button>
                       <button className="btn btn-primary" disabled={renewalSaving} onClick={handleSaveRenewal}>
-                        {renewalSaving ? 'Saving…' : 'Save Renewal'}
+                        {renewalSaving ? 'Savingâ€”' : 'Save Renewal'}
                       </button>
                     </div>
                   </div>
@@ -929,7 +929,7 @@ export default function Partners() {
                 {/* Timeline header + filters */}
                 <div className="ph-timeline-header">
                   <div className="ph-timeline-label">
-                    Partnership History ({renewalLoading ? '…' : filteredRenewals.length}{yearFilter !== 'All' ? ` in ${yearFilter}` : ' total'})
+                    Partnership History ({renewalLoading ? 'â€”' : filteredRenewals.length}{yearFilter !== 'All' ? ` in ${yearFilter}` : ' total'})
                   </div>
                   {renewalYears.length > 0 && (
                     <select className="ph-year-filter" value={yearFilter} onChange={e => setYearFilter(e.target.value)}>
@@ -941,7 +941,7 @@ export default function Partners() {
 
                 {/* Timeline */}
                 {renewalLoading ? (
-                  <div className="ph-timeline-empty">Loading history…</div>
+                  <div className="ph-timeline-empty">Loading historyâ€”</div>
                 ) : renewals.length === 0 ? (
                   <div className="ph-timeline-empty">
                     No entries yet. Click "Partnership History" to record a renewal.
@@ -1084,7 +1084,7 @@ export default function Partners() {
                     </div>
                     <div className="form-group">
                       <label>School Year</label>
-                      <input placeholder="e.g. 2024–2025" value={form.schoolYear}
+                      <input placeholder="e.g. 2024â€”2025" value={form.schoolYear}
                         onChange={e => setForm({ ...form, schoolYear: e.target.value })} />
                     </div>
                     <div className="form-group">
@@ -1110,7 +1110,7 @@ export default function Partners() {
                       <label>Documents / Agreements</label>
                       <MultiSelect options={DOCUMENT_OPTIONS} selected={form.documents}
                         onChange={vals => setForm({ ...form, documents: vals })}
-                        placeholder="Select document types…" allowOther
+                        placeholder="Select document typesâ€”" allowOther
                         otherValue={form.documentsOther}
                         onOtherChange={v => setForm({ ...form, documentsOther: v })} />
                     </div>
@@ -1123,7 +1123,7 @@ export default function Partners() {
                       <label>Areas of Collaboration</label>
                       <MultiSelect options={COLLAB_OPTIONS} selected={form.areasOfCollaboration}
                         onChange={vals => setForm({ ...form, areasOfCollaboration: vals })}
-                        placeholder="Select collaboration areas…" allowOther
+                        placeholder="Select collaboration areasâ€”" allowOther
                         otherValue={form.areasOther}
                         onOtherChange={v => setForm({ ...form, areasOther: v })} />
                     </div>
@@ -1159,7 +1159,7 @@ export default function Partners() {
                                 <input
                                   placeholder="Full name"
                                   value={cp.name}
-                                  pattern="[A-Za-zÀ-ÿ\s\.\,\-]+"
+                                  pattern="[A-Za-zâ€”-â€”\s\.\,\-]+"
                                   title="Text characters only"
                                   onChange={e => {
                                     const updated = form.contactPersons.map((c, i) => i === idx ? { ...c, name: e.target.value } : c);
@@ -1321,14 +1321,14 @@ export default function Partners() {
                   <div style={{ marginTop: 16, background: '#f9fafb', borderRadius: 8, padding: '14px 16px', border: '1px solid #e5e7eb' }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Review Summary</div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 20px', fontSize: 13 }}>
-                      <div><span style={{ color: '#9ca3af' }}>Institution: </span>{form.institutionName || '—'}</div>
-                      <div><span style={{ color: '#9ca3af' }}>Country: </span>{form.country || '—'}</div>
-                      <div><span style={{ color: '#9ca3af' }}>Region: </span>{form.region || '—'}</div>
-                      <div><span style={{ color: '#9ca3af' }}>Status: </span>{form.mouStatus || '—'}</div>
+                      <div><span style={{ color: '#9ca3af' }}>Institution: </span>{form.institutionName || 'â€”'}</div>
+                      <div><span style={{ color: '#9ca3af' }}>Country: </span>{form.country || 'â€”'}</div>
+                      <div><span style={{ color: '#9ca3af' }}>Region: </span>{form.region || 'â€”'}</div>
+                      <div><span style={{ color: '#9ca3af' }}>Status: </span>{form.mouStatus || 'â€”'}</div>
                       <div><span style={{ color: '#9ca3af' }}>Documents: </span>{form.documents?.length || 0} selected</div>
                       <div><span style={{ color: '#9ca3af' }}>Areas: </span>{form.areasOfCollaboration?.length || 0} selected</div>
-                      <div><span style={{ color: '#9ca3af' }}>Contact(s): </span>{form.contactPersons.filter(c => c.name.trim()).length || '—'}</div>
-                      <div><span style={{ color: '#9ca3af' }}>Expiry: </span>{form.expirationDate || '—'}</div>
+                      <div><span style={{ color: '#9ca3af' }}>Contact(s): </span>{form.contactPersons.filter(c => c.name.trim()).length || 'â€”'}</div>
+                      <div><span style={{ color: '#9ca3af' }}>Expiry: </span>{form.expirationDate || 'â€”'}</div>
                     </div>
                   </div>
                 </>
@@ -1348,7 +1348,7 @@ export default function Partners() {
                 </button>
               ) : (
                 <button className="msw-submit" type="button" disabled={saving} onClick={handleSave}>
-                  {saving ? 'Saving…' : editTarget ? 'Update Partner' : 'Add Partner'}
+                  {saving ? 'Savingâ€”' : editTarget ? 'Update Partner' : 'Add Partner'}
                 </button>
               )}
             </div>
