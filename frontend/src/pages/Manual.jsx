@@ -188,8 +188,7 @@ export default function Manual() {
         {/* Top bar */}
         <div className="man-topbar">
           <div className="man-breadcrumb">
-            {MANUAL_PARTS.find(p => p.pages.some(pg => pg.id === activePage?.id))?.title}
-            {activePage && <><span className="man-breadcrumb-sep">›</span>{activePage.title}</>}
+            {activePage?.title}
           </div>
           <a
             href="/SMUnite_User_Manual_v5.pdf"
