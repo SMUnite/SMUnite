@@ -16,6 +16,7 @@ import ChedActivities from './pages/ChedActivities';
 import DocuHub from './pages/DocuHub';
 import ActivityLogs from './pages/ActivityLogs';
 import Applicants from './pages/Applicants';
+import Reports from './pages/Reports';
 import Manual from './pages/Manual';
 
 const PrivateRoute = ({ children }) => {
