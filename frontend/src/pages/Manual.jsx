@@ -146,11 +146,6 @@ export default function Manual() {
 
       {/* ── Left nav ── */}
       <aside className="man-nav">
-        <div className="man-nav-header">
-          <div className="man-nav-title">User Manual</div>
-          <div className="man-nav-version">v5.0 · November 2026</div>
-        </div>
-
         <nav className="man-nav-list">
           {MANUAL_PARTS.map(part => {
             const isExpanded = !!expandedParts[part.id];
