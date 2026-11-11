@@ -516,16 +516,16 @@
   min-width: 0;
 }
 
-.partners-table-card thead th:nth-child(1)  { width: 16%; } /* Institution Name */
-.partners-table-card thead th:nth-child(2)  { width: 9%;  } /* Country */
+.partners-table-card thead th:nth-child(1)  { width: 15%; } /* Institution Name */
+.partners-table-card thead th:nth-child(2)  { width: 8%;  } /* Country */
 .partners-table-card thead th:nth-child(3)  { width: 6%;  } /* Region */
-.partners-table-card thead th:nth-child(4)  { width: 11%; } /* Documents */
-.partners-table-card thead th:nth-child(5)  { width: 11%; } /* Areas */
+.partners-table-card thead th:nth-child(4)  { width: 10%; } /* Documents */
+.partners-table-card thead th:nth-child(5)  { width: 10%; } /* Areas */
 .partners-table-card thead th:nth-child(6)  { width: 7%;  } /* Status */
 .partners-table-card thead th:nth-child(7)  { width: 8%;  } /* Expiry Date */
 .partners-table-card thead th:nth-child(8)  { width: 7%;  } /* Days to Expiry */
-.partners-table-card thead th:nth-child(9)  { width: 7%;  } /* Participants */
-.partners-table-card thead th:nth-child(10) { width: 10%; } /* Contact Person */
+.partners-table-card thead th:nth-child(9)  { width: 6%;  } /* Participants */
+.partners-table-card thead th:nth-child(10) { width: 11%; } /* Contact Person */
 .partners-table-card thead th:nth-child(11) { width: 8%;  } /* Website */
 
 /* Prevent overflow in fixed cells */
