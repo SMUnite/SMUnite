@@ -452,8 +452,8 @@ export default function Partners() {
                 <th>Areas</th>
                 <th>Status</th>
                 <th>Expiry Date</th>
-                <th>Days to Expiry</th>
-                <th>Participants</th>
+                <th>Expiry</th>
+                <th>People</th>
                 <th>Contact Person</th>
                 <th>Website</th>
               </tr>
