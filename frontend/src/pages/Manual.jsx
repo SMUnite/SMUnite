@@ -96,6 +96,7 @@ function Block({ block }) {
 export default function Manual() {
   const [expandedParts, setExpandedParts] = useState({ [MANUAL_PARTS[0].id]: true });
   const [activePage,    setActivePage]    = useState(MANUAL_PARTS[0].pages[0]);
+  const articleRef = useRef(null);
 
   const togglePart = (partId) =>
     setExpandedParts(prev => ({ ...prev, [partId]: !prev[partId] }));
@@ -103,6 +104,8 @@ export default function Manual() {
   const selectPage = (page, partId) => {
     setActivePage(page);
     setExpandedParts(prev => ({ ...prev, [partId]: true }));
+    // scroll article back to top
+    if (articleRef.current) articleRef.current.scrollTop = 0;
   };
 
   const allPages = MANUAL_PARTS.flatMap(p => p.pages.map(pg => ({ ...pg, partId: p.id })));
