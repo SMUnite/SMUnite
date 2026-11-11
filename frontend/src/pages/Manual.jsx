@@ -12,13 +12,17 @@ import './Manual.css';
 
 // ── Block renderers ───────────────────────────────────────────────────────────
 
-function Figure({ caption }) {
+function Figure({ caption, src }) {
   return (
     <div className="man-figure">
-      <div className="man-figure-placeholder">
-        <ImageOutlinedIcon sx={{ fontSize: 32, color: '#9ca3af' }} />
-        <span>Screenshot placeholder</span>
-      </div>
+      {src ? (
+        <img src={src} alt={caption} className="man-figure-img" />
+      ) : (
+        <div className="man-figure-placeholder">
+          <ImageOutlinedIcon sx={{ fontSize: 32, color: '#9ca3af' }} />
+          <span>Screenshot placeholder</span>
+        </div>
+      )}
       <div className="man-figure-caption">Figure: {caption}</div>
     </div>
   );
