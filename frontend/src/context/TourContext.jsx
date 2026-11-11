@@ -106,13 +106,15 @@ export const tourSteps = [
     selector: '[data-tour="manual-btn"]',
     title: "User Manual",
     body: "Opens the full in-app user manual with screenshots and guides for every page. Download the PDF from there too.",
-    placement: 'top',
+    placement: 'right',
+    minLeft: 220,
   },
   {
     selector: '[data-tour="tutorial-btn"]',
     title: "Replay this Tutorial",
     body: "Click this anytime to run through this walkthrough again. It's always here at the bottom of the sidebar.",
-    placement: 'top',
+    placement: 'right',
+    minLeft: 220,
   },
   {
     title: "You're all set!",
