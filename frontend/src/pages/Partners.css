@@ -524,9 +524,9 @@
 .partners-table-card thead th:nth-child(6)  { width: 7%;  } /* Status */
 .partners-table-card thead th:nth-child(7)  { width: 8%;  } /* Expiry Date */
 .partners-table-card thead th:nth-child(8)  { width: 7%;  } /* Days to Expiry */
-.partners-table-card thead th:nth-child(9)  { width: 6%;  } /* Participants */
-.partners-table-card thead th:nth-child(10) { width: 11%; } /* Contact Person */
-.partners-table-card thead th:nth-child(11) { width: 8%;  } /* Website */
+.partners-table-card thead th:nth-child(9)  { width: 8%;  } /* Participants */
+.partners-table-card thead th:nth-child(10) { width: 10%; } /* Contact Person */
+.partners-table-card thead th:nth-child(11) { width: 7%;  } /* Website */
 
 /* Prevent overflow in fixed cells — lock row height */
 .partners-table-card tbody td {
