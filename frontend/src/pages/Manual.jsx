@@ -10,8 +10,6 @@ import NotesOutlinedIcon from '@mui/icons-material/NotesOutlined';
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import './Manual.css';
 
-// ── Block renderers ───────────────────────────────────────────────────────────
-
 function Figure({ caption, src }) {
   return (
     <div className="man-figure">
@@ -95,37 +93,6 @@ function Block({ block }) {
   }
 }
 
-// Determine if a page is "image-only" — first block is a figure with src
-// and there are no other non-figure blocks (or only a paragraph intro before it)
-function isImagePage(page) {
-  const figureBlock = page.content.find(b => b.type === 'figure');
-  return !!figureBlock?.src;
-}
-
-// ── Prev / Next helper ────────────────────────────────────────────────────────
-function PageNav({ activePage, selectPage }) {
-  const allPages = MANUAL_PARTS.flatMap(p => p.pages.map(pg => ({ ...pg, partId: p.id })));
-  const idx  = allPages.findIndex(pg => pg.id === activePage.id);
-  const prev = allPages[idx - 1];
-  const next = allPages[idx + 1];
-  return (
-    <div className="man-page-nav">
-      {prev ? (
-        <button className="man-nav-prev" onClick={() => selectPage(prev, prev.partId)}>
-          ← {prev.title}
-        </button>
-      ) : <span />}
-      {next ? (
-        <button className="man-nav-next" onClick={() => selectPage(next, next.partId)}>
-          {next.title} →
-        </button>
-      ) : <span />}
-    </div>
-  );
-}
-
-// ── Main component ────────────────────────────────────────────────────────────
-
 export default function Manual() {
   const [expandedParts, setExpandedParts] = useState({ [MANUAL_PARTS[0].id]: true });
   const [activePage,    setActivePage]    = useState(MANUAL_PARTS[0].pages[0]);
@@ -138,8 +105,10 @@ export default function Manual() {
     setExpandedParts(prev => ({ ...prev, [partId]: true }));
   };
 
-  const imgPage = activePage && isImagePage(activePage);
-  const figure  = imgPage && activePage.content.find(b => b.type === 'figure');
+  const allPages = MANUAL_PARTS.flatMap(p => p.pages.map(pg => ({ ...pg, partId: p.id })));
+  const idx  = allPages.findIndex(pg => pg.id === activePage?.id);
+  const prev = allPages[idx - 1];
+  const next = allPages[idx + 1];
 
   return (
     <div className="man-root">
@@ -185,11 +154,9 @@ export default function Manual() {
       {/* ── Content area ── */}
       <main className="man-content">
 
-        {/* Top bar */}
+        {/* Topbar — page title + download */}
         <div className="man-topbar">
-          <div className="man-breadcrumb">
-            {activePage?.title}
-          </div>
+          <span className="man-topbar-title">{activePage?.title}</span>
           <a
             href="/SMUnite_User_Manual_v5.pdf"
             download="SMUnite_User_Manual_v5.pdf"
@@ -200,28 +167,28 @@ export default function Manual() {
           </a>
         </div>
 
-        {/* ── Image-fit view — no scroll, image fills the panel ── */}
-        {imgPage && figure ? (
-          <div className="man-imgview">
-            <div className="man-imgview-frame">
-              <img src={figure.src} alt={figure.caption} className="man-imgview-img" />
+        {/* Scrollable article */}
+        {activePage && (
+          <article className="man-article">
+            <h2 className="man-page-title">{activePage.title}</h2>
+            {activePage.content.map((block, i) => (
+              <Block key={i} block={block} />
+            ))}
+
+            {/* Prev / Next */}
+            <div className="man-page-nav">
+              {prev ? (
+                <button className="man-nav-prev" onClick={() => selectPage(prev, prev.partId)}>
+                  ← {prev.title}
+                </button>
+              ) : <span />}
+              {next ? (
+                <button className="man-nav-next" onClick={() => selectPage(next, next.partId)}>
+                  {next.title} →
+                </button>
+              ) : <span />}
             </div>
-            <div className="man-imgview-footer">
-              <div className="man-imgview-caption">{figure.caption}</div>
-              <PageNav activePage={activePage} selectPage={selectPage} />
-            </div>
-          </div>
-        ) : (
-          /* ── Scrollable text article ── */
-          activePage && (
-            <article className="man-article">
-              <h2 className="man-page-title">{activePage.title}</h2>
-              {activePage.content.map((block, i) => (
-                <Block key={i} block={block} />
-              ))}
-              <PageNav activePage={activePage} selectPage={selectPage} />
-            </article>
-          )
+          </article>
         )}
       </main>
     </div>
