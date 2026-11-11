@@ -116,23 +116,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 24px;
+  padding: 7px 16px;
   border-bottom: 1px solid #e5e7eb;
   background: #fff;
   flex-shrink: 0;
   gap: 12px;
+  min-height: 0;
 }
 
 .man-breadcrumb {
-  font-size: 12.5px;
-  color: #6b7280;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
 }
-
-.man-breadcrumb-sep { color: #d1d5db; }
 
 .man-download-btn {
   display: inline-flex;
