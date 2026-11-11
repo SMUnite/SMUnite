@@ -172,7 +172,7 @@ export default function Manual() {
 
         {/* Scrollable article */}
         {activePage && (
-          <article className="man-article">
+          <article className="man-article" ref={articleRef}>
             <h2 className="man-page-title">{activePage.title}</h2>
             {activePage.content.map((block, i) => (
               <Block key={i} block={block} />
