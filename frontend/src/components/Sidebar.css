@@ -172,3 +172,24 @@
   background: #1f1f4a;
   color: #c7c9e0;
 }
+
+/* Manual nav button in sidebar footer */
+.manual-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  color: #9ca3af;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.manual-btn:hover { background: #1f1f4a; color: #c7c9e0; }
+.manual-btn.active { background: #292974; color: #fff; }
