@@ -182,6 +182,7 @@
   font-weight: 600;
   color: #292974;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.15s;
 }
 .applicant-count-btn:hover {
@@ -195,6 +196,14 @@
   gap: 4px;
 }
 
+/* In-table tag list — single row, no wrap, fixed height */
+.tag-list-cell {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  max-width: 160px;
+  align-items: center;
+}
+
 .tag {
   display: inline-block;
   padding: 2px 8px;
@@ -202,11 +211,14 @@
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
 }
 
 .tag-blue  { background: #d1d5e8; color: #292974; }
 .tag-green { background: #dcfce7; color: #16a34a; }
-.tag-grey  { background: #f3f4f6; color: #6b7280; }
+.tag-grey  { background: #f3f4f6; color: #6b7280; flex-shrink: 0; }
 .tag-lg    { font-size: 12px; padding: 3px 10px; }
 
 /* Form section labels (visual separator) */
