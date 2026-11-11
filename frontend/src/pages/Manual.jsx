@@ -162,7 +162,8 @@ export default function Manual() {
           <span className="man-topbar-title">{activePage?.title}</span>
           <a
             href="/SMUnite_User_Manual_v5.pdf"
-            download="SMUnite_User_Manual_v5.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
             className="man-download-btn"
           >
             <FileDownloadOutlinedIcon sx={{ fontSize: 16 }} />
