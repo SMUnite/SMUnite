@@ -151,8 +151,52 @@
 }
 .man-download-btn:hover { background: #1f1f5a; }
 
-/* Article */
-.man-article {
+/* ── Image-fit view (no scroll) ─────────────────────────────────────────── */
+.man-imgview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 16px 20px 12px;
+  gap: 10px;
+}
+
+.man-imgview-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.man-imgview-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+}
+
+.man-imgview-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.man-imgview-caption {
+  font-size: 12px;
+  font-style: italic;
+  color: #6b7280;
+  text-align: center;
+}
+
+/* ── Article (scrollable text pages) ───────────────────────────────────── */
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
