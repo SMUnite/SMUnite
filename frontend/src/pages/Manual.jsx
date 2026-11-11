@@ -60,9 +60,9 @@ function Steps({ items }) {
 
 function Callout({ type, text }) {
   const map = {
-    tip:     { icon: <TipOutlinedIcon sx={{ fontSize: 16 }} />,     label: 'TIP',     cls: 'man-callout-tip' },
-    note:    { icon: <NotesOutlinedIcon sx={{ fontSize: 16 }} />,   label: 'NOTE',    cls: 'man-callout-note' },
-    info:    { icon: <InfoOutlinedIcon sx={{ fontSize: 16 }} />,    label: 'INFO',    cls: 'man-callout-info' },
+    tip:     { icon: <TipOutlinedIcon sx={{ fontSize: 16 }} />,          label: 'TIP',     cls: 'man-callout-tip' },
+    note:    { icon: <NotesOutlinedIcon sx={{ fontSize: 16 }} />,        label: 'NOTE',    cls: 'man-callout-note' },
+    info:    { icon: <InfoOutlinedIcon sx={{ fontSize: 16 }} />,         label: 'INFO',    cls: 'man-callout-info' },
     warning: { icon: <WarningAmberOutlinedIcon sx={{ fontSize: 16 }} />, label: 'WARNING', cls: 'man-callout-warning' },
   };
   const { icon, label, cls } = map[type] || map.info;
@@ -76,15 +76,15 @@ function Callout({ type, text }) {
 
 function Block({ block }) {
   switch (block.type) {
-    case 'heading':    return <h3 className="man-heading">{block.text}</h3>;
-    case 'paragraph':  return <p className="man-paragraph">{block.text}</p>;
-    case 'figure':     return <Figure caption={block.caption} src={block.src} />;
-    case 'table':      return <ManTable headers={block.headers} rows={block.rows} />;
-    case 'steps':      return <Steps items={block.items} />;
-    case 'tip':        return <Callout type="tip"     text={block.text} />;
-    case 'note':       return <Callout type="note"    text={block.text} />;
-    case 'info':       return <Callout type="info"    text={block.text} />;
-    case 'warning':    return <Callout type="warning" text={block.text} />;
+    case 'heading':   return <h3 className="man-heading">{block.text}</h3>;
+    case 'paragraph': return <p className="man-paragraph">{block.text}</p>;
+    case 'figure':    return <Figure caption={block.caption} src={block.src} />;
+    case 'table':     return <ManTable headers={block.headers} rows={block.rows} />;
+    case 'steps':     return <Steps items={block.items} />;
+    case 'tip':       return <Callout type="tip"     text={block.text} />;
+    case 'note':      return <Callout type="note"    text={block.text} />;
+    case 'info':      return <Callout type="info"    text={block.text} />;
+    case 'warning':   return <Callout type="warning" text={block.text} />;
     case 'list':
       return (
         <ul className="man-list">
@@ -95,25 +95,55 @@ function Block({ block }) {
   }
 }
 
+// Determine if a page is "image-only" — first block is a figure with src
+// and there are no other non-figure blocks (or only a paragraph intro before it)
+function isImagePage(page) {
+  const figureBlock = page.content.find(b => b.type === 'figure');
+  return !!figureBlock?.src;
+}
+
+// ── Prev / Next helper ────────────────────────────────────────────────────────
+function PageNav({ activePage, selectPage }) {
+  const allPages = MANUAL_PARTS.flatMap(p => p.pages.map(pg => ({ ...pg, partId: p.id })));
+  const idx  = allPages.findIndex(pg => pg.id === activePage.id);
+  const prev = allPages[idx - 1];
+  const next = allPages[idx + 1];
+  return (
+    <div className="man-page-nav">
+      {prev ? (
+        <button className="man-nav-prev" onClick={() => selectPage(prev, prev.partId)}>
+          ← {prev.title}
+        </button>
+      ) : <span />}
+      {next ? (
+        <button className="man-nav-next" onClick={() => selectPage(next, next.partId)}>
+          {next.title} →
+        </button>
+      ) : <span />}
+    </div>
+  );
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function Manual() {
-  // Start with the first part expanded and its first page selected
   const [expandedParts, setExpandedParts] = useState({ [MANUAL_PARTS[0].id]: true });
-  const [activePage, setActivePage] = useState(MANUAL_PARTS[0].pages[0]);
+  const [activePage,    setActivePage]    = useState(MANUAL_PARTS[0].pages[0]);
 
-  const togglePart = (partId) => {
+  const togglePart = (partId) =>
     setExpandedParts(prev => ({ ...prev, [partId]: !prev[partId] }));
-  };
 
   const selectPage = (page, partId) => {
     setActivePage(page);
-    // auto-expand the part when a page inside it is selected
     setExpandedParts(prev => ({ ...prev, [partId]: true }));
   };
 
+  const imgPage = activePage && isImagePage(activePage);
+  const figure  = imgPage && activePage.content.find(b => b.type === 'figure');
+
   return (
     <div className="man-root">
+
       {/* ── Left nav ── */}
       <aside className="man-nav">
         <div className="man-nav-header">
@@ -159,11 +189,12 @@ export default function Manual() {
 
       {/* ── Content area ── */}
       <main className="man-content">
+
         {/* Top bar */}
         <div className="man-topbar">
           <div className="man-breadcrumb">
             {MANUAL_PARTS.find(p => p.pages.some(pg => pg.id === activePage?.id))?.title}
-            {activePage && <> <span className="man-breadcrumb-sep">›</span> {activePage.title}</>}
+            {activePage && <><span className="man-breadcrumb-sep">›</span>{activePage.title}</>}
           </div>
           <a
             href="/SMUnite_User_Manual_v5.pdf"
@@ -175,38 +206,28 @@ export default function Manual() {
           </a>
         </div>
 
-        {/* Page body */}
-        {activePage && (
-          <article className="man-article">
-            <h2 className="man-page-title">{activePage.title}</h2>
-            {activePage.content.map((block, i) => (
-              <Block key={i} block={block} />
-            ))}
-
-            {/* prev / next navigation */}
-            <div className="man-page-nav">
-              {(() => {
-                const allPages = MANUAL_PARTS.flatMap(p => p.pages.map(pg => ({ ...pg, partId: p.id })));
-                const idx = allPages.findIndex(pg => pg.id === activePage.id);
-                const prev = allPages[idx - 1];
-                const next = allPages[idx + 1];
-                return (
-                  <>
-                    {prev ? (
-                      <button className="man-nav-prev" onClick={() => selectPage(prev, prev.partId)}>
-                        ← {prev.title}
-                      </button>
-                    ) : <span />}
-                    {next ? (
-                      <button className="man-nav-next" onClick={() => selectPage(next, next.partId)}>
-                        {next.title} →
-                      </button>
-                    ) : <span />}
-                  </>
-                );
-              })()}
+        {/* ── Image-fit view — no scroll, image fills the panel ── */}
+        {imgPage && figure ? (
+          <div className="man-imgview">
+            <div className="man-imgview-frame">
+              <img src={figure.src} alt={figure.caption} className="man-imgview-img" />
             </div>
-          </article>
+            <div className="man-imgview-footer">
+              <div className="man-imgview-caption">{figure.caption}</div>
+              <PageNav activePage={activePage} selectPage={selectPage} />
+            </div>
+          </div>
+        ) : (
+          /* ── Scrollable text article ── */
+          activePage && (
+            <article className="man-article">
+              <h2 className="man-page-title">{activePage.title}</h2>
+              {activePage.content.map((block, i) => (
+                <Block key={i} block={block} />
+              ))}
+              <PageNav activePage={activePage} selectPage={selectPage} />
+            </article>
+          )
         )}
       </main>
     </div>
