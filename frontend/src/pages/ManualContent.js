@@ -14,7 +14,7 @@ export const MANUAL_PARTS = [
         title: 'Logging In',
         content: [
           { type: 'paragraph', text: 'Open the system in your browser. Enter your credentials on the Login page.' },
-          { type: 'figure', caption: 'Login Screen — enter your email and password, then click Sign In' },
+          { type: 'figure', caption: 'Login Screen — enter your email and password, then click Sign In', src: '/SMUnite_User_Manual/p1page1.jpg' },
           {
             type: 'steps',
             items: [
@@ -31,7 +31,7 @@ export const MANUAL_PARTS = [
         title: 'The Interface',
         content: [
           { type: 'paragraph', text: 'The screen has three main areas:' },
-          { type: 'figure', caption: 'Application Layout — ① Sidebar (left), ② Top Bar (top), ③ Main Content (centre)' },
+          { type: 'figure', caption: 'Application Layout — ① Sidebar (left), ② Top Bar (top), ③ Main Content (centre)', src: '/SMUnite_User_Manual/p1page2.jpg' },
           {
             type: 'table',
             headers: ['Area', 'Location', 'Purpose'],
@@ -53,6 +53,7 @@ export const MANUAL_PARTS = [
         id: 'p2-1',
         title: 'The Sidebar',
         content: [
+          { type: 'figure', caption: 'Sidebar navigation — click any item to open that module', src: '/SMUnite_User_Manual/p2page1.jpg' },
           { type: 'paragraph', text: 'Click any item to open that module. The active page turns to the brand colour.' },
           {
             type: 'table',
@@ -78,7 +79,7 @@ export const MANUAL_PARTS = [
         title: 'The Notification Bell',
         content: [
           { type: 'paragraph', text: 'Click the bell icon (top right) to open the panel. A red number badge shows total alerts.' },
-          { type: 'figure', caption: 'Notification Panel — Events tab with live countdown timers, group labels, and tab badges' },
+          { type: 'figure', caption: 'Notification Panel — Events tab with live countdown timers, group labels, and tab badges', src: '/SMUnite_User_Manual/p2page2.jpg' },
           {
             type: 'table',
             headers: ['Tab', 'What It Alerts You About', 'Threshold'],
@@ -104,7 +105,7 @@ export const MANUAL_PARTS = [
         title: 'Main Controls',
         content: [
           { type: 'paragraph', text: 'The Global Map displays all partner institutions on an interactive 3D globe. Use it to explore SMU\'s geographic partnerships and access partner information directly from the map.' },
-          { type: 'figure', caption: 'Global Map — International view with partner pins, animated arcs from SMU, continent buttons, and scope/view toggles' },
+          { type: 'figure', caption: 'Global Map — International view with partner pins, animated arcs from SMU, continent buttons, and scope/view toggles', src: '/SMUnite_User_Manual/p3page1.jpg' },
           {
             type: 'table',
             headers: ['Control', 'What it does'],
@@ -140,7 +141,7 @@ export const MANUAL_PARTS = [
         id: 'p3-3',
         title: 'Opening a Partner from the Map',
         content: [
-          { type: 'figure', caption: 'Partner info panel — 3 tabs: Info, Docs, People; opens when you click a pin or sidebar name' },
+          { type: 'figure', caption: 'Partner info panel — 3 tabs: Info, Docs, People; opens when you click a pin or sidebar name', src: '/SMUnite_User_Manual/p3page3.jpg' },
           {
             type: 'steps',
             items: [
@@ -160,7 +161,7 @@ export const MANUAL_PARTS = [
           { type: 'heading', text: 'Continent Buttons' },
           { type: 'paragraph', text: 'The buttons at the bottom (Asia, Europe, Americas, Africa, Oceania) filter by continent. Click once to highlight and show a panel of partners in that region. Click again to remove the highlight.' },
           { type: 'heading', text: 'National View — Philippines' },
-          { type: 'figure', caption: 'National View — island groups (Luzon/Visayas/Mindanao) with partner counts and colour highlights' },
+          { type: 'figure', caption: 'National View — island groups (Luzon/Visayas/Mindanao) with partner counts and colour highlights', src: '/SMUnite_User_Manual/p3page2.jpg' },
           {
             type: 'list',
             items: [
@@ -184,7 +185,7 @@ export const MANUAL_PARTS = [
         title: 'The Partners Table',
         content: [
           { type: 'paragraph', text: "The Partners module is the central registry of all institutions with whom SMU has agreements or collaborations." },
-          { type: 'figure', caption: 'Partners Table — clickable institution names, colour-coded status badges, multi-term search pills, expired rows faded' },
+          { type: 'figure', caption: 'Partners Table — clickable institution names, colour-coded status badges, multi-term search pills, expired rows faded', src: '/SMUnite_User_Manual/p4page1.jpg' },
           {
             type: 'table',
             headers: ['Column', 'What it shows'],
@@ -207,6 +208,7 @@ export const MANUAL_PARTS = [
         id: 'p4-2',
         title: 'Multi-Term Search',
         content: [
+          { type: 'figure', caption: 'Multi-term search — pill tags, OR logic, clear button', src: '/SMUnite_User_Manual/p4page2.jpg' },
           { type: 'paragraph', text: 'The search bar lets you find two or more institutions simultaneously:' },
           {
             type: 'steps',
@@ -225,7 +227,7 @@ export const MANUAL_PARTS = [
         id: 'p4-3',
         title: 'Opening a Partner Record',
         content: [
-          { type: 'figure', caption: 'Partner Detail Panel — History, Edit, Delete buttons in header; three content tabs at the bottom' },
+          { type: 'figure', caption: 'Partner Detail Panel — History, Edit, Delete buttons in header; three content tabs at the bottom', src: '/SMUnite_User_Manual/p4page3.jpg' },
           {
             type: 'list',
             items: [
@@ -257,7 +259,7 @@ export const MANUAL_PARTS = [
         id: 'p4-5',
         title: 'Partnership History',
         content: [
-          { type: 'figure', caption: 'Partnership History — blue dot = Active, red dot = Expired; year filter top-right' },
+          { type: 'figure', caption: 'Partnership History — blue dot = Active, red dot = Expired; year filter top-right', src: '/SMUnite_User_Manual/p4page4.jpg' },
           { type: 'paragraph', text: 'Click the History icon in the partner detail panel. Click Partnership History to log a new entry:' },
           {
             type: 'list',
@@ -283,7 +285,7 @@ export const MANUAL_PARTS = [
         title: 'Overview & Name Format',
         content: [
           { type: 'paragraph', text: 'Tracks all students and faculty involved in international mobility activities.' },
-          { type: 'figure', caption: 'Participants Table — formal names (Last, First Middle), mobility badges, green compliance indicators' },
+          { type: 'figure', caption: 'Participants Table — formal names (Last, First Middle), mobility badges, green compliance indicators', src: '/SMUnite_User_Manual/p5page1.jpg' },
           { type: 'heading', text: 'Name Format' },
           { type: 'paragraph', text: 'Names are displayed formally: Santos, Maria Clara Jr. (Last Name, First Name Middle Name Suffix)' },
           { type: 'heading', text: 'Mobility Type Badges' },
@@ -303,6 +305,7 @@ export const MANUAL_PARTS = [
         id: 'p5-2',
         title: 'Compliance Column',
         content: [
+          { type: 'figure', caption: 'Compliance badges — green = submitted, grey = pending', src: '/SMUnite_User_Manual/p5page2.jpg' },
           { type: 'paragraph', text: 'Green badge = document submitted. Grey = not yet submitted.' },
           {
             type: 'table',
@@ -346,7 +349,7 @@ export const MANUAL_PARTS = [
         id: 'p6-1',
         title: 'Card View & Live Countdown',
         content: [
-          { type: 'figure', caption: 'Event Cards — brand-colour countdown strip (Upcoming) vs green strip (Ongoing); updates every second' },
+          { type: 'figure', caption: 'Event Cards — brand-colour countdown strip (Upcoming) vs green strip (Ongoing); updates every second', src: '/SMUnite_User_Manual/p6page1.jpg' },
           {
             type: 'list',
             items: [
@@ -361,7 +364,7 @@ export const MANUAL_PARTS = [
         id: 'p6-2',
         title: 'Calendar View',
         content: [
-          { type: 'figure', caption: 'Calendar View — coloured bars span date ranges; click a date cell to open a day pop-up listing events' },
+          { type: 'figure', caption: 'Calendar View — coloured bars span date ranges; click a date cell to open a day pop-up listing events', src: '/SMUnite_User_Manual/p6page2.jpg' },
           {
             type: 'list',
             items: [
@@ -377,6 +380,7 @@ export const MANUAL_PARTS = [
         id: 'p6-3',
         title: 'Adding an Event',
         content: [
+          { type: 'figure', caption: 'Add Event form — 4 steps: Basic Info, Collaborators, Participants, Notes', src: '/SMUnite_User_Manual/p6page3.jpg' },
           {
             type: 'steps',
             items: [
@@ -408,7 +412,7 @@ export const MANUAL_PARTS = [
         title: 'Overview',
         content: [
           { type: 'paragraph', text: "Tracks all international networks and organisations SMU is a member of — such as AUN, SEAMEO, and CHED consortia." },
-          { type: 'figure', caption: 'Membership Cards — left accent bar colour = status; amber expiry warning near end date' },
+          { type: 'figure', caption: 'Membership Cards — left accent bar colour = status; amber expiry warning near end date', src: '/SMUnite_User_Manual/p7page1.jpg' },
           {
             type: 'table',
             headers: ['Left Bar', 'Status'],
@@ -448,7 +452,7 @@ export const MANUAL_PARTS = [
         title: 'Overview',
         content: [
           { type: 'paragraph', text: 'Tracks all submissions and compliance activities related to the Commission on Higher Education (CHED).' },
-          { type: 'figure', caption: 'CHED Cards — coloured top strip = status; red deadline warning when within 14 days' },
+          { type: 'figure', caption: 'CHED Cards — coloured top strip = status; red deadline warning when within 14 days', src: '/SMUnite_User_Manual/p8page1.jpg' },
           {
             type: 'table',
             headers: ['Status', 'Meaning'],
@@ -467,6 +471,7 @@ export const MANUAL_PARTS = [
         id: 'p8-2',
         title: 'Adding a CHED Activity',
         content: [
+          { type: 'figure', caption: 'Add CHED Activity form — activity info, related partners and participants', src: '/SMUnite_User_Manual/p8page2.jpg' },
           {
             type: 'steps',
             items: [
@@ -490,7 +495,7 @@ export const MANUAL_PARTS = [
         title: 'Overview & Directory',
         content: [
           { type: 'paragraph', text: 'DocuHub is the document management centre — upload, organise, view, and download all files.' },
-          { type: 'figure', caption: 'DocuHub — 9-folder directory sidebar, Chain badge column, Cloud Storage widget' },
+          { type: 'figure', caption: 'DocuHub — 9-folder directory sidebar, Chain badge column, Cloud Storage widget', src: '/SMUnite_User_Manual/p9page1.jpg' },
           { type: 'heading', text: 'Directory Sidebar' },
           { type: 'paragraph', text: 'Nine folders organise documents by type. A Cloud Storage widget at the bottom shows usage (out of 50 GB).' },
           { type: 'heading', text: 'The Chain Column' },
@@ -510,6 +515,7 @@ export const MANUAL_PARTS = [
         id: 'p9-2',
         title: 'Uploading a Document',
         content: [
+          { type: 'figure', caption: 'Upload Document form — name, links, type, file or URL', src: '/SMUnite_User_Manual/p9page2.jpg' },
           {
             type: 'steps',
             items: [
@@ -535,7 +541,7 @@ export const MANUAL_PARTS = [
         title: 'Overview',
         content: [
           { type: 'paragraph', text: 'Live data analytics across every module — click a tab to explore that area.' },
-          { type: 'figure', caption: 'Reports — Enrollment Trend tab: YoY change cards (green up, red down) and multi-line chart' },
+          { type: 'figure', caption: 'Reports — Enrollment Trend tab: YoY change cards (green up, red down) and multi-line chart', src: '/SMUnite_User_Manual/p10page1.jpg' },
           {
             type: 'table',
             headers: ['Tab', 'What it shows'],
@@ -554,6 +560,7 @@ export const MANUAL_PARTS = [
         id: 'p10-2',
         title: 'Enrollment Trend',
         content: [
+          { type: 'figure', caption: 'Enrollment Trend — YoY change cards and multi-line mobility chart', src: '/SMUnite_User_Manual/p10page2.jpg' },
           {
             type: 'list',
             items: [
@@ -589,7 +596,7 @@ export const MANUAL_PARTS = [
         title: 'Overview',
         content: [
           { type: 'paragraph', text: 'A read-only audit trail. Every addition, edit, and deletion is logged here automatically.' },
-          { type: 'figure', caption: 'Activity Logs Feed — brand-colour icon = add, green = approve, red = expire; relative timestamps' },
+          { type: 'figure', caption: 'Activity Logs Feed — brand-colour icon = add, green = approve, red = expire; relative timestamps', src: '/SMUnite_User_Manual/p11page1.jpg' },
           {
             type: 'table',
             headers: ['Icon Colour', 'Category'],
@@ -615,6 +622,7 @@ export const MANUAL_PARTS = [
         id: 'p12-1',
         title: 'Search Keyboard Shortcuts',
         content: [
+          { type: 'figure', caption: 'Search bar with pill tags and keyboard shortcuts', src: '/SMUnite_User_Manual/p12page1.jpg' },
           {
             type: 'table',
             headers: ['Key', 'Action'],
@@ -631,6 +639,7 @@ export const MANUAL_PARTS = [
         id: 'p12-2',
         title: 'Common Tasks at a Glance',
         content: [
+          { type: 'figure', caption: 'Quick reference — common tasks and where to find them', src: '/SMUnite_User_Manual/p12page2.jpg' },
           {
             type: 'table',
             headers: ['I want to…', 'Go to…'],
