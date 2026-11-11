@@ -474,23 +474,23 @@ export default function Partners() {
                     <td>{p.country}</td>
                     <td>{p.region}</td>
                     <td>
-                      <div className="tag-list">
-                        {(p.documents || []).slice(0, 2).map(d => (
+                      <div className="tag-list tag-list-cell">
+                        {(p.documents || []).slice(0, 1).map(d => (
                           <span key={d} className="tag tag-blue">{d.replace('Memorandum of ', '').replace(' (MOU)', ' MOU').replace(' (MOA)', ' MOA')}</span>
                         ))}
-                        {(p.documents || []).length > 2 && (
-                          <span className="tag tag-grey">+{p.documents.length - 2}</span>
+                        {(p.documents || []).length > 1 && (
+                          <span className="tag tag-grey">+{p.documents.length - 1}</span>
                         )}
                         {!(p.documents || []).length && '—'}
                       </div>
                     </td>
                     <td>
-                      <div className="tag-list">
-                        {(p.areasOfCollaboration || []).slice(0, 2).map(a => (
+                      <div className="tag-list tag-list-cell">
+                        {(p.areasOfCollaboration || []).slice(0, 1).map(a => (
                           <span key={a} className="tag tag-green">{a}</span>
                         ))}
-                        {(p.areasOfCollaboration || []).length > 2 && (
-                          <span className="tag tag-grey">+{p.areasOfCollaboration.length - 2}</span>
+                        {(p.areasOfCollaboration || []).length > 1 && (
+                          <span className="tag tag-grey">+{p.areasOfCollaboration.length - 1}</span>
                         )}
                         {!(p.areasOfCollaboration || []).length && '—'}
                       </div>
