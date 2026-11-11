@@ -103,6 +103,18 @@ export const tourSteps = [
     placement: 'bottom',
   },
   {
+    selector: '[data-tour="manual-btn"]',
+    title: "User Manual",
+    body: "Opens the full in-app user manual with screenshots and guides for every page. Download the PDF from there too.",
+    placement: 'right',
+  },
+  {
+    selector: '[data-tour="tutorial-btn"]',
+    title: "Replay this Tutorial",
+    body: "Click this anytime to run through this walkthrough again. It's always here at the bottom of the sidebar.",
+    placement: 'right',
+  },
+  {
     title: "You're all set!",
     body: "That covers every page in SMUnite. Whenever you need a refresher, click the Tutorial button at the bottom of the sidebar.",
     placement: 'center',
