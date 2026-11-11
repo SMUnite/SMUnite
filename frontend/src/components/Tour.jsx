@@ -62,6 +62,8 @@ export default function Tour() {
       left = r.left + r.width / 2 - TIP_WIDTH / 2;
       // flip below if not enough room above
       if (top < 12) top = r.bottom + GAP;
+      // respect minLeft
+      if (step.minLeft != null) left = Math.max(step.minLeft, left);
     } else {
       // bottom (default)
       top = r.bottom + GAP;
