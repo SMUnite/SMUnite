@@ -640,9 +640,10 @@ export default function GlobalMap() {
       });
   }, [continentPanel, countriesGeo]);
 
-  // update PH island group highlight
+  // update PH island group highlight — only applies in national scope
   useEffect(() => {
     if (!globeInstance.current || phGeo.length === 0) return;
+    if (scopeRef.current !== 'national') return; // don't touch altitude in international view
     const active = phRegionRef.current;
     globeInstance.current
       .polygonAltitude(0) // always flat so pins stay above and remain clickable
