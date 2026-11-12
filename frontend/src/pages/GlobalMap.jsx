@@ -622,9 +622,10 @@ export default function GlobalMap() {
     }
   }, [filtered, scope, countriesGeo, phGeo, globeReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // update continent polygon highlight
+  // update continent polygon highlight — only applies in international scope
   useEffect(() => {
     if (!globeInstance.current || countriesGeo.length === 0) return;
+    if (scopeRef.current === 'national') return; // don't interfere with national view polygons
     const active = continentPanelRef.current;
     globeInstance.current
       .polygonCapColor(feat => {
