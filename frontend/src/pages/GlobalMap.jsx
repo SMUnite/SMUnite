@@ -588,9 +588,13 @@ export default function GlobalMap() {
 
     // update polygons by scope
     if (!isNational && countriesGeo.length > 0) {
-      globeInstance.current.polygonsData(countriesGeo);
+      globeInstance.current
+        .polygonAltitude(0.005)  // restore normal altitude for international view
+        .polygonsData(countriesGeo);
     } else if (isNational && phGeo.length > 0) {
-      globeInstance.current.polygonsData(phGeo);
+      globeInstance.current
+        .polygonAltitude(0)      // flat — pins stay above polygons in national view
+        .polygonsData(phGeo);
     } else {
       globeInstance.current.polygonsData([]);
     }
