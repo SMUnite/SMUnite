@@ -11,17 +11,17 @@ export const MANUAL_PARTS = [
     id: 'p2',
     title: '2  Navigation',
     pages: [
-      { id: 'p2-1', title: 'The Sidebar',           content: [{ type: 'figure', caption: 'Sidebar Navigation', src: '/SMUnite_User_Manual/p2page1.jpg' }] },
-      { id: 'p2-2', title: 'The Notification Bell',  content: [{ type: 'figure', caption: 'Notification Panel', src: '/SMUnite_User_Manual/p2page2.jpg' }] },
+      { id: 'p2-1', title: 'The Sidebar',          content: [{ type: 'figure', caption: 'Sidebar Navigation — Manual, Tutorial, and Logout at the bottom', src: '/SMUnite_User_Manual/p2page1.jpg' }] },
+      { id: 'p2-2', title: 'The Notification Bell', content: [{ type: 'figure', caption: 'Notification Panel', src: '/SMUnite_User_Manual/p2page2.jpg' }] },
     ],
   },
   {
     id: 'p3',
     title: '3  Global Map',
     pages: [
-      { id: 'p3-1', title: 'Main Controls',                 content: [{ type: 'figure', caption: 'Global Map — International View', src: '/SMUnite_User_Manual/p3page1.jpg' }] },
-      { id: 'p3-2', title: 'National View & Globe Reading', content: [{ type: 'figure', caption: 'National View — Philippines', src: '/SMUnite_User_Manual/p3page2.jpg' }] },
-      { id: 'p3-3', title: 'Opening a Partner from the Map', content: [{ type: 'figure', caption: 'Partner Info Panel — Info, Docs, People tabs', src: '/SMUnite_User_Manual/p3page3.jpg' }] },
+      { id: 'p3-1', title: 'Main Controls',              content: [{ type: 'figure', caption: 'Global Map — International View', src: '/SMUnite_User_Manual/p3page1.jpg' }] },
+      { id: 'p3-2', title: 'National View & Globe',      content: [{ type: 'figure', caption: 'National View — Philippines', src: '/SMUnite_User_Manual/p3page2.jpg' }] },
+      { id: 'p3-3', title: 'Opening a Partner from Map', content: [{ type: 'figure', caption: 'Partner Info Panel — Info, Docs, People tabs', src: '/SMUnite_User_Manual/p3page3.jpg' }] },
     ],
   },
   {
@@ -68,33 +68,57 @@ export const MANUAL_PARTS = [
   },
   {
     id: 'p9',
-    title: '9  DocuHub',
+    title: '9  Public Application Form',
     pages: [
-      { id: 'p9-1', title: 'DocuHub Overview',   content: [{ type: 'figure', caption: 'DocuHub — folder sidebar, chain column, storage widget', src: '/SMUnite_User_Manual/p9page1.jpg' }] },
-      { id: 'p9-2', title: 'Uploading a Document', content: [{ type: 'figure', caption: 'Upload Document Form', src: '/SMUnite_User_Manual/p9page2.jpg' }] },
+      { id: 'p9-1', title: 'Overview & How to Access', content: [{ type: 'figure', caption: 'Public Form button in the toolbar', src: '/SMUnite_User_Manual/p9page1.jpg' }] },
+      { id: 'p9-2', title: 'Public Form Overview',     content: [{ type: 'figure', caption: 'Public Application Form Overview', src: '/SMUnite_User_Manual/p9page2.jpg' }] },
+      { id: 'p9-3', title: 'Processing Applications',  content: [{ type: 'figure', caption: 'Application Forms — Approve / Reject', src: '/SMUnite_User_Manual/p9page3.jpg' }] },
     ],
   },
   {
     id: 'p10',
-    title: '10  Reports & Analytics',
+    title: '10  DocuHub',
     pages: [
-      { id: 'p10-1', title: 'Reports Overview',   content: [{ type: 'figure', caption: 'Reports — tab overview', src: '/SMUnite_User_Manual/p10page1.jpg' }] },
-      { id: 'p10-2', title: 'Enrollment Trend',   content: [{ type: 'figure', caption: 'Enrollment Trend — YoY cards and line chart', src: '/SMUnite_User_Manual/p10page2.jpg' }] },
+      { id: 'p10-1', title: 'DocuHub Overview',    content: [{ type: 'figure', caption: 'DocuHub — folder sidebar, chain column, storage widget', src: '/SMUnite_User_Manual/p10page1.jpg' }] },
+      { id: 'p10-2', title: 'Uploading a Document', content: [{ type: 'figure', caption: 'Upload Document Form', src: '/SMUnite_User_Manual/p10page2.jpg' }] },
     ],
   },
   {
     id: 'p11',
-    title: '11  Activity Logs',
+    title: '11  Reports & Analytics',
     pages: [
-      { id: 'p11-1', title: 'Activity Logs', content: [{ type: 'figure', caption: 'Activity Logs Feed — colour-coded icons, relative timestamps', src: '/SMUnite_User_Manual/p11page1.jpg' }] },
+      { id: 'p11-1', title: 'Reports Overview',  content: [{ type: 'figure', caption: 'Reports — tab overview', src: '/SMUnite_User_Manual/p11page1.jpg' }] },
+      { id: 'p11-2', title: 'Enrollment Trend',  content: [{ type: 'figure', caption: 'Enrollment Trend — YoY cards and line chart', src: '/SMUnite_User_Manual/p11page2.jpg' }] },
     ],
   },
   {
     id: 'p12',
-    title: '12  Quick Reference',
+    title: '12  Activity Logs',
     pages: [
-      { id: 'p12-1', title: 'Search Shortcuts',        content: [{ type: 'figure', caption: 'Search Keyboard Shortcuts', src: '/SMUnite_User_Manual/p12page1.jpg' }] },
-      { id: 'p12-2', title: 'Common Tasks at a Glance', content: [{ type: 'figure', caption: 'Common Tasks Quick Reference', src: '/SMUnite_User_Manual/p12page2.jpg' }] },
+      { id: 'p12-1', title: 'Activity Logs', content: [{ type: 'figure', caption: 'Activity Logs Feed — colour-coded icons, relative timestamps', src: '/SMUnite_User_Manual/p12page1.jpg' }] },
+    ],
+  },
+  {
+    id: 'p13',
+    title: '13  User Manual',
+    pages: [
+      { id: 'p13-1', title: 'Accessing the Manual', content: [{ type: 'figure', caption: 'User Manual — left sidebar navigation, content area, Download PDF button', src: '/SMUnite_User_Manual/p13page1.jpg' }] },
+      { id: 'p13-2', title: 'Manual Page Layout',   content: [{ type: 'figure', caption: 'Manual Content Structure — all 12 parts listed', src: '/SMUnite_User_Manual/p13page2.jpg' }] },
+    ],
+  },
+  {
+    id: 'p14',
+    title: '14  Tutorial Feature',
+    pages: [
+      { id: 'p14-1', title: 'Tutorial Feature', content: [{ type: 'figure', caption: 'Tutorial — spotlight walkthrough on first login', src: '/SMUnite_User_Manual/p14page1.jpg' }] },
+    ],
+  },
+  {
+    id: 'p15',
+    title: '15  Quick Reference',
+    pages: [
+      { id: 'p15-1', title: 'Search Keyboard Shortcuts',  content: [{ type: 'figure', caption: 'Search Keyboard Shortcuts', src: '/SMUnite_User_Manual/p15page1.jpg' }] },
+      { id: 'p15-2', title: 'Common Tasks at a Glance',   content: [{ type: 'figure', caption: 'Common Tasks Quick Reference', src: '/SMUnite_User_Manual/p15page2.jpg' }] },
     ],
   },
 ];
