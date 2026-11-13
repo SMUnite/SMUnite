@@ -148,14 +148,14 @@ export default function GlobalMap() {
 
   // Auto-start Nixie's journey once the globe is ready in international view
   useEffect(() => {
-    if (globeReady && scope === 'international') {
-      try {
-        if (!sessionStorage.getItem('smunite_nixie_played')) {
-          setNixiePlaying(true);
-        }
-      } catch { /* ignore */ }
-    }
-  }, [globeReady, scope]);
+    if (!globeReady) return;
+    if (scopeRef.current !== 'international') return;
+    try {
+      if (!sessionStorage.getItem('smunite_nixie_played')) {
+        setNixiePlaying(true);
+      }
+    } catch { /* ignore */ }
+  }, [globeReady]); // intentionally excludes `scope` — Nixie only auto-starts on initial globe load
 
   // continent panel state
   const [continentPanel, setContinentPanel] = useState(null);
