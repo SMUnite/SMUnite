@@ -811,25 +811,12 @@ export default function GlobalMap() {
               {scope === 'national' ? 'National View — Philippines' : 'International View'}
             </div>
 
-            {/* Nixie Journey button — international view only */}
-            {scope === 'international' && viewMode === 'map' && (
-              <button
-                className={`nixie-journey-btn${nixiePlaying ? ' playing' : ''}`}
-                onClick={() => setNixiePlaying(p => !p)}
-                title={nixiePlaying ? 'Stop Nixie\'s journey' : 'Watch Nixie\'s global journey'}
-              >
-                <img src="/nixie.png" alt="Nixie" />
-                {nixiePlaying ? 'Stop Journey' : "Nixie's Journey"}
-              </button>
-            )}
-
-            {/* Nixie animation overlay */}
+            {/* Nixie Journey — auto-plays once per session on international view */}
             {scope === 'international' && (
               <NixieJourney
                 globeInstance={globeInstance.current}
-                containerRef={containerRef}
-                isPlaying={nixiePlaying}
-                onComplete={() => setNixiePlaying(false)}
+                isActive={scope === 'international' && globeReady > 0 && nixiePlaying}
+                onDone={() => setNixiePlaying(false)}
               />
             )}
 
