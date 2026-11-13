@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './NixieJourney.css';
 
 // ── Journey waypoints ─────────────────────────────────────────────────────────
@@ -37,7 +37,6 @@ function easeInOut(t) {
 }
 
 function lerpLatLng(a, b, t) {
-  // Handle antimeridian wrap for lng
   let dlng = b.lng - a.lng;
   if (dlng > 180)  dlng -= 360;
   if (dlng < -180) dlng += 360;
@@ -46,72 +45,62 @@ function lerpLatLng(a, b, t) {
 
 function coordToScreen(globe, lat, lng) {
   try {
-    const coords = globe.getScreenCoords(lat, lng, 0.02);
-    if (!coords) return null;
-    return coords;
+    const c = globe.getScreenCoords(lat, lng, 0.02);
+    return c || null;
   } catch { return null; }
 }
 
-// Props:
-//   globeInstance — the globe-gl instance
-//   isActive      — set true to start the journey
-//   onTrail(arc)  — called when each segment completes, with { from, to }
-//   onDone()      — called when the full journey ends
 export default function NixieJourney({ globeInstance, isActive, onTrail, onDone }) {
+  // ── All animation state lives in refs so tick() never needs to recreate ──
   const rafRef       = useRef(null);
-  const segmentRef   = useRef(0);
-  const startTimeRef = useRef(null);
-  const doneRef      = useRef(false); // guard so finish() fires exactly once
+  const segRef       = useRef(0);
+  const startRef     = useRef(null);
+  const doneRef      = useRef(false);
 
-  const [label,       setLabel]       = useState('');
-  const [labelPos,    setLabelPos]    = useState({ x: 0, y: 0 });
-  const [nixiePos,    setNixiePos]    = useState({ x: -100, y: -100 });
-  const [nixieFlip,   setNixieFlip]   = useState(false);
-  const [visible,     setVisible]     = useState(false);
-  const [fadeOut,     setFadeOut]     = useState(false);
+  // Keep latest prop values in refs — read inside rAF without adding to deps
+  const globeRef   = useRef(globeInstance);
+  const onTrailRef = useRef(onTrail);
+  const onDoneRef  = useRef(onDone);
+  useEffect(() => { globeRef.current   = globeInstance; }, [globeInstance]);
+  useEffect(() => { onTrailRef.current = onTrail;       }, [onTrail]);
+  useEffect(() => { onDoneRef.current  = onDone;        }, [onDone]);
 
-  const stop = useCallback(() => {
-    cancelAnimationFrame(rafRef.current);
-    setNixiePos({ x: -100, y: -100 });
-    setLabel('');
-    segmentRef.current   = 0;
-    startTimeRef.current = null;
-  }, []);
+  // ── Visible React state (only for rendering) ──
+  const [nixiePos,  setNixiePos]  = useState({ x: -100, y: -100 });
+  const [nixieFlip, setNixieFlip] = useState(false);
+  const [label,     setLabel]     = useState('');
+  const [labelPos,  setLabelPos]  = useState({ x: 0, y: 0 });
+  const [visible,   setVisible]   = useState(false);
+  const [fadeOut,   setFadeOut]   = useState(false);
 
-  const finish = useCallback(() => {
-    if (doneRef.current) return; // prevent double-fire
-    doneRef.current = true;
-    stop();
-    setFadeOut(true);
-    setTimeout(() => {
-      setVisible(false);
-      setFadeOut(false);
-      setNixiePos({ x: -100, y: -100 });
-      setLabel('');
-      if (globeInstance) {
-        globeInstance.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.8 }, 2000);
-        setTimeout(() => {
-          if (globeInstance) globeInstance.controls().autoRotate = true;
-        }, 2200);
-      }
-      // Write session flag BEFORE calling onDone so GlobalMap's trigger
-      // effect sees it immediately on the next render cycle.
-      try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* ignore */ }
-      onDone?.();
-    }, 600);
-  }, [globeInstance, onDone, stop]);
+  // ── tick — stable function reference, never recreated ──
+  const tickRef = useRef(null);
+  tickRef.current = function tick(timestamp) {
+    const globe = globeRef.current;
+    if (!globe) return;
+    if (!startRef.current) startRef.current = timestamp;
 
-  const tick = useCallback((timestamp) => {
-    if (!globeInstance) return;
-    if (!startTimeRef.current) startTimeRef.current = timestamp;
-
-    const seg = segmentRef.current;
+    const seg = segRef.current;
     if (seg >= FULL_ROUTE.length - 1) {
-      finish();
+      // Journey complete
+      if (doneRef.current) return;
+      doneRef.current = true;
+      cancelAnimationFrame(rafRef.current);
+      setFadeOut(true);
+      setTimeout(() => {
+        setVisible(false);
+        setFadeOut(false);
+        setNixiePos({ x: -100, y: -100 });
+        setLabel('');
+        globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.8 }, 2000);
+        setTimeout(() => { globe.controls().autoRotate = true; }, 2200);
+        try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* ignore */ }
+        onDoneRef.current?.();
+      }, 600);
       return;
     }
 
-    const elapsed = timestamp - startTimeRef.current;
+    const elapsed = timestamp - startRef.current;
     const t  = Math.min(elapsed / SEG_DURATION, 1);
     const et = easeInOut(t);
 
@@ -119,19 +108,17 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
     const to   = FULL_ROUTE[seg + 1];
     const cur  = lerpLatLng(from, to, et);
 
-    const pos = coordToScreen(globeInstance, cur.lat, cur.lng);
+    const pos = coordToScreen(globe, cur.lat, cur.lng);
     if (pos) {
       setNixiePos({ x: pos.x, y: pos.y });
 
-      // Flip sprite when travelling westward
       let dlng = to.lng - from.lng;
       if (dlng > 180)  dlng -= 360;
       if (dlng < -180) dlng += 360;
       setNixieFlip(dlng < 0);
 
-      // Show destination label as Nixie approaches
       if (t > 0.75) {
-        const dp = coordToScreen(globeInstance, to.lat, to.lng);
+        const dp = coordToScreen(globe, to.lat, to.lng);
         if (dp) {
           const lbl = to === SMU ? "Home — Saint Mary's University" : `${to.label} · ${to.country}`;
           setLabel(lbl);
@@ -143,61 +130,61 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
     }
 
     if (t >= 1) {
-      // Segment complete — report arc trail and advance
-      onTrail?.({ from, to });
-      segmentRef.current  += 1;
-      startTimeRef.current = null;
+      onTrailRef.current?.({ from, to });
+      segRef.current  += 1;
+      startRef.current = null;
       setLabel('');
-
-      // Fly camera ahead to next stop
-      const nextSeg = segmentRef.current;
+      const nextSeg = segRef.current;
       if (nextSeg < FULL_ROUTE.length - 1) {
         const next = FULL_ROUTE[nextSeg + 1] || SMU;
-        globeInstance.pointOfView(
+        globe.pointOfView(
           { lat: next.lat, lng: next.lng, altitude: 1.3 },
           SEG_DURATION * 0.6
         );
       }
     }
 
-    rafRef.current = requestAnimationFrame(tick);
-  }, [globeInstance, finish, onTrail]);
+    rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
+  };
 
+  // ── Start/stop effect — only re-runs when isActive flips ──
   useEffect(() => {
-    if (!isActive || !globeInstance) return;
+    if (!isActive) return;
 
-    // If already played this session, just call onDone and bail
+    const globe = globeRef.current;
+    if (!globe) return;
+
     try {
       if (sessionStorage.getItem(SESSION_KEY)) {
-        onDone?.();
+        onDoneRef.current?.();
         return;
       }
     } catch { /* ignore */ }
 
-    // Reset done guard for this new run
-    doneRef.current      = false;
-    segmentRef.current   = 0;
-    startTimeRef.current = null;
+    // Reset everything for a fresh run
+    doneRef.current  = false;
+    segRef.current   = 0;
+    startRef.current = null;
+    cancelAnimationFrame(rafRef.current);
 
-    globeInstance.controls().autoRotate = false;
-    globeInstance.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 0.8 }, 1200);
+    globe.controls().autoRotate = false;
+    globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 0.8 }, 1200);
 
     const startTimer = setTimeout(() => {
       setVisible(true);
       setFadeOut(false);
-      // Fly camera to first stop so it's ahead of Nixie
-      globeInstance.pointOfView(
+      globe.pointOfView(
         { lat: WAYPOINTS[0].lat, lng: WAYPOINTS[0].lng, altitude: 1.3 },
         SEG_DURATION * 0.6
       );
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
     }, 1300);
 
     return () => {
       clearTimeout(startTimer);
       cancelAnimationFrame(rafRef.current);
     };
-  }, [isActive, globeInstance, tick, onDone]);
+  }, [isActive]); // ← ONLY isActive — no tick, no onTrail, no globeInstance
 
   if (!visible) return null;
 
