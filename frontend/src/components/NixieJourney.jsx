@@ -44,7 +44,7 @@ function lerpLatLng(a, b, t) {
   return { lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + dlng * t };
 }
 
-export default function NixieJourney({ globeInstance, isActive, onDone }) {
+export default function NixieJourney({ globeInstance, isActive, onTrail, onDone }) {
   const [nixiePos,    setNixiePos]    = useState(null);   // { x, y }
   const [nixieFlip,   setNixieFlip]   = useState(false);
   const [label,       setLabel]       = useState('');
