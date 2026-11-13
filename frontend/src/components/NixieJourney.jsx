@@ -1,36 +1,53 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './NixieJourney.css';
 
-// ── Journey waypoints ─────────────────────────────────────────────────────────
-// SMU home → Asia → Oceania → Americas → Europe → Africa → home
 const SMU = { lat: 16.483, lng: 121.155, label: "Saint Mary's University", country: 'Philippines' };
-
-const WAYPOINTS = [
-  // Asia
-  { lat: 35.682,  lng: 139.759,  label: 'Tokyo',         country: 'Japan'           },
-  { lat: 37.566,  lng: 126.978,  label: 'Seoul',          country: 'South Korea'     },
-  { lat: 31.230,  lng: 121.473,  label: 'Shanghai',       country: 'China'           },
-  // Oceania
-  { lat: -33.868, lng: 151.209,  label: 'Sydney',         country: 'Australia'       },
-  { lat: -36.848, lng: 174.763,  label: 'Auckland',       country: 'New Zealand'     },
-  { lat: -18.141, lng: 178.441,  label: 'Suva',           country: 'Fiji'            },
-  // Americas
-  { lat: 37.774,  lng: -122.419, label: 'San Francisco',  country: 'USA'             },
-  { lat: 43.651,  lng:  -79.347, label: 'Toronto',        country: 'Canada'          },
-  { lat: -23.550, lng:  -46.633, label: 'São Paulo',      country: 'Brazil'          },
-  // Europe
-  { lat: 51.507,  lng:   -0.127, label: 'London',         country: 'United Kingdom'  },
-  { lat: 48.856,  lng:    2.352, label: 'Paris',          country: 'France'          },
-  { lat: 52.520,  lng:   13.405, label: 'Berlin',         country: 'Germany'         },
-  // Africa
-  { lat: -26.204, lng:   28.047, label: 'Johannesburg',   country: 'South Africa'    },
-  { lat:  -1.286, lng:   36.817, label: 'Nairobi',        country: 'Kenya'           },
-  { lat:  33.988, lng:   -6.854, label: 'Rabat',          country: 'Morocco'         },
-];
-
-const FULL_ROUTE   = [SMU, ...WAYPOINTS, SMU];
 const SESSION_KEY  = 'smunite_nixie_played';
 const SEG_DURATION = 2200; // ms per segment
+
+// Continent visit order — Nixie sweeps outward from Philippines
+const CONTINENT_ORDER = ['Asia', 'Oceania', 'Americas', 'Europe', 'Africa'];
+
+// Fallback city coords per country — used when a partner has no lat/lng stored
+const COUNTRY_COORDS = {
+  // Asia
+  Japan: { lat: 35.682, lng: 139.759 }, 'South Korea': { lat: 37.566, lng: 126.978 },
+  China: { lat: 31.230, lng: 121.473 }, India: { lat: 28.613, lng: 77.209 },
+  Indonesia: { lat: -6.208, lng: 106.845 }, Malaysia: { lat: 3.148, lng: 101.686 },
+  Thailand: { lat: 13.754, lng: 100.502 }, Vietnam: { lat: 21.028, lng: 105.834 },
+  Taiwan: { lat: 25.047, lng: 121.517 }, Singapore: { lat: 1.352, lng: 103.820 },
+  'Hong Kong': { lat: 22.302, lng: 114.177 }, Bangladesh: { lat: 23.810, lng: 90.412 },
+  Pakistan: { lat: 33.738, lng: 73.084 }, 'Sri Lanka': { lat: 6.927, lng: 79.861 },
+  Cambodia: { lat: 11.562, lng: 104.916 }, Myanmar: { lat: 16.871, lng: 96.195 },
+  Nepal: { lat: 27.717, lng: 85.316 }, Laos: { lat: 17.966, lng: 102.600 },
+  Mongolia: { lat: 47.922, lng: 106.924 }, Bhutan: { lat: 27.472, lng: 89.639 },
+  Kazakhstan: { lat: 51.180, lng: 71.446 }, Uzbekistan: { lat: 41.299, lng: 69.240 },
+  // Oceania
+  Australia: { lat: -33.868, lng: 151.209 }, 'New Zealand': { lat: -36.848, lng: 174.763 },
+  Fiji: { lat: -18.141, lng: 178.441 }, 'Papua New Guinea': { lat: -9.443, lng: 147.180 },
+  // Americas
+  USA: { lat: 37.774, lng: -122.419 }, Canada: { lat: 43.651, lng: -79.347 },
+  Brazil: { lat: -23.550, lng: -46.633 }, Mexico: { lat: 19.433, lng: -99.133 },
+  Argentina: { lat: -34.603, lng: -58.381 }, Colombia: { lat: 4.711, lng: -74.072 },
+  Chile: { lat: -33.459, lng: -70.648 }, Peru: { lat: -12.046, lng: -77.043 },
+  // Europe
+  'United Kingdom': { lat: 51.507, lng: -0.127 }, France: { lat: 48.856, lng: 2.352 },
+  Germany: { lat: 52.520, lng: 13.405 }, Spain: { lat: 40.416, lng: -3.703 },
+  Italy: { lat: 41.902, lng: 12.496 }, Netherlands: { lat: 52.370, lng: 4.895 },
+  Switzerland: { lat: 46.948, lng: 7.448 }, Sweden: { lat: 59.332, lng: 18.065 },
+  Norway: { lat: 59.913, lng: 10.752 }, Denmark: { lat: 55.676, lng: 12.568 },
+  Poland: { lat: 52.230, lng: 21.012 }, Belgium: { lat: 50.850, lng: 4.352 },
+  Austria: { lat: 48.208, lng: 16.373 }, Portugal: { lat: 38.717, lng: -9.142 },
+  Finland: { lat: 60.169, lng: 24.939 }, Czechia: { lat: 50.075, lng: 14.438 },
+  Hungary: { lat: 47.498, lng: 19.040 }, Romania: { lat: 44.439, lng: 26.097 },
+  Albania: { lat: 41.330, lng: 19.831 },
+  // Africa
+  'South Africa': { lat: -26.204, lng: 28.047 }, Kenya: { lat: -1.286, lng: 36.817 },
+  Morocco: { lat: 33.988, lng: -6.854 }, Nigeria: { lat: 6.524, lng: 3.379 },
+  Ethiopia: { lat: 9.025, lng: 38.747 }, Ghana: { lat: 5.603, lng: -0.187 },
+  Egypt: { lat: 30.044, lng: 31.236 }, Tanzania: { lat: -6.173, lng: 35.740 },
+  Uganda: { lat: 0.347, lng: 32.583 }, Rwanda: { lat: -1.943, lng: 29.874 },
+};
 
 function easeInOut(t) {
   return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
@@ -50,22 +67,92 @@ function coordToScreen(globe, lat, lng) {
   } catch { return null; }
 }
 
-export default function NixieJourney({ globeInstance, isActive, onTrail, onDone }) {
-  // ── All animation state lives in refs so tick() never needs to recreate ──
-  const rafRef       = useRef(null);
-  const segRef       = useRef(0);
-  const startRef     = useRef(null);
-  const doneRef      = useRef(false);
+/**
+ * Build the Nixie route from real partner data.
+ * - Groups partners by continent in CONTINENT_ORDER
+ * - Picks up to 3 partners per continent, spaced apart geographically
+ * - Uses stored lat/lng when available, falls back to country capital coords
+ * - Falls back to hardcoded representative cities if a continent has no partners
+ */
+function buildRoute(partners) {
+  const FALLBACKS = {
+    Asia:     [{ lat: 35.682,  lng: 139.759, label: 'Tokyo',       country: 'Japan'          }],
+    Oceania:  [{ lat: -33.868, lng: 151.209, label: 'Sydney',      country: 'Australia'      }],
+    Americas: [{ lat: 37.774,  lng: -122.419,label: 'San Francisco',country: 'USA'           }],
+    Europe:   [{ lat: 51.507,  lng: -0.127,  label: 'London',      country: 'United Kingdom' }],
+    Africa:   [{ lat: -26.204, lng: 28.047,  label: 'Johannesburg',country: 'South Africa'   }],
+  };
 
-  // Keep latest prop values in refs — read inside rAF without adding to deps
+  const waypoints = [];
+
+  for (const continent of CONTINENT_ORDER) {
+    // All international partners in this continent with usable coordinates
+    const pool = (partners || []).filter(p => {
+      if (p.isNational) return false;
+      if (p.region !== continent) return false;
+      const lat = p.latitude  ?? COUNTRY_COORDS[p.country]?.lat;
+      const lng = p.longitude ?? COUNTRY_COORDS[p.country]?.lng;
+      return lat != null && lng != null;
+    });
+
+    if (pool.length === 0) {
+      // No partners for this continent — use a representative fallback city
+      waypoints.push(...FALLBACKS[continent]);
+      continue;
+    }
+
+    // Sort by country name for deterministic order, then pick up to 3
+    // that are geographically spread (at least ~20° apart)
+    const sorted = [...pool].sort((a, b) => a.country.localeCompare(b.country));
+    const picked = [];
+
+    for (const p of sorted) {
+      const lat = p.latitude  ?? COUNTRY_COORDS[p.country]?.lat;
+      const lng = p.longitude ?? COUNTRY_COORDS[p.country]?.lng;
+
+      // Skip if too close to an already-picked stop (within ~20°)
+      const tooClose = picked.some(prev => {
+        const dlat = Math.abs(prev.lat - lat);
+        const dlng = Math.abs(prev.lng - lng);
+        return dlat < 20 && dlng < 20;
+      });
+      if (tooClose && picked.length >= 1) continue;
+
+      picked.push({
+        lat,
+        lng,
+        label: p.institutionName,
+        country: p.country,
+      });
+
+      if (picked.length >= 3) break;
+    }
+
+    waypoints.push(...picked);
+  }
+
+  return [SMU, ...waypoints, SMU];
+}
+
+export default function NixieJourney({ globeInstance, partners, isActive, onTrail, onDone }) {
+  // ── All animation state in refs — tick() is a stable closure ──
+  const rafRef   = useRef(null);
+  const segRef   = useRef(0);
+  const startRef = useRef(null);
+  const doneRef  = useRef(false);
+  const routeRef = useRef([SMU, SMU]); // populated on start
+
+  // Keep latest prop values in refs so tick never needs to recreate
   const globeRef   = useRef(globeInstance);
   const onTrailRef = useRef(onTrail);
   const onDoneRef  = useRef(onDone);
-  useEffect(() => { globeRef.current   = globeInstance; }, [globeInstance]);
-  useEffect(() => { onTrailRef.current = onTrail;       }, [onTrail]);
-  useEffect(() => { onDoneRef.current  = onDone;        }, [onDone]);
+  const partnersRef = useRef(partners);
+  useEffect(() => { globeRef.current    = globeInstance; }, [globeInstance]);
+  useEffect(() => { onTrailRef.current  = onTrail;       }, [onTrail]);
+  useEffect(() => { onDoneRef.current   = onDone;        }, [onDone]);
+  useEffect(() => { partnersRef.current = partners;      }, [partners]);
 
-  // ── Visible React state (only for rendering) ──
+  // ── Visible React state (rendering only) ──
   const [nixiePos,  setNixiePos]  = useState({ x: -100, y: -100 });
   const [nixieFlip, setNixieFlip] = useState(false);
   const [label,     setLabel]     = useState('');
@@ -73,16 +160,17 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
   const [visible,   setVisible]   = useState(false);
   const [fadeOut,   setFadeOut]   = useState(false);
 
-  // ── tick — stable function reference, never recreated ──
+  // ── Stable tick via ref — never recreated, reads everything via refs ──
   const tickRef = useRef(null);
   tickRef.current = function tick(timestamp) {
     const globe = globeRef.current;
     if (!globe) return;
     if (!startRef.current) startRef.current = timestamp;
 
-    const seg = segRef.current;
-    if (seg >= FULL_ROUTE.length - 1) {
-      // Journey complete
+    const route = routeRef.current;
+    const seg   = segRef.current;
+
+    if (seg >= route.length - 1) {
       if (doneRef.current) return;
       doneRef.current = true;
       cancelAnimationFrame(rafRef.current);
@@ -104,8 +192,8 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
     const t  = Math.min(elapsed / SEG_DURATION, 1);
     const et = easeInOut(t);
 
-    const from = FULL_ROUTE[seg];
-    const to   = FULL_ROUTE[seg + 1];
+    const from = route[seg];
+    const to   = route[seg + 1];
     const cur  = lerpLatLng(from, to, et);
 
     const pos = coordToScreen(globe, cur.lat, cur.lng);
@@ -120,7 +208,11 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
       if (t > 0.75) {
         const dp = coordToScreen(globe, to.lat, to.lng);
         if (dp) {
-          const lbl = to === SMU ? "Home — Saint Mary's University" : `${to.label} · ${to.country}`;
+          // Show institution name + country, or "Home" for the final return
+          const isHome = seg === route.length - 2;
+          const lbl = isHome
+            ? "Home — Saint Mary's University"
+            : `${to.label} · ${to.country}`;
           setLabel(lbl);
           setLabelPos({ x: dp.x, y: dp.y - 38 });
         }
@@ -134,9 +226,10 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
       segRef.current  += 1;
       startRef.current = null;
       setLabel('');
+
       const nextSeg = segRef.current;
-      if (nextSeg < FULL_ROUTE.length - 1) {
-        const next = FULL_ROUTE[nextSeg + 1] || SMU;
+      if (nextSeg < route.length - 1) {
+        const next = route[nextSeg + 1] || SMU;
         globe.pointOfView(
           { lat: next.lat, lng: next.lng, altitude: 1.3 },
           SEG_DURATION * 0.6
@@ -147,7 +240,7 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
     rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
   };
 
-  // ── Start/stop effect — only re-runs when isActive flips ──
+  // ── Start/stop — only depends on isActive ──
   useEffect(() => {
     if (!isActive) return;
 
@@ -161,7 +254,10 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
       }
     } catch { /* ignore */ }
 
-    // Reset everything for a fresh run
+    // Build route from real partner data
+    routeRef.current = buildRoute(partnersRef.current);
+
+    // Reset for fresh run
     doneRef.current  = false;
     segRef.current   = 0;
     startRef.current = null;
@@ -171,12 +267,16 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
     globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 0.8 }, 1200);
 
     const startTimer = setTimeout(() => {
+      const route = routeRef.current;
       setVisible(true);
       setFadeOut(false);
-      globe.pointOfView(
-        { lat: WAYPOINTS[0].lat, lng: WAYPOINTS[0].lng, altitude: 1.3 },
-        SEG_DURATION * 0.6
-      );
+      // Fly camera ahead to first stop
+      if (route.length > 1) {
+        globe.pointOfView(
+          { lat: route[1].lat, lng: route[1].lng, altitude: 1.3 },
+          SEG_DURATION * 0.6
+        );
+      }
       rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
     }, 1300);
 
@@ -184,7 +284,7 @@ export default function NixieJourney({ globeInstance, isActive, onTrail, onDone 
       clearTimeout(startTimer);
       cancelAnimationFrame(rafRef.current);
     };
-  }, [isActive]); // ← ONLY isActive — no tick, no onTrail, no globeInstance
+  }, [isActive]); // only isActive — everything else via refs
 
   if (!visible) return null;
 
