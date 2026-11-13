@@ -524,6 +524,17 @@ export default function GlobalMap() {
         .pointsData([])
         .arcsData([])
         .polygonsData([])
+        .htmlElementsData([{ latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true }])
+        .htmlLat(d => d.latitude)
+        .htmlLng(d => d.longitude)
+        .htmlAltitude(0.04)
+        .htmlElement(d => {
+          const el = document.createElement('img');
+          el.src = '/nixie.png';
+          el.title = "Saint Mary's University (SMU)";
+          el.style.cssText = 'width:36px;height:36px;object-fit:contain;pointer-events:auto;filter:drop-shadow(0 0 6px #fff);cursor:default;';
+          return el;
+        })
         // Interaction
         .enablePointerInteraction(true)
         .onPointClick(point => { if (!point._isSMU) openPartner(point); })
