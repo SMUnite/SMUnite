@@ -145,6 +145,17 @@ export default function GlobalMap() {
   const [globeReady, setGlobeReady] = useState(false);
   const [nixiePlaying, setNixiePlaying] = useState(false);
 
+  // Auto-start Nixie's journey once the globe is ready in international view
+  useEffect(() => {
+    if (globeReady && scope === 'international') {
+      try {
+        if (!sessionStorage.getItem('smunite_nixie_played')) {
+          setNixiePlaying(true);
+        }
+      } catch { /* ignore */ }
+    }
+  }, [globeReady, scope]);
+
   // continent panel state
   const [continentPanel, setContinentPanel] = useState(null);
   const continentPanelRef = useRef(null);
