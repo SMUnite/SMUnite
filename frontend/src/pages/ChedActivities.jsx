@@ -80,7 +80,7 @@ export default function ChedActivities() {
   const location = useLocation();
   const [search,      setSearch]      = useState('');
   const debouncedSearch = useDebounce(search, 400);
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('Active');
   const [typeFilter,   setTypeFilter]   = useState('All');
   const [sort,         setSort]         = useState('name-asc');
   const [yearFilter,   setYearFilter]   = useState('All');
