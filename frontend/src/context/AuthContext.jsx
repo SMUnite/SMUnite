@@ -38,6 +38,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem('smunite_user');
     sessionStorage.removeItem('smunite_user');
+    try { sessionStorage.removeItem('smunite_nixie_played'); } catch { /* ignore */ }
     setUser(null);
   };
 
