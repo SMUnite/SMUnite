@@ -370,7 +370,7 @@ export default function Events() {
   const location = useLocation();
   const [search,    setSearch]    = useState('');
   const debouncedSearch = useDebounce(search, 400);
-  const [filter,    setFilter]    = useState('All');
+  const [filter,    setFilter]    = useState('Active');
   const [sort,      setSort]      = useState('name-asc');
   const [viewMode,  setViewMode]  = useState('card'); // 'card' | 'calendar'
 
