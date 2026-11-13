@@ -5,17 +5,26 @@
   height: auto;
   pointer-events: none;
   z-index: 50;
-  filter: drop-shadow(0 0 8px rgba(74, 74, 171, 0.9)) drop-shadow(0 0 16px rgba(74, 74, 171, 0.5));
-  animation: nixie-flap 0.4s ease-in-out infinite alternate;
-  transition: left 0.05s linear, top 0.05s linear;
+  filter: drop-shadow(0 0 8px rgba(74, 74, 171, 0.9))
+          drop-shadow(0 0 16px rgba(74, 74, 171, 0.5));
+  animation: nixie-flap 0.35s ease-in-out infinite alternate;
+  transition: none;
+  opacity: 1;
+}
+
+.nixie-sprite.nixie-fade-out {
+  animation: nixie-fade 0.6s ease forwards;
 }
 
 @keyframes nixie-flap {
-  from { transform: translate(-50%, -50%) scaleY(1); }
-  to   { transform: translate(-50%, -50%) scaleY(0.88); }
+  from { transform: translate(-50%, -50%) translateY(0px); }
+  to   { transform: translate(-50%, -50%) translateY(-4px); }
 }
 
-/* Flipped version handled via inline scaleX */
+@keyframes nixie-fade {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to   { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
+}
 
 /* ── Destination label ───────────────────────────────────────────────────── */
 .nixie-label {
@@ -23,6 +32,7 @@
   transform: translateX(-50%);
   background: rgba(15, 23, 42, 0.88);
   color: #e2e8f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 11.5px;
   font-weight: 700;
   padding: 4px 10px;
@@ -32,45 +42,11 @@
   z-index: 51;
   white-space: nowrap;
   backdrop-filter: blur(4px);
-  animation: label-pop 0.25s ease;
+  animation: label-pop 0.2s ease;
   box-shadow: 0 0 10px rgba(74, 74, 171, 0.4);
 }
 
 @keyframes label-pop {
-  from { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.95); }
+  from { opacity: 0; transform: translateX(-50%) translateY(5px) scale(0.9); }
   to   { opacity: 1; transform: translateX(-50%) translateY(0)   scale(1); }
-}
-
-/* ── Journey button ──────────────────────────────────────────────────────── */
-.nixie-journey-btn {
-  position: absolute;
-  bottom: 56px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  background: rgba(41, 41, 116, 0.88);
-  color: #fff;
-  border: 1px solid rgba(74, 74, 171, 0.7);
-  border-radius: 20px;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  z-index: 20;
-  backdrop-filter: blur(4px);
-  transition: background 0.15s, transform 0.1s;
-  box-shadow: 0 2px 12px rgba(41, 41, 116, 0.5);
-}
-.nixie-journey-btn:hover { background: rgba(41, 41, 116, 1); transform: translateY(-1px); }
-.nixie-journey-btn:active { transform: scale(0.97); }
-.nixie-journey-btn.playing {
-  background: rgba(220, 38, 38, 0.8);
-  border-color: rgba(220, 38, 38, 0.6);
-}
-
-.nixie-journey-btn img {
-  width: 20px;
-  height: auto;
-  filter: brightness(0) invert(1);
 }
