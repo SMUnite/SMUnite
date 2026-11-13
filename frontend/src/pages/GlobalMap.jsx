@@ -143,6 +143,7 @@ export default function GlobalMap() {
   const scopeRef = useRef('international'); // always current — safe to read inside async callbacks
   const [loading,  setLoading]  = useState(true);
   const [globeReady, setGlobeReady] = useState(false);
+  const [nixiePlaying, setNixiePlaying] = useState(false);
 
   // continent panel state
   const [continentPanel, setContinentPanel] = useState(null);
