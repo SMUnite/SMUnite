@@ -613,6 +613,10 @@ export default function GlobalMap() {
       .pointAltitude(d => isNational ? 0.003 : 0.04)
       .pointRadius(d => isNational ? 0.03 : 0.5);
 
+    // restore SMU nixie pin (hidden during journey)
+    globeInstance.current
+      .htmlElementsData([{ latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true }]);
+
     // update globe arcs
     globeInstance.current
       .arcsData(withCoords)
