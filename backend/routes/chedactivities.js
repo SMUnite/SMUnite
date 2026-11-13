@@ -9,7 +9,12 @@ router.get('/', protect, async (req, res) => {
   try {
     const { status, activityType, schoolYear, search, sort } = req.query;
     const filter = {};
-    if (status       && status       !== 'All') filter.status       = status;
+    if (status && status !== 'All') {
+      // 'Active' is a virtual filter meaning in-progress statuses (not Approved/Rejected)
+      filter.status = status === 'Active'
+        ? { $in: ['Pending', 'Submitted', 'For Revision'] }
+        : status;
+    }
     if (activityType && activityType !== 'All') filter.activityType = activityType;
     if (schoolYear   && schoolYear   !== 'All') filter.schoolYear   = schoolYear;
     if (search) filter.activityName = { $regex: search, $options: 'i' };
