@@ -120,6 +120,17 @@ export default function Dashboard() {
               <div style="font-size:11px;color:#94a3b8;">${d.country} · ${d.region}</div>
               <div style="font-size:11px;font-weight:600;color:${STATUS_COLORS[d.mouStatus]};">${d.mouStatus}</div>
             </div>`)
+          .htmlElementsData([{ lat: 16.4842, lng: 121.1564 }])
+          .htmlLat(d => d.lat)
+          .htmlLng(d => d.lng)
+          .htmlAltitude(0.04)
+          .htmlElement(() => {
+            const el = document.createElement('img');
+            el.src = '/nixie.png';
+            el.title = "Saint Mary's University (SMU)";
+            el.style.cssText = 'width:28px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 5px #fff);';
+            return el;
+          })
           .arcsData(withCoords)
           .arcStartLat(() => 16.4842)
           .arcStartLng(() => 121.1564)
