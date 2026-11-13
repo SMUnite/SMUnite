@@ -876,6 +876,9 @@ export default function GlobalMap() {
                 isActive={scope === 'international' && globeReady > 0 && nixiePlaying}
                 onTrail={trail => setNixieTrails(prev => [...prev, trail])}
                 onDone={() => {
+                  // Write the flag here first so the trigger useEffect can't re-fire
+                  // before NixieJourney's internal 700ms finish timeout writes it.
+                  try { sessionStorage.setItem('smunite_nixie_played', '1'); } catch { /* ignore */ }
                   setNixiePlaying(false);
                   setNixieTrails([]);
                 }}
