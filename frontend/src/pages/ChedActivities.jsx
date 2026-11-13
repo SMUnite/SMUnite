@@ -372,6 +372,7 @@ export default function ChedActivities() {
         </div>
         <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
           <option value="All">Status: All</option>
+          <option value="Active">Active (In Progress)</option>
           <option>Pending</option>
           <option>Submitted</option>
           <option>Approved</option>
