@@ -144,6 +144,7 @@ export default function GlobalMap() {
   const [loading,  setLoading]  = useState(true);
   const [globeReady, setGlobeReady] = useState(false);
   const [nixiePlaying, setNixiePlaying] = useState(false);
+  const [nixieTrails, setNixieTrails] = useState([]); // arc pairs drawn by Nixie
 
   // Auto-start Nixie's journey once the globe is ready in international view
   useEffect(() => {
