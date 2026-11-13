@@ -598,11 +598,12 @@ export default function GlobalMap() {
       globeInstance.current.controls().autoRotate = !hovered && !isNational;
     });
 
-    // During Nixie animation — hide all partner pins and arcs
+    // During Nixie animation — hide all partner pins, arcs, and SMU pin
     if (nixiePlaying && !isNational) {
       globeInstance.current
         .pointsData([])
-        .arcsData([]);
+        .arcsData([])
+        .htmlElementsData([]);
       return;
     }
 
