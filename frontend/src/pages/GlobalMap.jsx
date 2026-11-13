@@ -606,11 +606,11 @@ export default function GlobalMap() {
       return;
     }
 
-    // update globe points
+    // update globe points (partner pins only — SMU pin is in htmlElementsData)
     globeInstance.current
-      .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
-      .pointAltitude(d => d._isSMU ? (isNational ? 0.003 : 0.04) : (isNational ? 0.003 : 0.04))
-      .pointRadius(d => d._isSMU ? (isNational ? 0.1 : 0.6) : (isNational ? 0.03 : 0.5));
+      .pointsData([...withCoords])
+      .pointAltitude(d => isNational ? 0.003 : 0.04)
+      .pointRadius(d => isNational ? 0.03 : 0.5);
 
     // update globe arcs
     globeInstance.current
