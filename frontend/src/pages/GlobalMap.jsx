@@ -587,6 +587,14 @@ export default function GlobalMap() {
       globeInstance.current.controls().autoRotate = !hovered && !isNational;
     });
 
+    // During Nixie animation — hide all partner pins and arcs
+    if (nixiePlaying && !isNational) {
+      globeInstance.current
+        .pointsData([])
+        .arcsData([]);
+      return;
+    }
+
     // update globe points
     globeInstance.current
       .pointsData([...withCoords, { latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true, institutionName: "Saint Mary's University (SMU)" }])
