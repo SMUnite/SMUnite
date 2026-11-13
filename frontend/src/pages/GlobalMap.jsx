@@ -609,15 +609,19 @@ export default function GlobalMap() {
         globeInstance.current.pointOfView(PH_VIEW, 0);
         setTimeout(() => globeInstance.current && globeInstance.current.pointOfView(PH_VIEW, 1200), 100);
       } else {
-        // Already facing Philippines from init — just smoothly zoom in and start rotating
+        // Start close on Philippines, zoom out to global view, then rotate
+        setTimeout(() => {
+          if (!globeInstance.current) return;
+          globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 0.5 }, 0);
           setTimeout(() => {
             if (!globeInstance.current) return;
-            globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.6 }, 2000);
+            globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.8 }, 2500);
             setTimeout(() => {
               if (globeInstance.current && scopeRef.current !== 'national')
                 globeInstance.current.controls().autoRotate = true;
-            }, 2200);
-          }, 300);
+            }, 2700);
+          }, 400);
+        }, 100);
       }
     }
   }, [filtered, scope, countriesGeo, phGeo, globeReady]); // eslint-disable-line react-hooks/exhaustive-deps
