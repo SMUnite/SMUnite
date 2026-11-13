@@ -21,7 +21,12 @@ router.get('/', protect, async (req, res) => {
 
     const { status, search, from, to, sort } = req.query;
     const filter = {};
-    if (status && status !== 'All') filter.status = status;
+    if (status && status !== 'All') {
+      // 'Active' is a virtual filter meaning Upcoming + Ongoing
+      filter.status = status === 'Active'
+        ? { $in: ['Upcoming', 'Ongoing'] }
+        : status;
+    }
     if (search)  filter.eventName = { $regex: search, $options: 'i' };
     if (from || to) {
       filter.startDate = {};
