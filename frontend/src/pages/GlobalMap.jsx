@@ -874,7 +874,11 @@ export default function GlobalMap() {
               <NixieJourney
                 globeInstance={globeInstance.current}
                 isActive={scope === 'international' && globeReady > 0 && nixiePlaying}
-                onDone={() => setNixiePlaying(false)}
+                onTrail={trail => setNixieTrails(prev => [...prev, trail])}
+                onDone={() => {
+                  setNixiePlaying(false);
+                  setNixieTrails([]);
+                }}
               />
             )}
 
