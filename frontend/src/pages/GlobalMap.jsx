@@ -646,7 +646,45 @@ export default function GlobalMap() {
         }, 100);
       }
     }
-  }, [filtered, scope, countriesGeo, phGeo, globeReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filtered, scope, countriesGeo, phGeo, globeReady, nixiePlaying]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Render Nixie trail arcs on the globe in neon blue
+  useEffect(() => {
+    if (!globeInstance.current) return;
+    if (nixiePlaying && nixieTrails.length > 0) {
+      globeInstance.current
+        .arcsData(nixieTrails)
+        .arcStartLat(d => d.from.lat)
+        .arcStartLng(d => d.from.lng)
+        .arcEndLat(d => d.to.lat)
+        .arcEndLng(d => d.to.lng)
+        .arcColor(() => ['#00f0ff', '#00f0ff'])
+        .arcStroke(0.5)
+        .arcAltitude(0.3)
+        .arcAltitudeAutoScale(0)
+        .arcDashLength(1)
+        .arcDashGap(0)
+        .arcDashAnimateTime(0);
+    } else if (!nixiePlaying) {
+      // Restore normal arc settings after animation
+      globeInstance.current
+        .arcStartLat(d => SMU_LAT)
+        .arcStartLng(d => SMU_LNG)
+        .arcEndLat(d => d.latitude)
+        .arcEndLng(d => d.longitude)
+        .arcColor(d => {
+          if (d.mouStatus === 'Expired') return ['#ef444488', '#ef444488'];
+          if (d.mouStatus === 'Pending') return ['#f59e0b88', '#f59e0b88'];
+          return ['#22c55e88', '#22c55e88'];
+        })
+        .arcStroke(0.4)
+        .arcAltitude(null)
+        .arcAltitudeAutoScale(0.35)
+        .arcDashLength(0.6)
+        .arcDashGap(0.15)
+        .arcDashAnimateTime(1500);
+    }
+  }, [nixieTrails, nixiePlaying]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // update continent polygon highlight — only applies in international scope
   useEffect(() => {
