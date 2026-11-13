@@ -6,7 +6,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import MyLocationOutlinedIcon from '@mui/icons-material/MyLocationOutlined';
-import './GlobalMap.css';
+import NixieJourney from '../components/NixieJourney';
 import { Skeleton, SkeletonDetailRows } from '../components/Skeleton';
 
 // Status Colors
