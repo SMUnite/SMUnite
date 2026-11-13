@@ -591,7 +591,7 @@ export default function GlobalMap() {
     const withCoords = filtered.filter(p => p.latitude && p.longitude);
 
     // update click handler
-    globeInstance.current.onPointClick(point => { if (!point._isSMU) openPartner(point); });
+    globeInstance.current.onPointClick(point => { openPartner(point); });
 
     // update hover handler
     globeInstance.current.onPointHover(hovered => {
