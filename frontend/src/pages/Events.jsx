@@ -693,6 +693,7 @@ export default function Events() {
         </div>
         <select value={filter} onChange={e => setFilter(e.target.value)}>
           <option value="All">Status: All</option>
+          <option value="Active">Active (Upcoming + Ongoing)</option>
           <option>Upcoming</option>
           <option>Ongoing</option>
           <option>Completed</option>
