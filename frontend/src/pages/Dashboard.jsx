@@ -145,15 +145,16 @@ export default function Dashboard() {
           globe.controls().autoRotate = !hovered;
         });
 
-        globe.pointOfView({ lat: 10, lng: -60, altitude: 2.5 }, 0);
+        // Start close on Philippines, zoom out to global, then rotate
+        globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 0.5 }, 0);
         setTimeout(() => {
           if (cancelled) return;
           globe.controls().autoRotate = false;
-          globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.6 }, 3000);
+          globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 2.2 }, 2500);
           setTimeout(() => {
             if (!cancelled) globe.controls().autoRotate = true;
-          }, 3200);
-        }, 200);
+          }, 2700);
+        }, 400);
 
         globeInstanceRef.current = globe;
       });
