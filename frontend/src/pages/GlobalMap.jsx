@@ -136,7 +136,7 @@ export default function GlobalMap() {
   const [partners, setPartners] = useState([]);
   const [filtered, setFiltered] = useState([]);
   const [region,   setRegion]   = useState('All');
-  const [status,   setStatus]   = useState('All');
+  const [status,   setStatus]   = useState('Active');
   const [search,   setSearch]   = useState('');
   const [viewMode, setViewMode] = useState('map');   // 'map' | 'grid'
   const [scope,    setScope]    = useState('international'); // 'international' | 'national'
