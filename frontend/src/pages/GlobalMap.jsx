@@ -145,6 +145,7 @@ export default function GlobalMap() {
   const [globeReady, setGlobeReady] = useState(false);
   const [nixiePlaying, setNixiePlaying] = useState(false);
   const [nixieTrails, setNixieTrails] = useState([]); // arc pairs drawn by Nixie
+  const trailRafRef = useRef(null); // rAF handle for trail draw-in animation
 
   // Auto-start Nixie's journey once the globe is ready in international view
   useEffect(() => {
@@ -666,8 +667,6 @@ export default function GlobalMap() {
 
   // Render Nixie trail arcs on the globe in neon blue
   // Render Nixie trail arcs — each arc animates drawing itself in over SEG_DURATION
-  const trailRafRef = useRef(null);
-
   useEffect(() => {
     if (!globeInstance.current) return;
 
