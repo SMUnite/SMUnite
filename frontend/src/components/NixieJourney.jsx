@@ -196,6 +196,14 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     const to   = route[seg + 1];
     const cur  = lerpLatLng(from, to, et);
 
+    // ── Camera: zoom-in on departure → pull back mid-flight → zoom-in on landing ──
+    // Altitude curve: 0.5 (close) at t=0, peaks ~1.6 at t=0.5, back to 0.5 at t=1
+    // Uses a sine arch so the transition feels smooth and cinematic.
+    const ALT_CLOSE = 0.5;
+    const ALT_FAR   = 1.6;
+    const altCurve  = ALT_CLOSE + (ALT_FAR - ALT_CLOSE) * Math.sin(t * Math.PI);
+    globe.pointOfView({ lat: cur.lat, lng: cur.lng, altitude: altCurve }, 0);
+
     const pos = coordToScreen(globe, cur.lat, cur.lng);
     if (pos) {
       setNixiePos({ x: pos.x, y: pos.y });
@@ -226,15 +234,6 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
       segRef.current  += 1;
       startRef.current = null;
       setLabel('');
-
-      const nextSeg = segRef.current;
-      if (nextSeg < route.length - 1) {
-        const next = route[nextSeg + 1] || SMU;
-        globe.pointOfView(
-          { lat: next.lat, lng: next.lng, altitude: 1.3 },
-          SEG_DURATION * 0.6
-        );
-      }
     }
 
     rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
