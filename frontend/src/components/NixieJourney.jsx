@@ -318,7 +318,7 @@ export function NixieIntroFly({ globeInstance, fromX, fromY, onDone }) {
 
   return (
     <img
-      src="/nixie.gif"
+      src="/nixie_button.gif"
       alt=""
       style={{
         position:  'absolute',
