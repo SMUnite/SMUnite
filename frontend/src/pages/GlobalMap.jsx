@@ -929,6 +929,21 @@ export default function GlobalMap() {
               </div>
             )}
 
+            {/* Nixie Journey replay button — international view, not during journey */}
+            {scope === 'international' && !nixiePlaying && globeReady > 0 && (
+              <button
+                className="nixie-replay-btn"
+                title="Replay Nixie's Journey"
+                onClick={() => {
+                  try { sessionStorage.removeItem('smunite_nixie_played'); } catch { /* ignore */ }
+                  setNixieTrails([]);
+                  setNixiePlaying(true);
+                }}
+              >
+                <img src="/nixie_button.gif" alt="Replay Nixie's Journey" />
+              </button>
+            )}
+
             {filtered.filter(p => p.latitude && p.longitude).length === 0 && !loading && (
               <div className="globe-no-coords">
                 <PublicOutlinedIcon sx={{ fontSize: 48, color: '#334155' }} />
