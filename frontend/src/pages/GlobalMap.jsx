@@ -723,7 +723,7 @@ export default function GlobalMap() {
       .arcAltitudeAutoScale(0)
       .arcDashLength(d => (d === drawingArc ? HEAD : 1))
       .arcDashGap(d => (d === drawingArc ? 1 - HEAD : 0))
-      .arcDashAnimateTime(d => (d === drawingArc ? SEG_MS : 0));
+      .arcDashAnimateTime(d => (d === drawingArc ? 800 : 0));
 
   }, [nixieTrails, nixiePlaying]); // eslint-disable-line react-hooks/exhaustive-deps
 
