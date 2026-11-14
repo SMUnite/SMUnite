@@ -86,8 +86,8 @@ export default function Dashboard() {
   /* Globe Init */
   useEffect(() => {
     if (loading || partners.length === 0) return;
-    // international partners only
-    const withCoords = partners.filter(p => p.latitude && p.longitude && !p.isNational);
+    // international active partners only
+    const withCoords = partners.filter(p => p.latitude && p.longitude && !p.isNational && p.mouStatus === 'Active');
 
     let cancelled = false;
 
