@@ -15,7 +15,6 @@ const FIXED_STOPS = [
   { country: 'Australia', fallback: { lat: -33.868, lng: 151.209  }, label: 'Sydney'        },
 ];
 
-const SESSION_KEY  = 'smunite_nixie_played';
 const SEG_DURATION = 2800; // ms per segment — slightly slower for a cinematic feel
 
 function easeInOut(t) {
