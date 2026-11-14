@@ -167,24 +167,28 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     if (!globe) return;
     if (!startRef.current) startRef.current = timestamp;
 
-    const route = routeRef.current;
-    const seg   = segRef.current;
+    const route    = routeRef.current;
+    const seg      = segRef.current;
+    const totalSegs = route.length - 1;
 
-    if (seg >= route.length - 1) {
+    if (seg >= totalSegs) {
       if (doneRef.current) return;
       doneRef.current = true;
       cancelAnimationFrame(rafRef.current);
       setFadeOut(true);
+      // Zoom back in to Philippines on journey end
+      globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 0.5 }, 1800);
       setTimeout(() => {
         setVisible(false);
         setFadeOut(false);
         setNixiePos({ x: -100, y: -100 });
         setLabel('');
+        // Pull back to global view then resume rotation
         globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.8 }, 2000);
         setTimeout(() => { globe.controls().autoRotate = true; }, 2200);
         try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* ignore */ }
         onDoneRef.current?.();
-      }, 600);
+      }, 2000);
       return;
     }
 
@@ -196,13 +200,9 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     const to   = route[seg + 1];
     const cur  = lerpLatLng(from, to, et);
 
-    // ── Camera: zoom-in on departure → pull back mid-flight → zoom-in on landing ──
-    // Altitude curve: 0.5 (close) at t=0, peaks ~1.6 at t=0.5, back to 0.5 at t=1
-    // Uses a sine arch so the transition feels smooth and cinematic.
-    const ALT_CLOSE = 0.5;
-    const ALT_FAR   = 1.6;
-    const altCurve  = ALT_CLOSE + (ALT_FAR - ALT_CLOSE) * Math.sin(t * Math.PI);
-    globe.pointOfView({ lat: cur.lat, lng: cur.lng, altitude: altCurve }, 0);
+    // ── Camera follows Nixie at a fixed cruising altitude ──
+    // The zoom-in/out at start and end is handled separately (see useEffect below).
+    globe.pointOfView({ lat: cur.lat, lng: cur.lng, altitude: 1.6 }, 0);
 
     const pos = coordToScreen(globe, cur.lat, cur.lng);
     if (pos) {
@@ -216,8 +216,7 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
       if (t > 0.75) {
         const dp = coordToScreen(globe, to.lat, to.lng);
         if (dp) {
-          // Show institution name + country, or "Home" for the final return
-          const isHome = seg === route.length - 2;
+          const isHome = seg === totalSegs - 1;
           const lbl = isHome
             ? "Home — Saint Mary's University"
             : `${to.label} · ${to.country}`;
