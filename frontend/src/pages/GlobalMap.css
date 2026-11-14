@@ -701,7 +701,6 @@
   color: #c7d2fe;
   order: 0;         /* label moves to the left in night mode */
 }
-
 .globe-continent-hint {
   position: absolute;
   bottom: 16px;
