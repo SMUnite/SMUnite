@@ -922,12 +922,6 @@ export default function GlobalMap() {
               </div>
             </div>
 
-            {/* Continent hint (international only) */}
-            {scope === 'international' && !continentPanel && !selected && (
-              <div className="globe-continent-hint">
-                Use the continent buttons below to filter partners
-              </div>
-            )}
 
             {/* Nixie Journey replay button — international view, not during journey */}
             {scope === 'international' && !nixiePlaying && globeReady > 0 && (
