@@ -266,14 +266,19 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 0.5 }, 0);
 
     const startTimer = setTimeout(() => {
-      // Step 2: slow zoom out — Nixie appears and starts mid-way through it
+      // Step 2: slow zoom out — Nixie appears mid-way through it
       globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 1.6 }, 4000);
 
-      // Step 3: show Nixie partway through the zoom-out (at ~1.5s)
+      // Step 3: show Nixie at SMU partway through the zoom-out (at ~1s)
       setTimeout(() => {
+        // Position her at SMU before tick starts so she's visible on the globe
+        try {
+          const pos = globe.getScreenCoords(SMU.lat, SMU.lng, 0.02);
+          if (pos) setNixiePos({ x: pos.x, y: pos.y });
+        } catch { /* ignore */ }
         setVisible(true);
         setFadeOut(false);
-      }, 1500);
+      }, 1000);
 
       // Step 4: start ticking after the zoom-out finishes
       setTimeout(() => {
