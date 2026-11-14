@@ -154,8 +154,9 @@ export default function GlobalMap() {
     if (scopeRef.current !== 'international') return;
     try {
       if (!sessionStorage.getItem('smunite_nixie_played')) {
-        // Write the flag immediately so navigating away mid-journey won't replay it.
-        // The replay button clears this flag when the user deliberately replays.
+        // Write the flag before starting so navigating away mid-journey can't re-trigger.
+        // NixieJourney no longer has an internal flag check — GlobalMap is the sole gatekeeper.
+        // The replay button's NixieIntroFly.onDone removes the flag to allow intentional replays.
         sessionStorage.setItem('smunite_nixie_played', '1');
         setNixiePlaying(true);
       }
