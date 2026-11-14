@@ -665,24 +665,15 @@ export default function GlobalMap() {
   }, [filtered, scope, countriesGeo, phGeo, globeReady, nixiePlaying]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Render Nixie trail arcs on the globe in neon blue
+  // Render Nixie trail arcs — each arc animates drawing itself in over SEG_DURATION
+  const trailRafRef = useRef(null);
+
   useEffect(() => {
     if (!globeInstance.current) return;
-    if (nixiePlaying && nixieTrails.length > 0) {
-      globeInstance.current
-        .arcsData(nixieTrails)
-        .arcStartLat(d => d.from.lat)
-        .arcStartLng(d => d.from.lng)
-        .arcEndLat(d => d.to.lat)
-        .arcEndLng(d => d.to.lng)
-        .arcColor(() => ['#00f0ff', '#00f0ff'])
-        .arcStroke(0.5)
-        .arcAltitude(0.3)
-        .arcAltitudeAutoScale(0)
-        .arcDashLength(1)
-        .arcDashGap(0)
-        .arcDashAnimateTime(0);
-    } else if (!nixiePlaying) {
-      // Restore normal arc settings after animation
+
+    if (!nixiePlaying) {
+      // Stop trail animation and restore normal arc settings
+      cancelAnimationFrame(trailRafRef.current);
       globeInstance.current
         .arcStartLat(d => SMU_LAT)
         .arcStartLng(d => SMU_LNG)
@@ -699,7 +690,57 @@ export default function GlobalMap() {
         .arcDashLength(0.6)
         .arcDashGap(0.15)
         .arcDashAnimateTime(1500);
+      return;
     }
+
+    if (nixieTrails.length === 0) return;
+
+    // Tag each trail with the time it was added (use index as proxy — newer = higher index)
+    // We animate the newest arc drawing in; older arcs stay fully drawn.
+    const DRAW_DURATION = 2200; // ms — matches SEG_DURATION in NixieJourney
+
+    cancelAnimationFrame(trailRafRef.current);
+
+    const animate = () => {
+      if (!globeInstance.current) return;
+      const now = Date.now();
+
+      // Each arc: fully drawn except the last one which animates in
+      globeInstance.current
+        .arcsData(nixieTrails)
+        .arcStartLat(d => d.from.lat)
+        .arcStartLng(d => d.from.lng)
+        .arcEndLat(d => d.to.lat)
+        .arcEndLng(d => d.to.lng)
+        .arcColor(() => ['#00f0ff', '#00f0ff'])
+        .arcStroke(0.5)
+        .arcAltitude(0.3)
+        .arcAltitudeAutoScale(0)
+        .arcDashLength(d => {
+          // All but last arc are fully drawn
+          if (d !== nixieTrails[nixieTrails.length - 1]) return 1;
+          // Last arc: animate from 0→1 over DRAW_DURATION based on its timestamp
+          if (!d._addedAt) d._addedAt = now;
+          const progress = Math.min((now - d._addedAt) / DRAW_DURATION, 1);
+          return 0.02 + progress * 0.98; // starts tiny, fills to full
+        })
+        .arcDashGap(d => {
+          if (d !== nixieTrails[nixieTrails.length - 1]) return 0;
+          return 0;
+        })
+        .arcDashAnimateTime(0);
+
+      trailRafRef.current = requestAnimationFrame(animate);
+    };
+
+    // Stamp the newest arc with current time
+    if (nixieTrails.length > 0) {
+      nixieTrails[nixieTrails.length - 1]._addedAt = Date.now();
+    }
+
+    trailRafRef.current = requestAnimationFrame(animate);
+
+    return () => cancelAnimationFrame(trailRafRef.current);
   }, [nixieTrails, nixiePlaying]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // update continent polygon highlight — only applies in international scope
