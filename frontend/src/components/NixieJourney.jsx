@@ -266,11 +266,16 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 0.5 }, 0);
 
     const startTimer = setTimeout(() => {
-      setVisible(true);
-      setFadeOut(false);
-      // Step 2: slow zoom out to cruising altitude so the departure is visible
+      // Step 2: slow zoom out — Nixie appears and starts mid-way through it
       globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 1.6 }, 4000);
-      // Step 3: start ticking after the zoom-out settles
+
+      // Step 3: show Nixie partway through the zoom-out (at ~1.5s)
+      setTimeout(() => {
+        setVisible(true);
+        setFadeOut(false);
+      }, 1500);
+
+      // Step 4: start ticking after the zoom-out finishes
       setTimeout(() => {
         rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
       }, 4200);
