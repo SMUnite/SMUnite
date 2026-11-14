@@ -181,14 +181,6 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     const globe = globeRef.current;
     if (!globe) return;
 
-    // Check session flag — skip if already played (unless replay cleared it)
-    try {
-      if (sessionStorage.getItem(SESSION_KEY)) {
-        onDoneRef.current?.();
-        return;
-      }
-    } catch { /* ignore */ }
-
     // Build the fixed eastbound route
     routeRef.current = buildRoute(partnersRef.current);
 
