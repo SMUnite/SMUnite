@@ -267,3 +267,72 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     </>
   );
 }
+
+// ── NixieIntroFly ─────────────────────────────────────────────────────────────
+// Animates Nixie flying from the replay button position to the Philippines,
+// fading out on arrival, then calls onDone to start the journey.
+export function NixieIntroFly({ globeInstance, fromX, fromY, onDone }) {
+  const [pos,     setPos]     = useState({ x: fromX, y: fromY });
+  const [opacity, setOpacity] = useState(1);
+  const rafRef    = useRef(null);
+  const startRef  = useRef(null);
+  const DURATION  = 900; // ms to fly to Philippines
+
+  useEffect(() => {
+    if (!globeInstance) { onDone?.(); return; }
+
+    // Fly the camera toward Philippines
+    globeInstance.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 1.6 }, DURATION);
+
+    const animate = (timestamp) => {
+      if (!startRef.current) startRef.current = timestamp;
+      const t = Math.min((timestamp - startRef.current) / DURATION, 1);
+      const et = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+
+      // Get current PH screen position (globe may be moving)
+      let toX = fromX, toY = fromY;
+      try {
+        const ph = globeInstance.getScreenCoords(SMU.lat, SMU.lng, 0.02);
+        if (ph) { toX = ph.x; toY = ph.y; }
+      } catch { /* ignore */ }
+
+      setPos({
+        x: fromX + (toX - fromX) * et,
+        y: fromY + (toY - fromY) * et,
+      });
+
+      // Fade out in the last 30%
+      if (t > 0.7) setOpacity(1 - (t - 0.7) / 0.3);
+
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(animate);
+      } else {
+        setOpacity(0);
+        setTimeout(() => onDone?.(), 80);
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <img
+      src="/nixie.gif"
+      alt=""
+      style={{
+        position:  'absolute',
+        left:      pos.x,
+        top:       pos.y,
+        width:     56,
+        height:    56,
+        transform: 'translate(-50%, -50%)',
+        opacity,
+        pointerEvents: 'none',
+        zIndex:    25,
+        transition: 'opacity 0.08s linear',
+        filter: 'drop-shadow(0 0 8px #00f0ff)',
+      }}
+    />
+  );
+}
