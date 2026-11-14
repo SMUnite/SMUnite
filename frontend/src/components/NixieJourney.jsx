@@ -118,7 +118,6 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
         globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.8 }, 2000);
         const t2 = setTimeout(() => { globe.controls().autoRotate = true; }, 2200);
         timersRef.current.push(t2);
-        try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* ignore */ }
         onDoneRef.current?.();
       }, 2000);
       timersRef.current.push(t1);
