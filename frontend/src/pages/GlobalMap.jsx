@@ -154,6 +154,9 @@ export default function GlobalMap() {
     if (scopeRef.current !== 'international') return;
     try {
       if (!sessionStorage.getItem('smunite_nixie_played')) {
+        // Write the flag immediately so navigating away mid-journey won't replay it.
+        // The replay button clears this flag when the user deliberately replays.
+        sessionStorage.setItem('smunite_nixie_played', '1');
         setNixiePlaying(true);
       }
     } catch { /* ignore */ }
