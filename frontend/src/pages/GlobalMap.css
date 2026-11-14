@@ -660,8 +660,8 @@
   transition: background 0.35s ease;
 }
 .globe-daynight-toggle.globe-daynight-night {
-  background: #0f172a;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  background: #312e81;
+  box-shadow: 0 2px 10px rgba(49,46,129,0.6);
 }
 
 /* Knob — the circular icon badge */
