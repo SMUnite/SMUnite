@@ -675,8 +675,16 @@ export default function GlobalMap() {
       } else {
         const hasVisited = sessionStorage.getItem('smunite_globalmap_visited');
         if (hasVisited) {
-          // Return visit — just enable autoRotate from the resting position, no zoom animation
-          globeInstance.current.controls().autoRotate = true;
+          // Return visit — globe already starts at altitude 0.5 close to PH,
+          // just glide out to resting view and start rotating. No snap flash.
+          setTimeout(() => {
+            if (!globeInstance.current) return;
+            globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.8 }, 1800);
+            setTimeout(() => {
+              if (globeInstance.current && scopeRef.current !== 'national')
+                globeInstance.current.controls().autoRotate = true;
+            }, 2000);
+          }, 100);
         } else {
           // First visit this session — run the full snap-close then zoom-out intro
           sessionStorage.setItem('smunite_globalmap_visited', '1');
