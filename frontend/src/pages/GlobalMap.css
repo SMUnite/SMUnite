@@ -837,6 +837,13 @@
 }
 
 /* Nixie Journey replay button */
+@keyframes nixie-btn-enter {
+  0%   { opacity: 0; transform: translateY(32px) scale(0.6); }
+  60%  { opacity: 1; transform: translateY(-8px) scale(1.08); }
+  80%  { transform: translateY(4px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 .nixie-replay-btn {
   position: absolute;
   bottom: 16px;
@@ -848,6 +855,7 @@
   z-index: 20;
   filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
   transition: transform 0.2s ease, filter 0.2s ease;
+  animation: nixie-btn-enter 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .nixie-replay-btn:hover {
