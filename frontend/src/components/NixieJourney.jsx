@@ -263,21 +263,14 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     cancelAnimationFrame(rafRef.current);
 
     globe.controls().autoRotate = false;
-    globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 0.8 }, 1200);
+    // Snap close to SMU first so the zoom-out feels intentional
+    globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 0.5 }, 0);
 
     const startTimer = setTimeout(() => {
-      const route = routeRef.current;
       setVisible(true);
       setFadeOut(false);
-      // Fly camera ahead to first stop
-      if (route.length > 1) {
-        globe.pointOfView(
-          { lat: route[1].lat, lng: route[1].lng, altitude: 1.3 },
-          SEG_DURATION * 0.6
-        );
-      }
       rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
-    }, 1300);
+    }, 800);
 
     return () => {
       clearTimeout(startTimer);
