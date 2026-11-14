@@ -173,8 +173,8 @@ export default function GlobalMap() {
     if (!globeInstance.current) return;
     if (globeNight) {
       globeInstance.current
-        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
-        .backgroundColor('#000510');
+        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+        .backgroundColor('#1e1b4b');
     } else {
       globeInstance.current
         .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
