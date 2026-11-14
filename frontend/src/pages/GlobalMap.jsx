@@ -572,8 +572,15 @@ export default function GlobalMap() {
       globe.controls().enableZoom      = true;
       globe.controls().enableRotate    = true;
 
-      // Set initial view to Philippines immediately — prevents visible jump from default lat:0 lng:0
-      globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 2.2 }, 0);
+      // On return visits within the same session, skip the intro animation and start
+      // at a comfortable Philippines view so there's no jarring zoom flash.
+      const hasVisited = sessionStorage.getItem('smunite_globalmap_visited');
+      if (hasVisited) {
+        globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.8 }, 0);
+      } else {
+        // First visit this session — start at full zoom-out; Effect 2 will run the intro.
+        globe.pointOfView({ lat: 16.48, lng: 121.16, altitude: 2.2 }, 0);
+      }
 
       globeInstance.current = globe;
       setGlobeReady(r => r + 1); // signal Effect 2 to load data
