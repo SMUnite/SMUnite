@@ -680,8 +680,8 @@
   order: 0;
 }
 .globe-daynight-night .globe-daynight-knob {
-  background: #1e293b;
-  color: #818cf8;
+  background: #4338ca;
+  color: #e0e7ff;
   order: 1;         /* knob moves to the right in night mode */
 }
 
