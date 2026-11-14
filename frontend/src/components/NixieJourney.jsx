@@ -291,7 +291,7 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
   return (
     <>
       <img
-        src="/nixie.png"
+        src="/nixie.gif"
         alt="Nixie"
         className={`nixie-sprite${fadeOut ? ' nixie-fade-out' : ''}`}
         style={{
