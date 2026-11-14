@@ -95,7 +95,9 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
   tickRef.current = function tick(timestamp) {
     const globe = globeRef.current;
     if (!globe) return;
-    if (!startRef.current) startRef.current = timestamp;
+
+    const isNewSeg = !startRef.current;
+    if (isNewSeg) startRef.current = timestamp;
 
     const route     = routeRef.current;
     const seg       = segRef.current;
@@ -121,6 +123,13 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
       }, 2000);
       timersRef.current.push(t1);
       return;
+    }
+
+    // Fire onTrail at the START of each segment so the arc animates with Nixie
+    if (isNewSeg && seg < totalSegs) {
+      const from = route[seg];
+      const to   = route[seg + 1];
+      onTrailRef.current?.({ from, to });
     }
 
     const elapsed = timestamp - startRef.current;
