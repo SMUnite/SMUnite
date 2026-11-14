@@ -174,7 +174,7 @@ export default function GlobalMap() {
     if (globeNight) {
       globeInstance.current
         .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
-        .backgroundColor('#1e1b4b');
+        .backgroundColor('#071a2e');
     } else {
       globeInstance.current
         .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
