@@ -679,19 +679,26 @@ export default function GlobalMap() {
         globeInstance.current.pointOfView(PH_VIEW, 0);
         setTimeout(() => globeInstance.current && globeInstance.current.pointOfView(PH_VIEW, 1200), 100);
       } else {
-        // Start close on Philippines, zoom out to global view, then rotate
-        setTimeout(() => {
-          if (!globeInstance.current) return;
-          globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 0.5 }, 0);
+        const hasVisited = sessionStorage.getItem('smunite_globalmap_visited');
+        if (hasVisited) {
+          // Return visit — just enable autoRotate from the resting position, no zoom animation
+          globeInstance.current.controls().autoRotate = true;
+        } else {
+          // First visit this session — run the full snap-close then zoom-out intro
+          sessionStorage.setItem('smunite_globalmap_visited', '1');
           setTimeout(() => {
             if (!globeInstance.current) return;
-            globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.8 }, 2500);
+            globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 0.5 }, 0);
             setTimeout(() => {
-              if (globeInstance.current && scopeRef.current !== 'national')
-                globeInstance.current.controls().autoRotate = true;
-            }, 2700);
-          }, 400);
-        }, 100);
+              if (!globeInstance.current) return;
+              globeInstance.current.pointOfView({ lat: 16.48, lng: 121.16, altitude: 1.8 }, 2500);
+              setTimeout(() => {
+                if (globeInstance.current && scopeRef.current !== 'national')
+                  globeInstance.current.controls().autoRotate = true;
+              }, 2700);
+            }, 400);
+          }, 100);
+        }
       }
     }
   }, [filtered, scope, countriesGeo, phGeo, globeReady, nixiePlaying]); // eslint-disable-line react-hooks/exhaustive-deps
