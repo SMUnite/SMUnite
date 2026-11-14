@@ -262,14 +262,19 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     cancelAnimationFrame(rafRef.current);
 
     globe.controls().autoRotate = false;
-    // Snap close to SMU first so the zoom-out feels intentional
+    // Step 1: snap close to Philippines
     globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 0.5 }, 0);
 
     const startTimer = setTimeout(() => {
       setVisible(true);
       setFadeOut(false);
-      rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
-    }, 800);
+      // Step 2: slow zoom out to cruising altitude so the departure is visible
+      globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 1.6 }, 2000);
+      // Step 3: start ticking after the zoom-out settles
+      setTimeout(() => {
+        rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
+      }, 2100);
+    }, 600);
 
     return () => {
       clearTimeout(startTimer);
