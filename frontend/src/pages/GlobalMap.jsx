@@ -168,6 +168,20 @@ export default function GlobalMap() {
     } catch { /* ignore */ }
   }, [globeReady]); // intentionally excludes `scope` — Nixie only auto-starts on initial globe load
 
+  // Swap globe texture and background when day/night toggle changes
+  useEffect(() => {
+    if (!globeInstance.current) return;
+    if (globeNight) {
+      globeInstance.current
+        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
+        .backgroundColor('#000510');
+    } else {
+      globeInstance.current
+        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+        .backgroundColor('#e8f4fd');
+    }
+  }, [globeNight, globeReady]); // globeReady ensures we re-apply after globe (re)builds
+
   // continent panel state
   const [continentPanel, setContinentPanel] = useState(null);
   const continentPanelRef = useRef(null);
