@@ -145,6 +145,7 @@ export default function GlobalMap() {
   const [globeReady, setGlobeReady] = useState(false);
   const [nixiePlaying, setNixiePlaying] = useState(false);
   const [nixieTrails, setNixieTrails] = useState([]); // arc pairs drawn by Nixie
+  const [nixieIntro, setNixieIntro] = useState(null); // {fromX, fromY} — fly-to-PH intro state
   const trailRafRef = useRef(null); // rAF handle for trail draw-in animation
 
   // Auto-start Nixie's journey once the globe is ready in international view
