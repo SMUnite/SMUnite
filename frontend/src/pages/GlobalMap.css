@@ -836,6 +836,32 @@
   border: 1.5px solid rgba(255,255,255,0.3);
 }
 
+/* Nixie Journey replay button */
+.nixie-replay-btn {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 20;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.nixie-replay-btn:hover {
+  transform: scale(1.12);
+  filter: drop-shadow(0 4px 14px rgba(255,255,255,0.3));
+}
+
+.nixie-replay-btn img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  display: block;
+}
+
 /* Mobile responsive */
 @media (max-width: 768px) {
   .map-body {
