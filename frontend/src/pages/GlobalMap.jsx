@@ -950,18 +950,36 @@ export default function GlobalMap() {
 
 
             {/* Nixie Journey replay button — international view, not during journey */}
-            {scope === 'international' && !nixiePlaying && globeReady > 0 && (
+            {scope === 'international' && !nixiePlaying && !nixieIntro && globeReady > 0 && (
               <button
                 className="nixie-replay-btn"
                 title="Replay Nixie's Journey"
-                onClick={() => {
-                  try { sessionStorage.removeItem('smunite_nixie_played'); } catch { /* ignore */ }
-                  setNixieTrails([]);
-                  setNixiePlaying(true);
+                onClick={e => {
+                  // Get button center position for the fly-from point
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const wrapRect = e.currentTarget.closest('.globe-wrapper').getBoundingClientRect();
+                  const fromX = rect.left + rect.width / 2 - wrapRect.left;
+                  const fromY = rect.top  + rect.height / 2 - wrapRect.top;
+                  setNixieIntro({ fromX, fromY });
                 }}
               >
                 <img src="/nixie_button.gif" alt="Replay Nixie's Journey" />
               </button>
+            )}
+
+            {/* Nixie intro fly — animates from button to PH then starts journey */}
+            {nixieIntro && (
+              <NixieIntroFly
+                globeInstance={globeInstance.current}
+                fromX={nixieIntro.fromX}
+                fromY={nixieIntro.fromY}
+                onDone={() => {
+                  setNixieIntro(null);
+                  try { sessionStorage.removeItem('smunite_nixie_played'); } catch { /* ignore */ }
+                  setNixieTrails([]);
+                  setNixiePlaying(true);
+                }}
+              />
             )}
 
             {filtered.filter(p => p.latitude && p.longitude).length === 0 && !loading && (
