@@ -166,7 +166,6 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
     }
 
     if (t >= 1) {
-      onTrailRef.current?.({ from, to });
       segRef.current  += 1;
       startRef.current = null;
       setLabel('');
