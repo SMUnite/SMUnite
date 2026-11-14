@@ -642,7 +642,7 @@
 /* Day / Night toggle pill */
 .globe-daynight-toggle {
   position: absolute;
-  top: 12px;
+  bottom: 92px;
   right: 16px;
   z-index: 110;
   display: flex;
