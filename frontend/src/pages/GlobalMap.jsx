@@ -707,8 +707,8 @@ export default function GlobalMap() {
     const drawingArc  = newest;
 
     // Comet: dashLength is the head size, gap fills the rest.
-    // animateTime drives the dash to travel once around in exactly SEG_MS —
-    // so by the time the segment ends the arc looks fully drawn.
+    // animateTime = SEG_MS so the comet travels the arc in exactly the same
+    // time Nixie takes to fly the segment — perfectly in sync.
     const HEAD = 0.08; // fraction of arc length for the comet head
 
     globeInstance.current
@@ -723,7 +723,7 @@ export default function GlobalMap() {
       .arcAltitudeAutoScale(0)
       .arcDashLength(d => (d === drawingArc ? HEAD : 1))
       .arcDashGap(d => (d === drawingArc ? 1 - HEAD : 0))
-      .arcDashAnimateTime(d => (d === drawingArc ? 800 : 0));
+      .arcDashAnimateTime(d => (d === drawingArc ? SEG_MS : 0));
 
   }, [nixieTrails, nixiePlaying]); // eslint-disable-line react-hooks/exhaustive-deps
 
