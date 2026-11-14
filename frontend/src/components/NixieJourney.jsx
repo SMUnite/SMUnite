@@ -269,11 +269,11 @@ export default function NixieJourney({ globeInstance, partners, isActive, onTrai
       setVisible(true);
       setFadeOut(false);
       // Step 2: slow zoom out to cruising altitude so the departure is visible
-      globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 1.6 }, 2000);
+      globe.pointOfView({ lat: SMU.lat, lng: SMU.lng, altitude: 1.6 }, 4000);
       // Step 3: start ticking after the zoom-out settles
       setTimeout(() => {
         rafRef.current = requestAnimationFrame(ts => tickRef.current(ts));
-      }, 2100);
+      }, 4200);
     }, 600);
 
     return () => {
