@@ -142,14 +142,25 @@ export default function LoginPage() {
         <div className="login-globe-overlay" />
 
         <div className="login-left-top">
-          <img
-            src="/SMUnite_Login_Logo.png"
+          <video
+            autoPlay
+            muted
+            playsInline
             alt="SMUnite Logo"
             className={`brand-logo-img${logoFlash ? ' brand-logo-flash' : ''}`}
             onClick={handleLogoClick}
             title="Triple-click to reset tutorial"
             style={{ cursor: 'pointer', userSelect: 'none' }}
-          />
+            onEnded={e => {
+              const v = e.currentTarget;
+              v.currentTime = v.duration;
+              v.pause();
+            }}
+          >
+            <source src="/SMUnite_Login_Logo.webm" type="video/webm" />
+            {/* Fallback to static logo if webm not supported */}
+            <img src="/SMUnite_Login_Logo.png" alt="SMUnite Logo" />
+          </video>
           <p className="brand-tagline">Internationalization Hub · Saint Mary's University</p>
           {logoFlash && (
             <div className="brand-reset-toast">Tutorial reset — it will run on your next login.</div>
