@@ -198,10 +198,11 @@ const Empty = () => (
 const TABS = [
   { key: 'trend',       label: 'Enrollment Trend', Icon: TrendingUpOutlinedIcon },
   { key: 'partners',    label: 'Partners',          Icon: HandshakeOutlinedIcon },
-  { key: 'applicants',  label: 'Participants',       Icon: PeopleOutlinedIcon },
+  { key: 'applicants',  label: 'Participants',      Icon: PeopleOutlinedIcon },
   { key: 'events',      label: 'Events',            Icon: EventOutlinedIcon },
   { key: 'memberships', label: 'Memberships',       Icon: CardMembershipOutlinedIcon },
   { key: 'ched',        label: 'CHED',              Icon: FactCheckOutlinedIcon },
+  { key: 'insights',    label: 'Insights',          Icon: AutoAwesomeOutlinedIcon },
 ];
 
 // Component
