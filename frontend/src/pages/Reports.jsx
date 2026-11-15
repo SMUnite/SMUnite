@@ -858,7 +858,9 @@ export default function Reports() {
           <div className="rpt-loading">Analyzing data…</div>
         ) : (
           <div className="rpt-insights-list">
-            {generateInsights(data, trend).map((ins, i) => {
+            {generateInsights(data, trend)
+              .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])
+              .map((ins, i) => {
               const meta = SEVERITY_META[ins.severity];
               return (
                 <div key={i} className="rpt-insight-row" style={{ borderLeftColor: meta.badge, background: meta.bg }}>
