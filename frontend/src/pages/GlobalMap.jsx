@@ -931,22 +931,6 @@ export default function GlobalMap() {
               {scope === 'national' ? 'National View — Philippines' : 'International View'}
             </div>
 
-            {/* Day / Night toggle */}
-            <button
-              className={`globe-daynight-toggle${globeNight ? ' globe-daynight-night' : ''}`}
-              onClick={() => setGlobeNight(n => !n)}
-              title={globeNight ? 'Switch to Day mode' : 'Switch to Night mode'}
-            >
-              <span className="globe-daynight-knob">
-                {globeNight
-                  ? <DarkModeIcon sx={{ fontSize: 16 }} />
-                  : <LightModeIcon sx={{ fontSize: 16 }} />}
-              </span>
-              <span className="globe-daynight-label">
-                {globeNight ? 'Night' : 'Day'}
-              </span>
-            </button>
-
             {/* Nixie Journey — auto-plays once per session on international view */}
             {scope === 'international' && (
               <NixieJourney
