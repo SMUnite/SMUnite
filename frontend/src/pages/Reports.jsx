@@ -174,6 +174,9 @@ const SEVERITY_META = {
   info:    { bg: '#eff6ff', border: '#93c5fd', badge: '#2563eb', label: 'Note'              },
 };
 
+// Palette
+const COLORS = ['#292974', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
+
 const fmt = (d) =>
   d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
