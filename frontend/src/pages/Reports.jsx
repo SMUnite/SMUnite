@@ -857,37 +857,6 @@ export default function Reports() {
 
       {/* Content area */}
       <div className="rpt-body">
-        {/* Decision Insights — always visible, generated from live data */}
-        {!loading && (
-          <div className="rpt-insights-card">
-            <div className="rpt-insights-header">
-              <span className="rpt-insights-title">
-                <TrendingUpOutlinedIcon sx={{ fontSize: 17, verticalAlign: 'middle', marginRight: '6px' }} />
-                Decision Insights
-              </span>
-              <span className="rpt-insights-sub">AI-assisted analysis of current internationalization data</span>
-            </div>
-            <div className="rpt-insights-list">
-              {generateInsights(data, trend).map((ins, i) => {
-                const meta = SEVERITY_META[ins.severity];
-                return (
-                  <div key={i} className="rpt-insight-row" style={{ background: meta.bg, borderLeft: `4px solid ${meta.badge}` }}>
-                    <div className="rpt-insight-top">
-                      <span className="rpt-insight-badge" style={{ background: meta.badge }}>{meta.label}</span>
-                      <span className="rpt-insight-area">{ins.area}</span>
-                    </div>
-                    <div className="rpt-insight-finding">{ins.finding}</div>
-                    <div className="rpt-insight-action">
-                      <span className="rpt-insight-action-label">Recommended Action: </span>
-                      {ins.action}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {loading ? (
           <div className="rpt-loading">Loading report data…</div>
         ) : (
