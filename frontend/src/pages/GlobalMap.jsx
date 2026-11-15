@@ -148,9 +148,6 @@ export default function GlobalMap() {
   const [nixieIntro, setNixieIntro] = useState(null); // {fromX, fromY} — fly-to-PH intro state
   const trailRafRef = useRef(null); // rAF handle for trail draw-in animation
 
-  // Day / night globe appearance
-  const [globeNight, setGlobeNight] = useState(false);
-
   // Auto-start Nixie's journey once the globe is ready in international view
   useEffect(() => {
     if (!globeReady) return;
