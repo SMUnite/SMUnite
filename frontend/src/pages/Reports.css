@@ -176,6 +176,66 @@
   letter-spacing: 0.04em;
 }
 
+/* ── Insights tab ───────────────────────────────────────────────────────── */
+.rpt-insights-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rpt-insight-row {
+  border-left: 4px solid #292974;
+  border-radius: 8px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.rpt-insight-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.rpt-insight-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  padding: 2px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.rpt-insight-area {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.rpt-insight-finding {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.45;
+}
+
+.rpt-insight-action {
+  font-size: 12.5px;
+  color: #374151;
+  line-height: 1.55;
+}
+
+.rpt-insight-action-label {
+  font-weight: 700;
+  color: #292974;
+}
+
 /* Print — handled globally in index.css */
 @media print {
   .rpt-page    { display: block !important; overflow: visible !important; height: auto !important; min-height: 0 !important; }
