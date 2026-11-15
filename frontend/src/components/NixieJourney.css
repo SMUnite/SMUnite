@@ -1,7 +1,7 @@
 /* ── Nixie phoenix sprite ────────────────────────────────────────────────── */
 .nixie-sprite {
   position: absolute;
-  width: 52px;
+  width: 80px;
   height: auto;
   pointer-events: none;
   z-index: 50;
