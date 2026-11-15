@@ -6,8 +6,6 @@ import CloseIcon from '@mui/icons-material/Close';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import MyLocationOutlinedIcon from '@mui/icons-material/MyLocationOutlined';
-import LightModeIcon from '@mui/icons-material/LightMode';
-import DarkModeIcon from '@mui/icons-material/DarkMode';
 import NixieJourney, { NixieIntroFly } from '../components/NixieJourney';
 import './GlobalMap.css';
 import { Skeleton, SkeletonDetailRows } from '../components/Skeleton';
