@@ -371,3 +371,20 @@
 .rpt-trend-tooltip-change.up   { color: #16a34a; }
 .rpt-trend-tooltip-change.down { color: #dc2626; }
 .rpt-trend-tooltip-change.flat { color: #6b7280; }
+
+@media print {
+  .rpt-page    { display: block !important; overflow: visible !important; height: auto !important; min-height: 0 !important; }
+  .rpt-body    { overflow: visible !important; height: auto !important; min-height: 0 !important; padding-top: 8px !important; }
+  .rpt-tabbar  { display: none !important; }
+  .rpt-topbar  { padding-bottom: 6px !important; page-break-after: avoid; }
+  .rpt-topbar button { display: none !important; }
+  .rpt-panel   { break-inside: avoid; page-break-before: avoid; }
+  .rpt-chart-box { break-inside: avoid; }
+  @page { margin: 14mm 16mm; size: A4 portrait; }
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .rpt-charts-row { flex-direction: column; }
+  .rpt-tiles      { gap: 8px; }
+}
