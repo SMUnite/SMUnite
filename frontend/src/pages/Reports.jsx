@@ -837,6 +837,44 @@ export default function Reports() {
         </div>
       </div>
     ),
+
+    // Insights — Decision Support
+    insights: (
+      <div className="rpt-panel">
+        <div className="rpt-panel-header">
+          <span className="rpt-panel-title">
+            <AutoAwesomeOutlinedIcon sx={{ fontSize: 16, verticalAlign: 'middle', marginRight: '6px', color: '#292974' }} />
+            Decision Insights
+          </span>
+          <span style={{ fontSize: 11, color: '#9ca3af', marginLeft: 8 }}>
+            Rule-based analysis of current internationalization data
+          </span>
+        </div>
+
+        {(loading || trendLoad) ? (
+          <div className="rpt-loading">Analyzing data…</div>
+        ) : (
+          <div className="rpt-insights-list">
+            {generateInsights(data, trend).map((ins, i) => {
+              const meta = SEVERITY_META[ins.severity];
+              return (
+                <div key={i} className="rpt-insight-row" style={{ borderLeftColor: meta.badge, background: meta.bg }}>
+                  <div className="rpt-insight-top">
+                    <span className="rpt-insight-badge" style={{ background: meta.badge }}>{meta.label}</span>
+                    <span className="rpt-insight-area">{ins.area}</span>
+                  </div>
+                  <div className="rpt-insight-finding">{ins.finding}</div>
+                  <div className="rpt-insight-action">
+                    <span className="rpt-insight-action-label">Recommended Action: </span>
+                    {ins.action}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    ),
   };
 
   return (
