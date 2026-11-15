@@ -21,6 +21,9 @@ import './Reports.css';
 import downloadCSV from '../utils/downloadCSV';
 import { Skeleton } from '../components/Skeleton';
 
+// Palette
+const COLORS = ['#292974', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
+
 // ── Decision Insights engine ──────────────────────────────────────────────────
 // Rule-based DSS: reads summary data + trend and produces action-oriented insights.
 function generateInsights(data, trend) {
