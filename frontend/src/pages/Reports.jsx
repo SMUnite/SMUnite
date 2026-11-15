@@ -21,8 +21,158 @@ import './Reports.css';
 import downloadCSV from '../utils/downloadCSV';
 import { Skeleton } from '../components/Skeleton';
 
-// Palette
-const COLORS = ['#292974', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
+// ── Decision Insights engine ──────────────────────────────────────────────────
+// Rule-based DSS: reads summary data + trend and produces action-oriented insights.
+function generateInsights(data, trend) {
+  if (!data) return [];
+  const insights = [];
+  const total    = data.totalPartners    || 0;
+  const active   = data.activePartners   || 0;
+  const pending  = data.pendingPartners  || 0;
+  const expired  = data.expiredCount     || 0;
+
+  // ── Partners ──
+  if (total > 0) {
+    const expiredPct = Math.round((expired / total) * 100);
+    if (expiredPct >= 30) {
+      insights.push({
+        severity: 'danger',
+        area: 'Partners',
+        finding: `${expiredPct}% of partnerships (${expired} of ${total}) are expired.`,
+        action: 'Prioritize MOU renewal outreach. Contact expired partners to assess renewal feasibility and update records.',
+      });
+    } else if (expired > 0) {
+      insights.push({
+        severity: 'warning',
+        area: 'Partners',
+        finding: `${expired} partnership${expired > 1 ? 's have' : ' has'} expired.`,
+        action: 'Schedule renewal negotiations with expired partners before academic year ends.',
+      });
+    }
+
+    if (pending >= 3) {
+      insights.push({
+        severity: 'warning',
+        area: 'Partners',
+        finding: `${pending} partnership${pending > 1 ? 's are' : ' is'} pending finalization.`,
+        action: 'Follow up on pending MOUs to convert them to active status and expand the collaboration network.',
+      });
+    }
+
+    const activePct = Math.round((active / total) * 100);
+    if (activePct >= 70 && active >= 5) {
+      insights.push({
+        severity: 'good',
+        area: 'Partners',
+        finding: `${activePct}% of partnerships (${active}) are currently active.`,
+        action: 'Leverage active partnerships by scheduling joint programs, events, or exchange opportunities.',
+      });
+    }
+  }
+
+  // ── Enrollment Trend ──
+  if (trend.length >= 2) {
+    const latest  = trend[trend.length - 1];
+    const prev    = trend[trend.length - 2];
+    const pct     = latest.pctChange;
+    if (pct != null && pct <= -10) {
+      insights.push({
+        severity: 'danger',
+        area: 'Enrollment',
+        finding: `Participant enrollment dropped ${Math.abs(pct)}% in ${latest.schoolYear} (${latest.total} vs ${prev.total} prev year).`,
+        action: 'Investigate barriers to participation. Consider targeted campaigns, scholarship incentives, or new program offerings to reverse the decline.',
+      });
+    } else if (pct != null && pct < 0) {
+      insights.push({
+        severity: 'warning',
+        area: 'Enrollment',
+        finding: `Enrollment dipped ${Math.abs(pct)}% in ${latest.schoolYear}.`,
+        action: 'Monitor the trend closely and promote internationalization programs to students and faculty.',
+      });
+    } else if (pct != null && pct >= 10) {
+      insights.push({
+        severity: 'good',
+        area: 'Enrollment',
+        finding: `Enrollment grew ${pct}% in ${latest.schoolYear} (${latest.total} participants).`,
+        action: 'Build on this momentum — document best practices and scale successful programs.',
+      });
+    }
+
+    // Outbound vs Inbound balance
+    if (latest.Outbound > 0 || latest.Inbound > 0) {
+      const ratio = latest.Inbound > 0 ? (latest.Outbound / latest.Inbound).toFixed(1) : null;
+      if (ratio && parseFloat(ratio) > 5) {
+        insights.push({
+          severity: 'info',
+          area: 'Mobility Balance',
+          finding: `Outbound participants (${latest.Outbound}) far exceed inbound (${latest.Inbound}) in ${latest.schoolYear}.`,
+          action: 'Attract more inbound foreign students to diversify campus internationalization and comply with CHED internationalization indicators.',
+        });
+      }
+    }
+  }
+
+  // ── Events ──
+  const upcoming  = data.upcomingEvents  || 0;
+  const ongoing   = data.ongoingEvents   || 0;
+  const completed = data.completedEvents || 0;
+  if (upcoming === 0 && ongoing === 0 && completed > 0) {
+    insights.push({
+      severity: 'warning',
+      area: 'Events',
+      finding: 'No upcoming or ongoing events are currently scheduled.',
+      action: 'Plan and schedule new internationalization events or joint activities with partner institutions.',
+    });
+  } else if (upcoming >= 3) {
+    insights.push({
+      severity: 'info',
+      area: 'Events',
+      finding: `${upcoming} event${upcoming > 1 ? 's are' : ' is'} upcoming.`,
+      action: 'Ensure logistics, collaborator confirmations, and participant slots are finalized ahead of schedule.',
+    });
+  }
+
+  // ── Memberships ──
+  const expiringMemb = (data.expiringMemberships || []).length;
+  if (expiringMemb > 0) {
+    insights.push({
+      severity: 'warning',
+      area: 'Memberships',
+      finding: `${expiringMemb} membership${expiringMemb > 1 ? 's expire' : ' expires'} within 90 days.`,
+      action: 'Process renewal fees and update membership records before expiry to maintain network standing.',
+    });
+  }
+
+  // ── CHED ──
+  const pendingChed = data.pendingChed || 0;
+  if (pendingChed >= 3) {
+    insights.push({
+      severity: 'warning',
+      area: 'CHED Activities',
+      finding: `${pendingChed} CHED activities are still pending submission or approval.`,
+      action: 'Review and fast-track pending CHED activity submissions to avoid compliance delays.',
+    });
+  }
+
+  // ── Positive summary if all clear ──
+  if (insights.filter(i => i.severity === 'danger' || i.severity === 'warning').length === 0 && total > 0) {
+    insights.push({
+      severity: 'good',
+      area: 'Overall',
+      finding: 'All key internationalization indicators are in good standing.',
+      action: 'Continue monitoring and explore new partnership opportunities to sustain growth.',
+    });
+  }
+
+  return insights;
+}
+
+const SEVERITY_META = {
+  danger:  { bg: '#fef2f2', border: '#fca5a5', badge: '#dc2626', label: 'Action Required' },
+  warning: { bg: '#fffbeb', border: '#fcd34d', badge: '#d97706', label: 'Attention Needed' },
+  good:    { bg: '#f0fdf4', border: '#86efac', badge: '#16a34a', label: 'On Track'         },
+  info:    { bg: '#eff6ff', border: '#93c5fd', badge: '#2563eb', label: 'Note'              },
+};
 
 const fmt = (d) =>
   d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
