@@ -168,6 +168,9 @@ function generateInsights(data, trend) {
   return insights;
 }
 
+// Severity sort order — most critical first
+const SEVERITY_ORDER = { danger: 0, warning: 1, info: 2, good: 3 };
+
 const SEVERITY_META = {
   danger:  { bg: '#fef2f2', border: '#fca5a5', badge: '#dc2626', label: 'Action Required' },
   warning: { bg: '#fffbeb', border: '#fcd34d', badge: '#d97706', label: 'Attention Needed' },
