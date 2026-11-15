@@ -316,6 +316,12 @@ export function NixieIntroFly({ globeInstance, fromX, fromY, onDone }) {
         top:       pos.y,
         width:     96,
         height:    96,
+        transform: 'translate(-50%, -50%)',
+        opacity,
+        pointerEvents: 'none',
+        zIndex:    25,
+        transition: 'opacity 0.08s linear',
+        filter: 'drop-shadow(0 0 8px #00f0ff)',
       }}
     />
   );
