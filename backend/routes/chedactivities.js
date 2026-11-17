@@ -19,7 +19,7 @@ router.get('/', protect, async (req, res) => {
     }
     if (activityType && activityType !== 'All') filter.activityType = activityType;
     if (schoolYear   && schoolYear   !== 'All') filter.schoolYear   = schoolYear;
-    if (search) filter.activityName = { $regex: search, $options: 'i' };
+    if (search) filter.activityName = { $regex: escapeRegex(search), $options: 'i' };
 
     const sortMap = {
       'name-asc':      { activityName:  1 },
