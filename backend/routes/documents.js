@@ -50,7 +50,7 @@ router.get('/', protect, async (req, res) => {
     }
     if (status     && status !== 'All') filter.status = status;
     if (year)                           filter.year   = Number(year);
-    if (search)                         filter.documentName = { $regex: search, $options: 'i' };
+    if (search)                         filter.documentName = { $regex: escapeRegex(search), $options: 'i' };
     if (partnerId)                      filter.partner   = partnerId;
     if (applicantId)                    filter.applicant = applicantId;
 
