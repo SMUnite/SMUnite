@@ -35,7 +35,14 @@ router.post('/register', protect, adminOnly, async (req, res) => {
 });
 
 // POST /api/auth/login
-router.post('/login', async (req, res) => {
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,                   // 10 attempts per window
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many login attempts. Please try again in 15 minutes.' },
+});
+router.post('/login', loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
