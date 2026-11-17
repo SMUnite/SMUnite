@@ -866,6 +866,19 @@ export default function Reports() {
           <span style={{ fontSize: 11, color: '#9ca3af', marginLeft: 8 }}>
             Rule-based analysis of current internationalization data
           </span>
+          <button className="btn btn-outline btn-sm" style={{ marginLeft: 'auto' }} onClick={() => {
+            const insights = generateInsights(data, trend)
+              .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+            const rows = [
+              ['Severity','Area','Finding','Recommended Action'],
+              ...insights.map(i => [SEVERITY_META[i.severity].label, i.area, i.finding, i.action]),
+            ];
+            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            a.download = 'decision-insights.csv'; a.click();
+          }}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+          </button>
         </div>
 
         {(loading || trendLoad) ? (
