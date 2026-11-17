@@ -2,6 +2,7 @@
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const rateLimit = require('express-rate-limit');
 const User = require('../models/User');
 const { protect, adminOnly } = require('../middleware/auth');
 
