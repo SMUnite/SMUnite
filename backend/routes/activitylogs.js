@@ -3,6 +3,8 @@ const router = express.Router();
 const ActivityLog = require('../models/ActivityLog');
 const { protect } = require('../middleware/auth');
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // GET /api/activitylogs
 router.get('/', protect, async (req, res) => {
   try {
