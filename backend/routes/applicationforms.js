@@ -5,7 +5,7 @@ const ActivityLog = require('../models/ActivityLog');
 const Applicant = require('../models/Applicant');
 const Event = require('../models/Event');
 const ChedActivity = require('../models/ChedActivity');
-const { protect } = require('../middleware/auth');
+const { protect, adminOnly } = require('../middleware/auth');
 
 // GET /api/applicationforms/public-events ΓÇö no auth, for public form dropdowns
 router.get('/public-events', async (req, res) => {
