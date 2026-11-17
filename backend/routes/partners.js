@@ -110,7 +110,7 @@ router.get('/', protect, async (req, res) => {
     const filter = {};
     if (region && region !== 'All') filter.region = region;
     if (collabType && collabType !== 'All') filter.collabType = collabType;
-    if (search) filter.institutionName = { $regex: search, $options: 'i' };
+    if (search) filter.institutionName = { $regex: escapeRegex(search), $options: 'i' };
 
     // Sort mapping
     const sortMap = {
