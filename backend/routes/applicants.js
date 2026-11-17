@@ -5,6 +5,8 @@ const Applicant = require('../models/Applicant');
 const ActivityLog = require('../models/ActivityLog');
 const Document = require('../models/Document');
 const Event = require('../models/Event');
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const ChedActivity = require('../models/ChedActivity');
 const { protect } = require('../middleware/auth');
 
