@@ -24,7 +24,7 @@ const seedAdmin = async () => {
       updatedAt: new Date(),
     });
 
-    console.log('Admin account created: admin@smu.edu / Admin@1234');
+    console.log('Admin account created successfully.');
   } catch (err) {
     console.error('Seed error:', err.message);
   }
