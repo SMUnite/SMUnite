@@ -11,9 +11,9 @@ router.get('/', protect, async (req, res) => {
     if (category && category !== 'All') filter.category = category;
     if (search) {
       filter.$or = [
-        { action: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { relatedTo: { $regex: search, $options: 'i' } },
+        { action: { $regex: escapeRegex(search), $options: 'i' } },
+        { description: { $regex: escapeRegex(search), $options: 'i' } },
+        { relatedTo: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
     const logs = await ActivityLog.find(filter).sort({ createdAt: -1 }).limit(100);
