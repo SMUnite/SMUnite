@@ -1,0 +1,16 @@
+[{
+  "_id": {
+    "$oid": "6aa0492b17cc48b124156930"
+  },
+  "name": "SMUnite",
+  "email": "admin@smu.edu",
+  "password": "$2a$10$LWGO/ugKqQprPcGmoH3jGOZwP/cZasDxPos0WK5ECKUzJFFFChV8W",
+  "role": "admin",
+  "title": "Administrator",
+  "createdAt": {
+    "$date": "2026-09-08T17:43:07.365Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-08T17:43:07.365Z"
+  }
+}]
