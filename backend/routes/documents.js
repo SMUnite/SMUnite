@@ -6,6 +6,8 @@ const Document = require('../models/Document');
 const ActivityLog = require('../models/ActivityLog');
 const { protect } = require('../middleware/auth');
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Supabase client — service role key for server-side uploads
 const supabase = createClient(
   process.env.SUPABASE_URL,
