@@ -13,7 +13,7 @@ router.get('/', protect, async (req, res) => {
     const filter = {};
     if (status && status !== 'All') filter.membershipStatus = status;
     if (type   && type   !== 'All') filter.organizationType = type;
-    if (search) filter.organizationName = { $regex: search, $options: 'i' };
+    if (search) filter.organizationName = { $regex: escapeRegex(search), $options: 'i' };
 
     const sortMap = {
       'name-asc':    { organizationName:  1 },
