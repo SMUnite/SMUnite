@@ -84,7 +84,7 @@ router.get('/', protect, async (req, res) => {
 });
 
 // POST /api/applicationforms/repair-accepted — backfill Applicant records for already-accepted forms
-router.post('/repair-accepted', protect, async (req, res) => {
+router.post('/repair-accepted', protect, adminOnly, async (req, res) => {
   try {
     const acceptedForms = await ApplicationForm.find({ status: 'Accepted' });
     const results = [];
