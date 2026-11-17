@@ -18,7 +18,7 @@ router.get('/', protect, async (req, res) => {
     if (programType  && programType  !== 'All') filter.programType  = programType;
     if (mobilityType && mobilityType !== 'All') filter.mobilityType = mobilityType;
     if (status       && status       !== 'All') filter.status       = status;
-    if (search)   filter.studentName = { $regex: search, $options: 'i' };
+    if (search)   filter.studentName = { $regex: escapeRegex(search), $options: 'i' };
     if (partnerId) filter.partnerInstitution = mongoose.Types.ObjectId.isValid(partnerId)
       ? new mongoose.Types.ObjectId(partnerId) : partnerId;
 
