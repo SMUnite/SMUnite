@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
 const Applicant = require('../models/Applicant');
@@ -169,7 +169,7 @@ router.delete('/:id', protect, async (req, res) => {
   }
 });
 
-// GET /api/applicants/:id/events — events where this applicant is a participant
+// GET /api/applicants/:id/events ΓÇö events where this applicant is a participant
 router.get('/:id/events', protect, async (req, res) => {
   try {
     const events = await Event.find({ 'participants.applicant': req.params.id })
@@ -180,7 +180,7 @@ router.get('/:id/events', protect, async (req, res) => {
   }
 });
 
-// GET /api/applicants/:id/chedactivities — CHED activities linked to this applicant
+// GET /api/applicants/:id/chedactivities ΓÇö CHED activities linked to this applicant
 router.get('/:id/chedactivities', protect, async (req, res) => {
   try {
     const activities = await ChedActivity.find({
@@ -192,7 +192,7 @@ router.get('/:id/chedactivities', protect, async (req, res) => {
   }
 });
 
-// GET /api/applicants/:id/documents — documents linked to this applicant
+// GET /api/applicants/:id/documents ΓÇö documents linked to this applicant
 router.get('/:id/documents', protect, async (req, res) => {
   try {
     const docs = await Document.find({ applicant: req.params.id })

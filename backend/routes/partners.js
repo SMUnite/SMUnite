@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const https = require('https');
 const http = require('http');
@@ -40,7 +40,7 @@ const parseGoogleMapsLink = (url) => {
   return null;
 };
 
-// Allowlist of trusted map domains — prevents SSRF via arbitrary URLs
+// Allowlist of trusted map domains ΓÇö prevents SSRF via arbitrary URLs
 const ALLOWED_MAP_HOSTS = [
   'maps.google.com', 'www.google.com', 'google.com',
   'maps.app.goo.gl', 'goo.gl',
@@ -192,7 +192,7 @@ router.get('/stats', protect, async (req, res) => {
   }
 });
 
-// GET /api/partners/:id/documents — all documents linked to this partner
+// GET /api/partners/:id/documents ΓÇö all documents linked to this partner
 router.get('/:id/documents', protect, async (req, res) => {
   try {
     const docs = await Document.find({ partner: req.params.id }).sort({ createdAt: -1 });
@@ -202,7 +202,7 @@ router.get('/:id/documents', protect, async (req, res) => {
   }
 });
 
-// GET /api/partners/:id/applicants — all participants linked to this partner
+// GET /api/partners/:id/applicants ΓÇö all participants linked to this partner
 router.get('/:id/applicants', protect, async (req, res) => {
   try {
     const applicants = await Applicant.find({ partnerInstitution: req.params.id })
@@ -213,7 +213,7 @@ router.get('/:id/applicants', protect, async (req, res) => {
   }
 });
 
-// GET /api/partners/:id/events — events where this partner is a collaborator
+// GET /api/partners/:id/events ΓÇö events where this partner is a collaborator
 router.get('/:id/events', protect, async (req, res) => {
   try {
     const events = await Event.find({ 'collaborators.partner': req.params.id })
@@ -224,7 +224,7 @@ router.get('/:id/events', protect, async (req, res) => {
   }
 });
 
-// GET /api/partners/:id/chedactivities — CHED activities linked to this partner
+// GET /api/partners/:id/chedactivities ΓÇö CHED activities linked to this partner
 router.get('/:id/chedactivities', protect, async (req, res) => {
   try {
     const activities = await ChedActivity.find({
@@ -236,7 +236,7 @@ router.get('/:id/chedactivities', protect, async (req, res) => {
   }
 });
 
-// GET /api/partners/:id/renewals — all renewal records for a partner (newest first)
+// GET /api/partners/:id/renewals ΓÇö all renewal records for a partner (newest first)
 router.get('/:id/renewals', protect, async (req, res) => {
   try {
     const renewals = await RenewalHistory.find({ partner: req.params.id })
@@ -247,7 +247,7 @@ router.get('/:id/renewals', protect, async (req, res) => {
   }
 });
 
-// POST /api/partners/:id/renewals — log a new renewal or event/activity record
+// POST /api/partners/:id/renewals ΓÇö log a new renewal or event/activity record
 router.post('/:id/renewals', protect, async (req, res) => {
   try {
     const partner = await Partner.findById(req.params.id);
@@ -259,7 +259,7 @@ router.post('/:id/renewals', protect, async (req, res) => {
       partner:    req.params.id,
       entryType:  req.body.entryType || 'Renewal',
 
-      // Renewal fields — use req.body first, fall back to partner data for Renewals only
+      // Renewal fields ΓÇö use req.body first, fall back to partner data for Renewals only
       titleOfAgreement: req.body.titleOfAgreement || (!isEvent ? partner.titleOfAgreement : ''),
       documents:        req.body.documents        || (!isEvent ? partner.documents        : []),
       mouStatus:        req.body.mouStatus        || (!isEvent ? partner.mouStatus        : 'Active'),
@@ -309,7 +309,7 @@ router.post('/:id/renewals', protect, async (req, res) => {
   }
 });
 
-// DELETE /api/partners/:id/renewals/:renewalId — remove a renewal record
+// DELETE /api/partners/:id/renewals/:renewalId ΓÇö remove a renewal record
 router.delete('/:id/renewals/:renewalId', protect, async (req, res) => {
   try {
     const renewal = await RenewalHistory.findOneAndDelete({
@@ -323,7 +323,7 @@ router.delete('/:id/renewals/:renewalId', protect, async (req, res) => {
   }
 });
 
-// GET /api/partners/:id — single partner by ID
+// GET /api/partners/:id ΓÇö single partner by ID
 router.get('/:id', protect, async (req, res) => {
   try {
     const partner = await Partner.findById(req.params.id);

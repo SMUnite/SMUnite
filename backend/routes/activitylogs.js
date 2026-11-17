@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const ActivityLog = require('../models/ActivityLog');
 const { protect } = require('../middleware/auth');

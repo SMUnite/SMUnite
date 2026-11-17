@@ -1,4 +1,4 @@
-const express  = require('express');
+﻿const express  = require('express');
 const router   = express.Router();
 const Event    = require('../models/Event');
 const ActivityLog = require('../models/ActivityLog');
@@ -6,7 +6,7 @@ const { protect } = require('../middleware/auth');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// ── GET /api/events ─────────────────────────────────────────────────────────
+// ΓöÇΓöÇ GET /api/events ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 router.get('/', protect, async (req, res) => {
   try {
     // Auto-complete events whose end date has passed
@@ -15,7 +15,7 @@ router.get('/', protect, async (req, res) => {
       { endDate: { $lt: now }, status: { $in: ['Upcoming', 'Ongoing'] } },
       { $set: { status: 'Completed' } }
     );
-    // Auto-set Upcoming → Ongoing when start date has passed but end date hasn't
+    // Auto-set Upcoming ΓåÆ Ongoing when start date has passed but end date hasn't
     await Event.updateMany(
       { startDate: { $lte: now }, endDate: { $gte: now }, status: 'Upcoming' },
       { $set: { status: 'Ongoing' } }
@@ -55,7 +55,7 @@ router.get('/', protect, async (req, res) => {
   }
 });
 
-// ── GET /api/events/stats ────────────────────────────────────────────────────
+// ΓöÇΓöÇ GET /api/events/stats ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 router.get('/stats', protect, async (req, res) => {
   try {
     const all       = await Event.find().lean();
@@ -68,7 +68,7 @@ router.get('/stats', protect, async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-// ── GET /api/events/:id ──────────────────────────────────────────────────────
+// ΓöÇΓöÇ GET /api/events/:id ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 router.get('/:id', protect, async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
@@ -79,7 +79,7 @@ router.get('/:id', protect, async (req, res) => {
   }
 });
 
-// ── POST /api/events ─────────────────────────────────────────────────────────
+// ΓöÇΓöÇ POST /api/events ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 router.post('/', protect, async (req, res) => {
   try {
     const event = await Event.create({
@@ -101,7 +101,7 @@ router.post('/', protect, async (req, res) => {
   }
 });
 
-// ── PUT /api/events/:id ──────────────────────────────────────────────────────
+// ΓöÇΓöÇ PUT /api/events/:id ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 router.put('/:id', protect, async (req, res) => {
   try {
     const event = await Event.findByIdAndUpdate(req.params.id, req.body, { new: true });
@@ -120,7 +120,7 @@ router.put('/:id', protect, async (req, res) => {
   }
 });
 
-// ── DELETE /api/events/:id ───────────────────────────────────────────────────
+// ΓöÇΓöÇ DELETE /api/events/:id ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 router.delete('/:id', protect, async (req, res) => {
   try {
     const event = await Event.findByIdAndDelete(req.params.id);

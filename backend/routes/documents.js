@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const { createClient } = require('@supabase/supabase-js');
@@ -8,13 +8,13 @@ const { protect } = require('../middleware/auth');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Supabase client — service role key for server-side uploads
+// Supabase client ΓÇö service role key for server-side uploads
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_KEY
 );
 
-// Multer — store in memory (no disk), then upload to Supabase
+// Multer ΓÇö store in memory (no disk), then upload to Supabase
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
 
 // Helper: upload buffer to Supabase Storage, return public URL

@@ -1,16 +1,15 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
-const rateLimit = require('express-rate-limit');
 const User = require('../models/User');
 const { protect, adminOnly } = require('../middleware/auth');
 
 const generateToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
-// POST /api/auth/register — admin-only: only an existing admin can create new accounts
-// Role is NOT accepted from req.body — new accounts default to 'staff' unless the admin explicitly passes a valid role
+// POST /api/auth/register ΓÇö admin-only: only an existing admin can create new accounts
+// Role is NOT accepted from req.body ΓÇö new accounts default to 'staff' unless the admin explicitly passes a valid role
 router.post('/register', protect, adminOnly, async (req, res) => {
   try {
     const { name, email, password, title } = req.body;

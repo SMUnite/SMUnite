@@ -1,3 +1,4 @@
+﻿const express = require('express');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -12,9 +13,9 @@ dotenv.config();
 const app = express();
 
 // Security headers
-app.use(helmet({ contentSecurityPolicy: false })); // CSP disabled — frontend is served separately via Vercel static
+app.use(helmet({ contentSecurityPolicy: false })); // CSP disabled ΓÇö frontend is served separately via Vercel static
 
-// CORS — only allow known trusted origins
+// CORS ΓÇö only allow known trusted origins
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true); // allow mobile apps, curl, Postman
@@ -31,7 +32,7 @@ app.use(cors({
   credentials: true,
 }));
 
-// Body size limits — prevent oversized payload DoS
+// Body size limits ΓÇö prevent oversized payload DoS
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 

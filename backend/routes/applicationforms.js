@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const ApplicationForm = require('../models/ApplicationForm');
 const ActivityLog = require('../models/ActivityLog');
@@ -7,7 +7,7 @@ const Event = require('../models/Event');
 const ChedActivity = require('../models/ChedActivity');
 const { protect } = require('../middleware/auth');
 
-// GET /api/applicationforms/public-events — no auth, for public form dropdowns
+// GET /api/applicationforms/public-events ΓÇö no auth, for public form dropdowns
 router.get('/public-events', async (req, res) => {
   try {
     // Auto-complete stale events before building the dropdown
@@ -35,12 +35,12 @@ router.get('/public-events', async (req, res) => {
   }
 });
 
-// POST /api/applicationforms — no auth, public submission
+// POST /api/applicationforms ΓÇö no auth, public submission
 router.post('/', async (req, res) => {
   try {
     const body = { ...req.body, status: 'Pending' };
 
-    // Strip empty-string ObjectId refs — Mongoose cannot cast '' to ObjectId
+    // Strip empty-string ObjectId refs ΓÇö Mongoose cannot cast '' to ObjectId
     if (!body.eventRef)        delete body.eventRef;
     if (!body.chedActivityRef) delete body.chedActivityRef;
 
@@ -70,7 +70,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// GET /api/applicationforms — protected, admin view
+// GET /api/applicationforms ΓÇö protected, admin view
 router.get('/', protect, async (req, res) => {
   try {
     const filter = {};
@@ -83,7 +83,7 @@ router.get('/', protect, async (req, res) => {
   }
 });
 
-// POST /api/applicationforms/repair-accepted — backfill Applicant records for already-accepted forms
+// POST /api/applicationforms/repair-accepted ΓÇö backfill Applicant records for already-accepted forms
 router.post('/repair-accepted', protect, adminOnly, async (req, res) => {
   try {
     const acceptedForms = await ApplicationForm.find({ status: 'Accepted' });
@@ -153,7 +153,7 @@ router.post('/repair-accepted', protect, adminOnly, async (req, res) => {
   }
 });
 
-// PUT /api/applicationforms/:id — protected, accept/reject
+// PUT /api/applicationforms/:id ΓÇö protected, accept/reject
 router.put('/:id', protect, async (req, res) => {
   try {
     const form = await ApplicationForm.findByIdAndUpdate(
@@ -165,7 +165,7 @@ router.put('/:id', protect, async (req, res) => {
 
     const displayName = form.name || [form.firstName, form.middleName, form.lastName].filter(Boolean).join(' ') || 'Unknown';
 
-    // ── ACCEPTED ───────────────────────────────────────────────────────────
+    // ΓöÇΓöÇ ACCEPTED ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
     if (req.body.status === 'Accepted') {
 
       // Find by _id if already linked, otherwise by exact studentName (no regex, no injection)
@@ -226,16 +226,16 @@ router.put('/:id', protect, async (req, res) => {
       });
     }
 
-    // ── REJECTED ───────────────────────────────────────────────────────────
+    // ΓöÇΓöÇ REJECTED ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
     if (req.body.status === 'Rejected') {
 
-      // Find by exact name (no regex — safe even with special characters)
+      // Find by exact name (no regex ΓÇö safe even with special characters)
       const applicantDoc = await Applicant.findOne({ studentName: displayName });
 
       if (applicantDoc) {
         await Applicant.findByIdAndUpdate(applicantDoc._id, { status: 'Rejected' });
 
-        // Pull by applicant ObjectId only — no $or, no regex, works on all MongoDB versions
+        // Pull by applicant ObjectId only ΓÇö no $or, no regex, works on all MongoDB versions
         if (form.eventRef) {
           await Event.findByIdAndUpdate(form.eventRef, {
             $pull: { participants: { applicant: applicantDoc._id } },
@@ -266,7 +266,7 @@ router.put('/:id', protect, async (req, res) => {
   }
 });
 
-// DELETE /api/applicationforms/:id — protected, admin delete
+// DELETE /api/applicationforms/:id ΓÇö protected, admin delete
 router.delete('/:id', protect, async (req, res) => {
   try {
     const form = await ApplicationForm.findByIdAndDelete(req.params.id);
