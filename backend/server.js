@@ -1,19 +1,24 @@
 const express = require('express');
+const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const seedAdmin = require('./seed');
 
 dotenv.config();
 
 const app = express();
 
-// Middleware
+// Security headers
+app.use(helmet({ contentSecurityPolicy: false })); // CSP disabled — frontend is served separately via Vercel static
+
+// CORS — only allow known trusted origins
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (mobile apps, curl, Postman)
-    if (!origin) return callback(null, true);
+    if (!origin) return callback(null, true); // allow mobile apps, curl, Postman
     const allowed = [
       'http://localhost:3000',
       'http://127.0.0.1:3000',
@@ -21,21 +26,15 @@ app.use(cors({
       'http://127.0.0.1:5173',
       'https://smunite.vercel.app',
     ];
-    // Allow any ngrok tunnel URL or any vercel.app subdomain
-    if (
-      allowed.includes(origin) ||
-      /\.ngrok(-free)?\.(app|dev)$/.test(origin) ||
-      /\.ngrok\.io$/.test(origin) ||
-      /\.vercel\.app$/.test(origin)
-    ) {
-      return callback(null, true);
-    }
+    if (allowed.includes(origin)) return callback(null, true);
     callback(new Error(`CORS: origin ${origin} not allowed`));
   },
   credentials: true,
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+
+// Body size limits — prevent oversized payload DoS
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Static folder for uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
