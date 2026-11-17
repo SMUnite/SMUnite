@@ -4,6 +4,8 @@ const ChedActivity = require('../models/ChedActivity');
 const ActivityLog  = require('../models/ActivityLog');
 const { protect }  = require('../middleware/auth');
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // GET /api/chedactivities
 router.get('/', protect, async (req, res) => {
   try {
