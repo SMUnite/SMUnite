@@ -300,6 +300,20 @@ export default function Reports() {
       <div className="rpt-panel">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Enrollment Trend by School Year</span>
+          <button className="btn btn-outline btn-sm" onClick={() => {
+            const rows = [
+              ['School Year','Outbound','Inbound','Faculty (IZN)','Foreign Visitors','Total','YoY Change (%)'],
+              ...trend.map(r => [
+                r.schoolYear, r.Outbound, r.Inbound, r.Faculty, r.Visitors, r.total,
+                r.pctChange != null ? r.pctChange : '—',
+              ]),
+            ];
+            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            a.download = 'enrollment-trend.csv'; a.click();
+          }}>
+            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+          </button>
         </div>
 
         {trendLoad ? (
