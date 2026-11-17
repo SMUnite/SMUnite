@@ -11,6 +11,8 @@ const Event = require('../models/Event');
 const ChedActivity = require('../models/ChedActivity');
 const { protect } = require('../middleware/auth');
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Parse lat/lng from a full Google Maps URL
 const parseGoogleMapsLink = (url) => {
   if (!url) return null;
