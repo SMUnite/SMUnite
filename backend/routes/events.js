@@ -29,7 +29,7 @@ router.get('/', protect, async (req, res) => {
         ? { $in: ['Upcoming', 'Ongoing'] }
         : status;
     }
-    if (search)  filter.eventName = { $regex: search, $options: 'i' };
+    if (search)  filter.eventName = { $regex: escapeRegex(search), $options: 'i' };
     if (from || to) {
       filter.startDate = {};
       if (from) filter.startDate.$gte = new Date(from);
