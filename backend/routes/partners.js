@@ -38,9 +38,24 @@ const parseGoogleMapsLink = (url) => {
   return null;
 };
 
+// Allowlist of trusted map domains — prevents SSRF via arbitrary URLs
+const ALLOWED_MAP_HOSTS = [
+  'maps.google.com', 'www.google.com', 'google.com',
+  'maps.app.goo.gl', 'goo.gl',
+  'www.openstreetmap.org', 'openstreetmap.org',
+];
+
+const isAllowedMapUrl = (url) => {
+  try {
+    const { hostname } = new URL(url);
+    return ALLOWED_MAP_HOSTS.includes(hostname);
+  } catch { return false; }
+};
+
 // Follow redirects (for short links like maps.app.goo.gl) and return final URL
 const resolveRedirect = (url) =>
   new Promise((resolve) => {
+    if (!isAllowedMapUrl(url)) return resolve(url); // block non-map URLs
     try {
       const lib = url.startsWith('https') ? https : http;
       lib.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (res) => {
