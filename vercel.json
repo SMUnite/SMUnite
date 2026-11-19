@@ -14,11 +14,11 @@
     { "src": "/api/(.*)", "dest": "backend/server.js" },
     { "src": "/uploads/(.*)", "dest": "backend/server.js" },
     {
-      "src": "/SMUnite_User_Manual_v6.pdf",
-      "dest": "frontend/dist/SMUnite_User_Manual_v6.pdf",
+      "src": "/SMUnite_User_Manual_v7.pdf",
+      "dest": "frontend/dist/SMUnite_User_Manual_v7.pdf",
       "headers": {
         "Content-Type": "application/pdf",
-        "Content-Disposition": "attachment; filename=\"SMUnite_User_Manual_v6.pdf\""
+        "Content-Disposition": "attachment; filename=\"SMUnite_User_Manual_v7.pdf\""
       }
     },
     { "src": "/SMUnite_User_Manual/(.*)", "dest": "frontend/dist/SMUnite_User_Manual/$1" },
