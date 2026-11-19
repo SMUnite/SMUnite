@@ -161,8 +161,8 @@ export default function Manual() {
         <div className="man-topbar">
           <span className="man-topbar-title">{activePage?.title}</span>
           <a
-            href="/SMUnite_User_Manual_v6.pdf"
-            download="SMUnite_User_Manual_v6.pdf"
+            href="/SMUnite_User_Manual_v7.pdf"
+            download="SMUnite_User_Manual_v7.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="man-download-btn"
