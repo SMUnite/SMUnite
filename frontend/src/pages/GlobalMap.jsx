@@ -622,7 +622,8 @@ export default function GlobalMap() {
 
     // restore SMU nixie pin (hidden during journey)
     globeInstance.current
-      .htmlElementsData([{ latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true }]);
+      .htmlElementsData([{ latitude: SMU_LAT, longitude: SMU_LNG, _isSMU: true }])
+      .htmlAltitude(isNational ? 0.005 : 0.04);
 
     // update globe arcs
     globeInstance.current
