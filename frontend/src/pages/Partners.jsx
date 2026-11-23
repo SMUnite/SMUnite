@@ -311,6 +311,7 @@ export default function Partners() {
     });
     setStep(1);
     setStepErrors({});
+    setSaveError('');
     // auto-select location mode
     setLocationMode(p.latitude && p.longitude ? 'latlng' : 'link');
     setShowModal(true);
