@@ -32,6 +32,8 @@ export const AuthProvider = ({ children }) => {
       sessionStorage.setItem('smunite_user', JSON.stringify(data));
     }
     setUser(data);
+    // Wake up Supabase in the background — do not await, never block or surface errors
+    api.get('/ping-supabase').catch(() => {});
     return data;
   };
 
