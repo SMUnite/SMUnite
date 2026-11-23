@@ -285,6 +285,7 @@ export default function Partners() {
     setForm(EMPTY_FORM);
     setStep(1);
     setStepErrors({});
+    setSaveError('');
     setLocationMode('link');
     setShowModal(true);
   };
