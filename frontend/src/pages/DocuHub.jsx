@@ -151,13 +151,9 @@ export default function DocuHub() {
       if (file) fd.append('file', file);
 
       if (editTarget) {
-        await api.put(`/documents/${editTarget._id}`, fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
+        await api.put(`/documents/${editTarget._id}`, fd, { timeout: 60000 });
       } else {
-        await api.post('/documents', fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
+        await api.post('/documents', fd, { timeout: 60000 });
       }
       setShowModal(false);
       setForm(EMPTY_FORM);
@@ -166,6 +162,7 @@ export default function DocuHub() {
       fetchDocs();
     } catch (err) {
       console.error(err);
+      setSaveError(err?.response?.data?.message || 'Upload failed. Please try again.');
     } finally {
       setSaving(false);
     }
