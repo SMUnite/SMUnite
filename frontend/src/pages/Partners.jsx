@@ -1003,7 +1003,7 @@ export default function Partners() {
 
               <div className="ph-modal-footer">
                 <button className="btn btn-outline" onClick={() => { closeHistory(); setShowDetails(true); }}>
-                  ? Back to Partner
+                  ← Back to Partner
                 </button>
                 <button className="btn btn-primary" onClick={closeHistory}>Close</button>
               </div>
