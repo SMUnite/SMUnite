@@ -1093,7 +1093,7 @@ export default function Applicants() {
               {step > 1 && (
                 <button className="msw-back" type="button"
                   onClick={() => { setStep(s => s - 1); setStepErrors({}); }}>
-                  ? Back
+                  ← Back
                 </button>
               )}
               {step < APPLICANT_STEPS.length ? (
