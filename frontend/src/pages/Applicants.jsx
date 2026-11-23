@@ -1098,7 +1098,7 @@ export default function Applicants() {
               )}
               {step < APPLICANT_STEPS.length ? (
                 <button className="msw-next" type="button" onClick={handleApplicantNext}>
-                  Next Step ?
+                  Next Step →
                 </button>
               ) : (
                 <button className="msw-submit" type="button" disabled={saving} onClick={handleSave}>

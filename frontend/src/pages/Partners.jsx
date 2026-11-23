@@ -1351,7 +1351,7 @@ export default function Partners() {
               )}
               {step < PARTNER_STEPS.length ? (
                 <button className="msw-next" type="button" onClick={handlePartnerNext}>
-                  Next Step ?
+                  Next Step →
                 </button>
               ) : (
                 <button className="msw-submit" type="button" disabled={saving} onClick={handleSave}>
