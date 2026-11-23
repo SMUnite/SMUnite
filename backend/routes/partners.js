@@ -338,6 +338,19 @@ router.get('/:id', protect, async (req, res) => {
 router.post('/', protect, async (req, res) => {
   try {
     const data = { ...req.body };
+
+    // Duplicate check — block exact same institution name (case-insensitive)
+    if (data.institutionName) {
+      const existing = await Partner.findOne({
+        institutionName: { $regex: `^${escapeRegex(data.institutionName.trim())}$`, $options: 'i' },
+      });
+      if (existing) {
+        return res.status(409).json({
+          message: `A partner named "${data.institutionName.trim()}" already exists.`,
+        });
+      }
+    }
+
     // Auto-parse coordinates from Google Maps link if provided
     if (data.googleMapsLink) {
       const coords = await resolveCoords(data.googleMapsLink);
