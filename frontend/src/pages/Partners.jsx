@@ -341,9 +341,10 @@ export default function Partners() {
       }
       setShowModal(false);
       setStep(1);
+      setSaveError('');
       fetchPartners();
     } catch (err) {
-      console.error(err);
+      setSaveError(err.response?.data?.message || 'Failed to save. Please try again.');
     } finally {
       setSaving(false);
     }
