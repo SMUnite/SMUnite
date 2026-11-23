@@ -1339,6 +1339,9 @@ export default function Partners() {
 
             {/* Footer navigation */}
             <div className="msw-footer">
+              {saveError && (
+                <p style={{ color: '#dc2626', fontSize: 12, margin: '0 0 8px', width: '100%', textAlign: 'center' }}>{saveError}</p>
+              )}
               {step > 1 && (
                 <button className="msw-back" type="button" onClick={() => { setStep(s => s - 1); setStepErrors({}); }}>
                   ? Back
