@@ -117,6 +117,18 @@ router.get('/:id', protect, async (req, res) => {
 // POST /api/applicants
 router.post('/', protect, async (req, res) => {
   try {
+    // Duplicate check — block exact same first+last name combination (case-insensitive)
+    if (req.body.firstName && req.body.lastName) {
+      const existing = await Applicant.findOne({
+        firstName: { $regex: `^${escapeRegex(req.body.firstName.trim())}$`, $options: 'i' },
+        lastName:  { $regex: `^${escapeRegex(req.body.lastName.trim())}$`,  $options: 'i' },
+      });
+      if (existing) {
+        return res.status(409).json({
+          message: `A participant named "${req.body.firstName.trim()} ${req.body.lastName.trim()}" already exists.`,
+        });
+      }
+    }
     const applicant = await Applicant.create(req.body);
     await ActivityLog.create({
       action: 'Application Received',
