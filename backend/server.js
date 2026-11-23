@@ -58,6 +58,21 @@ app.use('/api/applicationforms', require('./routes/applicationforms'));
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'SMUnite API is running' });
 });
+
+// Supabase wake-up ping — fires after login to prevent cold-start delays on first upload
+app.get('/api/ping-supabase', async (req, res) => {
+  try {
+    const { createClient } = require('@supabase/supabase-js');
+    const supabase = createClient(
+      process.env.SUPABASE_URL,
+      process.env.SUPABASE_SERVICE_KEY
+    );
+    await supabase.storage.getBucket('documents');
+  } catch (_) {
+    // intentionally swallowed — goal is to wake the instance, not to surface errors
+  }
+  res.json({ status: 'ok' });
+});
 app.get('/api/stats', async (req, res) => {
   try {
     const Partner   = require('./models/Partner');
