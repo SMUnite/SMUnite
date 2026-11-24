@@ -55,9 +55,7 @@ The risk: `setParticipations([])` runs at the top of `openDetails` before the as
 
 ### Migration safety
 
-The script checks for an existing `ParticipationHistory` record per applicant before creating one, so re-running is safe. Per-record errors are caught and logged without aborting the loop. No applicant documents are modified or deleted.
-
-The gap is operational: there's no way to preview what will be created before running. On a 500-record database this matters less, but adding `if (process.argv.includes('--dry-run')) { console.log(...); continue; }` before each `create` call takes five minutes and removes the need to restore from backup if something looks wrong.
+There's no way to preview what will be created before running. Adding `if (process.argv.includes('--dry-run')) { console.log(...); continue; }` before each `create` call takes five minutes and removes the need to restore from backup if something looks wrong.
 
 ### Duplicate check query fan-out
 
