@@ -1,0 +1,10 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    "`activityName` seeded from `programType` — In both `POST /api/applicants` and the migration script, `activityName` is set to `applicant.programType` instead of `applicant.activityName`. Change both assignments to `applicant.activityName || applicant.programType || ''`.",
+    "No server-side role guard on participation PUT/DELETE — `PUT /:id/participations/:histId` and `DELETE /:id/participations/:histId` only use `protect`. Add `adminOnly` (or a staff-or-admin middleware) so the API enforces the same constraint the UI shows.",
+    "\"Add to Existing\" tab navigation race — `openDetails` calls `setDetailTab('info')` synchronously before its async boundary; the caller's subsequent `setDetailTab('history')` may be overwritten. Fix by passing the desired initial tab into `openDetails` and applying it once after data loading completes.",
+    "Duplicate dialog `Cancel` button label is ambiguous — the button returns the user to the add-participant modal, not cancels the entire add flow. Relabel it (e.g., 'Go back to form') to avoid confusion."
+  ],
+  "reviewDoc": "c:/Users/Liatris/Documents/SMUnite/.agents/tasks/participant-profile-history/review.md"
+}
