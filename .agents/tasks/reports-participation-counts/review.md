@@ -43,21 +43,17 @@ The intent is right — count a person as accepted/pending when either the profi
 
 `DELETE /api/applicants/:id` removes the profile but no route or script anywhere deletes the associated ParticipationHistory documents (there is no `deleteMany` on that model in the backend). Before this change the orphaned records were invisible because reports read Applicant only. Now every statistic and the CSV export walk the full history collection, so a deleted applicant's participations keep counting in `inbound`/`outbound`, the trend, and `awardQualifiers`, and the export emits rows whose identity columns are empty because the parent lookup misses. Either cascade the delete to history records, or filter history entries whose `applicant` is not in `applicantsById` inside the merge helper.
 
-### Applicants CSV export
-
-`/export/applicants` now writes one row per participation, joining identity fields (name, course, school) from the parent Applicant and taking participation-specific fields (school year, mobility, activity, dates, status) from the record itself, with sensible fallbacks to the participation's own values when there's no parent. The header row is byte-identical to the old one, so downstream consumers of the CSV are unaffected. Rows for orphaned records (see above) come out with blank names, which is how the deletion gap surfaces in the export.
-
 ### Award qualifier counting granularity
 
-`awardQualifiers` used to count profiles with `globalMobilityAwardQualifier: true`; it now increments per flagged participation. The initial history record copies the profile flag, so a flagged person counts once through history, but each additional participation record that also carries the flag counts again — the participation form doesn't expose the field, so this needs the flag to be set via the API or the edit form to trigger, which makes it unlikely in normal use but still a semantic change from a person count to a participation count. Deduplicating on `applicantId` restores the original meaning.
+`awardQualifiers` used to count profiles with `globalMobilityAwardQualifier: true`; it now increments per flagged participation, so a person flagged on the profile and again on added records counts twice. The participation form doesn't expose the flag, so triggering it needs the API or the edit form — unlikely in normal use, but still a semantic change from a person count to a participation count. Deduplicating on `applicantId` restores the original meaning.
 
 ### Performance of the merged loads
 
-`getMergedParticipations()` loads every history record and every Applicant into memory on each call to the three report endpoints and the stats endpoint, where the old code ran small aggregations. At this application's scale (single institution, hundreds to low thousands of records) that's acceptable, but the summary endpoint now holds both full collections while it also awaits six more queries. If participation volume grows, projecting only the fields the counters read would keep the endpoint lean without changing any output.
+`getMergedParticipations()` now loads every history record and every Applicant into memory on each call to the four touched endpoints, where the old code ran small aggregations. At this application's scale that's tolerable, but `/summary` holds both full collections while also awaiting six more queries; if participation volume grows, projecting only the fields the counters read would keep it lean without changing output.
 
 ### Verification and response-shape compatibility
 
-Per the commit message, the coder ran `node --check` and module loads on all three backend files and a clean frontend build, with the dist rebuilt and pushed. Response shapes were preserved where the task required it: `/api/applicants/stats` returns the same six keys, `/summary` keeps `outbound`/`inbound`/`faculty`/`foreignVisitors`/`awardQualifiers` (now participation counts that subsume the legacy values previously added separately), and the CSV headers are unchanged. Not tested: no automated coverage exists for any of these endpoints, so the pending-inflation bug in particular had no test to catch it — the stats endpoint is the one place where a small assertion on a seeded dataset (one accepted person, one new person) would have failed immediately.
+Per the commit message, the coder ran `node --check` and module loads on all three backend files and a clean frontend build, with the dist rebuilt and pushed. The shape constraint holds: `/api/applicants/stats` returns the same six keys, `/summary` keeps its existing key set with `outbound`/`inbound` now subsuming the legacy values previously added separately, and the CSV headers are unchanged. Not tested: there is no automated coverage for any of these endpoints, and the stats endpoint is exactly where a small seeded-dataset assertion (one accepted person, one new person) would have caught the pending inflation immediately.
 
 </details>
 
