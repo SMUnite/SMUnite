@@ -733,7 +733,7 @@ const doc = new Document({
       spacer(),
 
       h2('Exporting Data'),
-      p('Every tab (except Enrollment Trend) has an Export CSV button. Click it to download that module\'s data as a spreadsheet compatible with Excel and Google Sheets.'),
+      p('Every tab (except Participation Trend) has an Export CSV button. Click it to download that module\'s data as a spreadsheet compatible with Excel and Google Sheets.'),
       spacer(),
       h2('Printing / Saving as PDF'),
       p('Click Print / Save PDF in the top right. Your browser\'s print dialog opens — choose "Save as PDF" to export a document copy.'),
