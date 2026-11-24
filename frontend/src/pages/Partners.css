@@ -169,6 +169,50 @@
   width: 95vw;
 }
 
+/* Partner details modal — bigger, nothing leaks outside the view */
+.modal-partner-details {
+  max-width: 960px;
+  width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Inner sections: never wider than the modal, long text wraps */
+.modal-partner-details .detail-section {
+  min-width: 0;
+  overflow: hidden;
+}
+.modal-partner-details .detail-grid {
+  min-width: 0;
+}
+.modal-partner-details .detail-row {
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.modal-partner-details .detail-contact-pill,
+.modal-partner-details .detail-contact-stack {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Tag lists (documents / areas) scroll instead of spilling */
+.modal-partner-details .tag-list {
+  max-height: 140px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Tab tables (Participants / Events / CHED) scroll inside their section */
+.modal-partner-details .table-wrapper {
+  max-width: 100%;
+  max-height: 320px;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
 /* Participant count button in table */
 .applicant-count-btn {
   display: inline-flex;
