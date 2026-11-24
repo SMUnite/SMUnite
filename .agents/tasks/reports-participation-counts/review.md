@@ -38,7 +38,7 @@ The delete route removes the profile then `deleteMany`s its history, and the mer
 
 ### Award qualifiers per person
 
-Both `/summary` and `/api/applicants/stats` build a `Set` of applicant IDs, adding the ID when any participation is flagged and again from the profile flag, then report the set size. The `Map.forEach` argument order is used correctly (value, then key), so the IDs are the stringified `_id` values the set was seeded with. A person flagged on both the profile and a participation record now counts once, restoring the original person-count semantics.
+Both `/summary` and `/api/applicants/stats` build a `Set` of applicant IDs, adding the ID when any participation is flagged and again from the profile flag, then report the set size. A person flagged on both the profile and a participation record now counts once, restoring the original person-count semantics.
 
 ### Verification and shape compatibility
 
