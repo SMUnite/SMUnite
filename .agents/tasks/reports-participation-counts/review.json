@@ -1,10 +1,13 @@
 {
-  "verdict": "CHANGES_REQUESTED",
+  "verdict": "APPROVED",
   "findings": [
-    "Pending count inflated by initial history records: every Applicant auto-creates a ParticipationHistory with status 'New' at creation, so phPending contains almost every person and the pending figure in /api/applicants/stats approximates the total participant count. Base the count on the profile status or the person's latest participation status instead of 'any record'. (confirmed)",
-    "Orphaned participation records counted after profile deletion: DELETE /api/applicants/:id leaves ParticipationHistory behind, and the merged stats now count deleted applicants' participations and emit CSV rows with blank identity. Cascade the delete or skip history records with no parent in getMergedParticipations(). (confirmed)",
-    "School-year dash mismatch splits trend buckets: getSchoolYear() derives '2024–2025' with an en dash while user-entered school years use an ASCII hyphen, so the same year can appear as two buckets and sort inconsistently. Normalize derived and stored values to one format. (confirmed)",
-    "Award qualifiers counted per participation, not per person: awardQualifiers in /summary and /stats increments once per flagged participation, a semantic change from the previous per-profile count. Deduplicate on applicantId or confirm per-participation counting is intended. (likely)"
+    {
+      "label": "No school-year fallback on synthetic participations",
+      "severity": "minor",
+      "confidence": "confirmed (asymmetry); likely no live impact",
+      "detail": "In getMergedParticipations(), history records with an empty schoolYear fall back to getSchoolYear(activityStartDate || activityEndDate), but the synthetic entry for a history-less Applicant only uses normalizeSchoolYear(a.schoolYear), so an empty value excludes that participant from the enrollment trend while still counting in totals and mobility. The auto-create and migration paths make history-less Applicants unlikely, so this is non-blocking.",
+      "action": "Add the same date fallback (a.activityStartDate || a.activityEndDate) to the synthetic push, or confirm no such Applicants exist."
+    }
   ],
   "reviewDoc": "c:/Users/Liatris/Documents/SMUnite/.agents/tasks/reports-participation-counts/review.md"
 }
