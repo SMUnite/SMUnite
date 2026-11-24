@@ -48,34 +48,42 @@ router.get('/summary', protect, async (req, res) => {
         expirationDate: p.expirationDate,
       }));
 
-    // Applicants by program type
-    const applicantsByProgram = await Applicant.aggregate([
-      { $group: { _id: '$programType', count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 10 },
-    ]);
+    // Participation-based stats: merge ParticipationHistory records with
+    // Applicant documents (Applicants that never got a mirrored history
+    // record still contribute one participation each).
+    const { participations, applicantsById } = await getMergedParticipations();
 
-    // Applicants by mobility type (new 4-value enum)
-    const applicantsByMobility = await Applicant.aggregate([
-      { $group: { _id: '$mobilityType', count: { $sum: 1 } } },
-    ]);
+    const programMap = {};
+    const mobilityMap = {};
+    let outbound = 0, inbound = 0, faculty = 0, foreignVisitors = 0;
+    let awardQualifiers = 0;
+
+    participations.forEach(p => {
+      const program = p.programType ?? '';
+      programMap[program] = (programMap[program] || 0) + 1;
+
+      const mob = p.mobilityType ?? '';
+      mobilityMap[mob] = (mobilityMap[mob] || 0) + 1;
+      if (mob === 'Outbound Filipino Students' || mob === 'Outbound') outbound++;
+      else if (mob === 'Inbound Foreign Students' || mob === 'Inbound') inbound++;
+      else if (mob === 'IZN Involvement of Faculty') faculty++;
+      else if (mob === 'Foreign Visitors') foreignVisitors++;
+
+      if (p.globalMobilityAwardQualifier) awardQualifiers++;
+    });
+
+    // Participations by program type
+    const applicantsByProgram = Object.entries(programMap)
+      .map(([_id, count]) => ({ _id, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
+    // Participations by mobility type (new 4-value enum)
 
     // Documents by type
     const documentsByType = await Document.aggregate([
       { $group: { _id: '$type', count: { $sum: 1 } } },
     ]);
-
-    // Counts using new mobility enum values
-    const outbound        = await Applicant.countDocuments({ mobilityType: 'Outbound Filipino Students' });
-    const inbound         = await Applicant.countDocuments({ mobilityType: 'Inbound Foreign Students' });
-    const faculty         = await Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty' });
-    const foreignVisitors = await Applicant.countDocuments({ mobilityType: 'Foreign Visitors' });
-
-    // Legacy counts for backward compat
-    const legacyOutbound = await Applicant.countDocuments({ mobilityType: 'Outbound' });
-    const legacyInbound  = await Applicant.countDocuments({ mobilityType: 'Inbound' });
-
-    const awardQualifiers = await Applicant.countDocuments({ globalMobilityAwardQualifier: true });
 
     res.json({
       partnersByRegion,
