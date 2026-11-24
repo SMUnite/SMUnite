@@ -19,7 +19,7 @@ async function migrate() {
       applicant:              a._id,
       schoolYear:             a.schoolYear             || '',
       programType:            a.programType            || '',
-      activityName:           a.programType            || '',
+      activityName:           a.activityName           || a.programType || '',
       mobilityType:           a.mobilityType           || 'Outbound Filipino Students',
       activityType:           a.activityType           || undefined,
       activityStatus:         a.activityStatus         || 'Planned',

@@ -9,7 +9,7 @@ const ParticipationHistory = require('../models/ParticipationHistory');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const ChedActivity = require('../models/ChedActivity');
-const { protect } = require('../middleware/auth');
+const { protect, staffOrAdmin } = require('../middleware/auth');
 
 // GET /api/applicants
 router.get('/', protect, async (req, res) => {
@@ -145,7 +145,7 @@ router.post('/', protect, async (req, res) => {
       applicant:              applicant._id,
       schoolYear:             applicant.schoolYear             || '',
       programType:            applicant.programType            || '',
-      activityName:           applicant.programType            || '',
+      activityName:           applicant.activityName           || applicant.programType || '',
       mobilityType:           applicant.mobilityType           || 'Outbound Filipino Students',
       activityType:           applicant.activityType           || undefined,
       activityStatus:         applicant.activityStatus         || 'Planned',
@@ -295,7 +295,7 @@ router.post('/:id/participations', protect, async (req, res) => {
 });
 
 // PUT /api/applicants/:id/participations/:histId
-router.put('/:id/participations/:histId', protect, async (req, res) => {
+router.put('/:id/participations/:histId', protect, staffOrAdmin, async (req, res) => {
   try {
     const record = await ParticipationHistory.findOneAndUpdate(
       { _id: req.params.histId, applicant: req.params.id },
@@ -310,7 +310,7 @@ router.put('/:id/participations/:histId', protect, async (req, res) => {
 });
 
 // DELETE /api/applicants/:id/participations/:histId
-router.delete('/:id/participations/:histId', protect, async (req, res) => {
+router.delete('/:id/participations/:histId', protect, staffOrAdmin, async (req, res) => {
   try {
     const record = await ParticipationHistory.findOneAndDelete({
       _id: req.params.histId,

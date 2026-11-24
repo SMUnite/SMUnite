@@ -31,4 +31,13 @@ const adminOnly = (req, res, next) => {
   }
 };
 
-module.exports = { protect, adminOnly };
+// Allows admin or staff; blocks viewer and unauthenticated requests
+const staffOrAdmin = (req, res, next) => {
+  if (req.user && (req.user.role === 'admin' || req.user.role === 'staff')) {
+    next();
+  } else {
+    res.status(403).json({ message: 'Access denied: Staff or Admin only' });
+  }
+};
+
+module.exports = { protect, adminOnly, staffOrAdmin };

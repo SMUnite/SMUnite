@@ -238,7 +238,7 @@ export default function Applicants() {
     setShowModal(true);
   };
 
-  const openDetails = async (a) => {
+  const openDetails = async (a, initialTab = 'info') => {
     setDetailApplicant(a);
     setShowDetails(true);
     setDetailTab('info');
@@ -262,6 +262,7 @@ export default function Applicants() {
       setDetailChed(chedRes.data);
       setDetailDocs(docRes.data);
       setParticipations(partRes.data);
+      setDetailTab(initialTab);
     } catch (err) {
       console.error(err);
     } finally {
@@ -541,8 +542,7 @@ export default function Applicants() {
                       onClick={async () => {
                         setShowDupDialog(false);
                         setShowModal(false);
-                        await openDetails(match);
-                        setDetailTab('history');
+                        await openDetails(match, 'history');
                         handleOpenParticipationForm();
                       }}
                     >
@@ -556,7 +556,7 @@ export default function Applicants() {
               </p>
             </div>
             <div className="ph-modal-footer" style={{ gap: 8 }}>
-              <button className="btn btn-outline" onClick={() => setShowDupDialog(false)}>Cancel</button>
+              <button className="btn btn-outline" onClick={() => setShowDupDialog(false)}>Go back to form</button>
               <button
                 className="btn btn-primary"
                 onClick={() => { setShowDupDialog(false); _doSave(); }}
