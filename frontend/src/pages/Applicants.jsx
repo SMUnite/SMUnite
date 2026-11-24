@@ -232,6 +232,28 @@ export default function Applicants() {
 
   useEffect(() => { fetchAll(); }, [mobility, debouncedSearch, sort]);
 
+  // Fire duplicate check when all three name fields are filled in Add mode
+  useEffect(() => {
+    if (!showModal || editTarget) return;
+    const first  = (form.firstName  || '').trim();
+    const middle = (form.middleName || '').trim();
+    const last   = (form.lastName   || '').trim();
+    if (!first || !middle || !last) return;
+    const fullName = buildFullName(form);
+    if (dupCheckedNameRef.current === fullName) return;
+    dupCheckedNameRef.current = fullName;
+    setDupCheckLoading(true);
+    api.get('/applicants/check-duplicate', { params: { name: fullName } })
+      .then(res => {
+        if (res.data.length > 0) {
+          setDupMatches(res.data);
+          setShowDupDialog(true);
+        }
+      })
+      .catch(err => console.error('Duplicate check failed:', err))
+      .finally(() => setDupCheckLoading(false));
+  }, [form.firstName, form.middleName, form.lastName, showModal, editTarget]);
+
   const openAdd = () => {
     setEditTarget(null);
     setForm(EMPTY_FORM);
