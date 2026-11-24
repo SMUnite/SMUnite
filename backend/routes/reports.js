@@ -248,24 +248,37 @@ router.get('/export/partners', protect, async (req, res) => {
 // GET /api/reports/export/applicants  — CSV download
 router.get('/export/applicants', protect, async (req, res) => {
   try {
-    const applicants = await Applicant.find().lean();
+    // One row per participation (ParticipationHistory records plus Applicants
+    // without history), joined with the parent Applicant for identity info.
+    const { participations, applicantsById } = await getMergedParticipations();
+
     const rows = [
       ['Full Name','Course & Year','School','School Year','Mobility Type','Program / Activity','Activity Type','Activity Status','Platform','Partner Institution','Start Date','End Date','Award Received','App. Status','Narrative Report','Evaluation','Social Media','CHED IAS','CHED R02','CHED Endorsement'],
-      ...applicants.map(a => [
-        a.studentName, a.courseAndYear, a.school, a.schoolYear,
-        a.mobilityType, a.programType, a.activityType, a.activityStatus, a.platform,
-        a.partnerInstitutionName || '',
-        a.activityStartDate ? new Date(a.activityStartDate).toISOString().slice(0,10) : '',
-        a.activityEndDate   ? new Date(a.activityEndDate).toISOString().slice(0,10)   : '',
-        a.awardReceived || '',
-        a.status,
-        a.narrativeReport      ? 'Yes' : 'No',
-        a.evaluation           ? 'Yes' : 'No',
-        a.socialMediaChecklist ? 'Yes' : 'No',
-        a.chedIASRegistration  ? 'Yes' : 'No',
-        a.chedR02Submission    ? 'Yes' : 'No',
-        a.chedEndorsement      ? 'Yes' : 'No',
-      ]),
+      ...participations.map(p => {
+        const parent = applicantsById.get(p.applicantId);
+        return [
+          parent?.studentName  || p.studentName  || '',
+          parent?.courseAndYear || p.courseAndYear || '',
+          parent?.school       || p.school       || '',
+          p.schoolYear || '',
+          p.mobilityType || '',
+          p.programType || p.activityName || '',
+          p.activityType || p.activityTypeOther || '',
+          p.activityStatus || '',
+          p.platform || '',
+          p.partnerInstitutionName || '',
+          p.activityStartDate ? new Date(p.activityStartDate).toISOString().slice(0,10) : '',
+          p.activityEndDate   ? new Date(p.activityEndDate).toISOString().slice(0,10)   : '',
+          p.awardReceived || '',
+          p.status || '',
+          p.narrativeReport      ? 'Yes' : 'No',
+          p.evaluation           ? 'Yes' : 'No',
+          p.socialMediaChecklist ? 'Yes' : 'No',
+          p.chedIASRegistration  ? 'Yes' : 'No',
+          p.chedR02Submission    ? 'Yes' : 'No',
+          p.chedEndorsement      ? 'Yes' : 'No',
+        ];
+      }),
     ];
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
     res.setHeader('Content-Type', 'text/csv');
