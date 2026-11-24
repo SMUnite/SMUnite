@@ -295,11 +295,11 @@ export default function Reports() {
   // tab panels
   const panels = {
 
-    // Enrollment Trend
+    // Participation Trend
     trend: (
       <div className="rpt-panel">
         <div className="rpt-panel-header">
-          <span className="rpt-panel-title">Enrollment Trend by School Year</span>
+          <span className="rpt-panel-title">Participation Trend by School Year</span>
           <button className="btn btn-outline btn-sm" onClick={() => {
             const rows = [
               ['School Year','Outbound','Inbound','Faculty (IZN)','Foreign Visitors','Total','YoY Change (%)'],
