@@ -235,6 +235,7 @@
 .modal-applicant-details {
   max-width: 1280px;
   width: 97vw;
+  min-width: 860px;
   max-height: 92vh;
   display: flex;
   flex-direction: column;
