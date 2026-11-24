@@ -231,19 +231,44 @@
   flex-shrink: 0;
 }
 
-/* Wide applicant details modal — wider than modal-wide, fits all fields without scrolling */
+/* Wide applicant details modal — bigger view, fits tabs and history without cramping */
 .modal-applicant-details {
-  max-width: 1100px;
-  width: 96vw;
-  max-height: 88vh;
+  max-width: 1280px;
+  width: 97vw;
+  max-height: 92vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .modal-applicant-details .modal-scrollable-body {
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1;
-  padding: 0 24px;
+  min-height: 0;
+  padding: 8px 28px 16px;
+}
+
+/* Breathing room inside detail sections */
+.modal-applicant-details .detail-section {
+  padding: 18px 0;
+}
+.modal-applicant-details .detail-grid {
+  gap: 12px 32px;
+}
+.modal-applicant-details .detail-section-title {
+  margin-bottom: 14px;
+}
+/* Keep tab tables inside the modal */
+.modal-applicant-details .table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 60vh;
+}
+.modal-applicant-details .detail-row {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* Detail Tabs */
