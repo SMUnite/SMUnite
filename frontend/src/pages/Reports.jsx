@@ -310,7 +310,7 @@ export default function Reports() {
             ];
             const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-            a.download = 'enrollment-trend.csv'; a.click();
+            a.download = 'participation-trend.csv'; a.click();
           }}>
             <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
           </button>
