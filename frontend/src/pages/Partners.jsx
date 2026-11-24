@@ -552,7 +552,7 @@ export default function Partners() {
       {/* Partner Details Modal */}
       {showDetails && detailPartner && (
         <div className="modal-overlay" onClick={() => setShowDetails(false)}>
-          <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
+          <div className="modal modal-wide modal-partner-details" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div>
                 <h3>{detailPartner.institutionName}</h3>
