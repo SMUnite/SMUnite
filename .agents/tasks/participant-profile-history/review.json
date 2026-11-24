@@ -1,11 +1,11 @@
 {
   "verdict": "CHANGES_REQUESTED",
   "findings": [
-    "Duplicate-check error silently bypassed — The catch block at line 399 discards the network error and calls _doSave(), so a DB timeout on the check endpoint silently creates a new applicant. Log the error and surface a warning; don't bypass to save.",
-    "POST /:id/participations missing staffOrAdmin guard — PUT and DELETE require staffOrAdmin but POST does not (line 273 vs 298/313). A viewer-role user can add participation records via direct HTTP. Add staffOrAdmin to the POST route.",
-    "Race condition: form opens before tab is active — The dup dialog 'Add to existing' handler calls handleOpenParticipationForm() synchronously after await openDetails(). setDetailTab is set inside the async try block; React batching may leave the form rendering on the wrong tab. Test the flow and move setDetailTab before the async fetch if confirmed.",
-    "Migration has no per-document error handling — A single ParticipationHistory.create failure halts the entire script run, leaving remaining applicants without history records and no log of which ones failed. Wrap each create in a try/catch that logs the failed _id and continues.",
-    "staffOrAdmin not applied to partner renewal mutations for parity — Partners routes use only protect for POST/PUT/DELETE on renewals. The new participation routes use staffOrAdmin on mutations. Confirm this stricter posture is intentional, or apply the same guard to partner renewal mutations for consistency."
+    "\"Add to Existing\" race condition — handleOpenParticipationForm() runs immediately after openDetails() resolves, but participations is still [] until the inner fetch completes. The form opens with an empty timeline; if submitted quickly, the user has no context of existing records. Fix: invoke handleOpenParticipationForm() only after setParticipations(partRes.data) has been called.",
+    "Migration has no dry-run mode — the script writes directly to the database with no preview option. Add a --dry-run flag that logs what would be created without writing so operators can validate before committing.",
+    "Duplicate check is name-only — check-duplicate matches strictly on studentName, producing high false-positive rates for common names. The agreed spec limits it to name, but this should be documented explicitly for operators, or a secondary field (email or institution) added to the query.",
+    "N+1 query in check-duplicate — a separate ParticipationHistory.find is issued for each name-matched applicant inside Promise.all. Replace with a $lookup aggregation to collapse this to one query regardless of match count.",
+    "partners.js renewal write guard is an undocumented scope expansion — staffOrAdmin is added to POST and DELETE renewal routes without mention in the PR description. Any viewer-role workflow that currently writes renewals will now 403. This change should be explicitly noted and tested against each role before merging."
   ],
   "reviewDoc": "c:/Users/Liatris/Documents/SMUnite/.agents/tasks/participant-profile-history/review.md"
 }
