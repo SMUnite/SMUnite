@@ -549,29 +549,20 @@ export default function Applicants() {
                   <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                     <button
                       className="btn btn-primary btn-sm"
-                      onClick={async () => {
-                        setShowDupDialog(false);
-                        setShowModal(false);
-                        await openDetails(match, 'history');
-                        handleOpenParticipationForm();
-                      }}
+                      onClick={() => { setDupChoice('existing'); setDupTargetId(match._id); setShowDupDialog(false); }}
                     >
-                      Yes, add participation to this profile
+                      Record under existing profile
                     </button>
                   </div>
                 </div>
               ))}
               <p style={{ fontSize: 12, color: '#6b7280', marginTop: 8 }}>
-                If this is a different individual with the same name, click "Create new profile" below.
+                If this is a different individual with the same name, click "Create new entry" below.
               </p>
             </div>
             <div className="ph-modal-footer" style={{ gap: 8 }}>
-              <button className="btn btn-outline" onClick={() => setShowDupDialog(false)}>Go back to form</button>
-              <button
-                className="btn btn-primary"
-                onClick={() => { setShowDupDialog(false); _doSave(); }}
-              >
-                Create new profile
+              <button className="btn btn-primary" onClick={() => { setDupChoice('new'); setShowDupDialog(false); }}>
+                Create new entry
               </button>
             </div>
           </div>
