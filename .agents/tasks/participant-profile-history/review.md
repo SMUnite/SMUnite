@@ -1,8 +1,8 @@
 # Participant Profile and Participation History
 
-This feature separates the existing flat Applicant document into a profile-plus-history structure, following the Partners → RenewalHistory pattern. A new `ParticipationHistory` Mongoose model stores per-participation records linked to an `Applicant` via a foreign key. Routes and UI for CRUD on those records are added, the old hard-409 duplicate block is removed and replaced by a frontend duplicate-detection dialog, and a migration script backfills existing applicants. The design closely mirrors the Partners module in model shape, route layout, and timeline UI.
+The change separates participant data into two layers: a stable `Applicant` profile record and a new `ParticipationHistory` collection that holds per-participation details linked to it by foreign key. This mirrors the existing Partners → RenewalHistory pattern. The 409 hard-block on duplicate names is replaced by a frontend duplicate-check dialog that lets staff decide whether to add a new participation record to an existing profile or create a genuinely new one. A migration script backfills existing applicants with their initial history records.
 
-**Watch for:** The duplicate-detection flow silently swallows network errors and falls through to `_doSave` (confirmed, line 399); the "Add to Existing" button in the dup dialog calls `handleOpenParticipationForm()` immediately after `await openDetails()`, but `setDetailTab` is set inside the async try block so a timing gap exists where the form opens before the tab is visible (likely); POST `/:id/participations` has no `staffOrAdmin` guard while PUT and DELETE do, leaving unauthenticated-role users able to add records (confirmed); the migration script has no dry-run mode and no transaction, so a mid-run failure leaves the database partially migrated without clear recovery path (confirmed).
+**Watch for:** The duplicate check matches on student name alone — a confirmed limitation, but it means anyone with a common name triggers the dialog on every new entry. The `"Add to Existing"` path opens the detail modal and immediately calls `handleOpenParticipationForm()` with no `await` guard: if `openDetails` hasn't finished loading before the form opens, the form is linked to `detailApplicant` from the previous render (possible race). The migration script has no dry-run mode and no transaction boundary; a mid-run failure leaves the collection partially populated with no rollback path.
 
 **Verdict**: NEEDS_CHANGES
 
@@ -10,67 +10,45 @@ This feature separates the existing flat Applicant document into a profile-plus-
 
 ## High-level view
 
-The `/check-duplicate` route is registered at line 107, before the `/:id` wildcard at line 128, so there is no route-shadowing risk. The duplicate-check query matches against `studentName` using a full-string anchored regex, consistent with how the applicant form constructs `studentName` via `buildFullName`.
+The `ParticipationHistory` model is well-structured and closely parallels `RenewalHistory`. All required fields are present with correct types, the foreign key to `Applicant` is indexed, and the auto-create on POST mirrors the partner pattern correctly. The 409 block is cleanly removed.
 
-The POST `/api/applicants` auto-create block mirrors the RenewalHistory pattern: the applicant is created first, then the history record is created synchronously with no rollback if the history create fails. This is the same behavior as the Partners module.
+The `check-duplicate` route is registered before `/:id`, so there is no route-shadowing issue. The route matches by `studentName` only, which the task spec acknowledges is intentional (name-only matching was the agreed scope). However, the route runs a separate `ParticipationHistory.find` for each matching applicant inside a `Promise.all` loop — an N+1 query that could be slow if the name is common, though for a staff-facing tool this is unlikely to cause visible problems.
 
-The migration script's skip-if-exists guard makes it safe to re-run, but it has no per-document error handling. A single `ParticipationHistory.create` failure halts the entire run, leaving the remaining applicants without history records and no log of which ones were skipped.
+The `staffOrAdmin` middleware correctly gates write and delete operations on participation records, and the UI enforces the same constraint using `authUser.role`. Read access (GET) is left open to all authenticated users, consistent with the partners pattern.
 
-The duplicate-detection dialog offers two paths — add a participation to the matched profile, or create a new one — but the duplicate-check network error is silently swallowed and falls through to create a new applicant. The `staffOrAdmin` middleware gates PUT and DELETE on participation records but not POST, so a viewer-role user can add records via direct HTTP calls.
+The duplicate dialog is functional: it shows existing participation history inline, provides "Add to Existing" and "Create New" paths, and blocks the submit button during the async check. The "Add to Existing" handler has a sequencing gap — it calls `openDetails` (async) and then `handleOpenParticipationForm()` without awaiting the data load, so the form may open before participations are populated and before `detailApplicant` is set from the click target.
+
+The migration script uses an idempotency check (`findOne` before creating) and processes applicants one at a time inside a try/catch, so a single bad record logs and continues rather than aborting the whole run. No applicant data is deleted. The absence of a dry-run flag and the lack of an atomic boundary are the two practical risks before running against production.
+
+The frontend timeline uses `.ph-tl-item`, `.ph-tl-dot`, and `.ph-tl-card` from `PartnerHistory.css` correctly. The dot variant logic maps `Completed → default (navy)`, `Ongoing → event (purple)`, and anything else → `pending (amber)`, which is a reasonable reuse of the existing dot color semantics.
+
+The change to `partners.js` — adding `staffOrAdmin` to POST and DELETE renewals — is a tightening of an existing gap, not a new unrelated change. It's small and appropriate.
 
 ---
 
 <details>
 <summary>Issues (5)</summary>
 
-1. **Duplicate-check error silently bypassed** — The `catch` block at line 399 discards the error and calls `_doSave()`, meaning a 500 from the duplicate-check endpoint (e.g. DB timeout) silently creates a new applicant instead of showing an error. Log the error and surface a toast or inline message; don't bypass to save.
+1. **"Add to Existing" race condition** — `handleOpenParticipationForm()` is called immediately after `openDetails(match, 'history')` without awaiting the data-load Promise. If `openDetails` hasn't finished setting `detailApplicant` and `participations` by the time the form opens, the form renders against stale state. Chain the call: `await openDetails(match, 'history'); handleOpenParticipationForm();` inside an `async` handler, or gate `handleOpenParticipationForm` on a loaded flag.
 
-2. **POST `/:id/participations` missing `staffOrAdmin` guard** — PUT and DELETE on participation records require `staffOrAdmin`, but POST does not (confirmed, line 273 vs lines 298 and 313). A viewer-role user can add participation records. Add `staffOrAdmin` to the POST route.
+2. **Migration has no dry-run and no transaction** — Running the script against a production database with no preview mode is risky. Add a `--dry-run` flag that logs what would be created without writing, and document the expectation that the script is idempotent but not atomic. A partial run leaves some applicants with history records and others without, which the migration check handles on re-run, but operators have no way to validate before committing.
 
-3. **Race condition: form opens before tab is active** — In the dup dialog "Add to existing" handler, `handleOpenParticipationForm()` is called synchronously after `await openDetails()`. `openDetails` sets `setDetailTab(initialTab)` inside the try block, but React state batching means the tab state and `showParticipationForm` state may render out of step, potentially showing the form in the wrong tab context. Verify by testing the flow; if the form renders on the Info tab, move `setDetailTab` before the async data fetch.
+3. **Duplicate check is name-only** — The `check-duplicate` route matches strictly on `studentName` with a case-insensitive exact regex. Any two participants who share a name (confirmed or coincidental) will trigger the dialog. This is the agreed spec, but it means high-false-positive rates for common names. Consider adding at least one secondary field (email or institution) to the query to reduce noise, or document this limitation explicitly for operators.
 
-4. **Migration has no transaction and no progress log on partial failure** — If `ParticipationHistory.create` throws for a specific applicant midway through the loop, the script logs only the final counts for completed applicants and exits with an error. Any applicants processed after the failure point are skipped silently. Add a per-document try/catch that logs the failed `_id` and continues rather than halting the entire run.
+4. **N+1 query in `check-duplicate`** — The route fetches all name-matched applicants and then issues a separate `ParticipationHistory.find` for each inside `Promise.all`. For typical use this is fine, but a name like "Maria Santos" could match dozens of records and fan out into dozens of DB queries per check. A `$in` aggregation join would eliminate the fan-out.
 
-5. **`staffOrAdmin` not applied to renewal/partner mutations for parity** — The existing partners routes use only `protect` for POST/PUT/DELETE on renewals (confirmed in partners.js). The new participation routes introduced `staffOrAdmin` on mutations, which is a stricter posture than the Partners module. This isn't a defect but a deliberate inconsistency — confirm it is intentional, or apply the same guard to partner renewal mutations for consistency.
+5. **`partnersjs` renewal write guard is a scope expansion** — The diff silently adds `staffOrAdmin` to `POST /api/partners/:id/renewals` and `DELETE /api/partners/:id/renewals/:renewalId`. This is a security improvement, not a feature addition, and it could break any viewer-role workflow that currently writes renewals. It should be called out explicitly in the PR description and tested against each role before merging.
 
 </details>
-
----
 
 <details>
 <summary>Details</summary>
 
-### Duplicate-detection: check bypassed on error
+### "Add to Existing" sequencing gap
 
-The `handleSave` function calls `GET /applicants/check-duplicate` and, if the response has results, shows the dialog and returns early. The `catch` block catches any error from that request and silently falls through to `_doSave()`:
+The duplicate dialog's "Yes, add participation to this profile" button runs:
 
-```js
-} catch (_) {
-  // If the check fails, proceed normally so it doesn't block saves
-}
-setDupCheckLoading(false);
-```
-
-The intent is to avoid blocking a save if the check endpoint is temporarily unavailable. The problem is that any server-side error — including an error that itself returned a partial match list — bypasses the duplicate check entirely and creates the applicant. At minimum the error should be logged and the user shown a warning that the duplicate check couldn't be completed so they can decide whether to proceed.
-
-### POST participation route missing role guard
-
-The four participation routes are:
-
-```
-GET    /:id/participations          → protect
-POST   /:id/participations          → protect          ← only viewer-accessible write
-PUT    /:id/participations/:histId  → protect + staffOrAdmin
-DELETE /:id/participations/:histId  → protect + staffOrAdmin
-```
-
-A user with the `viewer` role can add a participation record but not edit or delete it. The UI's `canEdit` check prevents the form from rendering for viewers, but that's a UI guard only. Any HTTP client can POST directly to the endpoint. Add `staffOrAdmin` to the POST route to match the mutation guards on PUT and DELETE.
-
-### "Add to existing" timing gap
-
-The dup dialog's "Yes, add participation to this profile" handler is:
-
-```js
+```jsx
 onClick={async () => {
   setShowDupDialog(false);
   setShowModal(false);
@@ -79,11 +57,44 @@ onClick={async () => {
 }}
 ```
 
-`openDetails` awaits four parallel API calls, then sets `setDetailTab(initialTab)` inside the try block before resolving. `handleOpenParticipationForm()` is called synchronously after the await, which sets `showParticipationForm = true`. Because React batches state updates across re-renders, there is a window where `detailTab` may still be `'info'` when the form state is applied, leaving the form invisible until a re-render cycles the tab. Manual testing of this flow is needed; the fix is to call `setDetailTab('history')` early in `openDetails` (before the async data fetch) or to call it explicitly in the click handler.
+`openDetails` is `async` and awaited correctly. The gap is that `openDetails` sets `detailApplicant` and then issues four parallel API calls, all inside a `try/finally` that sets `detailLoading = false`. React state updates from `setDetailApplicant` are batched — `detailApplicant` will reflect `match` by the time the `await` resolves, so that part is safe. The actual risk is that `setParticipations([])` is called at the top of `openDetails` before the fetch, and `handleOpenParticipationForm` runs immediately after the `await`, while `participations` could still be an empty array if the `partRes` fetch hasn't resolved yet. Because `showParticipationForm` is set to `true` synchronously and the participation list is loaded asynchronously, the user sees an empty timeline behind the form until the fetch resolves. This is a cosmetic issue in most cases, but if the form is submitted before the load finishes, the timeline won't reflect the existing records as context. The fix is to call `handleOpenParticipationForm()` only after `setParticipations(partRes.data)` has been called — either inside `openDetails` via a callback, or by moving the form-open call to a `useEffect` that fires when `detailLoading` becomes false and `detailTab === 'history'`.
 
-### Migration partial-failure behavior
+### Migration safety
 
-The migration iterates over all applicants in a single unbuffered `Applicant.find({})` call and creates history records one by one. If any single `ParticipationHistory.create` call throws (network blip, validation error, duplicate key race), the script exits via the top-level `.catch`, logging the error but not identifying which applicant failed or which were left without records. For collections of any significant size this makes recovery manual. The fix is a per-document try/catch that skips and logs failed IDs, keeping the script running to completion.
+The script checks for an existing `ParticipationHistory` record per applicant before creating one, so re-running is safe. Per-record errors are caught and logged without aborting the loop. No applicant documents are modified or deleted.
+
+The gap is operational: there's no way to preview what will be created before running. On a 500-record database this matters less, but adding `if (process.argv.includes('--dry-run')) { console.log(...); continue; }` before each `create` call takes five minutes and removes the need to restore from backup if something looks wrong.
+
+### Duplicate check query fan-out
+
+```js
+const results = await Promise.all(
+  applicants.map(async (a) => {
+    const participations = await ParticipationHistory.find({ applicant: a._id })
+      .sort({ createdAt: -1 });
+    return { ...a.toJSON(), participations };
+  })
+);
+```
+
+Each applicant in the name-match result gets its own round-trip. For a single-match result this is two queries total; for a name with ten matches it's eleven. The equivalent using aggregation:
+
+```js
+const results = await Applicant.aggregate([
+  { $match: { studentName: regex } },
+  { $lookup: { from: 'participationhistories', localField: '_id', foreignField: 'applicant', as: 'participations' } },
+]);
+```
+
+This is one query regardless of match count, and returns the same shape.
+
+### Partners.js renewal write guard
+
+Pre-existing, any authenticated user (including viewer role) could POST or DELETE renewal records. The diff adds `staffOrAdmin` to both handlers. This is the right security posture — it matches the new participation routes — but it's a behavior change to an existing endpoint that isn't mentioned in the PR description. If any active viewer-role integration or test fixture writes renewals, it will now 403. Worth a deliberate note in the PR.
+
+### CSS class usage
+
+The timeline renders with `.ph-tl-item`, `.ph-tl-dot`, `.ph-tl-card`, `.ph-tl-card-top`, `.ph-tl-title`, `.ph-tl-meta`, `.ph-tl-tags`, `.ph-tl-tag`, `.ph-tl-notes`, `.ph-tl-footer`, `.ph-tl-delete`, `.ph-timeline`, `.ph-timeline-header`, `.ph-timeline-label`, `.ph-timeline-empty`, `.ph-year-filter`, `.ph-log-form`, `.ph-log-form-title`, `.ph-log-grid`, `.ph-log-group`, `.ph-log-full`, `.ph-log-actions` — all present in `PartnerHistory.css`. The dot variant classes `event` and `pending` are reused with slightly different semantic meaning (Ongoing → `event` purple, neither-Completed-nor-Ongoing → `pending` amber), but visually appropriate. The `ph-modal-overlay` and `ph-modal` classes are reused for the duplicate dialog, which keeps the visual language consistent.
 
 </details>
 
@@ -92,12 +103,15 @@ The migration iterates over all applicants in a single unbuffered `Applicant.fin
 <details>
 <summary>File map</summary>
 
-- `backend/middleware/auth.js` — adds `staffOrAdmin` middleware for staff+admin role check
-- `backend/models/ParticipationHistory.js` — new model with full participation field set and `applicant` FK
-- `backend/routes/applicants.js` — adds `/check-duplicate`, `/participations` CRUD routes; removes hard 409 block; auto-creates history on POST
-- `backend/scripts/migrateParticipationHistory.js` — one-time migration to backfill history records for existing applicants
-- `frontend/src/pages/Applicants.jsx` — adds Participation History tab with timeline UI, duplicate-detection dialog, and participation form
+| File | What changed |
+|---|---|
+| `backend/middleware/auth.js` | Added `staffOrAdmin` middleware exported alongside `protect` and `adminOnly` |
+| `backend/models/ParticipationHistory.js` | New model: per-participation records linked to Applicant by ObjectId FK |
+| `backend/routes/applicants.js` | Added `check-duplicate` GET, participation CRUD routes; removed 409 duplicate block; auto-creates history on POST |
+| `backend/routes/partners.js` | Added `staffOrAdmin` guard to POST and DELETE renewal routes |
+| `backend/scripts/migrateParticipationHistory.js` | New migration: backfills one ParticipationHistory record per existing Applicant |
+| `frontend/src/pages/Applicants.jsx` | Added Participation History tab with timeline UI, inline form, duplicate-check dialog |
 
-Full diff: `git -C c:/Users/Liatris/Documents/SMUnite/.worktrees/participant-profile-history diff main...HEAD`
+Full diff: `git -C .worktrees/participant-profile-history diff main...HEAD`
 
 </details>
