@@ -10,19 +10,13 @@ The change separates participant data into two layers: a stable `Applicant` prof
 
 ## High-level view
 
-The `ParticipationHistory` model is well-structured and closely parallels `RenewalHistory`. All required fields are present with correct types, the foreign key to `Applicant` is indexed, and the auto-create on POST mirrors the partner pattern correctly. The 409 block is cleanly removed.
+The `check-duplicate` route is registered before `/:id`, avoiding route shadowing. It matches by `studentName` only (the agreed scope), but fires a separate `ParticipationHistory.find` for each matching applicant inside `Promise.all` — an N+1 query that scales poorly with common names. Name-only matching also means high false-positive rates for common names; anyone named "Maria Santos" triggers the dialog on every new entry.
 
-The `check-duplicate` route is registered before `/:id`, so there is no route-shadowing issue. The route matches by `studentName` only, which the task spec acknowledges is intentional (name-only matching was the agreed scope). However, the route runs a separate `ParticipationHistory.find` for each matching applicant inside a `Promise.all` loop — an N+1 query that could be slow if the name is common, though for a staff-facing tool this is unlikely to cause visible problems.
+The duplicate dialog's "Add to Existing" handler has a sequencing gap. It calls `openDetails` and then `handleOpenParticipationForm()` immediately after. `openDetails` resets `participations` to `[]` at the top before its async fetches complete, so the form opens with an empty timeline; if the user submits quickly, they won't see the existing records as context.
 
-The `staffOrAdmin` middleware correctly gates write and delete operations on participation records, and the UI enforces the same constraint using `authUser.role`. Read access (GET) is left open to all authenticated users, consistent with the partners pattern.
+The migration script uses a per-applicant idempotency check and per-record error handling. A partial run is recoverable on re-run. The gap is that there's no dry-run mode, so operators can't preview the output before writing to production.
 
-The duplicate dialog is functional: it shows existing participation history inline, provides "Add to Existing" and "Create New" paths, and blocks the submit button during the async check. The "Add to Existing" handler has a sequencing gap — it calls `openDetails` (async) and then `handleOpenParticipationForm()` without awaiting the data load, so the form may open before participations are populated and before `detailApplicant` is set from the click target.
-
-The migration script uses an idempotency check (`findOne` before creating) and processes applicants one at a time inside a try/catch, so a single bad record logs and continues rather than aborting the whole run. No applicant data is deleted. The absence of a dry-run flag and the lack of an atomic boundary are the two practical risks before running against production.
-
-The frontend timeline uses `.ph-tl-item`, `.ph-tl-dot`, and `.ph-tl-card` from `PartnerHistory.css` correctly. The dot variant logic maps `Completed → default (navy)`, `Ongoing → event (purple)`, and anything else → `pending (amber)`, which is a reasonable reuse of the existing dot color semantics.
-
-The change to `partners.js` — adding `staffOrAdmin` to POST and DELETE renewals — is a tightening of an existing gap, not a new unrelated change. It's small and appropriate.
+The change to `partners.js` — adding `staffOrAdmin` to POST and DELETE renewals — is a behavior change to an existing endpoint that isn't mentioned in the PR. Any viewer-role workflow or test fixture that currently writes renewals will now 403.
 
 ---
 
