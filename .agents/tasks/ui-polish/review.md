@@ -8,39 +8,39 @@ Watch for: nothing blocking. The label correctly falls back to "Add Participant"
 
 ## High-level view
 
-The participant details modal grows to a 1280px/92vh canvas and switches to a flex-column layout where only the body scrolls; the header, tab bar, and footer stay pinned. Tab tables each get their own 60vh scroll cap so the Events, CHED, Documents, and Participation History tabs no longer feel cramped or push content out of the modal. This is the right structure: the earlier base `.modal` style scrolled the whole modal, which is what caused the cramping at the old 1100px width.
+The participant details modal grows to a 1280px/92vh canvas and switches to a flex-column layout where only the body scrolls; the header, tab bar, and footer stay pinned. Tab tables each get their own 60vh scroll cap so the Events, CHED, Documents, and Participation History tabs no longer feel cramped or push content out of the modal.
 
-The Partners details modal gets the same treatment from the other direction: a new `modal-partner-details` class caps it at 960px/90vh, wraps long institutional text, and gives tag lists and the Participants/Events/CHED tables internal scroll regions. Long URLs and names that previously stretched rows past the viewport now break inside their cells.
+The Partners details modal gets the same treatment from the other direction: a new `modal-partner-details` class caps it at 960px/90vh, wraps long institutional text, and gives tag lists and the Participants/Events/CHED tables internal scroll regions, so long strings that previously stretched rows past the viewport now break inside their cells.
 
-The submit label is a single ternary added to the button text in `Applicants.jsx`. The save handler was already branching on `dupChoice === 'existing' && dupTargetId` to post to the participations endpoint, so the label now tells the truth about what the button does.
+The submit label is a single ternary in `Applicants.jsx`. The save handler was already branching on `dupChoice === 'existing' && dupTargetId` to post to the participations endpoint, so the label now tells the truth about what the button does.
 
 <details>
 <summary>Issues (0)</summary>
 
-No blocking or non-blocking issues found. Details below are confirmations of correct scoping.
+No blocking or non-blocking issues found. The observations below are informational.
 
 </details>
 
 <details>
 <summary>Details</summary>
 
-### Applicant modal layout: pinned chrome, scrolling body
+### Applicant modal: pinned chrome, scrolling body
 
-`modal-applicant-details` sets `overflow: hidden` on the modal shell and delegates scrolling to `.modal-scrollable-body` (`flex: 1; min-height: 0; overflow-y: auto`). Because `Applicants.css` loads after `index.css`, this cleanly overrides the base `.modal` `overflow-y: auto`, which previously scrolled the entire modal including the header and tab bar. Each tab's `.table-wrapper` additionally caps at 60vh with its own scroll, which gives wide tables (Events, CHED, Documents, History) a contained scroll region inside the already-scrollable body. Confirmed that all five tabs render their tabular content inside `.table-wrapper` nodes, so the cap applies uniformly. The inline paddings in `Applicants.jsx` (header, tab bar, footer) were bumped from 24px to 28px to match the new body padding of 28px, keeping the left edge aligned.
+The key design decision here is that `modal-applicant-details` sets `overflow: hidden` on the modal shell and delegates scrolling to `.modal-scrollable-body`. Because `Applicants.css` loads after `index.css`, this cleanly overrides the base `.modal` `overflow-y: auto`, which previously scrolled the entire modal including the header and tab bar — the source of the old cramping. Each tab's `.table-wrapper` additionally caps at 60vh with its own scroll; all five tabs render their tabular content inside `.table-wrapper` nodes, so the cap applies uniformly.
 
-One structural note, not a defect: with the body scroll and a 60vh table cap, a long History tab can produce nested scrollbars (body scroll plus table scroll). This is standard for modals of this shape and the 60vh cap is generous enough to rarely trigger.
+One structural observation, not a defect: a long History tab can produce nested scrollbars (body scroll plus table scroll at the 60vh cap). Standard for modals of this shape and rarely triggered.
 
 ### Partners modal containment
 
-The partner details modal previously used bare `modal-wide` (95vw) with no height cap of its own beyond the base 90vh and no containment for long strings. The new `modal-partner-details` class sets `overflow-y: auto` on the shell, `overflow-wrap: anywhere` on contact pills, and `word-break: break-word` on detail rows. Tag lists (documents, areas of collaboration) cap at 140px; the three tab tables cap at 320px. The scoping selector `.modal-partner-details .tag-list` does not leak into the main partners table, whose cells use `tag-list tag-list-cell` under a different ancestor, confirmed by class usage in `Partners.jsx`. The class is appended after `modal-wide` on the same element and its rules appear later in the stylesheet, so the 960px cap wins the specificity contest.
+The partner details modal previously used bare `modal-wide` (95vw) with no height cap of its own beyond the base 90vh and no containment for long strings. The new rules set `overflow-y: auto` on the shell, `overflow-wrap: anywhere` on contact pills, and `word-break: break-word` on detail rows; tag lists cap at 140px and the three tab tables at 320px. Verified the scoping does not leak: the main partners table's cells use `tag-list tag-list-cell` under a different ancestor than `.modal-partner-details`, so the 140px cap only affects the details modal. The class is appended after `modal-wide` on the same element and its rules appear later in the stylesheet, so the 960px cap wins the specificity contest.
 
 ### Submit label conditional
 
-The ternary chain is `saving ? 'Saving…' : editTarget ? 'Update Participant' : dupChoice === 'existing' ? 'Record Participation' : 'Add Participant'`. `editTarget` is checked before `dupChoice`, so an edit session always shows "Update Participant" even if `dupChoice` somehow held a value. `dupChoice` and `dupTargetId` are both cleared in the form-open handler (Applicants.jsx lines 264-266) and are only set together by the duplicate dialog buttons, so the label cannot claim "Record Participation" while the handler creates a new profile. The built bundle contains the new string, confirming the committed `dist` matches the source.
+The ternary chain is `saving ? 'Saving…' : editTarget ? 'Update Participant' : dupChoice === 'existing' ? 'Record Participation' : 'Add Participant'`. `editTarget` is checked before `dupChoice`, so an edit session always shows "Update Participant". `dupChoice` and `dupTargetId` are both cleared in the form-open handler and are only set together by the duplicate dialog buttons, so the label cannot claim "Record Participation" while the handler creates a new profile. The built bundle contains the new string, confirming the committed `dist` matches the source.
 
 ### Scope hygiene
 
-The diff touches only `Applicants.css`, `Applicants.jsx` (three padding tweaks and the label), `Partners.css`, `Partners.jsx` (one className), and the rebuilt `dist` artifacts (bundle hash rotation plus the new label string). No unrelated modules, no handler or logic changes, matching the task's "UI/CSS only" constraint for items 1 and 2.
+The diff touches only the four expected source files and the rebuilt `dist` artifacts (bundle hash rotation plus the new label string). No unrelated modules, no handler or logic changes, matching the task's "UI/CSS only" constraint for items 1 and 2.
 
 </details>
 
