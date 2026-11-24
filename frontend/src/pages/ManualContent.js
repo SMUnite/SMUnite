@@ -101,8 +101,8 @@ export const MANUAL_PARTS = [
     title: '11  Reports & Analytics',
     pages: [
       { id: 'p11-1',  title: 'Reports Overview',      content: [{ type: 'figure', caption: 'Reports — seven tabs overview', src: '/SMUnite_User_Manual/p11page1.jpg' }] },
-      { id: 'p11-2',  title: 'Enrollment Trend',      content: [{ type: 'figure', caption: 'Enrollment Trend — YoY change cards and multi-line chart', src: '/SMUnite_User_Manual/p11page2.jpg' }] },
-      { id: 'p11-3',  title: 'Enrollment Trend Chart', content: [{ type: 'figure', caption: 'Enrollment Trend — total enrollment line chart and YoY summary table', src: '/SMUnite_User_Manual/p11page3.jpg' }] },
+      { id: 'p11-2',  title: 'Participation Trend',      content: [{ type: 'figure', caption: 'Participation Trend — YoY change cards and multi-line chart', src: '/SMUnite_User_Manual/p11page2.jpg' }] },
+      { id: 'p11-3',  title: 'Participation Trend Chart', content: [{ type: 'figure', caption: 'Participation Trend — total participation line chart and YoY summary table', src: '/SMUnite_User_Manual/p11page3.jpg' }] },
       { id: 'p11-4',  title: 'Partners Tab',           content: [{ type: 'figure', caption: 'Partners tab — summary tiles, region pie chart, and status bar chart', src: '/SMUnite_User_Manual/p11page4.jpg' }] },
       { id: 'p11-5',  title: 'Participants Tab',       content: [{ type: 'figure', caption: 'Participants tab — mobility type bar chart and top programs bar chart', src: '/SMUnite_User_Manual/p11page5.jpg' }] },
       { id: 'p11-6',  title: 'Events Tab',             content: [{ type: 'figure', caption: 'Events tab — school year filter, status bar chart, events per-year stacked bar chart', src: '/SMUnite_User_Manual/p11page6.jpg' }] },
