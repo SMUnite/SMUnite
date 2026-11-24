@@ -95,17 +95,9 @@ setDetailTab('history');   // ← this runs after the await
 
 `openDetails` returns after `Promise.all` resolves. By that point, all its synchronous state-setters (including `setDetailTab('info')`) have already been queued in the same React render cycle as the initial call. The final `setDetailTab('history')` runs in a later microtask, so it should actually win — **but** the `setDetailLoading(false)` inside `finally` triggers one more re-render after the await, and there is no guarantee React batches this with the caller's `setDetailTab('history')`. In React 18 with automatic batching, the behavior depends on whether the caller's `await` is inside a React event handler. Since the dup dialog button is inside an `onClick`, React 18 batches the caller's continuation — meaning `setDetailTab('history')` and `openDetails`'s final state updates may be batched together, with `setDetailTab('history')` winning. This is React-18-specific. The safe fix is to pass the desired initial tab into `openDetails` and set it once, after all data is loaded, to avoid any ordering dependency.
 
-### Duplicate detection scope: name-only matching
+### Migration script: no transaction
 
-`check-duplicate` matches on `studentName` (the computed full name field) using an exact case-insensitive regex. The original user request asked the system to "compare available identifying information rather than relying exclusively on the participant's name." The implementation is name-only. This is a deliberate simplification confirmed in the task spec ("in 3 just name is fine"), so it is in scope, but the dialog copy ("matching information") slightly overstates the check.
-
-### Migration script safety
-
-The script connects to `MONGO_URI`, iterates all applicants, and skips any that already have a participation record. It never modifies or deletes `Applicant` documents. The skip-if-exists guard makes it safe to re-run after a partial failure. No transaction is used, so a crash mid-run leaves some applicants without records — running again will fill the gaps, which is the correct behavior for an idempotent migration.
-
-### Role-based edit/delete in the UI
-
-`canEdit` is derived from `authUser?.role === 'admin' || authUser?.role === 'staff'`. The edit pencil and delete trash buttons are conditionally rendered only when `canEdit` is true. The year-filter and "Add Participation Record" button are always visible. This matches the Partners history UI pattern where the add/log form is accessible to any authenticated user but destructive actions are gated.
+The skip-if-exists guard makes the script safe to re-run after a partial failure. No MongoDB transaction is used, so a crash mid-run leaves some applicants without records — rerunning fills the gaps, which is the correct behavior. No `Applicant` documents are modified.
 
 </details>
 
