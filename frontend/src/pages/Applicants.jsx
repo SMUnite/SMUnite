@@ -1571,8 +1571,8 @@ export default function Applicants() {
                   Next Step →
                 </button>
               ) : (
-                <button className="msw-submit" type="button" disabled={saving || dupCheckLoading} onClick={handleSave}>
-                  {(saving || dupCheckLoading) ? 'Checking…' : editTarget ? 'Update Participant' : 'Add Participant'}
+                <button className="msw-submit" type="button" disabled={saving} onClick={handleSave}>
+                  {saving ? 'Saving…' : editTarget ? 'Update Participant' : 'Add Participant'}
                 </button>
               )}
             </div>
