@@ -1,10 +1,11 @@
 {
   "verdict": "CHANGES_REQUESTED",
   "findings": [
-    "`activityName` seeded from `programType` — In both `POST /api/applicants` and the migration script, `activityName` is set to `applicant.programType` instead of `applicant.activityName`. Change both assignments to `applicant.activityName || applicant.programType || ''`.",
-    "No server-side role guard on participation PUT/DELETE — `PUT /:id/participations/:histId` and `DELETE /:id/participations/:histId` only use `protect`. Add `adminOnly` (or a staff-or-admin middleware) so the API enforces the same constraint the UI shows.",
-    "\"Add to Existing\" tab navigation race — `openDetails` calls `setDetailTab('info')` synchronously before its async boundary; the caller's subsequent `setDetailTab('history')` may be overwritten. Fix by passing the desired initial tab into `openDetails` and applying it once after data loading completes.",
-    "Duplicate dialog `Cancel` button label is ambiguous — the button returns the user to the add-participant modal, not cancels the entire add flow. Relabel it (e.g., 'Go back to form') to avoid confusion."
+    "Duplicate-check error silently bypassed — The catch block at line 399 discards the network error and calls _doSave(), so a DB timeout on the check endpoint silently creates a new applicant. Log the error and surface a warning; don't bypass to save.",
+    "POST /:id/participations missing staffOrAdmin guard — PUT and DELETE require staffOrAdmin but POST does not (line 273 vs 298/313). A viewer-role user can add participation records via direct HTTP. Add staffOrAdmin to the POST route.",
+    "Race condition: form opens before tab is active — The dup dialog 'Add to existing' handler calls handleOpenParticipationForm() synchronously after await openDetails(). setDetailTab is set inside the async try block; React batching may leave the form rendering on the wrong tab. Test the flow and move setDetailTab before the async fetch if confirmed.",
+    "Migration has no per-document error handling — A single ParticipationHistory.create failure halts the entire script run, leaving remaining applicants without history records and no log of which ones failed. Wrap each create in a try/catch that logs the failed _id and continues.",
+    "staffOrAdmin not applied to partner renewal mutations for parity — Partners routes use only protect for POST/PUT/DELETE on renewals. The new participation routes use staffOrAdmin on mutations. Confirm this stricter posture is intentional, or apply the same guard to partner renewal mutations for consistency."
   ],
   "reviewDoc": "c:/Users/Liatris/Documents/SMUnite/.agents/tasks/participant-profile-history/review.md"
 }
