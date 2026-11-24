@@ -199,7 +199,7 @@ const Empty = () => (
 
 // Tab Definitions
 const TABS = [
-  { key: 'trend',       label: 'Enrollment Trend', Icon: TrendingUpOutlinedIcon },
+  { key: 'trend',       label: 'Participation Trend', Icon: TrendingUpOutlinedIcon },
   { key: 'partners',    label: 'Partners',          Icon: HandshakeOutlinedIcon },
   { key: 'applicants',  label: 'Participants',      Icon: PeopleOutlinedIcon },
   { key: 'events',      label: 'Events',            Icon: EventOutlinedIcon },
