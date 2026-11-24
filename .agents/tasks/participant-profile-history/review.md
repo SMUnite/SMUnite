@@ -93,7 +93,7 @@ await openDetails(match);
 setDetailTab('history');   // ← this runs after the await
 ```
 
-`openDetails` returns after `Promise.all` resolves. By that point, all its synchronous state-setters (including `setDetailTab('info')`) have already been queued in the same React render cycle as the initial call. The final `setDetailTab('history')` runs in a later microtask, so it should actually win — **but** the `setDetailLoading(false)` inside `finally` triggers one more re-render after the await, and there is no guarantee React batches this with the caller's `setDetailTab('history')`. In React 18 with automatic batching, the behavior depends on whether the caller's `await` is inside a React event handler. Since the dup dialog button is inside an `onClick`, React 18 batches the caller's continuation — meaning `setDetailTab('history')` and `openDetails`'s final state updates may be batched together, with `setDetailTab('history')` winning. This is React-18-specific. The safe fix is to pass the desired initial tab into `openDetails` and set it once, after all data is loaded, to avoid any ordering dependency.
+`setDetailTab('info')` fires synchronously at the top of `openDetails`, before the `await`. After the await resolves, `setDetailLoading(false)` fires inside `finally` and triggers a re-render. Whether `setDetailTab('history')` in the caller is batched with that re-render depends on React 18 automatic batching, which applies inside `onClick` handlers but has edge cases around concurrent `setState` calls across two async frames. The safe fix is to pass the desired initial tab into `openDetails` (e.g., `openDetails(match, 'history')`) and apply it once, after all data is loaded.
 
 ### Migration script: no transaction
 
