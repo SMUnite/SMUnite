@@ -8,6 +8,7 @@ const Membership = require('../models/Membership');
 const ChedActivity = require('../models/ChedActivity');
 const ActivityLog = require('../models/ActivityLog');
 const ApplicationForm = require('../models/ApplicationForm');
+const { getMergedParticipations } = require('../utils/participations');
 const { protect } = require('../middleware/auth');
 
 // Helper: compute effective status (mirrors partners route logic)
