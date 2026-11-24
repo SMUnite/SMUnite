@@ -154,33 +154,25 @@ router.get('/summary', protect, async (req, res) => {
 // Groups applicants by schoolYear and mobilityType to show enrollment trend over time
 router.get('/enrollment-trend', protect, async (req, res) => {
   try {
-    // Aggregate count per schoolYear + mobilityType
-    const raw = await Applicant.aggregate([
-      {
-        $match: {
-          schoolYear: { $nin: [null, '', undefined] },
-        },
-      },
-      {
-        $group: {
-          _id: { schoolYear: '$schoolYear', mobilityType: '$mobilityType' },
-          count: { $sum: 1 },
-        },
-      },
-      { $sort: { '_id.schoolYear': 1 } },
-    ]);
+    // Merge ParticipationHistory records with Applicant documents so every
+    // participation (including "Record under existing profile" entries) is
+    // grouped, not just Applicant rows.
+    const { participations } = await getMergedParticipations();
+
+    // One row per participation with a known school year
+    const raw = participations.filter(p => p.schoolYear && p.schoolYear !== '');
 
     // Pivot into: [{ schoolYear, Outbound, Inbound, Faculty, Visitors, total }]
     const yearMap = {};
-    raw.forEach(({ _id, count }) => {
-      const yr  = _id.schoolYear;
-      const mob = _id.mobilityType;
+    raw.forEach(p => {
+      const yr  = p.schoolYear;
+      const mob = p.mobilityType;
       if (!yearMap[yr]) yearMap[yr] = { schoolYear: yr, Outbound: 0, Inbound: 0, Faculty: 0, Visitors: 0, total: 0 };
-      if (mob === 'Outbound Filipino Students' || mob === 'Outbound') yearMap[yr].Outbound += count;
-      else if (mob === 'Inbound Foreign Students' || mob === 'Inbound') yearMap[yr].Inbound += count;
-      else if (mob === 'IZN Involvement of Faculty') yearMap[yr].Faculty += count;
-      else if (mob === 'Foreign Visitors') yearMap[yr].Visitors += count;
-      yearMap[yr].total += count;
+      if (mob === 'Outbound Filipino Students' || mob === 'Outbound') yearMap[yr].Outbound++;
+      else if (mob === 'Inbound Foreign Students' || mob === 'Inbound') yearMap[yr].Inbound++;
+      else if (mob === 'IZN Involvement of Faculty') yearMap[yr].Faculty++;
+      else if (mob === 'Foreign Visitors') yearMap[yr].Visitors++;
+      yearMap[yr].total++;
     });
 
     const trend = Object.values(yearMap).sort((a, b) => a.schoolYear.localeCompare(b.schoolYear));
