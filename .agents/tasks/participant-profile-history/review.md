@@ -18,7 +18,7 @@ The auto-create block in `POST /api/applicants` seeds `activityName` from `appli
 
 PUT and DELETE on participation records use only `protect`, not `adminOnly`. Any authenticated user — including read-only roles — can mutate or delete history records via the API, even though the UI gates those buttons behind `admin`/`staff` checks. This is a privilege boundary gap: the check lives only in the browser.
 
-The "Add to Existing" handler in the dup dialog calls `await openDetails(match)` and then immediately `setDetailTab('history')`. Because `openDetails` is async and sets `detailTab` back to `'info'` as part of its initialization sequence, `setDetailTab('history')` executes before the async data-fetching inside `openDetails` completes. React will batch these state updates and `detailTab` will be overwritten to `'info'` by `openDetails`'s own `setDetailTab('info')` call, which runs after the `await`. The user lands on the Info tab instead of History.
+The "Add to Existing" handler calls `await openDetails(match)` and then `setDetailTab('history')`. `openDetails` calls `setDetailTab('info')` synchronously at the top of its body, before the `await Promise.all(...)`. Whether the caller's `setDetailTab('history')` wins depends on React batching behavior across the async boundary — in React 18 inside an `onClick`, automatic batching should preserve ordering, but this is not guaranteed once `setDetailLoading(false)` fires inside `finally` and triggers its own re-render cycle. The safe fix is to pass the desired initial tab into `openDetails` and apply it once, after data loading completes.
 
 The migration script is idempotent — it checks for an existing record per applicant before creating one, and it never touches the `Applicant` collection.
 
