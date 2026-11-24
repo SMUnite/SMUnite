@@ -79,6 +79,8 @@ router.get('/summary', protect, async (req, res) => {
       .slice(0, 10);
 
     // Participations by mobility type (new 4-value enum)
+    const applicantsByMobility = Object.entries(mobilityMap)
+      .map(([_id, count]) => ({ _id, count }));
 
     // Documents by type
     const documentsByType = await Document.aggregate([
