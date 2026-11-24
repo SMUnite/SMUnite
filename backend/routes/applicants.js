@@ -270,7 +270,7 @@ router.get('/:id/participations', protect, async (req, res) => {
 });
 
 // POST /api/applicants/:id/participations
-router.post('/:id/participations', protect, async (req, res) => {
+router.post('/:id/participations', protect, staffOrAdmin, async (req, res) => {
   try {
     const applicant = await Applicant.findById(req.params.id);
     if (!applicant) return res.status(404).json({ message: 'Applicant not found' });

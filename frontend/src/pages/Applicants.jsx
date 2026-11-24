@@ -241,7 +241,7 @@ export default function Applicants() {
   const openDetails = async (a, initialTab = 'info') => {
     setDetailApplicant(a);
     setShowDetails(true);
-    setDetailTab('info');
+    setDetailTab(initialTab);
     setDetailEvents([]);
     setDetailChed([]);
     setDetailDocs([]);
@@ -262,7 +262,6 @@ export default function Applicants() {
       setDetailChed(chedRes.data);
       setDetailDocs(docRes.data);
       setParticipations(partRes.data);
-      setDetailTab(initialTab);
     } catch (err) {
       console.error(err);
     } finally {
@@ -396,8 +395,12 @@ export default function Applicants() {
             setDupCheckLoading(false);
             return;
           }
-        } catch (_) {
-          // If the check fails, proceed normally so it doesn't block saves
+        } catch (err) {
+          // Duplicate check failed — log and warn the user; do not silently bypass
+          console.error('Duplicate check failed:', err);
+          setDupCheckLoading(false);
+          setSaveError('Could not complete the duplicate check (network or server error). Please verify no duplicate exists before proceeding, or try again.');
+          return;
         }
         setDupCheckLoading(false);
       }

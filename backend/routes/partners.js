@@ -9,7 +9,7 @@ const ActivityLog = require('../models/ActivityLog');
 const RenewalHistory = require('../models/RenewalHistory');
 const Event = require('../models/Event');
 const ChedActivity = require('../models/ChedActivity');
-const { protect } = require('../middleware/auth');
+const { protect, staffOrAdmin } = require('../middleware/auth');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -248,7 +248,7 @@ router.get('/:id/renewals', protect, async (req, res) => {
 });
 
 // POST /api/partners/:id/renewals ΓÇö log a new renewal or event/activity record
-router.post('/:id/renewals', protect, async (req, res) => {
+router.post('/:id/renewals', protect, staffOrAdmin, async (req, res) => {
   try {
     const partner = await Partner.findById(req.params.id);
     if (!partner) return res.status(404).json({ message: 'Partner not found' });
@@ -310,7 +310,7 @@ router.post('/:id/renewals', protect, async (req, res) => {
 });
 
 // DELETE /api/partners/:id/renewals/:renewalId ΓÇö remove a renewal record
-router.delete('/:id/renewals/:renewalId', protect, async (req, res) => {
+router.delete('/:id/renewals/:renewalId', protect, staffOrAdmin, async (req, res) => {
   try {
     const renewal = await RenewalHistory.findOneAndDelete({
       _id: req.params.renewalId,
