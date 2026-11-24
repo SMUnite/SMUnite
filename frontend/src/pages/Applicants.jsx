@@ -686,7 +686,7 @@ export default function Applicants() {
           <div className="modal modal-applicant-details" onClick={e => e.stopPropagation()}>
 
             {/* Header */}
-            <div className="modal-header" style={{ padding: '20px 24px 16px', flexShrink: 0 }}>
+            <div className="modal-header" style={{ padding: '20px 28px 16px', flexShrink: 0 }}>
               <div>
                 <h3>{formalName(detailApplicant)}</h3>
                 <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
@@ -704,7 +704,7 @@ export default function Applicants() {
             <div className="modal-scrollable-body">
 
             {/* Tab bar */}
-            <div className="detail-tabs" style={{ padding: '0 24px', borderBottom: '2px solid #f3f4f6', marginBottom: 0 }}>
+            <div className="detail-tabs" style={{ padding: '0 28px', borderBottom: '2px solid #f3f4f6', marginBottom: 0 }}>
               {[
                 { key: 'info',    label: 'Info',                  count: null },
                 { key: 'events',  label: 'Events',                count: detailEvents.length },
@@ -1245,7 +1245,7 @@ export default function Applicants() {
 
             </div>{/* end modal-scrollable-body */}
 
-            <div className="modal-actions" style={{ padding: '16px 24px', flexShrink: 0 }}>
+            <div className="modal-actions" style={{ padding: '16px 28px', flexShrink: 0 }}>
               <button className="btn btn-primary" onClick={() => setShowDetails(false)}>Close</button>
             </div>
           </div>
