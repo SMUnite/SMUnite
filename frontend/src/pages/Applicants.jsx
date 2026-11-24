@@ -430,6 +430,8 @@ export default function Applicants() {
       if (!payload.natureOfInvolvement)  delete payload.natureOfInvolvement;
       if (editTarget) {
         await api.put(`/applicants/${editTarget._id}`, payload);
+      } else if (dupChoice === 'existing' && dupTargetId) {
+        await api.post(`/applicants/${dupTargetId}/participations`, payload);
       } else {
         await api.post('/applicants', payload);
       }
