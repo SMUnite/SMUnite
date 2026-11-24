@@ -95,28 +95,33 @@ router.get('/stats', protect, async (req, res) => {
 
     // Participation-based counts merge ParticipationHistory records with
     // Applicant documents (Applicants without history count once each).
-    const { participations } = await getMergedParticipations();
-    let inbound = 0, outbound = 0, awardQualifiers = 0;
+    const { participations, applicantsById } = await getMergedParticipations();
+    let inbound = 0, outbound = 0;
     participations.forEach(p => {
       const mob = p.mobilityType;
       if (mob === 'Inbound Foreign Students' || mob === 'Inbound') inbound++;
       else if (mob === 'Outbound Filipino Students' || mob === 'Outbound') outbound++;
-      if (p.globalMobilityAwardQualifier) awardQualifiers++;
     });
 
-    // Accepted / pending: count persons whose Applicant profile is in that
-    // state OR who have any participation record in that state (covers
-    // participations added via "Record under existing profile").
-    const [phAccepted, phPending] = await Promise.all([
-      ParticipationHistory.distinct('applicant', { status: 'Accepted' }),
-      ParticipationHistory.distinct('applicant', { status: { $in: ['New', 'Under Review'] } }),
+    // Award qualifiers are counted per unique person (participation records
+    // flagged OR the Applicant profile itself flagged).
+    const awarded = new Set();
+    participations.forEach(p => {
+      if (p.globalMobilityAwardQualifier) awarded.add(p.applicantId);
+    });
+    applicantsById.forEach((a, id) => {
+      if (a.globalMobilityAwardQualifier) awarded.add(id);
+    });
+    const awardQualifiers = awarded.size;
+
+    // Accepted / pending: person-level application status comes from the
+    // Applicant profile (the profile is what status updates write to), not
+    // from "any history record ever" — every profile auto-creates an initial
+    // history record with status 'New', which would inflate pending.
+    const [accepted, pending] = await Promise.all([
+      Applicant.countDocuments({ status: 'Accepted' }),
+      Applicant.countDocuments({ status: { $in: ['New', 'Under Review'] } }),
     ]);
-    const accepted = await Applicant.countDocuments({
-      $or: [{ status: 'Accepted' }, { _id: { $in: phAccepted } }],
-    });
-    const pending  = await Applicant.countDocuments({
-      $or: [{ status: { $in: ['New', 'Under Review'] } }, { _id: { $in: phPending } }],
-    });
 
     res.json({ total, inbound, outbound, accepted, pending, awardQualifiers });
   } catch (err) {
@@ -238,6 +243,9 @@ router.delete('/:id', protect, async (req, res) => {
   try {
     const applicant = await Applicant.findByIdAndDelete(req.params.id);
     if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
+    // Cascade: remove the applicant's participation history so no orphaned
+    // records linger in report counts and exports.
+    await ParticipationHistory.deleteMany({ applicant: req.params.id });
     res.json({ message: 'Applicant deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });

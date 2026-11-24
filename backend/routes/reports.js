@@ -51,12 +51,15 @@ router.get('/summary', protect, async (req, res) => {
     // Participation-based stats: merge ParticipationHistory records with
     // Applicant documents (Applicants that never got a mirrored history
     // record still contribute one participation each).
-    const { participations } = await getMergedParticipations();
+    const { participations, applicantsById } = await getMergedParticipations();
 
     const programMap = {};
     const mobilityMap = {};
     let outbound = 0, inbound = 0, faculty = 0, foreignVisitors = 0;
-    let awardQualifiers = 0;
+
+    // Award qualifiers are counted per unique person (the original
+    // semantics), not once per flagged participation record.
+    const awarded = new Set();
 
     participations.forEach(p => {
       const program = p.programType ?? '';
@@ -69,8 +72,12 @@ router.get('/summary', protect, async (req, res) => {
       else if (mob === 'IZN Involvement of Faculty') faculty++;
       else if (mob === 'Foreign Visitors') foreignVisitors++;
 
-      if (p.globalMobilityAwardQualifier) awardQualifiers++;
+      if (p.globalMobilityAwardQualifier) awarded.add(p.applicantId);
     });
+    applicantsById.forEach((a, id) => {
+      if (a.globalMobilityAwardQualifier) awarded.add(id);
+    });
+    const awardQualifiers = awarded.size;
 
     // Participations by program type
     const applicantsByProgram = Object.entries(programMap)
