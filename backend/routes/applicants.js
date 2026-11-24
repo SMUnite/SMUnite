@@ -89,14 +89,34 @@ router.get('/', protect, async (req, res) => {
 // GET /api/applicants/stats
 router.get('/stats', protect, async (req, res) => {
   try {
-    const total    = await Applicant.countDocuments();
-    const inbound  = await Applicant.countDocuments({ mobilityType: 'Inbound Foreign Students' });
-    const outbound = await Applicant.countDocuments({ mobilityType: 'Outbound Filipino Students' });
-    const accepted = await Applicant.countDocuments({ status: 'Accepted' });
-    const pending  = await Applicant.countDocuments({ status: { $in: ['New', 'Under Review'] } });
-    const awardQualifiers = await Applicant.countDocuments({
-      globalMobilityAwardQualifier: true,
+    // Total participants = unique Applicant profiles
+    const total = await Applicant.countDocuments();
+
+    // Participation-based counts merge ParticipationHistory records with
+    // Applicant documents (Applicants without history count once each).
+    const { participations } = await getMergedParticipations();
+    let inbound = 0, outbound = 0, awardQualifiers = 0;
+    participations.forEach(p => {
+      const mob = p.mobilityType;
+      if (mob === 'Inbound Foreign Students' || mob === 'Inbound') inbound++;
+      else if (mob === 'Outbound Filipino Students' || mob === 'Outbound') outbound++;
+      if (p.globalMobilityAwardQualifier) awardQualifiers++;
     });
+
+    // Accepted / pending: count persons whose Applicant profile is in that
+    // state OR who have any participation record in that state (covers
+    // participations added via "Record under existing profile").
+    const [phAccepted, phPending] = await Promise.all([
+      ParticipationHistory.distinct('applicant', { status: 'Accepted' }),
+      ParticipationHistory.distinct('applicant', { status: { $in: ['New', 'Under Review'] } }),
+    ]);
+    const accepted = await Applicant.countDocuments({
+      $or: [{ status: 'Accepted' }, { _id: { $in: phAccepted } }],
+    });
+    const pending  = await Applicant.countDocuments({
+      $or: [{ status: { $in: ['New', 'Under Review'] } }, { _id: { $in: phPending } }],
+    });
+
     res.json({ total, inbound, outbound, accepted, pending, awardQualifiers });
   } catch (err) {
     res.status(500).json({ message: err.message });
