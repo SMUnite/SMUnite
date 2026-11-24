@@ -14,9 +14,12 @@ import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import FlightTakeoffOutlinedIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import FlightLandOutlinedIcon from '@mui/icons-material/FlightLandOutlined';
 import PendingActionsOutlinedIcon from '@mui/icons-material/PendingActionsOutlined';
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import useDebounce from '../hooks/useDebounce';
 import MultiSearchInput from '../components/MultiSearchInput';
+import { useAuth } from '../context/AuthContext';
 import './Applicants.css';
+import './PartnerHistory.css';
 import '../components/MultiStepModal.css';
 import downloadCSV from '../utils/downloadCSV';
 
@@ -92,6 +95,21 @@ const EMPTY_FORM = {
   notes: '',
 };
 
+const EMPTY_PARTICIPATION_FORM = {
+  schoolYear: '', programType: '', activityName: '',
+  mobilityType: 'Outbound Filipino Students',
+  activityType: '', activityStatus: 'Planned',
+  activityStartDate: '', activityEndDate: '',
+  dateOfActivity: '', platform: '', natureOfInvolvement: '',
+  partnerInstitution: '', partnerInstitutionName: '',
+  sendingInstitution: '',
+  narrativeReport: false, evaluation: false,
+  socialMediaChecklist: false, socialMediaLink: '',
+  chedIASRegistration: false, chedR02Submission: false, chedEndorsement: false,
+  globalMobilityAwardQualifier: false,
+  awardReceived: '', iznAwardReceived: '', status: 'New', notes: '',
+};
+
 // build full name from parts
 const buildFullName = (f) => {
   const parts = [
@@ -141,6 +159,7 @@ const formalName = (nameOrApplicant) => {
 
 export default function Applicants() {
   const navigate = useNavigate();
+  const { user: authUser } = useAuth();
   const [applicants, setApplicants] = useState([]);
   const [partners,   setPartners]   = useState([]);
   const [stats,      setStats]      = useState({
@@ -168,6 +187,21 @@ export default function Applicants() {
   const [detailDocs,      setDetailDocs]      = useState([]);
   const [detailTab,       setDetailTab]       = useState('info'); // info | events | ched | docs
   const [detailLoading,   setDetailLoading]   = useState(false);
+
+  // Participation History state (mirrors renewal history pattern)
+  const [participations,        setParticipations]        = useState([]);
+  const [participationLoading,  setParticipationLoading]  = useState(false);
+  const [showParticipationForm, setShowParticipationForm] = useState(false);
+  const [editingParticipation,  setEditingParticipation]  = useState(null);
+  const [participationForm,     setParticipationForm]     = useState({});
+  const [participationSaving,   setParticipationSaving]   = useState(false);
+  const [participationFormError, setParticipationFormError] = useState('');
+  const [participationYearFilter, setParticipationYearFilter] = useState('All');
+
+  // Duplicate-check dialog state
+  const [dupCheckLoading, setDupCheckLoading] = useState(false);
+  const [dupMatches,      setDupMatches]      = useState(null);
+  const [showDupDialog,   setShowDupDialog]   = useState(false);
 
   useEffect(() => {
     api.get('/partners').then(r => setPartners(r.data)).catch(() => {});
@@ -211,21 +245,102 @@ export default function Applicants() {
     setDetailEvents([]);
     setDetailChed([]);
     setDetailDocs([]);
+    setParticipations([]);
+    setShowParticipationForm(false);
+    setParticipationForm(EMPTY_PARTICIPATION_FORM);
+    setParticipationFormError('');
+    setParticipationYearFilter('All');
     setDetailLoading(true);
     try {
-      const [evRes, chedRes, docRes] = await Promise.all([
+      const [evRes, chedRes, docRes, partRes] = await Promise.all([
         api.get(`/applicants/${a._id}/events`),
         api.get(`/applicants/${a._id}/chedactivities`),
         api.get(`/applicants/${a._id}/documents`),
+        api.get(`/applicants/${a._id}/participations`),
       ]);
       setDetailEvents(evRes.data);
       setDetailChed(chedRes.data);
       setDetailDocs(docRes.data);
+      setParticipations(partRes.data);
     } catch (err) {
       console.error(err);
     } finally {
       setDetailLoading(false);
     }
+  };
+
+  const handleOpenParticipationForm = (record = null) => {
+    if (record) {
+      setEditingParticipation(record);
+      setParticipationForm({
+        ...EMPTY_PARTICIPATION_FORM,
+        ...record,
+        activityStartDate: record.activityStartDate ? record.activityStartDate.slice(0, 10) : '',
+        activityEndDate:   record.activityEndDate   ? record.activityEndDate.slice(0, 10)   : '',
+        partnerInstitution: record.partnerInstitution?._id || record.partnerInstitution || '',
+      });
+    } else {
+      setEditingParticipation(null);
+      setParticipationForm({ ...EMPTY_PARTICIPATION_FORM });
+    }
+    setParticipationFormError('');
+    setShowParticipationForm(true);
+  };
+
+  const handleSaveParticipation = async () => {
+    if (!participationForm.programType && !participationForm.activityName) {
+      setParticipationFormError('Activity / Program name is required.');
+      return;
+    }
+    setParticipationSaving(true);
+    try {
+      const payload = {
+        ...participationForm,
+        activityName: participationForm.activityName || participationForm.programType,
+      };
+      if (!payload.partnerInstitution)   delete payload.partnerInstitution;
+      if (!payload.activityType)         delete payload.activityType;
+      if (!payload.platform)             delete payload.platform;
+      if (!payload.natureOfInvolvement)  delete payload.natureOfInvolvement;
+
+      let saved;
+      if (editingParticipation) {
+        const res = await api.put(
+          `/applicants/${detailApplicant._id}/participations/${editingParticipation._id}`,
+          payload
+        );
+        saved = res.data;
+        setParticipations(prev => prev.map(p => (p._id === saved._id ? saved : p)));
+      } else {
+        const res = await api.post(
+          `/applicants/${detailApplicant._id}/participations`,
+          payload
+        );
+        saved = res.data;
+        setParticipations(prev => [saved, ...prev]);
+      }
+      setShowParticipationForm(false);
+      setParticipationForm(EMPTY_PARTICIPATION_FORM);
+      setEditingParticipation(null);
+      setParticipationFormError('');
+    } catch (err) {
+      setParticipationFormError(err.response?.data?.message || 'Failed to save.');
+    } finally {
+      setParticipationSaving(false);
+    }
+  };
+
+  const handleDeleteParticipation = async (histId) => {
+    setConfirmDlg({
+      message: 'Are you sure you want to delete this participation record?',
+      onConfirm: async () => {
+        setConfirmDlg(null);
+        try {
+          await api.delete(`/applicants/${detailApplicant._id}/participations/${histId}`);
+          setParticipations(prev => prev.filter(p => p._id !== histId));
+        } catch (err) { console.error(err); }
+      },
+    });
   };
 
   const openEdit = (a) => {
@@ -267,6 +382,29 @@ export default function Applicants() {
   };
 
   const handleSave = async () => {
+    // On Add path: check for duplicate before creating
+    if (!editTarget) {
+      const fullName = buildFullName(form);
+      if (fullName.trim()) {
+        setDupCheckLoading(true);
+        try {
+          const res = await api.get('/applicants/check-duplicate', { params: { name: fullName } });
+          if (res.data.length > 0) {
+            setDupMatches(res.data);
+            setShowDupDialog(true);
+            setDupCheckLoading(false);
+            return;
+          }
+        } catch (_) {
+          // If the check fails, proceed normally so it doesn't block saves
+        }
+        setDupCheckLoading(false);
+      }
+    }
+    await _doSave();
+  };
+
+  const _doSave = async () => {
     setSaving(true);
     setSaveError('');
     try {
@@ -277,11 +415,10 @@ export default function Applicants() {
         middleName:  (form.middleName || '').trim(),
         lastName:    (form.lastName   || '').trim(),
       };
-      // remove empty contact rows
-      if (!payload.partnerInstitution) delete payload.partnerInstitution;
-      if (!payload.activityType)       delete payload.activityType;
-      if (!payload.platform)           delete payload.platform;
-      if (!payload.natureOfInvolvement) delete payload.natureOfInvolvement;
+      if (!payload.partnerInstitution)   delete payload.partnerInstitution;
+      if (!payload.activityType)         delete payload.activityType;
+      if (!payload.platform)             delete payload.platform;
+      if (!payload.natureOfInvolvement)  delete payload.natureOfInvolvement;
       if (editTarget) {
         await api.put(`/applicants/${editTarget._id}`, payload);
       } else {
@@ -358,6 +495,79 @@ export default function Applicants() {
   return (
     <div className="applicants-page">
       <ConfirmDialog open={!!confirmDlg} title="Delete Participant" message={confirmDlg?.message} onConfirm={confirmDlg?.onConfirm} onCancel={() => setConfirmDlg(null)} />
+
+      {/* Duplicate participant dialog */}
+      {showDupDialog && dupMatches && (
+        <div className="ph-modal-overlay" onClick={() => setShowDupDialog(false)}>
+          <div className="ph-modal" style={{ maxWidth: 640 }} onClick={e => e.stopPropagation()}>
+            <div className="ph-modal-header">
+              <div>
+                <h3>Existing Participant Found</h3>
+                <p>A participant with a matching name has already been recorded.</p>
+              </div>
+              <button className="ph-modal-close" onClick={() => setShowDupDialog(false)}>
+                <CloseIcon sx={{ fontSize: 18 }} />
+              </button>
+            </div>
+            <div className="ph-modal-body">
+              {dupMatches.map(match => (
+                <div key={match._id} style={{ marginBottom: 20, border: '1px solid #e5e7eb', borderRadius: 8, padding: 14 }}>
+                  <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>{formalName(match)}</div>
+                  <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 10 }}>
+                    {match.mobilityType}{match.school ? ` — ${match.school}` : ''}
+                    {match.courseAndYear ? ` — ${match.courseAndYear}` : ''}
+                  </div>
+                  {(match.participations || []).length > 0 ? (
+                    <div style={{ marginBottom: 10 }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#9ca3af', marginBottom: 6 }}>
+                        Participation History ({match.participations.length})
+                      </div>
+                      {match.participations.map(p => (
+                        <div key={p._id} className="ph-tl-card" style={{ marginBottom: 8 }}>
+                          <div style={{ fontWeight: 600, fontSize: 13 }}>{p.programType || p.activityName || '—'}</div>
+                          <div style={{ fontSize: 12, color: '#6b7280' }}>
+                            {p.schoolYear && <span style={{ marginRight: 10 }}>{p.schoolYear}</span>}
+                            {p.activityStatus && <span>{p.activityStatus}</span>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p style={{ fontSize: 12, color: '#9ca3af', marginBottom: 10 }}>No participation records yet.</p>
+                  )}
+                  <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={async () => {
+                        setShowDupDialog(false);
+                        setShowModal(false);
+                        await openDetails(match);
+                        setDetailTab('history');
+                        handleOpenParticipationForm();
+                      }}
+                    >
+                      Yes, add participation to this profile
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <p style={{ fontSize: 12, color: '#6b7280', marginTop: 8 }}>
+                If this is a different individual with the same name, click "Create new profile" below.
+              </p>
+            </div>
+            <div className="ph-modal-footer" style={{ gap: 8 }}>
+              <button className="btn btn-outline" onClick={() => setShowDupDialog(false)}>Cancel</button>
+              <button
+                className="btn btn-primary"
+                onClick={() => { setShowDupDialog(false); _doSave(); }}
+              >
+                Create new profile
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Stat Cards */}
       <div className="stat-grid stat-grid-compact">
         {statCards.map((s) => (
@@ -495,10 +705,11 @@ export default function Applicants() {
             {/* Tab bar */}
             <div className="detail-tabs" style={{ padding: '0 24px', borderBottom: '2px solid #f3f4f6', marginBottom: 0 }}>
               {[
-                { key: 'info',   label: 'Info',            count: null },
-                { key: 'events', label: 'Events',          count: detailEvents.length },
-                { key: 'ched',   label: 'CHED Activities', count: detailChed.length },
-                { key: 'docs',   label: 'Documents',       count: detailDocs.length },
+                { key: 'info',    label: 'Info',                  count: null },
+                { key: 'events',  label: 'Events',                count: detailEvents.length },
+                { key: 'ched',    label: 'CHED Activities',       count: detailChed.length },
+                { key: 'docs',    label: 'Documents',             count: detailDocs.length },
+                { key: 'history', label: 'Participation History', count: participations.length },
               ].map(t => (
                 <button
                   key={t.key}
@@ -770,6 +981,264 @@ export default function Applicants() {
                     </table>
                   </div>
                 )}
+              </section>
+            )}
+
+            {/* Participation History tab */}
+            {detailTab === 'history' && (
+              <section className="detail-section" style={{ paddingTop: 0 }}>
+                {!showParticipationForm ? (
+                  <button
+                    className="btn btn-primary"
+                    style={{ marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    onClick={() => handleOpenParticipationForm()}
+                  >
+                    <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Participation Record
+                  </button>
+                ) : (
+                  <div className="ph-log-form">
+                    <div className="ph-log-form-title">
+                      {editingParticipation ? 'Edit Participation Record' : 'Log a Participation Record'}
+                    </div>
+                    {participationFormError && (
+                      <p style={{ color: '#dc2626', fontSize: 12, marginBottom: 10 }}>{participationFormError}</p>
+                    )}
+                    <div className="ph-log-grid">
+                      <div className="ph-log-group ph-log-full">
+                        <label>Activity / Program Name *</label>
+                        <input
+                          placeholder="e.g. SEA Teacher Project Batch 10"
+                          value={participationForm.programType || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, programType: e.target.value, activityName: e.target.value })}
+                        />
+                      </div>
+                      <div className="ph-log-group">
+                        <label>School Year</label>
+                        <input
+                          placeholder="e.g. 2024-2025"
+                          value={participationForm.schoolYear || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, schoolYear: e.target.value })}
+                        />
+                      </div>
+                      <div className="ph-log-group">
+                        <label>Mobility Type</label>
+                        <select
+                          value={participationForm.mobilityType || 'Outbound Filipino Students'}
+                          onChange={e => setParticipationForm({ ...participationForm, mobilityType: e.target.value })}
+                        >
+                          <option>Outbound Filipino Students</option>
+                          <option>Inbound Foreign Students</option>
+                          <option>IZN Involvement of Faculty</option>
+                          <option>Foreign Visitors</option>
+                        </select>
+                      </div>
+                      <div className="ph-log-group">
+                        <label>Activity Type</label>
+                        <select
+                          value={participationForm.activityType || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, activityType: e.target.value })}
+                        >
+                          <option value="">— Select —</option>
+                          <option>Student Exchange</option><option>Faculty Exchange</option>
+                          <option>Research</option><option>Internship / Practicum</option>
+                          <option>Dual Degree</option><option>Joint Program</option>
+                          <option>Conference / Event</option><option>Other</option>
+                        </select>
+                      </div>
+                      <div className="ph-log-group">
+                        <label>Activity Status</label>
+                        <select
+                          value={participationForm.activityStatus || 'Planned'}
+                          onChange={e => setParticipationForm({ ...participationForm, activityStatus: e.target.value })}
+                        >
+                          <option>Planned</option><option>Ongoing</option><option>Completed</option>
+                        </select>
+                      </div>
+                      <div className="ph-log-group">
+                        <label>Platform</label>
+                        <select
+                          value={participationForm.platform || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, platform: e.target.value })}
+                        >
+                          <option value="">— Select —</option>
+                          <option>Physical</option><option>Online Course</option><option>Online</option>
+                        </select>
+                      </div>
+                      <div className="ph-log-group">
+                        <label>Start Date</label>
+                        <input
+                          type="date"
+                          value={participationForm.activityStartDate || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, activityStartDate: e.target.value })}
+                        />
+                      </div>
+                      <div className="ph-log-group">
+                        <label>End Date</label>
+                        <input
+                          type="date"
+                          value={participationForm.activityEndDate || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, activityEndDate: e.target.value })}
+                        />
+                      </div>
+                      <div className="ph-log-group">
+                        <label>Partner Institution Name</label>
+                        <input
+                          placeholder="e.g. Chiang Mai University"
+                          value={participationForm.partnerInstitutionName || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, partnerInstitutionName: e.target.value })}
+                        />
+                      </div>
+                      <div className="ph-log-group">
+                        <label>Nature of Involvement</label>
+                        <select
+                          value={participationForm.natureOfInvolvement || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, natureOfInvolvement: e.target.value })}
+                        >
+                          <option value="">— Select —</option>
+                          <option>Student Participant</option>
+                          <option>Student Exchange</option>
+                          <option>Participant</option>
+                        </select>
+                      </div>
+                      <div className="ph-log-group">
+                        <label>Award Received</label>
+                        <input
+                          placeholder="e.g. Gold Prize"
+                          value={participationForm.awardReceived || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, awardReceived: e.target.value })}
+                        />
+                      </div>
+                      <div className="ph-log-group">
+                        <label>Application Status</label>
+                        <select
+                          value={participationForm.status || 'New'}
+                          onChange={e => setParticipationForm({ ...participationForm, status: e.target.value })}
+                        >
+                          <option>New</option><option>Under Review</option>
+                          <option>Accepted</option><option>Rejected</option>
+                        </select>
+                      </div>
+                      <div className="ph-log-group ph-log-full">
+                        <label>Notes</label>
+                        <textarea
+                          rows={2}
+                          value={participationForm.notes || ''}
+                          onChange={e => setParticipationForm({ ...participationForm, notes: e.target.value })}
+                        />
+                      </div>
+                    </div>
+                    <div className="ph-log-actions" style={{ gap: 8 }}>
+                      <button
+                        className="btn btn-outline"
+                        onClick={() => { setShowParticipationForm(false); setParticipationFormError(''); setEditingParticipation(null); }}
+                      >
+                        Cancel
+                      </button>
+                      <button className="btn btn-primary" disabled={participationSaving} onClick={handleSaveParticipation}>
+                        {participationSaving ? 'Saving…' : editingParticipation ? 'Update Record' : 'Save Record'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Year filter + timeline */}
+                {(() => {
+                  const entryDate = (r) => r.activityStartDate || r.dateOfActivity || r.createdAt;
+                  const years = [...new Set(
+                    participations.map(r => { const d = entryDate(r); return d ? new Date(d).getFullYear() : null; }).filter(Boolean)
+                  )].sort((a, b) => b - a);
+                  const filtered = participationYearFilter === 'All'
+                    ? participations
+                    : participations.filter(r => {
+                        const d = entryDate(r);
+                        return d && new Date(d).getFullYear() === parseInt(participationYearFilter);
+                      });
+                  const fmt = (d) => d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+                  const canEdit = authUser?.role === 'admin' || authUser?.role === 'staff';
+
+                  return (
+                    <>
+                      <div className="ph-timeline-header">
+                        <div className="ph-timeline-label">
+                          Participation History ({participationLoading ? '…' : filtered.length}{participationYearFilter !== 'All' ? ` in ${participationYearFilter}` : ' total'})
+                        </div>
+                        {years.length > 0 && (
+                          <select className="ph-year-filter" value={participationYearFilter} onChange={e => setParticipationYearFilter(e.target.value)}>
+                            <option value="All">All Years</option>
+                            {years.map(y => <option key={y} value={y}>{y}</option>)}
+                          </select>
+                        )}
+                      </div>
+
+                      {participationLoading ? (
+                        <div className="ph-timeline-empty">Loading history…</div>
+                      ) : participations.length === 0 ? (
+                        <div className="ph-timeline-empty">No participation records yet. Click "Add Participation Record" to log one.</div>
+                      ) : filtered.length === 0 ? (
+                        <div className="ph-timeline-empty">No records for {participationYearFilter}.</div>
+                      ) : (
+                        <div className="ph-timeline">
+                          {filtered.map((r, idx) => (
+                            <div className="ph-tl-item" key={r._id}>
+                              <div className={`ph-tl-dot${r.activityStatus === 'Completed' ? '' : r.activityStatus === 'Ongoing' ? ' event' : ' pending'}`} />
+                              <div className="ph-tl-card">
+                                <div className="ph-tl-card-top">
+                                  <span className="ph-tl-title">
+                                    {r.programType || r.activityName || `Record #${filtered.length - idx}`}
+                                  </span>
+                                  {r.activityStatus && (
+                                    <span style={{
+                                      background: r.activityStatus === 'Ongoing' ? '#dcfce7' : r.activityStatus === 'Completed' ? '#f3f4f6' : '#d1d5e8',
+                                      color: r.activityStatus === 'Ongoing' ? '#16a34a' : r.activityStatus === 'Completed' ? '#6b7280' : '#292974',
+                                      fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 10,
+                                    }}>{r.activityStatus}</span>
+                                  )}
+                                </div>
+                                <div className="ph-tl-meta">
+                                  {r.schoolYear && <span><strong>School Year:</strong> {r.schoolYear}</span>}
+                                  <span><strong>Start:</strong> {r.activityStartDate ? r.activityStartDate.slice(0, 10) : (r.dateOfActivity || '—')}</span>
+                                  {r.activityEndDate && <span><strong>End:</strong> {r.activityEndDate.slice(0, 10)}</span>}
+                                  {r.partnerInstitutionName && <span><strong>Partner:</strong> {r.partnerInstitutionName}</span>}
+                                  {r.mobilityType && <span><strong>Type:</strong> {r.mobilityType}</span>}
+                                </div>
+                                {r.awardReceived && (
+                                  <div className="ph-tl-tags">
+                                    <span className="ph-tl-tag">🏆 {r.awardReceived}</span>
+                                  </div>
+                                )}
+                                {r.notes && r.notes !== 'Initial participation record created.' && (
+                                  <div className="ph-tl-notes">{r.notes}</div>
+                                )}
+                                <div className="ph-tl-footer">
+                                  <span>Logged {fmt(r.createdAt)}{r.recordedByName ? ` by ${r.recordedByName}` : ''}</span>
+                                  {canEdit && (
+                                    <div style={{ display: 'flex', gap: 4 }}>
+                                      <button
+                                        className="ph-tl-delete"
+                                        title="Edit"
+                                        style={{ color: '#292974' }}
+                                        onClick={() => handleOpenParticipationForm(r)}
+                                      >
+                                        ✎
+                                      </button>
+                                      <button
+                                        className="ph-tl-delete"
+                                        title="Delete"
+                                        onClick={() => handleDeleteParticipation(r._id)}
+                                      >
+                                        <DeleteForeverOutlinedIcon sx={{ fontSize: 14 }} />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </section>
             )}
 
@@ -1101,8 +1570,8 @@ export default function Applicants() {
                   Next Step →
                 </button>
               ) : (
-                <button className="msw-submit" type="button" disabled={saving} onClick={handleSave}>
-                  {saving ? 'Saving—' : editTarget ? 'Update Participant' : 'Add Participant'}
+                <button className="msw-submit" type="button" disabled={saving || dupCheckLoading} onClick={handleSave}>
+                  {(saving || dupCheckLoading) ? 'Checking…' : editTarget ? 'Update Participant' : 'Add Participant'}
                 </button>
               )}
             </div>

@@ -5,6 +5,7 @@ const Applicant = require('../models/Applicant');
 const ActivityLog = require('../models/ActivityLog');
 const Document = require('../models/Document');
 const Event = require('../models/Event');
+const ParticipationHistory = require('../models/ParticipationHistory');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const ChedActivity = require('../models/ChedActivity');
@@ -102,6 +103,27 @@ router.get('/stats', protect, async (req, res) => {
   }
 });
 
+// GET /api/applicants/check-duplicate?name=<fullName>
+router.get('/check-duplicate', protect, async (req, res) => {
+  try {
+    const { name } = req.query;
+    if (!name || !name.trim()) return res.json([]);
+    const regex = new RegExp(`^${escapeRegex(name.trim())}$`, 'i');
+    const applicants = await Applicant.find({ studentName: regex })
+      .populate('partnerInstitution', 'institutionName country');
+    const results = await Promise.all(
+      applicants.map(async (a) => {
+        const participations = await ParticipationHistory.find({ applicant: a._id })
+          .sort({ createdAt: -1 });
+        return { ...a.toJSON(), participations };
+      })
+    );
+    res.json(results);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // GET /api/applicants/:id
 router.get('/:id', protect, async (req, res) => {
   try {
@@ -117,19 +139,39 @@ router.get('/:id', protect, async (req, res) => {
 // POST /api/applicants
 router.post('/', protect, async (req, res) => {
   try {
-    // Duplicate check — block exact same first+last name combination (case-insensitive)
-    if (req.body.firstName && req.body.lastName) {
-      const existing = await Applicant.findOne({
-        firstName: { $regex: `^${escapeRegex(req.body.firstName.trim())}$`, $options: 'i' },
-        lastName:  { $regex: `^${escapeRegex(req.body.lastName.trim())}$`,  $options: 'i' },
-      });
-      if (existing) {
-        return res.status(409).json({
-          message: `A participant named "${req.body.firstName.trim()} ${req.body.lastName.trim()}" already exists.`,
-        });
-      }
-    }
     const applicant = await Applicant.create(req.body);
+    // Auto-log the initial participation record (mirrors Partner → RenewalHistory pattern)
+    await ParticipationHistory.create({
+      applicant:              applicant._id,
+      schoolYear:             applicant.schoolYear             || '',
+      programType:            applicant.programType            || '',
+      activityName:           applicant.programType            || '',
+      mobilityType:           applicant.mobilityType           || 'Outbound Filipino Students',
+      activityType:           applicant.activityType           || undefined,
+      activityStatus:         applicant.activityStatus         || 'Planned',
+      activityStartDate:      applicant.activityStartDate      || undefined,
+      activityEndDate:        applicant.activityEndDate        || undefined,
+      dateOfActivity:         applicant.dateOfActivity         || '',
+      platform:               applicant.platform               || '',
+      natureOfInvolvement:    applicant.natureOfInvolvement    || '',
+      partnerInstitution:     applicant.partnerInstitution     || undefined,
+      partnerInstitutionName: applicant.partnerInstitutionName || '',
+      sendingInstitution:     applicant.sendingInstitution     || '',
+      narrativeReport:        applicant.narrativeReport        || false,
+      evaluation:             applicant.evaluation             || false,
+      socialMediaChecklist:   applicant.socialMediaChecklist   || false,
+      socialMediaLink:        applicant.socialMediaLink        || '',
+      chedIASRegistration:    applicant.chedIASRegistration    || false,
+      chedR02Submission:      applicant.chedR02Submission      || false,
+      chedEndorsement:        applicant.chedEndorsement        || false,
+      globalMobilityAwardQualifier: applicant.globalMobilityAwardQualifier || false,
+      awardReceived:          applicant.awardReceived          || '',
+      iznAwardReceived:       applicant.iznAwardReceived        || '',
+      status:                 applicant.status                 || 'New',
+      notes:                  'Initial participation record created.',
+      recordedBy:             req.user._id,
+      recordedByName:         req.user.name,
+    });
     await ActivityLog.create({
       action: 'Application Received',
       description: `New application from ${applicant.studentName} for ${applicant.programType}`,
@@ -210,6 +252,72 @@ router.get('/:id/documents', protect, async (req, res) => {
     const docs = await Document.find({ applicant: req.params.id })
       .sort({ createdAt: -1 });
     res.json(docs);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/applicants/:id/participations
+router.get('/:id/participations', protect, async (req, res) => {
+  try {
+    const participations = await ParticipationHistory.find({ applicant: req.params.id })
+      .populate('partnerInstitution', 'institutionName country')
+      .sort({ createdAt: -1 });
+    res.json(participations);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/applicants/:id/participations
+router.post('/:id/participations', protect, async (req, res) => {
+  try {
+    const applicant = await Applicant.findById(req.params.id);
+    if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
+    const record = await ParticipationHistory.create({
+      ...req.body,
+      applicant: req.params.id,
+      recordedBy: req.user._id,
+      recordedByName: req.user.name,
+    });
+    await ActivityLog.create({
+      action: 'Participation Record Added',
+      description: `Added participation record for ${applicant.studentName}`,
+      performedBy: req.user._id,
+      performedByName: req.user.name,
+      relatedTo: applicant.studentName,
+      category: 'User Action',
+    });
+    res.status(201).json(record);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// PUT /api/applicants/:id/participations/:histId
+router.put('/:id/participations/:histId', protect, async (req, res) => {
+  try {
+    const record = await ParticipationHistory.findOneAndUpdate(
+      { _id: req.params.histId, applicant: req.params.id },
+      req.body,
+      { new: true }
+    );
+    if (!record) return res.status(404).json({ message: 'Participation record not found' });
+    res.json(record);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// DELETE /api/applicants/:id/participations/:histId
+router.delete('/:id/participations/:histId', protect, async (req, res) => {
+  try {
+    const record = await ParticipationHistory.findOneAndDelete({
+      _id: req.params.histId,
+      applicant: req.params.id,
+    });
+    if (!record) return res.status(404).json({ message: 'Participation record not found' });
+    res.json({ message: 'Participation record deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
