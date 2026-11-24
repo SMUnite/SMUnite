@@ -71,7 +71,7 @@ function generateInsights(data, trend) {
     }
   }
 
-  // ── Enrollment Trend ──
+  // ── Participation Trend ──
   if (trend.length >= 2) {
     const latest  = trend[trend.length - 1];
     const prev    = trend[trend.length - 2];
@@ -79,22 +79,22 @@ function generateInsights(data, trend) {
     if (pct != null && pct <= -10) {
       insights.push({
         severity: 'danger',
-        area: 'Enrollment',
-        finding: `Participant enrollment dropped ${Math.abs(pct)}% in ${latest.schoolYear} (${latest.total} vs ${prev.total} prev year).`,
+        area: 'Participation',
+        finding: `Participant participation dropped ${Math.abs(pct)}% in ${latest.schoolYear} (${latest.total} vs ${prev.total} prev year).`,
         action: 'Investigate barriers to participation. Consider targeted campaigns, scholarship incentives, or new program offerings to reverse the decline.',
       });
     } else if (pct != null && pct < 0) {
       insights.push({
         severity: 'warning',
-        area: 'Enrollment',
-        finding: `Enrollment dipped ${Math.abs(pct)}% in ${latest.schoolYear}.`,
+        area: 'Participation',
+        finding: `Participation dipped ${Math.abs(pct)}% in ${latest.schoolYear}.`,
         action: 'Monitor the trend closely and promote internationalization programs to students and faculty.',
       });
     } else if (pct != null && pct >= 10) {
       insights.push({
         severity: 'good',
-        area: 'Enrollment',
-        finding: `Enrollment grew ${pct}% in ${latest.schoolYear} (${latest.total} participants).`,
+        area: 'Participation',
+        finding: `Participation grew ${pct}% in ${latest.schoolYear} (${latest.total} participants).`,
         action: 'Build on this momentum — document best practices and scale successful programs.',
       });
     }
