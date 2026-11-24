@@ -238,6 +238,9 @@ export default function Applicants() {
     setStep(1);
     setStepErrors({});
     setSaveError('');
+    dupCheckedNameRef.current = '';
+    setDupChoice(null);
+    setDupTargetId(null);
     setShowModal(true);
   };
 
