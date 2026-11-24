@@ -1572,7 +1572,7 @@ export default function Applicants() {
                 </button>
               ) : (
                 <button className="msw-submit" type="button" disabled={saving} onClick={handleSave}>
-                  {saving ? 'Saving…' : editTarget ? 'Update Participant' : 'Add Participant'}
+                  {saving ? 'Saving…' : editTarget ? 'Update Participant' : dupChoice === 'existing' ? 'Record Participation' : 'Add Participant'}
                 </button>
               )}
             </div>
