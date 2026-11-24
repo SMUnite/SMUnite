@@ -84,11 +84,7 @@ This is one query regardless of match count, and returns the same shape.
 
 ### Partners.js renewal write guard
 
-Pre-existing, any authenticated user (including viewer role) could POST or DELETE renewal records. The diff adds `staffOrAdmin` to both handlers. This is the right security posture — it matches the new participation routes — but it's a behavior change to an existing endpoint that isn't mentioned in the PR description. If any active viewer-role integration or test fixture writes renewals, it will now 403. Worth a deliberate note in the PR.
-
-### CSS class usage
-
-The timeline renders with `.ph-tl-item`, `.ph-tl-dot`, `.ph-tl-card`, `.ph-tl-card-top`, `.ph-tl-title`, `.ph-tl-meta`, `.ph-tl-tags`, `.ph-tl-tag`, `.ph-tl-notes`, `.ph-tl-footer`, `.ph-tl-delete`, `.ph-timeline`, `.ph-timeline-header`, `.ph-timeline-label`, `.ph-timeline-empty`, `.ph-year-filter`, `.ph-log-form`, `.ph-log-form-title`, `.ph-log-grid`, `.ph-log-group`, `.ph-log-full`, `.ph-log-actions` — all present in `PartnerHistory.css`. The dot variant classes `event` and `pending` are reused with slightly different semantic meaning (Ongoing → `event` purple, neither-Completed-nor-Ongoing → `pending` amber), but visually appropriate. The `ph-modal-overlay` and `ph-modal` classes are reused for the duplicate dialog, which keeps the visual language consistent.
+Pre-existing, any authenticated user (including viewer role) could POST or DELETE renewal records. The diff adds `staffOrAdmin` to both handlers. It's a behavior change to an existing endpoint that isn't mentioned in the PR description. If any active viewer-role integration or test fixture writes renewals, it will now 403.
 
 </details>
 
