@@ -1,67 +1,59 @@
-# Participation history merged into all Reports statistics
+# Follow-up pass: prior findings fixed in participation report counts
 
-The Reports module previously counted only Applicant documents, so participations added via "Record under existing profile" were invisible to every statistic. This change introduces a shared helper, `getMergedParticipations()` in `backend/utils/participations.js`, that produces one entry per ParticipationHistory record plus one synthetic entry for each Applicant that has no history records, and rewires `/api/reports/summary`, `/api/reports/enrollment-trend`, `/api/reports/export/applicants`, and `/api/applicants/stats` to count from that merged set. Total participants stays a unique-Applicant count, response shapes are unchanged, and the frontend dist was rebuilt. The merge design is sound and the fallback for history-less Applicants is a correct safety net, but the accepted/pending logic has a real counting bug and two smaller gaps remain.
+This pass reviews the follow-up commit that addressed the previous review of the Reports/ParticipationHistory merge. All four blocking findings from that review were fixed: accepted/pending in `/api/applicants/stats` now read the Applicant profile status instead of "any history record ever", award qualifiers are deduplicated per unique person, applicant deletion cascades to ParticipationHistory (with orphaned history records also filtered in the merge helper), and school-year strings are normalized to an ASCII hyphen so trend buckets no longer split on the en dash. Response shapes of `/api/applicants/stats`, `/summary`, `/enrollment-trend`, and the applicants CSV export are unchanged. What remains is one minor asymmetry in the merge helper that does not block shipping.
 
-**Watch for:** the `pending` count in `/api/applicants/stats` is inflated to roughly the whole participant base, because every Applicant gets an initial history record with status `New` and the new query counts any person with any `New`/`Under Review` history record. Also: deleting an Applicant leaves orphaned history records that now count forever, and derived school years use an en dash while user-entered ones use a hyphen, splitting trend buckets.
+**Watch for:** synthetic participations for Applicants that have no history records get no date-derived school-year fallback, so such a participant counts in totals and mobility figures but silently drops out of the enrollment trend. Confirmed as a code asymmetry; whether it bites depends on whether history-less Applicants with `activityStartDate` but no `schoolYear` exist, which the auto-create and migration paths make unlikely.
 
-**Verdict**: NEEDS_CHANGES
+**Verdict**: APPROVED
 
 ## High-level view
 
-The merge strategy makes ParticipationHistory the source of truth: every history record is a participation, and Applicants without any history get one synthetic participation each so nothing that pre-dates the history feature is dropped. Because the backend auto-creates an initial history record on every new Applicant and a migration script backfills older ones, the synthetic path is a safety net rather than the main path, which keeps double-counting out. All four touched endpoints funnel through the same helper, so the counting rules live in one place.
+The accepted/pending fix takes the right one of the two options the prior review offered: profile status alone. The profile is what status updates write to, the initial auto-created history record always says `New`, and counting "any record ever" is the wrong predicate for a state that evolves, so counting from the profile restores the original semantics of those two figures while `total`, `inbound`, `outbound`, and `awardQualifiers` continue to come from the merged participation set.
 
-The mobility, program, and trend statistics correctly count participations instead of profiles, with legacy `Outbound`/`Inbound` enum values still folded into the modern buckets. The export now emits one CSV row per participation with identity fields joined from the parent Applicant, keeping the same columns. `total` remains a unique-profile count, matching the task requirement.
+The deletion gap is closed from both sides: the delete route now cascades, and `getMergedParticipations()` additionally filters history records whose parent profile is gone, so the already-orphaned records created before the cascade existed also stop counting. School years are normalized to an ASCII hyphen at the merge boundary, which is the single point both the trend and the export read from, so the en-dash/hyphen split is gone everywhere those stats flow.
 
-The weak spot is the accepted/pending logic in `/api/applicants/stats`: it counts a person as pending if they have *any* history record in `New`/`Under Review`, and since the auto-created initial record is always `New`, essentially every participant is pending. Two cleanup gaps also become visible now that history records drive the counts: applicant deletion orphans history records (which now count), and derived school years use a different dash character than user-entered ones, which splits trend buckets for the same year.
+Award qualifiers are back to a per-person count, with a person qualifying via either the profile flag or any flagged participation. The remaining asymmetry: history records with an empty `schoolYear` fall back to a date-derived year from `activityStartDate`/`activityEndDate`, but synthetic entries for history-less Applicants only read `a.schoolYear`, with no fallback, even though the Applicant model carries the same activity date fields.
 
 <details>
-<summary>Issues (4)</summary>
+<summary>Issues (1)</summary>
 
-1. **Pending count inflated by initial history records** — every Applicant auto-creates a ParticipationHistory with status `New` at creation, so `phPending` contains almost every person and `pending` approximates the total participant count. Base the count on the profile status only, or on the person's latest participation status, instead of "any record".
-2. **Orphaned participation records counted after profile deletion** — `DELETE /api/applicants/:id` leaves ParticipationHistory documents behind, and the merged stats now count deleted applicants' participations and emit CSV rows with blank identity. Delete the history on applicant removal, or skip history records with no parent in `getMergedParticipations()`.
-3. **School-year dash mismatch splits trend buckets** — `getSchoolYear()` derives `2024–2025` with an en dash, while user-entered school years use an ASCII hyphen (`e.g. 2024-2025` placeholder), so the same year can appear as two buckets and sort inconsistently. Normalize both derived and stored values to one format (ASCII hyphen is the safer choice given existing data).
-4. **Award qualifiers counted per participation, not per person** — `awardQualifiers` in both `/api/reports/summary` and `/api/applicants/stats` increments once per flagged participation, whereas it used to count flagged profiles. A person flagged on the profile and again on added records counts twice. Deduplicate on `applicantId`, or confirm per-participation counting is intended.
+1. **No school-year fallback on synthetic participations** (confirmed asymmetry, likely no live impact) — in `getMergedParticipations()`, history records get `getSchoolYear(h.activityStartDate || h.activityEndDate)` when `schoolYear` is empty, but the synthetic entry for a history-less Applicant only uses `normalizeSchoolYear(a.schoolYear)`, so an empty value yields no year and the participant is excluded from the enrollment trend while still counting in totals and mobility. Add the same date fallback (`a.activityStartDate || a.activityEndDate`) to the synthetic push, or confirm no such Applicants exist given the auto-create and migration backfill.
 
 </details>
 
 <details>
 <summary>Details</summary>
 
-### Merge design: no double-counting by construction
+### Accepted/pending restored to profile semantics
 
-The merge's correctness depends on two invariants that both hold in this codebase: `POST /api/applicants` auto-creates an initial history record mirroring the new profile, and `backend/scripts/migrateParticipationHistory.js` backfills the same record for pre-existing Applicants. Given those, the synthetic entry for a history-less Applicant is the only path that can double-count, and it's excluded exactly when history exists — so an Applicant's original participation is counted once via history and never again as a synthetic entry. The synthetic path therefore only fires for profiles whose history records were all deleted, where it restores the original participation rather than inventing one. The mobility matching folds the legacy `Outbound`/`Inbound` enum values into the modern buckets, preserving the previous `outbound + legacyOutbound` summary semantics.
+`/api/applicants/stats` now counts `accepted` and `pending` with two `countDocuments` queries on the Applicant profile status, dropping the `ParticipationHistory.distinct` OR that the initial history record (`status: 'New'` on every profile) was inflating. This matches what those figures meant before the merge work, and the participation-derived figures (`inbound`, `outbound`, `awardQualifiers`) still come from the merged set, so the task's requirement that participations count is preserved where it applies. One behavioral note: a participation record created via "Record under existing profile" with its own `status` of `Accepted` no longer influences the person-level `accepted` figure — that status now only surfaces in the CSV export's "App. Status" column. That is consistent with the prior review's recommendation and with profile status being the single source for person-level state.
 
-### Enrollment trend and program/mobility breakdowns
+### Deletion cascade plus orphan filter
 
-`/enrollment-trend` pivots the merged participations by school year and mobility type, and `/summary`'s program and mobility breakdowns are now counts over participations; the participation form requires a program/activity name and always sets a mobility type, so added records land in real buckets. The remaining gap is the dash mismatch: the derived school year uses an en dash (`2024–2025`) while the form's placeholder and existing stored values use an ASCII hyphen (`2024-2025`). Since `schoolYear` is free text, the same academic year ends up as two distinct keys in `yearMap`, producing two chart bars for one year and an inconsistent sort. Normalizing every school-year string (derived and stored) to a canonical hyphen form inside `getMergedParticipations()` fixes both.
+The delete route removes the profile then `deleteMany`s its history, and the merge helper filters history records whose `applicant` is not in the loaded Applicant set. The belt-and-suspenders pairing matters: the cascade only prevents future orphans, while the filter removes the ones already created before this commit. Both are in place, so deleted applicants no longer contribute to any statistic or export row. `withHistory` is still computed from the unfiltered history list, but orphaned records' parents are gone by definition, so no Applicant is wrongly suppressed from the synthetic path.
 
-### Accepted/pending person counting bug in /api/applicants/stats
+### School-year normalization
 
-The intent is right — count a person as accepted/pending when either the profile or a participation record says so. The implementation collects `ParticipationHistory.distinct('applicant', { status: ... })` and ORs it with the profile status query. The problem is that the initial history record is created with `status: applicant.status || 'New'`, and applicants are created with status `New` by default and typically move to `Accepted` later via a profile update that never touches the history record. So nearly every participant, including fully accepted ones, has a `New` history record, lands in `phPending`, and the `pending` figure inflates toward the total participant count. The same OR structure can also mark a `Rejected` profile as accepted if an old history record ever held `Accepted`. Counting off the person's latest participation status (or the profile status alone, if that's the intended semantics) removes both effects; "any record ever" is the wrong predicate for a state that evolves over time.
+`normalizeSchoolYear` maps en/em dashes to ASCII hyphens and trims, and it is applied to both the stored history value and the synthetic Applicant value at the merge boundary. `getSchoolYear` now derives hyphenated years, and since the trend and export read only the normalized `p.schoolYear`, the split-bucket problem is fixed at the source. The separate `getSchoolYear` in `reports.js` used by `events-by-year` still emits en-dashed years, but that endpoint and its school-year list are untouched by this change and were not part of the task. The only asymmetry is the one flagged above: histories get a date fallback when `schoolYear` is empty, synthetic entries do not, despite the Applicant model carrying `activityStartDate`/`activityEndDate`. In practice the synthetic path is a safety net (the create route and the migration script both seed an initial history record), so a history-less Applicant with activity dates but no school year should not occur; the fix is a one-liner if you want the symmetry anyway.
 
-### Applicant deletion orphans history records
+### Award qualifiers per person
 
-`DELETE /api/applicants/:id` removes the profile but no route or script anywhere deletes the associated ParticipationHistory documents (there is no `deleteMany` on that model in the backend). Before this change the orphaned records were invisible because reports read Applicant only. Now every statistic and the CSV export walk the full history collection, so a deleted applicant's participations keep counting in `inbound`/`outbound`, the trend, and `awardQualifiers`, and the export emits rows whose identity columns are empty because the parent lookup misses. Either cascade the delete to history records, or filter history entries whose `applicant` is not in `applicantsById` inside the merge helper.
+Both `/summary` and `/api/applicants/stats` build a `Set` of applicant IDs, adding the ID when any participation is flagged and again from the profile flag, then report the set size. The `Map.forEach` argument order is used correctly (value, then key), so the IDs are the stringified `_id` values the set was seeded with. A person flagged on both the profile and a participation record now counts once, restoring the original person-count semantics.
 
-### Award qualifier counting granularity
+### Verification and shape compatibility
 
-`awardQualifiers` used to count profiles with `globalMobilityAwardQualifier: true`; it now increments per flagged participation, so a person flagged on the profile and again on added records counts twice. The participation form doesn't expose the flag, so triggering it needs the API or the edit form — unlikely in normal use, but still a semantic change from a person count to a participation count. Deduplicating on `applicantId` restores the original meaning.
-
-### Performance of the merged loads
-
-`getMergedParticipations()` now loads every history record and every Applicant into memory on each call to the four touched endpoints, where the old code ran small aggregations. At this application's scale that's tolerable, but `/summary` holds both full collections while also awaiting six more queries; if participation volume grows, projecting only the fields the counters read would keep it lean without changing output.
-
-### Verification and response-shape compatibility
-
-Per the commit message, the coder ran `node --check` and module loads on all three backend files and a clean frontend build, with the dist rebuilt and pushed. The shape constraint holds: `/api/applicants/stats` returns the same six keys, `/summary` keeps its existing key set with `outbound`/`inbound` now subsuming the legacy values previously added separately, and the CSV headers are unchanged. Not tested: there is no automated coverage for any of these endpoints, and the stats endpoint is exactly where a small seeded-dataset assertion (one accepted person, one new person) would have caught the pending inflation immediately.
+Per the commit message, `node --check` passed on all three backend files, all three modules load under node, the frontend build completed with 0 errors, and the rebuilt dist is committed — matching the coder's recorded results, which I did not re-run. Shape compatibility holds: `/api/applicants/stats` still returns exactly `total, inbound, outbound, accepted, pending, awardQualifiers`; `/summary` keeps its key set; the trend rows keep `schoolYear, Outbound, Inbound, Faculty, Visitors, total, pctChange`; the CSV headers are unchanged. Still not tested: no automated coverage for any of these endpoints; a small seeded-dataset assertion on `/stats` (one accepted profile, one new) and one trend row after a cascade delete would lock in the semantics this pass established.
 
 </details>
 
 <details>
 <summary>Files changed</summary>
 
-- `backend/utils/participations.js` (new) — `getMergedParticipations()` merge helper and `getSchoolYear()` derivation.
-- `backend/routes/reports.js` — `/summary`, `/enrollment-trend`, `/export/applicants` re-counted from merged participations.
-- `backend/routes/applicants.js` — `/stats` reworked: participation-based inbound/outbound/awardQualifiers, person-based accepted/pending, `total` unchanged.
+- `backend/routes/applicants.js` — `/stats` accepted/pending from profile status, award qualifiers deduplicated per person, delete route cascades to ParticipationHistory.
+- `backend/routes/reports.js` — `/summary` award qualifiers deduplicated per person via the merged set and profile map.
+- `backend/utils/participations.js` — school-year normalization to ASCII hyphen, orphaned history records filtered, `normalizeSchoolYear` exported.
+- `frontend/dist/*` — rebuilt bundle (hash-named chunks and index.html).
 
-Full diff: `git diff 82965a44 HEAD -- backend` (the fix landed across the `auto: save changes` checkpoints preceding the final annotated commit).
+Full diff of this pass: `git show c7189e18 -- backend`. The original feature landed across the commits up to `8b7c9f72`; see the prior review for that scope.
+
+</details>
