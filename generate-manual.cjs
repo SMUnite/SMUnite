@@ -706,7 +706,7 @@ const doc = new Document({
       tbl(
         [{text:'Tab',w:28},{text:'What it shows',w:72}],
         [
-          ['Enrollment Trend', 'Line charts of participants per school year with year-over-year % change'],
+          ['Participation Trend', 'Line charts of participants per school year with year-over-year % change'],
           ['Partners',         'Region and status breakdown, expired partnerships list'],
           ['Participants',     'Mobility type breakdown, top programs, award qualifier count'],
           ['Events',           'Events by status, events per school year (filterable), event list table'],
