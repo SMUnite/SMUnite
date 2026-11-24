@@ -10,17 +10,13 @@ This feature separates the existing flat Applicant document into a profile-plus-
 
 ## High-level view
 
-The `ParticipationHistory` model is a faithful, field-for-field mirror of the applicant's existing data shape, with the same enums and an `applicant` ObjectId foreign key matching the `partner` key in `RenewalHistory`. All required fields are present with correct types.
-
 The `/check-duplicate` route is registered at line 107, before the `/:id` wildcard at line 128, so there is no route-shadowing risk. The duplicate-check query matches against `studentName` using a full-string anchored regex, consistent with how the applicant form constructs `studentName` via `buildFullName`.
 
-The POST `/api/applicants` auto-create block mirrors the RenewalHistory pattern exactly: the applicant is created first, then the history record is created synchronously. A failure in the history create does not roll back the applicant create; this is the same behavior as the Partners module and is an accepted pattern here.
+The POST `/api/applicants` auto-create block mirrors the RenewalHistory pattern: the applicant is created first, then the history record is created synchronously with no rollback if the history create fails. This is the same behavior as the Partners module.
 
-The migration script iterates all Applicant documents, skips any that already have at least one ParticipationHistory record, and creates one from the applicant's own fields. It is additive-only — no applicant data is deleted or modified. The skip-if-exists guard makes it safe to re-run, but partial failures mid-run will leave some applicants with no history record and no log of which ones.
+The migration script's skip-if-exists guard makes it safe to re-run, but it has no per-document error handling. A single `ParticipationHistory.create` failure halts the entire run, leaving the remaining applicants without history records and no log of which ones were skipped.
 
-The frontend Participation History tab renders the timeline using `.ph-tl-item`, `.ph-tl-dot`, `.ph-tl-card`, `.ph-tl-title`, `.ph-tl-meta`, `.ph-tl-tags`, `.ph-tl-notes`, `.ph-tl-footer`, and `.ph-tl-delete` CSS classes from the imported `PartnerHistory.css`. The year-filter and empty-state rendering match the Partners history panel pattern.
-
-The duplicate-detection dialog renders matching profiles with their participation history and offers two paths: add a participation to the matched profile, or create a new one. The `staffOrAdmin` middleware added to `auth.js` correctly gates PUT and DELETE on participation records. POST is unguarded beyond `protect`, which is inconsistent with the mutation semantics.
+The duplicate-detection dialog offers two paths — add a participation to the matched profile, or create a new one — but the duplicate-check network error is silently swallowed and falls through to create a new applicant. The `staffOrAdmin` middleware gates PUT and DELETE on participation records but not POST, so a viewer-role user can add records via direct HTTP calls.
 
 ---
 
