@@ -277,6 +277,14 @@
   gap: 4px;
   border-bottom: 2px solid #f3f4f6;
   margin-bottom: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  flex-shrink: 0;
+}
+.detail-tabs::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
 }
 .detail-tab {
   background: none;
@@ -293,6 +301,7 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .detail-tab:hover { color: #374151; }
 .detail-tab.active { color: #292974; border-bottom-color: #292974; }
