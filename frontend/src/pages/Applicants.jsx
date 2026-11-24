@@ -202,6 +202,9 @@ export default function Applicants() {
   const [dupCheckLoading, setDupCheckLoading] = useState(false);
   const [dupMatches,      setDupMatches]      = useState(null);
   const [showDupDialog,   setShowDupDialog]   = useState(false);
+  const [dupChoice,       setDupChoice]       = useState(null);   // null | 'existing' | 'new'
+  const [dupTargetId,     setDupTargetId]     = useState(null);   // _id of matched participant
+  const dupCheckedNameRef = useRef('');
 
   useEffect(() => {
     api.get('/partners').then(r => setPartners(r.data)).catch(() => {});
