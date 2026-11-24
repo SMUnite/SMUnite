@@ -372,9 +372,9 @@ export default function Reports() {
               </ResponsiveContainer>
             </div>
 
-            {/* Total Enrollment Chart */}
+            {/* Total Participation Chart */}
             <div className="rpt-chart-box">
-              <div className="rpt-chart-label">Total Enrollment per School Year (All Types)</div>
+              <div className="rpt-chart-label">Total Participation per School Year (All Types)</div>
               <ResponsiveContainer width="100%" height={200}>
                 <LineChart data={trend} margin={{ top: 8, right: 24, left: 0, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
