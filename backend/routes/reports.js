@@ -51,7 +51,7 @@ router.get('/summary', protect, async (req, res) => {
     // Participation-based stats: merge ParticipationHistory records with
     // Applicant documents (Applicants that never got a mirrored history
     // record still contribute one participation each).
-    const { participations, applicantsById } = await getMergedParticipations();
+    const { participations } = await getMergedParticipations();
 
     const programMap = {};
     const mobilityMap = {};
