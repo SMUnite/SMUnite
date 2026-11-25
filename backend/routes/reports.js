@@ -604,8 +604,8 @@ router.get('/notifications', protect, async (req, res) => {
       expiringMemberships,
       eventsStarting,
       eventsEnding,
-      pendingApplications: { count: pendingApplicationsCount, items: pendingApplicationItems },
-      totalAlerts: expiredPartners.length + expiringPartners.length + expiringMemberships.length + eventAlerts.length + pendingApplicationsCount,
+      pendingApplications: { count: filteredApplicationCount, items: filteredApplicationItems },
+      totalAlerts: expiredPartners.length + expiringPartners.length + expiringMemberships.length + eventAlerts.length + filteredApplicationCount,
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
