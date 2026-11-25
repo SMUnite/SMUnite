@@ -1416,8 +1416,8 @@ export default function Applicants() {
                       <input value={form.studentLeadership}
                         onChange={e => setForm({ ...form, studentLeadership: e.target.value })} />
                     </div>
-                    <div className="form-group">
-                      <label>Mobility Type</label>
+                    <div className={`form-group${stepErrors.mobilityType ? ' msw-input-error' : ''}`}>
+                      <label>Mobility Type *</label>
                       <select
                         value={form.mobilityType}
                         onChange={e => setForm({ ...form, mobilityType: e.target.value })}
@@ -1428,6 +1428,7 @@ export default function Applicants() {
                         <option>IZN Involvement of Faculty</option>
                         <option>Foreign Visitors</option>
                       </select>
+                      {stepErrors.mobilityType && <span className="msw-field-error">{stepErrors.mobilityType}</span>}
                     </div>
                   </div>
                 </>
