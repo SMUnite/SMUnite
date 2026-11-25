@@ -1409,12 +1409,21 @@ export default function Applicants() {
                     </div>
                     <div className={`form-group form-full${stepErrors.partnerInstitution ? ' msw-input-error' : ''}`}>
                       <label>Venue / Partner Institution</label>
-                      <SearchableSelect
-                        value={form.partnerInstitution || ''}
-                        placeholder="— Select Partner Institution —"
-                        options={partners.map(p => ({ value: p._id, label: `${p.institutionName} (${p.country})` }))}
-                        onChange={(val, label) => setForm({ ...form, partnerInstitution: val, partnerInstitutionName: label.replace(/ \(.*\)$/, '') })}
+                      <input
+                        list="partner-options"
+                        placeholder="— Select or type —"
+                        value={form.partnerInstitutionName || ''}
+                        onChange={e => {
+                          const typed = e.target.value;
+                          const match = partners.find(p => p.institutionName === typed);
+                          setForm({ ...form, partnerInstitutionName: typed, partnerInstitution: match ? match._id : '' });
+                        }}
                       />
+                      <datalist id="partner-options">
+                        {partners.map(p => (
+                          <option key={p._id} value={p.institutionName} />
+                        ))}
+                      </datalist>
                       {stepErrors.partnerInstitution && <span className="msw-field-error">{stepErrors.partnerInstitution}</span>}
                     </div>
                     {form.mobilityType === 'Inbound Foreign Students' && (
