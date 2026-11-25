@@ -1427,13 +1427,17 @@ export default function Applicants() {
                     )}
                     <div className="form-group">
                       <label>Nature of Involvement</label>
-                      <select value={form.natureOfInvolvement}
-                        onChange={e => setForm({ ...form, natureOfInvolvement: e.target.value })}>
-                        <option value="">— Select —</option>
-                        <option>Student Participant</option>
-                        <option>Student Exchange</option>
-                        <option>Participant</option>
-                      </select>
+                      <input
+                        list="nature-options"
+                        placeholder="— Select or type —"
+                        value={form.natureOfInvolvement}
+                        onChange={e => setForm({ ...form, natureOfInvolvement: e.target.value })}
+                      />
+                      <datalist id="nature-options">
+                        <option value="Student Participant" />
+                        <option value="Student Exchange" />
+                        <option value="Participant" />
+                      </datalist>
                     </div>
                     <div className="form-group">
                       <label>Activity Type</label>
