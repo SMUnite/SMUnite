@@ -4,7 +4,7 @@ const multer = require('multer');
 const { createClient } = require('@supabase/supabase-js');
 const Document = require('../models/Document');
 const ActivityLog = require('../models/ActivityLog');
-const { protect } = require('../middleware/auth');
+const { protect, staffOrAdmin } = require('../middleware/auth');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -124,7 +124,7 @@ router.get('/storage', protect, async (req, res) => {
 });
 
 // POST /api/documents (with file upload)
-router.post('/', protect, upload.single('file'), async (req, res) => {
+router.post('/', protect, staffOrAdmin, upload.single('file'), async (req, res) => {
   try {
     const body = { ...req.body };
     if (!body.partner)   delete body.partner;
@@ -169,7 +169,7 @@ router.post('/', protect, upload.single('file'), async (req, res) => {
 });
 
 // PUT /api/documents/:id
-router.put('/:id', protect, upload.single('file'), async (req, res) => {
+router.put('/:id', protect, staffOrAdmin, upload.single('file'), async (req, res) => {
   try {
     const body = { ...req.body };
     if (!body.partner)   delete body.partner;
@@ -198,7 +198,7 @@ router.put('/:id', protect, upload.single('file'), async (req, res) => {
 });
 
 // DELETE /api/documents/:id
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const doc = await Document.findByIdAndDelete(req.params.id);
     if (!doc) return res.status(404).json({ message: 'Document not found' });

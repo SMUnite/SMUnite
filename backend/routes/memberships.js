@@ -2,7 +2,7 @@
 const router     = express.Router();
 const Membership = require('../models/Membership');
 const ActivityLog = require('../models/ActivityLog');
-const { protect } = require('../middleware/auth');
+const { protect, staffOrAdmin } = require('../middleware/auth');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -64,7 +64,7 @@ router.get('/:id', protect, async (req, res) => {
 });
 
 // POST /api/memberships
-router.post('/', protect, async (req, res) => {
+router.post('/', protect, staffOrAdmin, async (req, res) => {
   try {
     const membership = await Membership.create({
       ...req.body,
@@ -86,7 +86,7 @@ router.post('/', protect, async (req, res) => {
 });
 
 // PUT /api/memberships/:id
-router.put('/:id', protect, async (req, res) => {
+router.put('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const membership = await Membership.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!membership) return res.status(404).json({ message: 'Membership not found' });
@@ -105,7 +105,7 @@ router.put('/:id', protect, async (req, res) => {
 });
 
 // DELETE /api/memberships/:id
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const membership = await Membership.findByIdAndDelete(req.params.id);
     if (!membership) return res.status(404).json({ message: 'Membership not found' });

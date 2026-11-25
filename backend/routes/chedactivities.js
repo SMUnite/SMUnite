@@ -2,7 +2,7 @@
 const router       = express.Router();
 const ChedActivity = require('../models/ChedActivity');
 const ActivityLog  = require('../models/ActivityLog');
-const { protect }  = require('../middleware/auth');
+const { protect, staffOrAdmin }  = require('../middleware/auth');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -67,7 +67,7 @@ router.get('/:id', protect, async (req, res) => {
 });
 
 // POST /api/chedactivities
-router.post('/', protect, async (req, res) => {
+router.post('/', protect, staffOrAdmin, async (req, res) => {
   try {
     const activity = await ChedActivity.create({
       ...req.body,
@@ -89,7 +89,7 @@ router.post('/', protect, async (req, res) => {
 });
 
 // PUT /api/chedactivities/:id
-router.put('/:id', protect, async (req, res) => {
+router.put('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const activity = await ChedActivity.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!activity) return res.status(404).json({ message: 'CHED activity not found' });
@@ -108,7 +108,7 @@ router.put('/:id', protect, async (req, res) => {
 });
 
 // DELETE /api/chedactivities/:id
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const activity = await ChedActivity.findByIdAndDelete(req.params.id);
     if (!activity) return res.status(404).json({ message: 'CHED activity not found' });

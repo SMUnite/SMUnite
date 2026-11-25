@@ -1,12 +1,12 @@
 ﻿const express = require('express');
 const router = express.Router();
 const ActivityLog = require('../models/ActivityLog');
-const { protect } = require('../middleware/auth');
+const { protect, adminOnly } = require('../middleware/auth');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // GET /api/activitylogs
-router.get('/', protect, async (req, res) => {
+router.get('/', protect, adminOnly, async (req, res) => {
   try {
     const { category, search } = req.query;
     const filter = {};
@@ -26,7 +26,7 @@ router.get('/', protect, async (req, res) => {
 });
 
 // GET /api/activitylogs/stats
-router.get('/stats', protect, async (req, res) => {
+router.get('/stats', protect, adminOnly, async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
