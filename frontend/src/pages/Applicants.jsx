@@ -335,9 +335,7 @@ export default function Applicants() {
       if (!payload.platform)             delete payload.platform;
       if (!payload.natureOfInvolvement)  delete payload.natureOfInvolvement;
       // Clamp enum fields to valid backend values
-      if (!VALID_MOBILITY_TYPES.includes(payload.mobilityType))       payload.mobilityType    = 'Outbound Filipino Students';
       if (payload.activityType && !VALID_ACTIVITY_TYPES.includes(payload.activityType)) delete payload.activityType;
-      if (!VALID_ACTIVITY_STATUSES.includes(payload.activityStatus))  payload.activityStatus  = 'Planned';
       if (!VALID_STATUSES.includes(payload.status))                   payload.status          = 'New';
 
       let saved;
