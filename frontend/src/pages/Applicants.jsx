@@ -1060,9 +1060,10 @@ export default function Applicants() {
                       <div className="ph-log-group">
                         <label>Activity Status</label>
                         <select
-                          value={participationForm.activityStatus || 'Planned'}
+                          value={participationForm.activityStatus || ''}
                           onChange={e => setParticipationForm({ ...participationForm, activityStatus: e.target.value })}
                         >
+                          <option value="">— Select —</option>
                           <option>Planned</option><option>Ongoing</option><option>Completed</option>
                         </select>
                       </div>
