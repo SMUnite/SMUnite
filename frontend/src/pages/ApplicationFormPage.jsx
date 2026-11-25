@@ -206,28 +206,31 @@ export default function ApplicationFormPage() {
 
         {widgetOpen && (
           <div className="afp-search-body">
-            <input
-              type="text"
-              className="afp-search-input"
-              placeholder="Student ID / Employee ID / Passport No."
-              value={searchIdNumber}
-              onChange={e => setSearchIdNumber(e.target.value)}
-              autoComplete="off"
-              aria-label="ID Number"
-            />
-            <label className="afp-search-field-label">ID Number</label>
-            <input
-              type="text"
-              className="afp-search-input"
-              placeholder="Name (optional)"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              autoComplete="off"
-              aria-label="Name (optional)"
-            />
-            <label className="afp-search-field-label">Name (optional)</label>
+            <div className="afp-search-field-group">
+              <label className="afp-search-field-label" htmlFor="afp-search-name">Name</label>
+              <input
+                id="afp-search-name"
+                type="text"
+                className="afp-search-input"
+                placeholder="Enter your full name"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            <div className="afp-search-field-group">
+              <label className="afp-search-field-label" htmlFor="afp-search-id">ID Number</label>
+              <input
+                id="afp-search-id"
+                type="text"
+                className="afp-search-input"
+                placeholder="Student ID / Employee ID / Passport No."
+                value={searchIdNumber}
+                onChange={e => setSearchIdNumber(e.target.value)}
+                autoComplete="off"
+              />
+            </div>
             <div className="afp-search-privacy">
-              <SearchIcon fontSize="small" sx={{verticalAlign: 'middle', mr: 0.5}} />
               Enter your ID number to find your submitted applications.
             </div>
             {searchLoading && <div className="afp-search-loading">Searching…</div>}
