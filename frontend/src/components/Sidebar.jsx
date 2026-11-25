@@ -33,7 +33,8 @@ const navItems = [
 ];
 
 export default function Sidebar({ isOpen = false }) {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const userRole = user?.role;
   const { startTour } = useTour();
   const navigate = useNavigate();
 
@@ -41,6 +42,12 @@ export default function Sidebar({ isOpen = false }) {
     logout();
     navigate('/login');
   };
+
+  const visibleNavItems = navItems.filter(item => {
+    if (item.path === '/activitylogs') return userRole === 'admin';
+    if (item.path === '/reports') return userRole === 'admin' || userRole === 'staff';
+    return true;
+  });
 
   return (
     <aside className={`sidebar${isOpen ? ' open' : ''}`}>
