@@ -315,3 +315,129 @@
   .afp-header-title h1 { font-size: 14px; }
 }
 /* v202611080218 */
+/* -- Floating name-search widget ------------------------------------------------- */
+.afp-search-widget {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+}
+
+.afp-search-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #111827;
+  color: #f1f5f9;
+  border: 1.5px solid #292974;
+  border-radius: 20px;
+  padding: 7px 14px 7px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.afp-search-toggle:hover { background: #1e2a3a; }
+
+.afp-search-icon { font-size: 14px; line-height: 1; }
+.afp-search-label { letter-spacing: 0.01em; }
+
+.afp-search-body {
+  margin-top: 6px;
+  background: #fff;
+  border: 1px solid #d1d5e8;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  overflow: hidden;
+  width: 280px;
+  max-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+.afp-search-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 13px;
+  outline: none;
+  color: #111827;
+  background: #f8fafc;
+  box-sizing: border-box;
+}
+.afp-search-input:focus { background: #fff; }
+
+.afp-search-loading,
+.afp-search-empty {
+  padding: 12px;
+  color: #6b7280;
+  font-size: 12px;
+  text-align: center;
+}
+
+.afp-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.afp-search-result-item {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: default;
+  transition: background 0.1s;
+}
+.afp-search-result-item:last-child { border-bottom: none; }
+.afp-search-result-item:hover { background: #f8fafc; }
+
+.afp-sri-name {
+  font-weight: 700;
+  color: #111827;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.afp-sri-activity {
+  font-size: 12px;
+  color: #374151;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.afp-sri-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.afp-sri-status {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.afp-sri-status--pending  { background: #fef3c7; color: #92400e; }
+.afp-sri-status--accepted { background: #d1fae5; color: #065f46; }
+.afp-sri-status--rejected { background: #fee2e2; color: #991b1b; }
+
+.afp-sri-date {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+@media (max-width: 480px) {
+  .afp-search-widget { top: 10px; left: 10px; }
+  .afp-search-body { width: 240px; }
+}
