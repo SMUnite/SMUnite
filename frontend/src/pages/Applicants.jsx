@@ -1498,8 +1498,8 @@ export default function Applicants() {
                         <option>Other</option>
                       </select>
                     </div>
-                    <div className="form-group">
-                      <label>Activity Status</label>
+                    <div className={`form-group${stepErrors.activityStatus ? ' msw-input-error' : ''}`}>
+                      <label>Activity Status *</label>
                       <select
                         value={form.activityStatus || ''}
                         onChange={e => setForm({ ...form, activityStatus: e.target.value })}
@@ -1509,6 +1509,7 @@ export default function Applicants() {
                         <option>Ongoing</option>
                         <option>Completed</option>
                       </select>
+                      {stepErrors.activityStatus && <span className="msw-field-error">{stepErrors.activityStatus}</span>}
                     </div>
                     <div className="form-group">
                       <label>Platform</label>
