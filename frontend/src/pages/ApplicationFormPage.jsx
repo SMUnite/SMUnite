@@ -379,6 +379,16 @@ export default function ApplicationFormPage() {
               )}
             </div>
             <div className="afp-group afp-full">
+              <label>ID Number *</label>
+              <input
+                placeholder="Student ID / Employee ID / Passport No."
+                required
+                value={form.idNumber}
+                onChange={e => set('idNumber', e.target.value)}
+              />
+              <span className="afp-field-hint">Student ID / Employee ID / Passport No.</span>
+            </div>
+            <div className="afp-group afp-full">
               <label>Home Address</label>
               <input value={form.homeAddress} onChange={e => set('homeAddress', e.target.value)} />
             </div>
