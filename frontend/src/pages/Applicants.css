@@ -328,3 +328,14 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Add/Edit modal — light background for all form inputs and selects */
+.modal .form-group input,
+.modal .form-group select {
+  background: #f9fafb;
+  color: #111827;
+}
+.modal .form-group input:focus,
+.modal .form-group select:focus {
+  background: #fff;
+}
