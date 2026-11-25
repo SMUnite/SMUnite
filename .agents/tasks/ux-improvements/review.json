@@ -1,14 +1,5 @@
 {
-  "verdict": "CHANGES_REQUESTED",
-  "findings": [
-    {
-      "id": "partner-institution-no-free-text",
-      "file": "frontend/src/pages/Applicants.jsx line 1412–1418; frontend/src/components/SearchableSelect.jsx",
-      "requirement": "The partner field must allow typing a partner institution that does not exist in the system dropdown (original user request, message 12: 'the partner field of that participants doesnt exist in the system drop down allow me to be able to just type it').",
-      "evidence": "The Venue / Partner Institution field in Step 2 of the Add Participant modal uses <SearchableSelect>. SearchableSelect.jsx renders a custom div-based dropdown whose onChange fires only via onMouseDown on a list item. When nothing in the list matches, the component shows 'No results' with no way to submit the typed text. Free-text entry of an unlisted institution is impossible.",
-      "consequence": "A user whose partner institution is not registered in the system cannot complete the Add Participant form with a free-text institution name. The core use-case that motivated the requirement is unmet.",
-      "correction": "Replace the SearchableSelect on the partner institution field with <input list=\"partner-options\"> + <datalist> populated from the partners array. Bind the input to form.partnerInstitutionName for free text. When the user selects an existing partner by name, also populate form.partnerInstitution with its _id. When the name does not match any partner, leave form.partnerInstitution empty. The backend already stores partnerInstitutionName as a string fallback."
-    }
-  ],
+  "verdict": "APPROVED",
+  "findings": [],
   "reviewDoc": "c:/Users/Liatris/Documents/SMUnite/.agents/tasks/ux-improvements/review.md"
 }
