@@ -22,6 +22,12 @@ import './PartnerHistory.css';
 import '../components/MultiStepModal.css';
 import downloadCSV from '../utils/downloadCSV';
 
+// Valid enum values for backend models
+const VALID_MOBILITY_TYPES    = ['Outbound Filipino Students', 'Inbound Foreign Students', 'IZN Involvement of Faculty', 'Foreign Visitors'];
+const VALID_ACTIVITY_TYPES    = ['Student Exchange', 'Faculty Exchange', 'Research', 'Internship / Practicum', 'Dual Degree', 'Joint Program', 'Conference / Event', 'Other'];
+const VALID_ACTIVITY_STATUSES = ['Planned', 'Ongoing', 'Completed'];
+const VALID_STATUSES          = ['New', 'Under Review', 'Accepted', 'Rejected'];
+
 const statusBadge = (s) => {
   const map = {
     New: 'badge-new',
