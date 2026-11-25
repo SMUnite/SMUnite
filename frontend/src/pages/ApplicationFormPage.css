@@ -455,7 +455,7 @@
 }
 
 @media (max-width: 480px) {
-  .afp-search-widget { top: 96px; left: 10px; }
-  .afp-search-toggle { width: 180px; }
-  .afp-search-body   { width: 180px; }
+  .afp-search-widget { top: 116px; left: 10px; }
+  .afp-search-toggle { width: 190px; }
+  .afp-search-body   { width: 190px; }
 }
