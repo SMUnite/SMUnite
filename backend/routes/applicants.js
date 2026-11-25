@@ -319,8 +319,12 @@ router.post('/:id/participations', protect, staffOrAdmin, async (req, res) => {
   try {
     const applicant = await Applicant.findById(req.params.id);
     if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
+    const body = { ...req.body };
+    if (!body.partnerInstitution || !mongoose.Types.ObjectId.isValid(body.partnerInstitution)) {
+      delete body.partnerInstitution;
+    }
     const record = await ParticipationHistory.create({
-      ...req.body,
+      ...body,
       applicant: req.params.id,
       recordedBy: req.user._id,
       recordedByName: req.user.name,
