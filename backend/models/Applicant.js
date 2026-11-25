@@ -6,6 +6,7 @@ const applicantSchema = new mongoose.Schema(
     firstName:   { type: String },
     middleName:  { type: String },
     lastName:    { type: String },
+    idNumber:    { type: String },
     courseAndYear: { type: String },
     studentLeadership: { type: String },
     programType: { type: String, required: true },
