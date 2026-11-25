@@ -81,7 +81,7 @@ const mobilityBadge = (t) => {
 
 // normalized empty form
 const EMPTY_FORM = {
-  firstName: '', middleName: '', lastName: '', suffix: '',
+  firstName: '', middleName: '', lastName: '', suffix: '', idNumber: '',
   studentName: '', courseAndYear: '', studentLeadership: '',
   school: '', schoolYear: '',
   mobilityType: '',
