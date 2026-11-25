@@ -91,19 +91,21 @@ export default function ApplicationFormPage() {
   }, []);
 
   useEffect(() => {
-    if (debouncedQuery.trim().length < 2 || debouncedStudentId.trim().length < 2) {
+    if (debouncedIdNumber.trim().length < 2) {
       setSearchResults([]);
       return;
     }
     setSearchLoading(true);
-    fetch(`${BASE_URL}/applicationforms/search?name=${encodeURIComponent(debouncedQuery.trim())}&studentId=${encodeURIComponent(debouncedStudentId.trim())}`)
+    const params = new URLSearchParams({ idNumber: debouncedIdNumber.trim() });
+    if (debouncedQuery.trim().length >= 2) params.set('name', debouncedQuery.trim());
+    fetch(`${BASE_URL}/applicationforms/search?${params.toString()}`)
       .then(r => r.json())
       .then(data => {
         setSearchResults(Array.isArray(data) ? data : []);
       })
       .catch(() => setSearchResults([]))
       .finally(() => setSearchLoading(false));
-  }, [debouncedQuery, debouncedStudentId]);
+  }, [debouncedIdNumber, debouncedQuery]);
 
   const handleActivitySelect = (val) => {
     setSelectedActivity(val);
