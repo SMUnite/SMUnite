@@ -56,7 +56,7 @@ export default function Sidebar({ isOpen = false }) {
       </div>
 
       <nav className="sidebar-nav" data-tour="sidebar-nav">
-        {navItems.map(({ path, label, Icon, tour }) => (
+        {visibleNavItems.map(({ path, label, Icon, tour }) => (
           <NavLink
             key={path}
             to={path}
