@@ -365,6 +365,22 @@
   flex-direction: column;
 }
 
+.afp-search-field-group {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 4px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.afp-search-field-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
 .afp-search-input {
   width: 100%;
   padding: 10px 12px;
