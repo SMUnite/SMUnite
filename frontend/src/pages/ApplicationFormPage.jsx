@@ -209,24 +209,29 @@ export default function ApplicationFormPage() {
             <input
               type="text"
               className="afp-search-input"
-              placeholder="Type your name…"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Student ID / Employee ID / Passport No."
+              value={searchIdNumber}
+              onChange={e => setSearchIdNumber(e.target.value)}
               autoComplete="off"
+              aria-label="ID Number"
             />
+            <label className="afp-search-field-label">ID Number</label>
             <input
               type="text"
               className="afp-search-input"
-              placeholder="Type your Student ID…"
-              value={searchStudentId}
-              onChange={e => setSearchStudentId(e.target.value)}
+              placeholder="Name (optional)"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
               autoComplete="off"
+              aria-label="Name (optional)"
             />
+            <label className="afp-search-field-label">Name (optional)</label>
             <div className="afp-search-privacy">
-              <span>🔒</span> Your name and student ID are only used to find your submissions.
+              <SearchIcon fontSize="small" sx={{verticalAlign: 'middle', mr: 0.5}} />
+              Enter your ID number to find your submitted applications.
             </div>
             {searchLoading && <div className="afp-search-loading">Searching…</div>}
-            {!searchLoading && searchQuery.trim().length >= 2 && searchStudentId.trim().length >= 2 && searchResults.length === 0 && (
+            {searchIdNumber.trim().length >= 2 && !searchLoading && searchResults.length === 0 && (
               <div className="afp-search-empty">No applications found.</div>
             )}
             {searchResults.length > 0 && (
