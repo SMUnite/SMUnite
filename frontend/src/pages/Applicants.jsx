@@ -1492,17 +1492,15 @@ export default function Applicants() {
                     </div>
                     <div className="form-group">
                       <label>Platform</label>
-                      <input
-                        list="platform-options"
-                        placeholder="— Select or type —"
+                      <select
                         value={form.platform}
                         onChange={e => setForm({ ...form, platform: e.target.value })}
-                      />
-                      <datalist id="platform-options">
-                        <option value="Physical" />
-                        <option value="Online Course" />
-                        <option value="Online" />
-                      </datalist>
+                      >
+                        <option value="">— Select —</option>
+                        <option>Physical</option>
+                        <option>Online Course</option>
+                        <option>Online</option>
+                      </select>
                     </div>
                     <div className="form-group">
                       <label>Start Date</label>
