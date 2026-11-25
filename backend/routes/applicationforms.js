@@ -38,18 +38,30 @@ router.get('/public-events', async (req, res) => {
 });
 
 
-// GET /api/applicationforms/search?name=... (public, no auth)
+// GET /api/applicationforms/search?name=...&studentId=... (public, no auth)
+// Both name and studentId are required; results are filtered so only records
+// matching the provided studentId are returned — prevents name-only lookups.
 router.get('/search', async (req, res) => {
   try {
-    const { name } = req.query;
+    const { name, studentId } = req.query;
     if (!name || name.trim().length < 2) return res.json([]);
+    if (!studentId || studentId.trim().length < 2) return res.json([]);
+
     const safe = escapeRegex(name.trim());
     const regex = new RegExp(safe, 'i');
+    const safeSid = escapeRegex(studentId.trim());
+    const sidRegex = new RegExp(`^${safeSid}$`, 'i');
+
     const forms = await ApplicationForm.find({
-      $or: [
-        { name: regex },
-        { firstName: regex },
-        { lastName: regex },
+      $and: [
+        {
+          $or: [
+            { name: regex },
+            { firstName: regex },
+            { lastName: regex },
+          ],
+        },
+        { studentId: sidRegex },
       ],
     })
       .select('name firstName lastName internalizationActivity dateOfApplication createdAt status')
@@ -107,7 +119,8 @@ router.get('/', protect, async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
-
+
+
 // POST /api/applicationforms/repair-accepted ΓÇö backfill Applicant records for already-accepted forms
 router.post('/repair-accepted', protect, adminOnly, async (req, res) => {
   try {
