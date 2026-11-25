@@ -179,7 +179,7 @@ router.get('/:id', protect, async (req, res) => {
 });
 
 // POST /api/applicants
-router.post('/', protect, async (req, res) => {
+router.post('/', protect, staffOrAdmin, async (req, res) => {
   try {
     const applicant = await Applicant.create(req.body);
     // Auto-log the initial participation record (mirrors Partner → RenewalHistory pattern)
@@ -229,7 +229,7 @@ router.post('/', protect, async (req, res) => {
 });
 
 // PUT /api/applicants/:id
-router.put('/:id', protect, async (req, res) => {
+router.put('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const applicant = await Applicant.findByIdAndUpdate(
       req.params.id,
@@ -255,7 +255,7 @@ router.put('/:id', protect, async (req, res) => {
 });
 
 // DELETE /api/applicants/:id
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const applicant = await Applicant.findByIdAndDelete(req.params.id);
     if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
