@@ -1488,17 +1488,15 @@ export default function Applicants() {
                     </div>
                     <div className="form-group">
                       <label>Activity Status</label>
-                      <input
-                        list="activity-status-options"
-                        placeholder="— Select or type —"
-                        value={form.activityStatus || 'Planned'}
+                      <select
+                        value={form.activityStatus || ''}
                         onChange={e => setForm({ ...form, activityStatus: e.target.value })}
-                      />
-                      <datalist id="activity-status-options">
-                        <option value="Planned" />
-                        <option value="Ongoing" />
-                        <option value="Completed" />
-                      </datalist>
+                      >
+                        <option value="">— Select —</option>
+                        <option>Planned</option>
+                        <option>Ongoing</option>
+                        <option>Completed</option>
+                      </select>
                     </div>
                     <div className="form-group">
                       <label>Platform</label>
