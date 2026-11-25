@@ -196,7 +196,7 @@ export default function ApplicationFormPage() {
           onClick={() => setWidgetOpen(v => !v)}
           aria-label={widgetOpen ? 'Close application search' : 'Search my applications'}
         >
-          <span className="afp-search-icon">🔍</span>
+          <SearchIcon fontSize="small" sx={{mr: 1, verticalAlign: 'middle'}} />
           <span className="afp-search-label">{widgetOpen ? 'Close' : 'Find My Applications'}</span>
         </button>
 
