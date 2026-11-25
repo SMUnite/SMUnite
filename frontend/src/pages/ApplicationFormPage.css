@@ -383,9 +383,9 @@
 
 .afp-search-input {
   width: 100%;
-  padding: 10px 12px;
+  padding: 4px 0;
   border: none;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: none;
   font-size: 13px;
   outline: none;
   color: #111827;
