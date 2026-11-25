@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './ApplicationFormPage.css';
 import useDebounce from '../hooks/useDebounce';
+import SearchIcon from '@mui/icons-material/Search';
 
 // get base API URL
 const getBaseURL = () => {
