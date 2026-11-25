@@ -1522,10 +1522,18 @@ export default function Applicants() {
                     </div>
                     <div className="form-group">
                       <label>Application Status</label>
-                      <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
-                        <option>New</option><option>Under Review</option>
-                        <option>Accepted</option><option>Rejected</option>
-                      </select>
+                      <input
+                        list="app-status-options"
+                        placeholder="— Select or type —"
+                        value={form.status}
+                        onChange={e => setForm({ ...form, status: e.target.value })}
+                      />
+                      <datalist id="app-status-options">
+                        <option value="New" />
+                        <option value="Under Review" />
+                        <option value="Accepted" />
+                        <option value="Rejected" />
+                      </datalist>
                     </div>
                     <div className="form-group form-full">
                       <label>Notes</label>
