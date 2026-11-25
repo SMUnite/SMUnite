@@ -334,14 +334,16 @@
   background: #111827;
   color: #f1f5f9;
   border: 1.5px solid #292974;
-  border-radius: 20px;
-  padding: 7px 14px 7px 10px;
+  border-radius: 8px 8px 0 0;
+  padding: 9px 14px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
   box-shadow: 0 2px 8px rgba(0,0,0,0.25);
   transition: background 0.15s;
   white-space: nowrap;
+  width: 200px;
+  box-sizing: border-box;
 }
 .afp-search-toggle:hover { background: #1e2a3a; }
 
