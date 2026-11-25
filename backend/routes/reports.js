@@ -589,6 +589,15 @@ router.get('/notifications', protect, async (req, res) => {
 
     const eventAlerts = [...eventsStarting, ...eventsEnding];
 
+    // Filter out applications whose linked event no longer exists or is Completed/Cancelled
+    const INACTIVE_EVENT_STATUSES = ['Completed', 'Cancelled'];
+    const filteredApplicationItems = pendingApplicationItems.filter(a => {
+      if (!a.eventRef) return false; // event was deleted
+      if (INACTIVE_EVENT_STATUSES.includes(a.eventRef.status)) return false;
+      return true;
+    }).slice(0, 10);
+    const filteredApplicationCount = filteredApplicationItems.length;
+
     res.json({
       expiredPartners,
       expiringPartners,
