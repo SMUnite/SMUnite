@@ -166,6 +166,7 @@ const formalName = (nameOrApplicant) => {
 export default function Applicants() {
   const navigate = useNavigate();
   const { user: authUser } = useAuth();
+  const isViewer = authUser?.role === 'viewer';
   const [applicants, setApplicants] = useState([]);
   const [partners,   setPartners]   = useState([]);
   const [stats,      setStats]      = useState({
@@ -617,9 +618,11 @@ export default function Applicants() {
         <button className="btn btn-outline btn-sm" style={{ marginLeft: 'auto' }} onClick={() => downloadCSV('reports/export/applicants', 'participants.csv')}>
           <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export CSV
         </button>
-        <button className="btn btn-primary btn-sm" onClick={openAdd}>
-          <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Participant
-        </button>
+        {!isViewer && (
+          <button className="btn btn-primary btn-sm" onClick={openAdd}>
+            <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Participant
+          </button>
+        )}
       </div>
 
       {/* Table — 11 columns (normalized from 17) */}
@@ -707,8 +710,8 @@ export default function Applicants() {
                 </p>
               </div>
               <div className="modal-header-actions">
-                <EditBtn onClick={() => { setShowDetails(false); openEdit(detailApplicant); }} />
-                <DeleteBtn onClick={() => { handleDelete(detailApplicant._id); setShowDetails(false); }} />
+                {!isViewer && <EditBtn onClick={() => { setShowDetails(false); openEdit(detailApplicant); }} />}
+                {!isViewer && <DeleteBtn onClick={() => { handleDelete(detailApplicant._id); setShowDetails(false); }} />}
               </div>
             </div>
 
@@ -999,7 +1002,7 @@ export default function Applicants() {
             {/* Participation History tab */}
             {detailTab === 'history' && (
               <section className="detail-section" style={{ paddingTop: 0 }}>
-                {!showParticipationForm ? (
+                {!showParticipationForm && !isViewer ? (
                   <button
                     className="btn btn-primary"
                     style={{ marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6 }}
@@ -1007,7 +1010,7 @@ export default function Applicants() {
                   >
                     <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Participation Record
                   </button>
-                ) : (
+                ) : showParticipationForm ? (
                   <div className="ph-log-form">
                     <div className="ph-log-form-title">
                       {editingParticipation ? 'Edit Participation Record' : 'Log a Participation Record'}
@@ -1159,7 +1162,7 @@ export default function Applicants() {
                       </button>
                     </div>
                   </div>
-                )}
+                ) : null}
 
                 {/* Year filter + timeline */}
                 {(() => {

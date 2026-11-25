@@ -2,6 +2,7 @@
 import { useLocation } from 'react-router-dom';
 import api from '../api/axios';
 import { notifyMutated } from '../utils/notifyMutated';
+import { useAuth } from '../context/AuthContext';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -78,6 +79,8 @@ export default function ChedActivities() {
   const [applicants,  setApplicants]  = useState([]);
   const [loading,     setLoading]     = useState(true);
   const location = useLocation();
+  const { user } = useAuth();
+  const isViewer = user?.role === 'viewer';
   const [search,      setSearch]      = useState('');
   const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState('Active');
@@ -399,9 +402,11 @@ export default function ChedActivities() {
         <button className="btn btn-outline btn-sm" style={{ marginLeft: 'auto' }} onClick={() => window.open('/apply', '_blank')}>
           <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} /> Public Form
         </button>
-        <button className="btn btn-primary btn-sm" onClick={openAdd}>
-          <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Activity
-        </button>
+        {!isViewer && (
+          <button className="btn btn-primary btn-sm" onClick={openAdd}>
+            <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Activity
+          </button>
+        )}
       </div>
 
       {/* Card Grid */}
@@ -465,12 +470,16 @@ export default function ChedActivities() {
                 <p>{viewItem.activityType}{viewItem.schoolYear ? ` — ${viewItem.schoolYear}` : ''}</p>
               </div>
               <div className="ched-modal-header-actions">
-                <button className="action-btn" title="Edit" onClick={() => openEdit(viewItem)}>
-                  <EditOutlinedIcon sx={{ fontSize: 15 }} />
-                </button>
-                <button className="action-btn danger" title="Delete" onClick={() => handleDelete(viewItem._id)}>
-                  <DeleteForeverOutlinedIcon sx={{ fontSize: 15 }} />
-                </button>
+                {!isViewer && (
+                  <button className="action-btn" title="Edit" onClick={() => openEdit(viewItem)}>
+                    <EditOutlinedIcon sx={{ fontSize: 15 }} />
+                  </button>
+                )}
+                {!isViewer && (
+                  <button className="action-btn danger" title="Delete" onClick={() => handleDelete(viewItem._id)}>
+                    <DeleteForeverOutlinedIcon sx={{ fontSize: 15 }} />
+                  </button>
+                )}
               </div>
             </div>
 

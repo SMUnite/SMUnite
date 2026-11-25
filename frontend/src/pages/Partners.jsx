@@ -869,7 +869,7 @@ export default function Partners() {
               <div className="ph-modal-body">
 
                 {/* Toggle button */}
-                {!showRenewalForm ? (
+                {!showRenewalForm && !isViewer ? (
                   <button
                     className="btn btn-primary"
                     style={{ marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6 }}
@@ -877,7 +877,7 @@ export default function Partners() {
                   >
                     <HistoryOutlinedIcon sx={{ fontSize: 15 }} /> Partnership History
                   </button>
-                ) : (
+                ) : showRenewalForm ? (
                   <div className="ph-log-form">
 
                     <div className="ph-log-form-title">Log an Agreement Renewal</div>
@@ -933,7 +933,7 @@ export default function Partners() {
                       </button>
                     </div>
                   </div>
-                )}
+                ) : null}
 
                 {/* Timeline header + filters */}
                 <div className="ph-timeline-header">
@@ -994,10 +994,12 @@ export default function Partners() {
                             <span>
                               Logged {fmt(r.createdAt)}{r.renewedByName ? ` by ${r.renewedByName}` : ''}
                             </span>
-                            <button className="ph-tl-delete" title="Delete this record"
-                              onClick={() => handleDeleteRenewal(r._id)}>
-                              <DeleteForeverOutlinedIcon sx={{ fontSize: 14 }} />
-                            </button>
+                            {!isViewer && (
+                              <button className="ph-tl-delete" title="Delete this record"
+                                onClick={() => handleDeleteRenewal(r._id)}>
+                                <DeleteForeverOutlinedIcon sx={{ fontSize: 14 }} />
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>

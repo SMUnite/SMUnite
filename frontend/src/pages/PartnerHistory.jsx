@@ -8,6 +8,7 @@ import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import useDebounce from '../hooks/useDebounce';
+import { useAuth } from '../context/AuthContext';
 import './PartnerHistory.css';
 import { SkeletonPartnerHistory, SkeletonTimeline } from '../components/Skeleton';
 
@@ -50,6 +51,8 @@ export default function PartnerHistory() {
   const debouncedSearch = useDebounce(search, 400);
   const [region,    setRegion]    = useState('All');
   const [sort,      setSort]      = useState('name-asc');
+  const { user } = useAuth();
+  const isViewer = user?.role === 'viewer';
 
   // Timeline modal
   const [selected,       setSelected]       = useState(null);   // partner object (live-fetched)
@@ -305,7 +308,7 @@ export default function PartnerHistory() {
             <div className="ph-modal-body">
 
               {/* Log New Renewal */}
-              {!showForm ? (
+              {!showForm && !isViewer ? (
                 <button
                   className="btn btn-primary"
                   style={{ marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6 }}
@@ -313,7 +316,7 @@ export default function PartnerHistory() {
                 >
                   <AddOutlinedIcon sx={{ fontSize: 15 }} /> Log Renewal
                 </button>
-              ) : (
+              ) : showForm ? (
                 <div className="ph-log-form">
                   <div className="ph-log-form-title">Log a Renewal</div>
                   {formError && (
@@ -389,7 +392,7 @@ export default function PartnerHistory() {
                     </button>
                   </div>
                 </div>
-              )}
+              ) : null}
 
               {/* Timeline header + year filter */}
               <div className="ph-timeline-header">
@@ -454,13 +457,15 @@ export default function PartnerHistory() {
                             Logged {fmt(r.createdAt)}
                             {r.renewedByName ? ` by ${r.renewedByName}` : ''}
                           </span>
-                          <button
-                            className="ph-tl-delete"
-                            title="Delete this record"
-                            onClick={() => handleDeleteRenewal(r._id)}
-                          >
-                            <DeleteForeverOutlinedIcon sx={{ fontSize: 14 }} />
-                          </button>
+                          {!isViewer && (
+                            <button
+                              className="ph-tl-delete"
+                              title="Delete this record"
+                              onClick={() => handleDeleteRenewal(r._id)}
+                            >
+                              <DeleteForeverOutlinedIcon sx={{ fontSize: 14 }} />
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>

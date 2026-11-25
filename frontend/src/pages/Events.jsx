@@ -2,6 +2,7 @@
 import { useLocation } from 'react-router-dom';
 import api from '../api/axios';
 import { notifyMutated } from '../utils/notifyMutated';
+import { useAuth } from '../context/AuthContext';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -368,6 +369,8 @@ export default function Events() {
   const [applicants,setApplicants]= useState([]);
   const [loading,   setLoading]   = useState(true);
   const location = useLocation();
+  const { user } = useAuth();
+  const isViewer = user?.role === 'viewer';
   const [search,    setSearch]    = useState('');
   const debouncedSearch = useDebounce(search, 400);
   const [filter,    setFilter]    = useState('Active');
@@ -719,9 +722,11 @@ export default function Events() {
         <button className="btn btn-outline btn-sm" onClick={() => window.open('/apply', '_blank')}>
           <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} /> Public Form
         </button>
-        <button className="btn btn-primary btn-sm" onClick={openAdd}>
-          <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Event
-        </button>
+        {!isViewer && (
+          <button className="btn btn-primary btn-sm" onClick={openAdd}>
+            <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Event
+          </button>
+        )}
       </div>
 
       {/* Card Grid / Calendar */}
@@ -794,12 +799,16 @@ export default function Events() {
                 </p>
               </div>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                <button className="action-btn" title="Edit" onClick={() => openEdit(viewEvent)}>
-                  <EditOutlinedIcon sx={{ fontSize: 15 }} />
-                </button>
-                <button className="action-btn danger" title="Delete" onClick={() => handleDelete(viewEvent._id)}>
-                  <DeleteForeverOutlinedIcon sx={{ fontSize: 15 }} />
-                </button>
+                {!isViewer && (
+                  <button className="action-btn" title="Edit" onClick={() => openEdit(viewEvent)}>
+                    <EditOutlinedIcon sx={{ fontSize: 15 }} />
+                  </button>
+                )}
+                {!isViewer && (
+                  <button className="action-btn danger" title="Delete" onClick={() => handleDelete(viewEvent._id)}>
+                    <DeleteForeverOutlinedIcon sx={{ fontSize: 15 }} />
+                  </button>
+                )}
               </div>
             </div>
 

@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { notifyMutated } from '../utils/notifyMutated';
+import { useAuth } from '../context/AuthContext';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -55,6 +56,8 @@ export default function Memberships() {
   const [confirmDlg, setConfirmDlg] = useState(null);
   const [stats,       setStats]       = useState({ total: 0, active: 0, inactive: 0, expiring: 0 });
   const [loading,     setLoading]     = useState(true);
+  const { user } = useAuth();
+  const isViewer = user?.role === 'viewer';
   const [search,      setSearch]      = useState('');
   const debouncedSearch = useDebounce(search, 400);
   const [statusFilter, setStatusFilter] = useState('All');
@@ -215,9 +218,11 @@ export default function Memberships() {
           <option value="added-asc">Date Added (Oldest)</option>
         </select>
         <span className="mb-count">{displayed.length} record{displayed.length !== 1 ? 's' : ''}</span>
-        <button className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} onClick={openAdd}>
-          <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Membership
-        </button>
+        {!isViewer && (
+          <button className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} onClick={openAdd}>
+            <AddOutlinedIcon sx={{ fontSize: 15 }} /> Add Membership
+          </button>
+        )}
       </div>
 
       {/* Card grid */}
@@ -292,12 +297,16 @@ export default function Memberships() {
                 <p>{viewItem.organizationType} — {viewItem.membershipType}</p>
               </div>
               <div className="mb-modal-header-actions">
-                <button className="action-btn" title="Edit" onClick={() => openEdit(viewItem)}>
-                  <EditOutlinedIcon sx={{ fontSize: 15 }} />
-                </button>
-                <button className="action-btn danger" title="Delete" onClick={() => handleDelete(viewItem._id)}>
-                  <DeleteForeverOutlinedIcon sx={{ fontSize: 15 }} />
-                </button>
+                {!isViewer && (
+                  <button className="action-btn" title="Edit" onClick={() => openEdit(viewItem)}>
+                    <EditOutlinedIcon sx={{ fontSize: 15 }} />
+                  </button>
+                )}
+                {!isViewer && (
+                  <button className="action-btn danger" title="Delete" onClick={() => handleDelete(viewItem._id)}>
+                    <DeleteForeverOutlinedIcon sx={{ fontSize: 15 }} />
+                  </button>
+                )}
               </div>
             </div>
 

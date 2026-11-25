@@ -4,6 +4,7 @@ import { ViewBtn, EditBtn, DeleteBtn, DownloadBtn } from '../components/TableAct
 import { SkeletonTableRows } from '../components/Skeleton';
 import SearchableSelect from '../components/SearchableSelect';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { useAuth } from '../context/AuthContext';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
@@ -73,6 +74,8 @@ export default function DocuHub() {
   const [dragOver,   setDragOver]   = useState(false);
   const [stats,      setStats]      = useState({ total: 0, byType: [] });
   const [storage,    setStorage]    = useState({ usedGB: 0, capGB: 50, percent: 0, displayUsed: '0 MB', displayCap: '50 GB' });
+  const { user } = useAuth();
+  const isViewer = user?.role === 'viewer';
 
   // Dropdown option lists
   const [partners,   setPartners]   = useState([]);
@@ -239,9 +242,11 @@ export default function DocuHub() {
               }}>
                 <FileDownloadOutlinedIcon sx={{ fontSize: 15 }} /> Export List
               </button>
-              <button className="btn btn-primary" onClick={openAdd}>
-                <UploadFileOutlinedIcon sx={{ fontSize: 15 }} /> Upload Document
-              </button>
+              {!isViewer && (
+                <button className="btn btn-primary" onClick={openAdd}>
+                  <UploadFileOutlinedIcon sx={{ fontSize: 15 }} /> Upload Document
+                </button>
+              )}
             </div>
           </div>
 
@@ -307,7 +312,7 @@ export default function DocuHub() {
                       <td>
                         <div className="row-actions">
                           <ViewBtn  onClick={() => openEdit(d)} />
-                          <EditBtn  onClick={() => openEdit(d)} />
+                          {!isViewer && <EditBtn  onClick={() => openEdit(d)} />}
                           {(d.filePath || d.externalLink) && (
                             <DownloadBtn onClick={() => {
                               // Use Supabase public URL if available, else fall back to relative path
@@ -321,7 +326,7 @@ export default function DocuHub() {
                               a.click();
                             }} />
                           )}
-                          <DeleteBtn onClick={() => handleDelete(d._id)} />
+                          {!isViewer && <DeleteBtn onClick={() => handleDelete(d._id)} />}
                         </div>
                       </td>
                     </tr>
