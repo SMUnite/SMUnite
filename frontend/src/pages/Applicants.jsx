@@ -1071,13 +1071,17 @@ export default function Applicants() {
                       </div>
                       <div className="ph-log-group">
                         <label>Platform</label>
-                        <select
+                        <input
+                          list="ph-platform-options"
+                          placeholder="— Select or type —"
                           value={participationForm.platform || ''}
                           onChange={e => setParticipationForm({ ...participationForm, platform: e.target.value })}
-                        >
-                          <option value="">— Select —</option>
-                          <option>Physical</option><option>Online Course</option><option>Online</option>
-                        </select>
+                        />
+                        <datalist id="ph-platform-options">
+                          <option value="Physical" />
+                          <option value="Online Course" />
+                          <option value="Online" />
+                        </datalist>
                       </div>
                       <div className="ph-log-group">
                         <label>Start Date</label>
