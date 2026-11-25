@@ -37,6 +37,29 @@ router.get('/public-events', async (req, res) => {
   }
 });
 
+
+// GET /api/applicationforms/search?name=... (public, no auth)
+router.get('/search', async (req, res) => {
+  try {
+    const { name } = req.query;
+    if (!name || name.trim().length < 2) return res.json([]);
+    const safe = escapeRegex(name.trim());
+    const regex = new RegExp(safe, 'i');
+    const forms = await ApplicationForm.find({
+      $or: [
+        { name: regex },
+        { firstName: regex },
+        { lastName: regex },
+      ],
+    })
+      .select('name firstName lastName internalizationActivity dateOfApplication createdAt status')
+      .sort({ createdAt: -1 })
+      .limit(20);
+    res.json(forms);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 // POST /api/applicationforms ΓÇö no auth, public submission
 router.post('/', async (req, res) => {
   try {
@@ -84,7 +107,7 @@ router.get('/', protect, async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
-
+
 // POST /api/applicationforms/repair-accepted ΓÇö backfill Applicant records for already-accepted forms
 router.post('/repair-accepted', protect, adminOnly, async (req, res) => {
   try {
