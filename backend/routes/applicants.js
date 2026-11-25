@@ -310,6 +310,12 @@ router.get('/:id/participations', protect, async (req, res) => {
       .sort({ createdAt: -1 });
     res.json(participations);
   } catch (err) {
+    if (err.name === 'CastError') {
+      // Fallback: return records without populated partner
+      const participations = await ParticipationHistory.find({ applicant: req.params.id })
+        .sort({ createdAt: -1 });
+      return res.json(participations);
+    }
     res.status(500).json({ message: err.message });
   }
 });
