@@ -1379,12 +1379,18 @@ export default function Applicants() {
                     </div>
                     <div className="form-group">
                       <label>Mobility Type</label>
-                      <select value={form.mobilityType} onChange={e => setForm({ ...form, mobilityType: e.target.value })}>
-                        <option>Outbound Filipino Students</option>
-                        <option>Inbound Foreign Students</option>
-                        <option>IZN Involvement of Faculty</option>
-                        <option>Foreign Visitors</option>
-                      </select>
+                      <input
+                        list="mobility-options"
+                        placeholder="— Select or type —"
+                        value={form.mobilityType}
+                        onChange={e => setForm({ ...form, mobilityType: e.target.value })}
+                      />
+                      <datalist id="mobility-options">
+                        <option value="Outbound Filipino Students" />
+                        <option value="Inbound Foreign Students" />
+                        <option value="IZN Involvement of Faculty" />
+                        <option value="Foreign Visitors" />
+                      </datalist>
                     </div>
                   </div>
                 </>
