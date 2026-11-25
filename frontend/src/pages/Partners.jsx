@@ -91,6 +91,8 @@ export default function Partners() {
   const [partners, setPartners] = useState([]);
   const [confirmDlg, setConfirmDlg] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const isViewer = user?.role === 'viewer';
   const [search, setSearch] = useState('');
   const [searchTerms, setSearchTerms] = useState([]);
   const debouncedSearch = useDebounce(search, 400);
