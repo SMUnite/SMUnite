@@ -1034,9 +1034,10 @@ export default function Applicants() {
                       <div className="ph-log-group">
                         <label>Mobility Type</label>
                         <select
-                          value={participationForm.mobilityType || 'Outbound Filipino Students'}
+                          value={participationForm.mobilityType || ''}
                           onChange={e => setParticipationForm({ ...participationForm, mobilityType: e.target.value })}
                         >
+                          <option value="">— Select —</option>
                           <option>Outbound Filipino Students</option>
                           <option>Inbound Foreign Students</option>
                           <option>IZN Involvement of Faculty</option>
