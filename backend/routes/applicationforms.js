@@ -7,6 +7,8 @@ const Event = require('../models/Event');
 const ChedActivity = require('../models/ChedActivity');
 const { protect, adminOnly } = require('../middleware/auth');
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // GET /api/applicationforms/public-events ΓÇö no auth, for public form dropdowns
 router.get('/public-events', async (req, res) => {
   try {
