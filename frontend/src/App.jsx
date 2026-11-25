@@ -57,8 +57,8 @@ export default function App() {
               <Route path="memberships"     element={<Memberships />} />
               <Route path="chedactivities"  element={<ChedActivities />} />
               <Route path="docuhub"         element={<DocuHub />} />
-              <Route path="activitylogs"    element={<ActivityLogs />} />
-              <Route path="reports"         element={<Reports />} />
+              <Route path="activitylogs"    element={<RoleRoute allowedRoles={['admin']}><ActivityLogs /></RoleRoute>} />
+              <Route path="reports"         element={<RoleRoute allowedRoles={['admin', 'staff']}><Reports /></RoleRoute>} />
               <Route path="manual"          element={<Manual />} />
             </Route>
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
