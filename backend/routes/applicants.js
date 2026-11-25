@@ -129,13 +129,25 @@ router.get('/stats', protect, async (req, res) => {
   }
 });
 
-// GET /api/applicants/check-duplicate?name=<fullName>
+// GET /api/applicants/check-duplicate?name=<fullName>&firstName=<first>&lastName=<last>
 router.get('/check-duplicate', protect, async (req, res) => {
   try {
-    const { name } = req.query;
-    if (!name || !name.trim()) return res.json([]);
-    const regex = new RegExp(`^${escapeRegex(name.trim())}$`, 'i');
-    const applicants = await Applicant.find({ studentName: regex })
+    const { name, firstName, lastName } = req.query;
+    let query;
+    if (firstName && lastName && firstName.trim() && lastName.trim()) {
+      // Match by first + last name fields (middle name optional)
+      query = {
+        firstName: { $regex: `^${escapeRegex(firstName.trim())}$`, $options: 'i' },
+        lastName:  { $regex: `^${escapeRegex(lastName.trim())}$`,  $options: 'i' },
+      };
+    } else if (name && name.trim()) {
+      // Fallback: exact studentName match for backward compatibility
+      const regex = new RegExp(`^${escapeRegex(name.trim())}$`, 'i');
+      query = { studentName: regex };
+    } else {
+      return res.json([]);
+    }
+    const applicants = await Applicant.find(query)
       .populate('partnerInstitution', 'institutionName country');
     const results = await Promise.all(
       applicants.map(async (a) => {
