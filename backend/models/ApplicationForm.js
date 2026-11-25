@@ -15,6 +15,7 @@ const applicationFormSchema = new mongoose.Schema(
 
     // Personal details — name parts
     studentId:          { type: String },        // student ID / school ID number
+    idNumber:           { type: String },        // Student ID / Employee ID / Passport No.
     prefix:             { type: String },        // Mr. / Ms. / Dr. etc.
     firstName:          { type: String, required: true },
     middleName:         { type: String },
