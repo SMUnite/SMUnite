@@ -498,7 +498,9 @@ export default function Applicants() {
       if (!form.lastName.trim())  errs.lastName  = 'Last name is required';
     }
     if (s === 2) {
-      if (!form.programType.trim())       errs.programType = 'Activity / Program name is required';
+      if (!form.programType.trim())  errs.programType  = 'Activity / Program name is required';
+      if (!form.mobilityType)        errs.mobilityType = 'Mobility Type is required';
+      if (!form.activityStatus)      errs.activityStatus = 'Activity Status is required';
     }
     return errs;
   };
