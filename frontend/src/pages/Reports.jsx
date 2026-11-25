@@ -582,7 +582,15 @@ export default function Reports() {
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                   <Tooltip />
                   <Bar dataKey="count" radius={[6,6,0,0]} maxBarSize={40}>
-                    {mobilityData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                    {mobilityData.map((entry, i) => {
+                      const mobilityColorMap = {
+                        'Outbound': '#292974',
+                        'Inbound':  '#16a34a',
+                        'Faculty':  '#7c3aed',
+                        'Visitors': '#0891b2',
+                      };
+                      return <Cell key={i} fill={mobilityColorMap[entry.name] || COLORS[i % COLORS.length]} />;
+                    })}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
