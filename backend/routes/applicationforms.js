@@ -38,33 +38,34 @@ router.get('/public-events', async (req, res) => {
 });
 
 
-// GET /api/applicationforms/search?name=...&studentId=... (public, no auth)
-// Both name and studentId are required; results are filtered so only records
-// matching the provided studentId are returned — prevents name-only lookups.
+// GET /api/applicationforms/search?idNumber=...&name=... (public, no auth)
+// idNumber is required; name is optional. idNumber must match exactly (case-insensitive).
 router.get('/search', async (req, res) => {
   try {
-    const { name, studentId } = req.query;
-    if (!name || name.trim().length < 2) return res.json([]);
-    if (!studentId || studentId.trim().length < 2) return res.json([]);
+    const { idNumber, name } = req.query;
+    if (!idNumber || idNumber.trim().length < 2) return res.json([]);
 
-    const safe = escapeRegex(name.trim());
-    const regex = new RegExp(safe, 'i');
-    const safeSid = escapeRegex(studentId.trim());
-    const sidRegex = new RegExp(`^${safeSid}$`, 'i');
+    const idRegex = new RegExp('^' + escapeRegex(idNumber.trim()) + '$', 'i');
+    let filter = { idNumber: idRegex };
 
-    const forms = await ApplicationForm.find({
-      $and: [
-        {
-          $or: [
-            { name: regex },
-            { firstName: regex },
-            { lastName: regex },
-          ],
-        },
-        { studentId: sidRegex },
-      ],
-    })
-      .select('name firstName lastName internalizationActivity dateOfApplication createdAt status')
+    if (name && name.trim().length >= 2) {
+      const nameRegex = new RegExp(escapeRegex(name.trim()), 'i');
+      filter = {
+        $and: [
+          { idNumber: idRegex },
+          {
+            $or: [
+              { name: nameRegex },
+              { firstName: nameRegex },
+              { lastName: nameRegex },
+            ],
+          },
+        ],
+      };
+    }
+
+    const forms = await ApplicationForm.find(filter)
+      .select('name firstName lastName idNumber internalizationActivity dateOfApplication createdAt status')
       .sort({ createdAt: -1 })
       .limit(20);
     res.json(forms);
