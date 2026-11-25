@@ -1425,21 +1425,18 @@ export default function Applicants() {
                     </div>
                     <div className={`form-group form-full${stepErrors.partnerInstitution ? ' msw-input-error' : ''}`}>
                       <label>Venue / Partner Institution</label>
-                      <input
-                        list="partner-options"
-                        placeholder="— Select or type —"
-                        value={form.partnerInstitutionName || ''}
-                        onChange={e => {
-                          const typed = e.target.value;
-                          const match = partners.find(p => p.institutionName === typed);
-                          setForm({ ...form, partnerInstitutionName: typed, partnerInstitution: match ? match._id : '' });
-                        }}
+                      <SearchableSelect
+                        value={form.partnerInstitution || ''}
+                        onChange={(val, label) => setForm({ ...form, partnerInstitution: val, partnerInstitutionName: label })}
+                        options={partners.map(p => ({ value: p._id, label: p.institutionName }))}
+                        placeholder="— Search partners —"
                       />
-                      <datalist id="partner-options">
-                        {partners.map(p => (
-                          <option key={p._id} value={p.institutionName} />
-                        ))}
-                      </datalist>
+                      <input
+                        style={{ marginTop: 6, fontSize: 13 }}
+                        placeholder="Or type a name not in the list…"
+                        value={form.partnerInstitution ? '' : (form.partnerInstitutionName || '')}
+                        onChange={e => setForm({ ...form, partnerInstitutionName: e.target.value, partnerInstitution: '' })}
+                      />
                       {stepErrors.partnerInstitution && <span className="msw-field-error">{stepErrors.partnerInstitution}</span>}
                     </div>
                     {form.mobilityType === 'Inbound Foreign Students' && (
