@@ -2,7 +2,6 @@
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { notifyMutated } from '../utils/notifyMutated';
-import SearchableSelect from '../components/SearchableSelect';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { EditBtn, DeleteBtn } from '../components/TableActions';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
