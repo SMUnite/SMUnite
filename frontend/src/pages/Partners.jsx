@@ -14,6 +14,7 @@ import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import useDebounce from '../hooks/useDebounce';
 import MultiSearchInput from '../components/MultiSearchInput';
+import { useAuth } from '../context/AuthContext';
 import './Partners.css';
 import '../components/MultiStepModal.css';
 import './PartnerHistory.css';
