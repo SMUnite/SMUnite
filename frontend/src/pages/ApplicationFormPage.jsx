@@ -207,11 +207,21 @@ export default function ApplicationFormPage() {
               placeholder="Type your name…"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              autoFocus
               autoComplete="off"
             />
+            <input
+              type="text"
+              className="afp-search-input"
+              placeholder="Type your Student ID…"
+              value={searchStudentId}
+              onChange={e => setSearchStudentId(e.target.value)}
+              autoComplete="off"
+            />
+            <div className="afp-search-privacy">
+              <span>🔒</span> Your name and student ID are only used to find your submissions.
+            </div>
             {searchLoading && <div className="afp-search-loading">Searching…</div>}
-            {!searchLoading && searchQuery.trim().length >= 2 && searchResults.length === 0 && (
+            {!searchLoading && searchQuery.trim().length >= 2 && searchStudentId.trim().length >= 2 && searchResults.length === 0 && (
               <div className="afp-search-empty">No applications found.</div>
             )}
             {searchResults.length > 0 && (
