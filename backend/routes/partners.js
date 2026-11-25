@@ -335,7 +335,7 @@ router.get('/:id', protect, async (req, res) => {
 });
 
 // POST /api/partners
-router.post('/', protect, async (req, res) => {
+router.post('/', protect, staffOrAdmin, async (req, res) => {
   try {
     const data = { ...req.body };
 
@@ -393,7 +393,7 @@ router.post('/', protect, async (req, res) => {
 });
 
 // PUT /api/partners/:id
-router.put('/:id', protect, async (req, res) => {
+router.put('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const data = { ...req.body };
     // Auto-parse coordinates from Google Maps link if provided
@@ -424,7 +424,7 @@ router.put('/:id', protect, async (req, res) => {
 });
 
 // DELETE /api/partners/:id
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const partner = await Partner.findByIdAndDelete(req.params.id);
     if (!partner) return res.status(404).json({ message: 'Partner not found' });
