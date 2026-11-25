@@ -184,6 +184,59 @@ export default function ApplicationFormPage() {
 
   return (
     <div className="afp-root">
+      {/* Floating name-search widget */}
+      <div className="afp-search-widget">
+        <button
+          type="button"
+          className="afp-search-toggle"
+          onClick={() => setWidgetOpen(v => !v)}
+          aria-label={widgetOpen ? 'Close application search' : 'Search my applications'}
+        >
+          <span className="afp-search-icon">🔍</span>
+          <span className="afp-search-label">{widgetOpen ? 'Close' : 'Find My Applications'}</span>
+        </button>
+
+        {widgetOpen && (
+          <div className="afp-search-body">
+            <input
+              type="text"
+              className="afp-search-input"
+              placeholder="Type your name…"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              autoFocus
+              autoComplete="off"
+            />
+            {searchLoading && <div className="afp-search-loading">Searching…</div>}
+            {!searchLoading && searchQuery.trim().length >= 2 && searchResults.length === 0 && (
+              <div className="afp-search-empty">No applications found.</div>
+            )}
+            {searchResults.length > 0 && (
+              <ul className="afp-search-results">
+                {searchResults.map(r => (
+                  <li key={r._id} className="afp-search-result-item">
+                    <div className="afp-sri-name">{r.name || `${r.firstName || ''} ${r.lastName || ''}`.trim()}</div>
+                    <div className="afp-sri-activity">{r.internalizationActivity || '—'}</div>
+                    <div className="afp-sri-meta">
+                      <span className={`afp-sri-status afp-sri-status--${(r.status || 'pending').toLowerCase()}`}>
+                        {r.status || 'Pending'}
+                      </span>
+                      <span className="afp-sri-date">
+                        {r.dateOfApplication
+                          ? new Date(r.dateOfApplication).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
+                          : r.createdAt
+                          ? new Date(r.createdAt).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
+                          : '—'}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Header */}
       <div className="afp-header">
         <div className="afp-brand">
