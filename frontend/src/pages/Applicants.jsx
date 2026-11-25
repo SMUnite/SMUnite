@@ -1350,6 +1350,14 @@ export default function Applicants() {
                         <option>IV</option>
                       </select>
                     </div>
+                    <div className="form-group">
+                      <label>ID Number</label>
+                      <input
+                        placeholder="Student ID / Employee ID / Passport No."
+                        value={form.idNumber}
+                        onChange={e => setForm({ ...form, idNumber: e.target.value })}
+                      />
+                    </div>
                     {/* Preview of composed full name */}
                     {(form.firstName || form.lastName) && (
                       <div className="form-group form-full">
