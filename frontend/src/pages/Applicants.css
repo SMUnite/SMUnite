@@ -331,11 +331,19 @@
 
 /* Add/Edit modal — light background for all form inputs and selects */
 .modal .form-group input,
-.modal .form-group select {
+.modal .form-group select,
+.modal input[list],
+.modal select,
+.modal .multi-step-modal input,
+.modal .multi-step-modal select {
   background: #f9fafb;
   color: #111827;
 }
 .modal .form-group input:focus,
-.modal .form-group select:focus {
+.modal .form-group select:focus,
+.modal input[list]:focus,
+.modal select:focus,
+.modal .multi-step-modal input:focus,
+.modal .multi-step-modal select:focus {
   background: #fff;
 }
