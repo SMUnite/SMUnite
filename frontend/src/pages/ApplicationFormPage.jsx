@@ -69,6 +69,12 @@ export default function ApplicationFormPage() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
+  const [searchQuery, setSearchQuery]     = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [widgetOpen, setWidgetOpen]       = useState(false);
+  const debouncedQuery = useDebounce(searchQuery, 400);
+
   useEffect(() => {
     fetch(`${BASE_URL}/applicationforms/public-events`)
       .then(r => r.json())
