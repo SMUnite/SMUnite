@@ -358,8 +358,8 @@
   border-radius: 0 0 10px 10px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.15);
   overflow: hidden;
-  width: 200px;
-  min-height: 200px;
+  width: 210px;
+  min-height: 220px;
   max-height: 480px;
   display: flex;
   flex-direction: column;
