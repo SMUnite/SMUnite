@@ -559,8 +559,9 @@ router.get('/notifications', protect, async (req, res) => {
       // recent pending applications
       ApplicationForm.find({ status: 'Pending' })
         .sort({ createdAt: -1 })
-        .limit(10)
+        .limit(50)
         .select('_id name internalizationActivity dateOfApplication eventRef chedActivityRef')
+        .populate('eventRef', 'status')
         .lean(),
     ]);
 
