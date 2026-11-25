@@ -85,6 +85,21 @@ export default function ApplicationFormPage() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (!debouncedQuery || debouncedQuery.trim().length < 2) {
+      setSearchResults([]);
+      return;
+    }
+    setSearchLoading(true);
+    fetch(`${BASE_URL}/applicationforms/search?name=${encodeURIComponent(debouncedQuery.trim())}`)
+      .then(r => r.json())
+      .then(data => {
+        setSearchResults(Array.isArray(data) ? data : []);
+      })
+      .catch(() => setSearchResults([]))
+      .finally(() => setSearchLoading(false));
+  }, [debouncedQuery]);
+
   const handleActivitySelect = (val) => {
     setSelectedActivity(val);
     if (!val) return;
