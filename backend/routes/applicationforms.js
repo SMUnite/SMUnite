@@ -192,7 +192,7 @@ router.post('/repair-accepted', protect, adminOnly, async (req, res) => {
 });
 
 // PUT /api/applicationforms/:id ΓÇö protected, accept/reject
-router.put('/:id', protect, async (req, res) => {
+router.put('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const form = await ApplicationForm.findByIdAndUpdate(
       req.params.id,
@@ -305,7 +305,7 @@ router.put('/:id', protect, async (req, res) => {
 });
 
 // DELETE /api/applicationforms/:id ΓÇö protected, admin delete
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const form = await ApplicationForm.findByIdAndDelete(req.params.id);
     if (!form) return res.status(404).json({ message: 'Application not found' });
