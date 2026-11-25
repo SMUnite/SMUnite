@@ -251,7 +251,7 @@ export default function Applicants() {
       })
       .catch(err => console.error('Duplicate check failed:', err))
       .finally(() => setDupCheckLoading(false));
-  }, [form.firstName, form.middleName, form.lastName, showModal, editTarget]);
+  }, [form.firstName, form.lastName, showModal, editTarget]);
 
   const openAdd = () => {
     setEditTarget(null);
