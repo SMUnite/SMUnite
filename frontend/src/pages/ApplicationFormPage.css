@@ -451,6 +451,6 @@
 }
 
 @media (max-width: 480px) {
-  .afp-search-widget { top: 100px; left: 10px; }
+  .afp-search-widget { top: 96px; left: 10px; }
   .afp-search-body { width: 240px; }
 }
