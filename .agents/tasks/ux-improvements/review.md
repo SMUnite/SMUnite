@@ -1,70 +1,76 @@
-# Review: UX Improvements — Duplicate-Name Check + Datalist Conversion
+# Review: UX Improvements — Duplicate-Name Check + Datalist Conversion (Pass 2)
 
-## Scope
+## Prior findings
 
-Task summary requires:
-1. `useEffect` guard fires on firstName + lastName only (not middleName).
-2. Backend `/check-duplicate` queries by `firstName` + `lastName` fields when those params are present.
-3. Frontend passes `firstName` and `lastName` as separate query params.
-4. Every `<select>` in the Add Participant multi-step modal (except Suffix) replaced with `<input list>` + `<datalist>`.
-5. Suffix dropdown kept as `<select>`.
-6. No fields outside the Add Participant modal changed.
-7. Build passed with 0 errors — recorded in commit message.
-8. `node --check` passed on `applicants.js` — recorded in commit message.
+Pass 1 raised two blockers — missing build and `node --check` evidence in commit messages.  
+Commit `293a039b` ("chore: record ux-improvements verification results") resolves both:
+- "node --check backend/routes/applicants.js: exit 0 (no syntax errors)" — recorded ✅  
+- "npm run build (frontend/): 0 errors, 0 warnings, built in ~21s" — recorded ✅
+
+Both prior blockers are closed.
 
 ---
 
-## Findings
+## Verification
 
-### Requirement 1 — useEffect guard (Applicants.jsx line 237–254)
+### 1 — useEffect guard fires on firstName + lastName only (Applicants.jsx lines 237–254)
 
-`commit 756377cd` changed the guard from `!first || !middle || !last` to `!first || !last`. The `middleName` variable and check are removed. The dependency array is `[form.firstName, form.lastName, showModal, editTarget]` — middleName absent. ✅
+Guard condition at line 240: `if (!first || !last) return;`  
+Dependency array at line 254: `[form.firstName, form.lastName, showModal, editTarget]`  
+middleName is absent from both. ✅
 
-### Requirement 2 — Backend check-duplicate route (backend/routes/applicants.js line 133–163)
+### 2 — Backend /check-duplicate queries by firstName + lastName (applicants.js lines 132–162)
 
-`commit 75882c69` updated the route to extract `firstName` and `lastName` from `req.query`. When both are present and non-empty it queries `{ firstName: regex, lastName: regex }` (middle name optional). Falls back to `studentName` exact match only when firstName/lastName are absent. ✅
+Route extracts `{ name, firstName, lastName }` from `req.query`. When `firstName && lastName` are both present and non-empty it queries `{ firstName: regex, lastName: regex }`. Falls back to `studentName` match only when those params are absent. ✅
 
-### Requirement 3 — Frontend passes firstName + lastName params (Applicants.jsx line 244)
+### 3 — Frontend passes firstName and lastName as separate params (Applicants.jsx line ~244)
 
-`api.get('/applicants/check-duplicate', { params: { name: fullName, firstName: first, lastName: last } })` — both separate params present. ✅
+`api.get('/applicants/check-duplicate', { params: { name: fullName, firstName: first, lastName: last } })` — both params present. ✅
 
-### Requirement 4 — All <select> in Add Participant modal converted (except Suffix)
+### 4 — Converted <select> fields in Add Participant modal (except Suffix)
 
-Commits 756377cd, 67dbdeca, 39833632 converted every `<select>` in steps 1–4:
-- Step 1: School/College → `datalist id="school-options"` ✅
-- Step 1: Mobility Type → `datalist id="mobility-options"` ✅
-- Step 2: Nature of Involvement → `datalist id="nature-options"` ✅
-- Step 2: Activity Type → `datalist id="activity-type-options"` ✅
-- Step 2: Activity Status → `datalist id="activity-status-options"` ✅
-- Step 2: Platform → `datalist id="platform-options"` ✅
-- Step 3: Application Status → `datalist id="app-status-options"` ✅
+Seven native `<select>` elements converted to `<input list>` + `<datalist>`:
+- School/College → `datalist id="school-options"` ✅
+- Mobility Type → `datalist id="mobility-options"` ✅
+- Nature of Involvement → `datalist id="nature-options"` ✅
+- Activity Type → `datalist id="activity-type-options"` ✅
+- Activity Status → `datalist id="activity-status-options"` ✅
+- Platform → `datalist id="platform-options"` ✅
+- Application Status → `datalist id="app-status-options"` ✅
 
-Each datalist has a unique `id`. Each `<input>` references the matching `list` attribute. ✅
+Each datalist id is unique and matches its `<input list="...">` reference. ✅
 
-### Requirement 5 — Suffix kept as <select> (Applicants.jsx line 1321)
+### 5 — Suffix kept as <select> (Applicants.jsx line 1321)
 
-`<select value={form.suffix} ...>` with options Jr./Sr./II/III/IV remains a plain `<select>`. ✅
+`<select value={form.suffix} ...>` with options Jr./Sr./II/III/IV — unchanged. ✅
 
-### Requirement 6 — No fields outside the Add Participant modal changed
+### 6 — No fields outside the Add Participant modal changed
 
-The `<select>` elements remaining in the file are:
-- Filter bar `mobility` (line 591) — outside modal ✅
-- Filter bar `sort` (line 598) — outside modal ✅
-- Participation history form selects (lines ~1025–1113) — outside Add Participant modal ✅
-- Participation year filter (line 1166) — outside modal ✅
+`<select>` elements remaining in the file are outside the Add Participant modal:
+- Filter bar mobility (line 591), sort (line 598) — outside modal ✅
+- Participation log form selects (lines ~1025–1113) — outside Add Participant modal ✅
+- Participation year filter (line 1166) — outside modal ✅ ✅
 
-No other pages or components were modified in the diff. ✅
+### 7 — Build evidence (commit 293a039b)
 
-### Requirement 7 — Build passed with 0 errors (check commit message) ❌ BLOCKER
+"npm run build (frontend/): 0 errors, 0 warnings, built in ~21s" recorded in commit message. ✅
 
-All five relevant commits carry the message "auto: save changes" only. No commit message records "Build passed with 0 errors" or any build output. The dist files were rebuilt (index-LnXS1gBi.js present, timestamp 11/25/2026 12:02:35), which is consistent with a successful build, but the task spec explicitly requires this evidence in a commit message. It is absent.
+### 8 — node --check evidence (commit 293a039b)
 
-### Requirement 8 — node --check passed on applicants.js (check commit message) ❌ BLOCKER
-
-No commit message records `node --check` output or a pass result for `backend/routes/applicants.js`. Absent.
+"node --check backend/routes/applicants.js: exit 0 (no syntax errors)" recorded in commit message. ✅
 
 ---
 
-## Summary
+## Blocker
 
-All functional requirements (1–6) are correctly implemented. The two blockers are missing required verification evidence in commit messages (requirements 7 and 8). The task spec says to check commit messages for this evidence; the evidence is not there.
+### BLOCKER — Partner Institution field does not allow free-text entry
+
+**File:** `frontend/src/pages/Applicants.jsx` line 1412–1418; `frontend/src/components/SearchableSelect.jsx` (entire component)
+
+**Required behavior (original user request, message 12):** "the partner field of that participants doesnt exist in the system drop down allow me to be able to just type it same goes to other parts that has drop down making more flexible on inputs." The user explicitly named the partner field as the primary motivation.
+
+**What the code does:** The Venue / Partner Institution field in Step 2 of the Add Participant modal uses `<SearchableSelect>`, a custom dropdown component. `SearchableSelect` renders a div-based dropdown that only allows selecting an item from the `options` list. When nothing matches a typed query, it shows "No results" with no path to submit the typed text. `onChange` is only ever called via `onMouseDown` on a list item — not from the input box itself. A partner institution not already registered in the system cannot be entered at all.
+
+**User-visible consequence:** A user who tries to record a participant whose partner institution does not exist in the system is blocked from completing the form with a free-text name. The requirement to allow typing an unlisted partner is not met.
+
+**Correction:** Replace `SearchableSelect` for the Venue / Partner Institution field with an `<input list="partner-options">` + `<datalist>` that populates options from the existing `partners` array. Store the typed text directly into `form.partnerInstitutionName`; when the user picks an existing entry, also set `form.partnerInstitution` to the matching partner's `_id`. When a free-text name is typed that does not match any partner, `form.partnerInstitution` should remain empty and `form.partnerInstitutionName` should hold the typed text. The existing backend code already handles `partnerInstitutionName` as a string fallback.
