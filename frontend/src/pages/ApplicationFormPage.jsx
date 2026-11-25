@@ -24,6 +24,7 @@ const EMPTY_FORM = {
   reasonForApplying: '',
   // Personal — split name fields
   studentId: '',
+  idNumber: '',
   prefix: '',
   firstName: '',
   middleName: '',
