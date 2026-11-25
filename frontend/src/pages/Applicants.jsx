@@ -1109,15 +1109,17 @@ export default function Applicants() {
                       </div>
                       <div className="ph-log-group">
                         <label>Nature of Involvement</label>
-                        <select
+                        <input
+                          list="ph-nature-options"
+                          placeholder="— Select or type —"
                           value={participationForm.natureOfInvolvement || ''}
                           onChange={e => setParticipationForm({ ...participationForm, natureOfInvolvement: e.target.value })}
-                        >
-                          <option value="">— Select —</option>
-                          <option>Student Participant</option>
-                          <option>Student Exchange</option>
-                          <option>Participant</option>
-                        </select>
+                        />
+                        <datalist id="ph-nature-options">
+                          <option value="Student Participant" />
+                          <option value="Student Exchange" />
+                          <option value="Participant" />
+                        </datalist>
                       </div>
                       <div className="ph-log-group">
                         <label>Award Received</label>
