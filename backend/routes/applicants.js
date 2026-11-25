@@ -8,6 +8,10 @@ const Event = require('../models/Event');
 const ParticipationHistory = require('../models/ParticipationHistory');
 const { getMergedParticipations } = require('../utils/participations');
 
+// One-time cleanup: remove empty-string partnerInstitution values that cause CastError on populate
+ParticipationHistory.updateMany({ partnerInstitution: '' }, { $unset: { partnerInstitution: 1 } })
+  .catch(err => console.error('Cleanup partnerInstitution:', err.message));
+
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const ChedActivity = require('../models/ChedActivity');
 const { protect, staffOrAdmin } = require('../middleware/auth');
