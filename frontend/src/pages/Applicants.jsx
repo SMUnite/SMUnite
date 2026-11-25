@@ -102,8 +102,8 @@ const EMPTY_FORM = {
 
 const EMPTY_PARTICIPATION_FORM = {
   schoolYear: '', programType: '', activityName: '',
-  mobilityType: 'Outbound Filipino Students',
-  activityType: '', activityStatus: 'Planned',
+  mobilityType: '',
+  activityType: '', activityStatus: '',
   activityStartDate: '', activityEndDate: '',
   dateOfActivity: '', platform: '', natureOfInvolvement: '',
   partnerInstitution: '', partnerInstitutionName: '',
