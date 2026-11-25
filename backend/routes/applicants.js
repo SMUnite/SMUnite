@@ -346,9 +346,14 @@ router.post('/:id/participations', protect, staffOrAdmin, async (req, res) => {
 // PUT /api/applicants/:id/participations/:histId
 router.put('/:id/participations/:histId', protect, staffOrAdmin, async (req, res) => {
   try {
+    const updateBody = { ...req.body };
+    if (updateBody.hasOwnProperty('partnerInstitution') &&
+        (!updateBody.partnerInstitution || !mongoose.Types.ObjectId.isValid(updateBody.partnerInstitution))) {
+      delete updateBody.partnerInstitution;
+    }
     const record = await ParticipationHistory.findOneAndUpdate(
       { _id: req.params.histId, applicant: req.params.id },
-      req.body,
+      updateBody,
       { new: true }
     );
     if (!record) return res.status(404).json({ message: 'Participation record not found' });
