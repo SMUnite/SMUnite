@@ -326,6 +326,14 @@ export default function Applicants() {
       setParticipationFormError('Activity / Program name is required.');
       return;
     }
+    if (!participationForm.mobilityType) {
+      setParticipationFormError('Mobility Type is required.');
+      return;
+    }
+    if (!participationForm.activityStatus) {
+      setParticipationFormError('Activity Status is required.');
+      return;
+    }
     setParticipationSaving(true);
     try {
       const payload = {
