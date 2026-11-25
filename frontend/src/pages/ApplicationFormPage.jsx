@@ -22,6 +22,7 @@ const EMPTY_FORM = {
   dateOfApplication: new Date().toISOString().slice(0, 10),
   reasonForApplying: '',
   // Personal — split name fields
+  studentId: '',
   prefix: '',
   firstName: '',
   middleName: '',
