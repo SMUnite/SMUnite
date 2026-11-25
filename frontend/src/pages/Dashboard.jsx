@@ -60,10 +60,9 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [dashRes, partnerRes, logsRes, allPartnersRes] = await Promise.all([
+        const [dashRes, partnerRes, allPartnersRes] = await Promise.all([
           api.get('/reports/dashboard'),
           api.get('/partners/stats'),
-          api.get('/activitylogs'),
           api.get('/partners'),
         ]);
         setStats(dashRes.data);
@@ -72,12 +71,18 @@ export default function Dashboard() {
           value: r.count,
         }));
         setRegionData(regions);
-        setLogs(logsRes.data.slice(0, 5));
         setPartners(allPartnersRes.data);
       } catch (err) {
         console.error(err);
       } finally {
         setLoading(false);
+      }
+      // Activity logs are admin-only; fetch separately so a 403 doesn't break the dashboard
+      try {
+        const logsRes = await api.get('/activitylogs');
+        setLogs(logsRes.data.slice(0, 5));
+      } catch {
+        setLogs([]);
       }
     };
     fetchAll();
