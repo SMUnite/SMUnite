@@ -114,30 +114,6 @@ export default function ChedActivities() {
     setViewItem(item);
   };
 
-  const handleApplicationStatus = async (appId, status) => {
-    try {
-      await api.put(`/applicationforms/${appId}`, { status });
-      setChedApplications(prev => prev.map(a => a._id === appId ? { ...a, status } : a));
-      // Refresh the ched activity to show updated participants
-      const res = await api.get(`/chedactivities/${viewItem._id}`);
-      setViewItem(res.data);
-      fetchAll();
-    } catch (err) { console.error(err); }
-  };
-
-  const handleDeleteApplication = (appId, name) => {
-    setConfirmDlg({
-      message: `Delete the application from ${name}? This cannot be undone.`,
-      onConfirm: async () => {
-        setConfirmDlg(null);
-        try {
-          await api.delete(`/applicationforms/${appId}`);
-          setChedApplications(prev => prev.filter(a => a._id !== appId));
-        } catch (err) { console.error(err); }
-      },
-    });
-  };
-
   // fetch all activities
   const fetchAll = async () => {
     setLoading(true);
