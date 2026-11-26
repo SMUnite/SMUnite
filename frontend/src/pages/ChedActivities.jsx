@@ -110,9 +110,8 @@ export default function ChedActivities() {
     return name || '—';
   };
 
-  const openViewItem = async (item) => {
+  const openViewItem = (item) => {
     setViewItem(item);
-    await fetchChedApplications(item._id);
   };
 
   const handleApplicationStatus = async (appId, status) => {
