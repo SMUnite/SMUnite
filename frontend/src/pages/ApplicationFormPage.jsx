@@ -291,13 +291,7 @@ export default function ApplicationFormPage() {
                     ))}
                   </optgroup>
                 )}
-                {chedActivities.length > 0 && (
-                  <optgroup label="CHED Activities">
-                    {chedActivities.map(ca => (
-                      <option key={ca._id} value={`ched::${ca._id}`}>{truncate(ca.activityName)}</option>
-                    ))}
-                  </optgroup>
-                )}
+
               </select>
               {!selectedActivity && (
                 <div className="afp-group afp-full" style={{ marginTop: 8 }}>
