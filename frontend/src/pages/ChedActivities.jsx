@@ -512,65 +512,6 @@ export default function ChedActivities() {
                   <p className="ched-detail-text">{viewItem.remarks}</p>
                 </div>
               )}
-
-              {/* Applications from Form */}
-              <div className="ched-detail-section">
-                <div className="ched-detail-section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <AssignmentOutlinedIcon sx={{ fontSize: 15 }} />
-                  Pending Applications
-                  {chedApplications.filter(a => a.status === 'Pending').length > 0 && (
-                    <span style={{
-                      background: '#fef3c7', color: '#d97706',
-                      fontSize: 10, fontWeight: 700, padding: '1px 7px',
-                      borderRadius: 10, marginLeft: 2,
-                    }}>
-                      {chedApplications.filter(a => a.status === 'Pending').length} pending
-                    </span>
-                  )}
-                </div>
-                {appsLoading ? (
-                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>Loading applications—</p>
-                ) : chedApplications.length === 0 ? (
-                  <p style={{ fontSize: 13, color: '#9ca3af', fontStyle: 'italic' }}>No applications submitted for this activity yet.</p>
-                ) : (
-                  <div className="ev-apps-list">
-                    {chedApplications.map(app => (
-                      <div key={app._id} className="ev-app-row">
-                        <div className="ev-app-info">
-                          <div className="ev-app-name">{formalFormName(app)}</div>
-                          <div className="ev-app-meta">
-                            {app.courseAndYear && <span>{app.courseAndYear}</span>}
-                            {app.email && <span>{app.email}</span>}
-                            <span className={`badge ${
-                              app.status === 'Accepted' ? 'badge-accepted' :
-                              app.status === 'Rejected' ? 'badge-rejected' : 'badge-pending'
-                            }`}>{app.status}</span>
-                          </div>
-                        </div>
-                        <div className="ev-app-actions">
-                          {app.status !== 'Accepted' && (
-                            <button className="action-btn ev-app-accept" title="Accept"
-                              onClick={() => handleApplicationStatus(app._id, 'Accepted')}>
-                              <CheckCircleOutlinedIcon sx={{ fontSize: 16 }} />
-                            </button>
-                          )}
-                          {app.status !== 'Rejected' && (
-                            <button className="action-btn ev-app-reject" title="Reject"
-                              onClick={() => handleApplicationStatus(app._id, 'Rejected')}>
-                              <CancelOutlinedIcon sx={{ fontSize: 16 }} />
-                            </button>
-                          )}
-                          <button className="action-btn danger" title="Delete application"
-                            onClick={() => handleDeleteApplication(app._id, formalFormName(app))}>
-                            <DeleteForeverOutlinedIcon sx={{ fontSize: 16 }} />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
             </div>
 
             <div className="ched-modal-footer">
