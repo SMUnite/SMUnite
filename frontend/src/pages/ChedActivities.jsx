@@ -100,10 +100,6 @@ export default function ChedActivities() {
   const [viewItem, setViewItem] = useState(null);
   const [confirmDlg, setConfirmDlg] = useState(null);
 
-  // CHED applications
-  const [chedApplications, setChedApplications] = useState([]);
-  const [appsLoading, setAppsLoading] = useState(false);
-
   const formalFormName = (f) => {
     const { firstName = '', middleName = '', lastName = '', suffix = '', name = '' } = f || {};
     if (lastName) {
