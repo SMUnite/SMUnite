@@ -110,15 +110,6 @@ export default function ChedActivities() {
     return name || '—';
   };
 
-  const fetchChedApplications = async (chedId) => {
-    setAppsLoading(true);
-    try {
-      const res = await api.get('/applicationforms', { params: { chedActivityRef: chedId } });
-      setChedApplications(res.data);
-    } catch (err) { console.error(err); }
-    finally { setAppsLoading(false); }
-  };
-
   const openViewItem = async (item) => {
     setViewItem(item);
     await fetchChedApplications(item._id);
