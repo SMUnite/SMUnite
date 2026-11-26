@@ -22,15 +22,11 @@ router.get('/public-events', async (req, res) => {
       { $set: { status: 'Ongoing' } }
     );
 
-    const [events, chedActivities] = await Promise.all([
-      Event.find({ status: { $in: ['Upcoming', 'Ongoing'] } })
-        .select('_id eventName startDate endDate venue status collaborators')
-        .sort({ startDate: 1 }),
-      ChedActivity.find({ status: { $in: ['Pending', 'Submitted'] } })
-        .select('_id activityName activityType deadline dateSubmitted implementingUnit status relatedPartners')
-        .sort({ createdAt: -1 }),
-    ]);
-    res.json({ events, chedActivities });
+    const events = await Event.find({ status: { $in: ['Upcoming', 'Ongoing'] } })
+      .select('_id eventName startDate endDate venue status collaborators')
+      .sort({ startDate: 1 });
+
+    res.json({ events, chedActivities: [] });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
