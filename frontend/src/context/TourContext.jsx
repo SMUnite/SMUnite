@@ -86,7 +86,7 @@ export const tourSteps = [
   },
   {
     selector: '[data-tour="nav-reports"]',
-    title: "Reports",
+    title: "IZN Data Analytics",
     body: "Reports and analytics to summarize and export your data.",
     placement: 'right',
   },
