@@ -714,7 +714,7 @@ export default function Applicants() {
               <div>
                 <h3>{formalName(detailApplicant)}</h3>
                 <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
-                  {detailApplicant.mobilityType}
+                  {detailApplicant.mobilityType === 'Outbound Filipino Students' ? 'Outbound SMU Students' : detailApplicant.mobilityType}
                   {detailApplicant.school ? ` — ${detailApplicant.school}` : ''}
                   {detailApplicant.schoolYear ? ` — ${detailApplicant.schoolYear}` : ''}
                 </p>
