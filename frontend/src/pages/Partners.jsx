@@ -877,6 +877,15 @@ export default function Partners() {
             </section>
 
             <div className="modal-actions">
+              {isStaffOrAdmin && detailPartner.mouStatus !== 'Terminated' && (
+                <button
+                  className="btn btn-danger-outline"
+                  style={{ marginRight: 'auto' }}
+                  onClick={() => openTerminate(detailPartner)}
+                >
+                  Terminate Partnership
+                </button>
+              )}
               <button className="btn btn-primary" onClick={() => setShowDetails(false)}>Close</button>
             </div>
           </div>
