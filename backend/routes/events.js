@@ -125,6 +125,18 @@ router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const event = await Event.findByIdAndDelete(req.params.id);
     if (!event) return res.status(404).json({ message: 'Event not found' });
+    try {
+      await ActivityLog.create({
+        action: 'Activity Deleted',
+        description: `Deleted event "${event.eventName}"`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: event.eventName,
+        category: 'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (event delete):', logErr.message);
+    }
     res.json({ message: 'Event deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
