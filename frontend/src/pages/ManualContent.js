@@ -29,9 +29,9 @@ export const MANUAL_PARTS = [
   },
   {
     id: 'p4',
-    title: '4  Partners',
+    title: '4  International Partners',
     pages: [
-      { id: 'p4-1', title: 'The Partners Table',  content: [{ type: 'figure', caption: 'Partners Table — clickable institution names, colour-coded status badges, multi-term search pills, expired rows faded', src: '/SMUnite_User_Manual/p4page1.jpg' }] },
+      { id: 'p4-1', title: 'The International Partners Table',  content: [{ type: 'figure', caption: 'International Partners Table — clickable institution names, colour-coded status badges, multi-term search pills, expired rows faded', src: '/SMUnite_User_Manual/p4page1.jpg' }] },
       { id: 'p4-2', title: 'Multi-Term Search',   content: [{ type: 'figure', caption: 'Multi-Term Search — pill tags for searching two or more institutions simultaneously', src: '/SMUnite_User_Manual/p4page2.jpg' }] },
       { id: 'p4-3', title: 'Partner Record',      content: [{ type: 'figure', caption: 'Partner Detail Panel — History, Edit, Delete buttons in header; three content tabs at the bottom', src: '/SMUnite_User_Manual/p4page3.jpg' }] },
       { id: 'p4-4', title: 'Partnership History', content: [{ type: 'figure', caption: 'Partnership History — blue dot = Active, red dot = Expired; year filter top-right', src: '/SMUnite_User_Manual/p4page4.jpg' }] },
@@ -39,26 +39,26 @@ export const MANUAL_PARTS = [
   },
   {
     id: 'p5',
-    title: '5  Participants',
+    title: '5  Global Mobility Participant',
     pages: [
-      { id: 'p5-1', title: 'Participants Table', content: [{ type: 'figure', caption: 'Participants Table — formal names (Last, First Middle), mobility badges, green compliance indicators', src: '/SMUnite_User_Manual/p5page1.jpg' }] },
+      { id: 'p5-1', title: 'Global Mobility Participant Table', content: [{ type: 'figure', caption: 'Global Mobility Participant Table — formal names (Last, First Middle), mobility badges, green compliance indicators', src: '/SMUnite_User_Manual/p5page1.jpg' }] },
       { id: 'p5-2', title: 'Compliance Column', content: [{ type: 'figure', caption: 'Compliance Badges — NR, Eval, SM, IAS, R02, End', src: '/SMUnite_User_Manual/p5page2.jpg' }] },
     ],
   },
   {
     id: 'p6',
-    title: '6  Events',
+    title: '6  Global Mobility Activities',
     pages: [
-      { id: 'p6-1', title: 'Summary Chips & Toolbar',  content: [{ type: 'figure', caption: 'Event Page — summary chips and card grid toolbar', src: '/SMUnite_User_Manual/p6page1.jpg' }] },
-      { id: 'p6-2', title: 'Card View & Countdown',    content: [{ type: 'figure', caption: 'Event Cards — brand-colour countdown strip (Upcoming) vs green strip (Ongoing); updates every second', src: '/SMUnite_User_Manual/p6page2.jpg' }] },
-      { id: 'p6-3', title: 'Calendar View',            content: [{ type: 'figure', caption: 'Calendar View — coloured bars span date ranges; click a date cell to open a day pop-up listing events', src: '/SMUnite_User_Manual/p6page3.jpg' }] },
-      { id: 'p6-4', title: 'Adding an Event',          content: [{ type: 'figure', caption: 'Add Event Form — event details, collaborating partners, and participants', src: '/SMUnite_User_Manual/p6page4.jpg' }] },
-      { id: 'p6-5', title: 'Pending Applications',     content: [{ type: 'figure', caption: 'Application Forms — Approve / Reject from the event detail panel', src: '/SMUnite_User_Manual/p6page5.jpg' }] },
+      { id: 'p6-1', title: 'Summary Chips & Toolbar',  content: [{ type: 'figure', caption: 'Global Mobility Activities Page — summary chips and card grid toolbar', src: '/SMUnite_User_Manual/p6page1.jpg' }] },
+      { id: 'p6-2', title: 'Card View & Countdown',    content: [{ type: 'figure', caption: 'Activity Cards — brand-colour countdown strip (Upcoming) vs green strip (Ongoing); updates every second', src: '/SMUnite_User_Manual/p6page2.jpg' }] },
+      { id: 'p6-3', title: 'Calendar View',            content: [{ type: 'figure', caption: 'Calendar View — coloured bars span date ranges; click a date cell to open a day pop-up listing activities', src: '/SMUnite_User_Manual/p6page3.jpg' }] },
+      { id: 'p6-4', title: 'Adding an Activity',       content: [{ type: 'figure', caption: 'Add Activity Form — activity details, collaborating partners, and participants', src: '/SMUnite_User_Manual/p6page4.jpg' }] },
+      { id: 'p6-5', title: 'Pending Applications',     content: [{ type: 'figure', caption: 'Application Forms — Approve / Reject from the activity detail panel', src: '/SMUnite_User_Manual/p6page5.jpg' }] },
     ],
   },
   {
     id: 'p7',
-    title: '7  Memberships',
+    title: '7  International Membership',
     pages: [
       { id: 'p7-1', title: 'Membership Cards',        content: [{ type: 'figure', caption: 'Membership Cards — left accent bar colour = status; amber expiry warning near end date', src: '/SMUnite_User_Manual/p7page1.jpg' }] },
       { id: 'p7-2', title: 'Adding a Membership',     content: [{ type: 'figure', caption: 'Add Membership Form — organization info, membership details, focal person, benefits, and notes', src: '/SMUnite_User_Manual/p7page2.jpg' }] },
