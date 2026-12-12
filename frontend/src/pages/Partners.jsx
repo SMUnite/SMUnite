@@ -572,8 +572,7 @@ export default function Partners() {
                             <span key={i} className="contact-name-pill">{name}</span>
                           ))
                       }
-                    </td>
-                    <td>
+                    </td>                    <td>
                       {p.website
                         ? <a href={p.website} target="_blank" rel="noopener noreferrer" className="website-link">
                             {p.website.replace(/^https?:\/\/(www\.)?/, '')}
