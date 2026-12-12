@@ -1,0 +1,8 @@
+.filter-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.filter-row select { padding: 0.45rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; }
+.filter-search { padding: 0.45rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; min-width: 200px; }
+.ranking-page { padding: 1.5rem; }
+.ranking-empty-state { text-align: center; padding: 3rem 1rem; color: #6b7280; }
+.ranking-empty-state h3 { margin: 0.5rem 0; font-size: 1.125rem; }
+.ranking-empty-state p { margin: 0 0 1rem; }
+.classification-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }

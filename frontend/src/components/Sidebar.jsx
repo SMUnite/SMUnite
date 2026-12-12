@@ -16,12 +16,14 @@ import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
+import LeaderboardOutlinedIcon from '@mui/icons-material/LeaderboardOutlined';
 import './Sidebar.css';
 
 const navItems = [
   { path: '/dashboard',      label: 'Dashboard',       Icon: DashboardOutlinedIcon,      tour: 'nav-dashboard' },
   { path: '/globalmap',      label: 'Global Map',       Icon: PublicOutlinedIcon,          tour: 'nav-globalmap' },
   { path: '/partners',       label: 'Partners',         Icon: HandshakeOutlinedIcon,       tour: 'nav-partners' },
+  { path: '/ranking',        label: 'Rankings',          Icon: LeaderboardOutlinedIcon,     tour: 'nav-rankings' },
   { path: '/partnerhistory', label: 'Partner History',  Icon: HistoryOutlinedIcon,        tour: 'nav-partnerhistory' },
   { path: '/applicants',     label: 'Participants',     Icon: PeopleOutlinedIcon,         tour: 'nav-applicants' },
   { path: '/events',         label: 'Events',           Icon: EventOutlinedIcon,          tour: 'nav-events' },

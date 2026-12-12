@@ -18,6 +18,7 @@ import ActivityLogs from './pages/ActivityLogs';
 import Applicants from './pages/Applicants';
 import Reports from './pages/Reports';
 import Manual from './pages/Manual';
+import Ranking from './pages/Ranking';
 
 const PrivateRoute = ({ children }) => {
   const { user } = useAuth();
@@ -60,6 +61,7 @@ export default function App() {
               <Route path="activitylogs"    element={<RoleRoute allowedRoles={['admin']}><ActivityLogs /></RoleRoute>} />
               <Route path="reports"         element={<RoleRoute allowedRoles={['admin', 'staff']}><Reports /></RoleRoute>} />
               <Route path="manual"          element={<Manual />} />
+              <Route path="ranking"         element={<Ranking />} />
             </Route>
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
