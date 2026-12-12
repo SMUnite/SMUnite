@@ -1138,8 +1138,11 @@ export default function Partners() {
                     </div>
                     <div className={`form-group${stepErrors.country ? ' msw-input-error' : ''}`}>
                       <label>Country *</label>
-                      <input placeholder="e.g. Thailand, Belgium" value={form.country}
-                        onChange={e => setForm({ ...form, country: e.target.value })} />
+                      <CountrySelect
+                        value={form.country}
+                        onChange={v => setForm({ ...form, country: v })}
+                        placeholder="Search country…"
+                      />
                       {stepErrors.country && <span className="msw-field-error">{stepErrors.country}</span>}
                     </div>
                     <div className="form-group">
