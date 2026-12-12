@@ -1,0 +1,69 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "title": "RenewalHistory has no schoolYear field",
+      "location": "Calculation Engine — Criterion 4 (Partnership Continuity) query description",
+      "summary": "The design directs the engine to project schoolYear from RenewalHistory documents. The actual RenewalHistory model has no schoolYear path. All RenewalHistory entries silently contribute nothing to the distinct-school-year count, undercounting continuity for partners whose history lives primarily in that collection.",
+      "fix": "Derive school year from dateConducted or dateSigned using a helper that maps a date to the Philippine school-year string (e.g., June 2023 → '2023–2024') and adds the result to the schoolYearSet."
+    },
+    {
+      "id": 2,
+      "severity": "HIGH",
+      "title": "Recent Engagement threshold algorithm described with inverted logic",
+      "location": "Calculation Engine — Threshold interpretation paragraph (Criterion 5)",
+      "summary": "The design says the engine assigns 'the rating of the smallest key that the value falls under', which reads as daysSinceLast < key (ascending scan for first key > days). For daysSinceLast=100 this yields key 181 → rating 3, but the requirements specify 91–180 days → rating 4. The correct algorithm is largest key ≤ daysSinceLast. The seeded data is correct; only the prose description is wrong.",
+      "fix": "Replace the description with: iterate sorted numeric keys ascending, keep updating the rating as long as daysSinceLast >= key, return the last matched rating. Provide the corrected code snippet."
+    },
+    {
+      "id": 3,
+      "severity": "HIGH",
+      "title": "Frontend axios 10-second timeout will abort bulk calculate before server completes",
+      "location": "Frontend page section — Recalculate button handler; NFR-1",
+      "summary": "The shared axios instance has timeout: 10000. NFR-1 allows the synchronous POST /api/ranking/calculate to run up to 30 seconds for ≤200 partners. The design calls api.post('/ranking/calculate') with no timeout override. For realistically-sized partner counts the client will ECONNABORTED before the server responds.",
+      "fix": "Override the timeout for this specific call: api.post('/ranking/calculate', {}, { timeout: 60000 }). Document this override in the design."
+    },
+    {
+      "id": 4,
+      "severity": "MEDIUM",
+      "title": "modal-box CSS class does not exist; correct class is .modal",
+      "location": "Detail panel section and Config panel section — modal class name reference",
+      "summary": "The design references '.modal-overlay → .modal-box'. index.css defines .modal, not .modal-box. No file in the codebase defines .modal-box. Partners.jsx uses className='modal modal-wide modal-partner-details'.",
+      "fix": "Replace every .modal-box reference with .modal."
+    },
+    {
+      "id": 5,
+      "severity": "MEDIUM",
+      "title": "filter-row is defined in Partners.css, not index.css, and is not reliably global",
+      "location": "Ranking.css section — paragraph describing reusable classes",
+      "summary": "The design claims filter-row is globally available because Partners.jsx imports Partners.css. filter-row is not in index.css. With Vite, page-component CSS is not guaranteed to be injected when a different route renders in isolation, so Ranking.jsx cannot rely on this class being present.",
+      "fix": "Redeclare .filter-row, .filter-row select, and .filter-search in Ranking.css."
+    },
+    {
+      "id": 6,
+      "severity": "MEDIUM",
+      "title": "Route registration order unspecified; static routes may be shadowed by /:partnerId",
+      "location": "API Route section — all GET route descriptions",
+      "summary": "If router.get('/:partnerId') is registered before router.get('/stats') or router.get('/config'), Express will route GET /api/ranking/stats and GET /api/ranking/config to the /:partnerId handler with req.params.partnerId = 'stats' or 'config'. The design implies an order but does not explicitly mandate it.",
+      "fix": "Add an explicit note stating the required registration order: /config, PUT /config, /, /stats, /calculate, /:partnerId, PUT /:partnerId, /:partnerId/history."
+    },
+    {
+      "id": 7,
+      "severity": "MEDIUM",
+      "title": "validateConfig code snippet omits evaluationPeriodYears validation",
+      "location": "API Route section — validateConfig helper code block; Input Validation table",
+      "summary": "The Input Validation table specifies that evaluationPeriodYears must be a positive integer ≥ 1 and return HTTP 422 on violation. The validateConfig function shown in the design only validates weights and tier ranges.",
+      "fix": "Add a check: if evaluationPeriodYears is present and (!Number.isInteger(y) || y < 1), push an error."
+    },
+    {
+      "id": 8,
+      "severity": "NIT",
+      "title": "ActivityLog creation specs omit performedBy, performedByName, and description fields",
+      "location": "FR-9 integration specs; API Route sections for calculate, config update, and partner override",
+      "summary": "All three ActivityLog creation descriptions specify action and category but omit performedBy, performedByName, and description. All existing route files populate these fields. Omitting them produces unattributed log entries.",
+      "fix": "Add performedBy: req.user._id, performedByName: req.user.name, and a descriptive description string to each ActivityLog.create() call shown in the design."
+    }
+  ]
+}
