@@ -305,8 +305,11 @@ export default function DocuHub() {
                   <tr><td colSpan={11} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No documents found</td></tr>
                 ) : (
                   docs.map(d => (
-                    <tr key={d._id}>
-                      <td className="doc-name">{d.documentName}</td>
+                    <tr key={d._id} className={d.isArchived ? 'doc-row-archived' : ''}>
+                      <td className="doc-name">
+                        {d.documentName}
+                        {d.isArchived && <span className="badge badge-archived" style={{ marginLeft: 6 }}>Archived</span>}
+                      </td>
                       <td className="doc-partner">{getPartnerName(d)}</td>
                       <td className="doc-applicant">{getApplicantName(d)}</td>
                       <td style={{ textAlign: 'center' }}>
