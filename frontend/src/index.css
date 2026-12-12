@@ -174,6 +174,9 @@ tbody tr:last-child td { border-bottom: none; }
 .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-dark); }
 .btn-outline:hover { background: #eeeef8; }
 .btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #dc2626; }
+.btn-danger-outline { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+.btn-danger-outline:hover { background: #fee2e2; }
 .btn-sm { padding: 5px 10px; font-size: 12px; }
 
 /* Modal overlay */
