@@ -20,18 +20,18 @@ import LeaderboardOutlinedIcon from '@mui/icons-material/LeaderboardOutlined';
 import './Sidebar.css';
 
 const navItems = [
-  { path: '/dashboard',      label: 'Dashboard',       Icon: DashboardOutlinedIcon,      tour: 'nav-dashboard' },
-  { path: '/globalmap',      label: 'Global Map',       Icon: PublicOutlinedIcon,          tour: 'nav-globalmap' },
-  { path: '/partners',       label: 'Partners',         Icon: HandshakeOutlinedIcon,       tour: 'nav-partners' },
-  { path: '/ranking',        label: 'Rankings',          Icon: LeaderboardOutlinedIcon,     tour: 'nav-rankings' },
-  { path: '/partnerhistory', label: 'Partner History',  Icon: HistoryOutlinedIcon,        tour: 'nav-partnerhistory' },
-  { path: '/applicants',     label: 'Participants',     Icon: PeopleOutlinedIcon,         tour: 'nav-applicants' },
-  { path: '/events',         label: 'Events',           Icon: EventOutlinedIcon,          tour: 'nav-events' },
-  { path: '/chedactivities', label: 'CHED Activities',  Icon: FactCheckOutlinedIcon,      tour: 'nav-chedactivities' },
-  { path: '/memberships',    label: 'Memberships',      Icon: CardMembershipOutlinedIcon, tour: 'nav-memberships' },
-  { path: '/docuhub',        label: 'Data Hub',         Icon: FolderOutlinedIcon,         tour: 'nav-docuhub' },
-  { path: '/activitylogs',   label: 'Activity Logs',    Icon: AssignmentOutlinedIcon,     tour: 'nav-activitylogs' },
-  { path: '/reports',        label: 'Reports',           Icon: BarChartOutlinedIcon,      tour: 'nav-reports' },
+  { path: '/dashboard',      label: 'Dashboard',                  Icon: DashboardOutlinedIcon,      tour: 'nav-dashboard' },
+  { path: '/globalmap',      label: 'Global Map',                 Icon: PublicOutlinedIcon,          tour: 'nav-globalmap' },
+  { path: '/partners',       label: 'International Partners',     Icon: HandshakeOutlinedIcon,       tour: 'nav-partners' },
+  { path: '/memberships',    label: 'International Membership',   Icon: CardMembershipOutlinedIcon,  tour: 'nav-memberships' },
+  { path: '/partnerhistory', label: 'Partnership History',        Icon: HistoryOutlinedIcon,         tour: 'nav-partnerhistory' },
+  { path: '/applicants',     label: 'Global Mobility Participant', Icon: PeopleOutlinedIcon,         tour: 'nav-applicants' },
+  { path: '/events',         label: 'Global Mobility Activities', Icon: EventOutlinedIcon,           tour: 'nav-events' },
+  { path: '/chedactivities', label: 'CHED Activities',            Icon: FactCheckOutlinedIcon,       tour: 'nav-chedactivities' },
+  { path: '/docuhub',        label: 'Data Hub',                   Icon: FolderOutlinedIcon,          tour: 'nav-docuhub' },
+  { path: '/activitylogs',   label: 'Activity Logs',              Icon: AssignmentOutlinedIcon,      tour: 'nav-activitylogs' },
+  { path: '/reports',        label: 'IZN Data Analytics',         Icon: BarChartOutlinedIcon,        tour: 'nav-reports' },
+  { path: '/ranking',        label: 'Ranking',                    Icon: LeaderboardOutlinedIcon,     tour: 'nav-rankings' },
 ];
 
 export default function Sidebar({ isOpen = false }) {
