@@ -9,7 +9,7 @@ const ActivityLog = require('../models/ActivityLog');
 const RenewalHistory = require('../models/RenewalHistory');
 const Event = require('../models/Event');
 const ChedActivity = require('../models/ChedActivity');
-const { protect, staffOrAdmin } = require('../middleware/auth');
+const { protect, staffOrAdmin, adminOnly } = require('../middleware/auth');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
