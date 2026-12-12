@@ -213,12 +213,21 @@ router.get('/dashboard', protect, async (req, res) => {
 
     const totalApplicants = await Applicant.countDocuments();
 
+    // Mobility type breakdowns for dashboard KPI cards
+    const inboundFaculty  = await Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty', isFaculty: true });
+    const inboundStudent  = await Applicant.countDocuments({ mobilityType: 'Inbound Foreign Students' });
+    const outboundFaculty = await Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty' });
+    const totalFaculty    = outboundFaculty; // IZN Involvement of Faculty covers faculty mobility
+
     res.json({
       totalPartners: allPartners.length,
       activeCollaborations,
       pendingRenewals,
       expiredCount,
       totalApplicants,
+      inboundFaculty,
+      inboundStudent,
+      outboundFaculty,
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
