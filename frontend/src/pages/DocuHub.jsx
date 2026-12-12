@@ -530,7 +530,7 @@ export default function DocuHub() {
                       <>
                         <span className="dh-drop-icon">☁</span>
                         <span className="dh-drop-label">Drag & drop a file here, or <span className="dh-drop-browse">browse</span></span>
-                        <span className="dh-drop-hint">PDF, DOCX, XLSX, PNG, JPG</span>
+                        <span className="dh-drop-hint">PDF, DOC, DOCX only</span>
                       </>
                     )}
                   </div>
