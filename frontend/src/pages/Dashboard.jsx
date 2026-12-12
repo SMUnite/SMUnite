@@ -224,10 +224,14 @@ export default function Dashboard() {
   const [dashSearch, setDashSearch] = useState('');
 
   const statCards = [
-    { label: 'Total Partners',        value: stats.totalPartners,        icon: <HandshakeOutlinedIcon sx={{ fontSize: 20 }} /> },
-    { label: 'Active Collaborations', value: stats.activeCollaborations, icon: <AutorenewOutlinedIcon sx={{ fontSize: 20 }} /> },
-    { label: 'Pending Renewals',      value: stats.pendingRenewals,      icon: <PendingActionsOutlinedIcon sx={{ fontSize: 20 }} /> },
-    { label: 'Total Participants',    value: stats.totalApplicants,      icon: <PeopleAltOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Total Partners',           value: stats.totalPartners,        icon: <HandshakeOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Active Collaborations',    value: stats.activeCollaborations, icon: <AutorenewOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Pending Renewals',         value: stats.pendingRenewals,      icon: <PendingActionsOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Total Participants',       value: stats.totalApplicants,      icon: <PeopleAltOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Inbound Faculty',          value: stats.inboundFaculty,       icon: <FlightLandOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Inbound Student',          value: stats.inboundStudent,       icon: <FlightLandOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'Outbound Faculty',         value: stats.outboundFaculty,      icon: <FlightTakeoffOutlinedIcon sx={{ fontSize: 20 }} /> },
+    { label: 'International Partnerships', value: stats.totalPartners,      icon: <SchoolOutlinedIcon sx={{ fontSize: 20 }} /> },
   ];
 
   const timeAgo = (date) => {
