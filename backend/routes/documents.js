@@ -56,8 +56,13 @@ const deleteFromSupabase = async (filePath) => {
 // GET /api/documents
 router.get('/', protect, async (req, res) => {
   try {
-    const { type, types, status, search, year, partnerId, applicantId } = req.query;
+    const { type, types, status, search, year, partnerId, applicantId, includeArchived } = req.query;
     const filter = {};
+
+    // By default hide archived documents; pass ?includeArchived=true to show all
+    if (includeArchived !== 'true') {
+      filter.isArchived = { $ne: true };
+    }
 
     if (types) {
       filter.type = { $in: types.split(',').map(t => t.trim()) };
