@@ -106,14 +106,18 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const event = await Event.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!event) return res.status(404).json({ message: 'Event not found' });
-    await ActivityLog.create({
-      action: 'Event Updated',
-      description: `Updated event "${event.eventName}"`,
-      performedBy: req.user._id,
-      performedByName: req.user.name,
-      relatedTo: event.eventName,
-      category: 'Other',
-    });
+    try {
+      await ActivityLog.create({
+        action: 'Event Updated',
+        description: `Updated event "${event.eventName}"`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: event.eventName,
+        category: 'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (event update):', logErr.message);
+    }
     res.json(event);
   } catch (err) {
     res.status(500).json({ message: err.message });
