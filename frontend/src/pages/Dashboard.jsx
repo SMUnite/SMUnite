@@ -54,6 +54,9 @@ export default function Dashboard() {
     activeCollaborations: 0,
     pendingRenewals: 0,
     totalApplicants: 0,
+    inboundFaculty: 0,
+    inboundStudent: 0,
+    outboundFaculty: 0,
   });
   const [regionData, setRegionData] = useState([]);
   const [logs, setLogs] = useState([]);
