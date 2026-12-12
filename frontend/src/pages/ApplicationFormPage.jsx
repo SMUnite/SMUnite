@@ -285,6 +285,38 @@ export default function ApplicationFormPage() {
 
       <form className="afp-form" onSubmit={handleSubmit}>
 
+        {/* Applicant Type Selector */}
+        <div className="afp-section afp-type-selector">
+          <div className="afp-section-title">Applicant Type</div>
+          <div className="afp-grid">
+            <div className="afp-group afp-full">
+              <label>I am applying as: *</label>
+              <div className="afp-type-options">
+                <label className={`afp-type-option${form.applicantType === 'Student' ? ' selected' : ''}`}>
+                  <input
+                    type="radio"
+                    name="applicantType"
+                    value="Student"
+                    checked={form.applicantType === 'Student'}
+                    onChange={e => set('applicantType', e.target.value)}
+                  />
+                  <span>Student</span>
+                </label>
+                <label className={`afp-type-option${form.applicantType === 'Faculty/Staff' ? ' selected' : ''}`}>
+                  <input
+                    type="radio"
+                    name="applicantType"
+                    value="Faculty/Staff"
+                    checked={form.applicantType === 'Faculty/Staff'}
+                    onChange={e => set('applicantType', e.target.value)}
+                  />
+                  <span>Faculty / Staff</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Section 1 — Activity Details */}
         <div className="afp-section">
           <div className="afp-section-title">Internationalization Activity Details</div>
