@@ -308,8 +308,8 @@ export default function Partners() {
     setEditTarget(p);
     // handle legacy contact format
     let contactPersons = Array.isArray(p.contactPersons) && p.contactPersons.length
-      ? p.contactPersons.map(c => ({ name: c.name || '', email: c.email || '', phone: c.phone || '' }))
-      : [{ name: p.contactPerson || '', email: p.contactEmail || '', phone: p.contactPhone || '' }];
+      ? p.contactPersons.map(c => ({ name: c.name || '', email: c.email || '', phone: c.phone || '', phoneCountryCode: c.phoneCountryCode || '' }))
+      : [{ name: p.contactPerson || '', email: p.contactEmail || '', phone: p.contactPhone || '', phoneCountryCode: '' }];
     setForm({
       ...EMPTY_FORM,
       ...p,
@@ -321,6 +321,7 @@ export default function Partners() {
       disciplineCovered:     Array.isArray(p.disciplineCovered)
         ? p.disciplineCovered.join(', ')
         : p.disciplineCovered || '',
+      preferredContact: p.preferredContact || '',
       contactPersons,
     });
     setStep(1);
