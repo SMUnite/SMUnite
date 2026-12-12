@@ -1056,7 +1056,7 @@ export default function Partners() {
                             <span>
                               Logged {fmt(r.createdAt)}{r.renewedByName ? ` by ${r.renewedByName}` : ''}
                             </span>
-                            {!isViewer && (
+                            {isStaffOrAdmin && (
                               <button className="ph-tl-delete" title="Delete this record"
                                 onClick={() => handleDeleteRenewal(r._id)}>
                                 <DeleteForeverOutlinedIcon sx={{ fontSize: 14 }} />
