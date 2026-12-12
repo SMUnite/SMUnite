@@ -15,16 +15,16 @@ import './TopBar.css';
 const pageTitles = {
   '/dashboard':       'Dashboard Overview',
   '/globalmap':       'Interactive Global Map',
-  '/partners':        'Partner Institutions Registry',
+  '/partners':        'International Partners',
   '/docuhub':          'Data Hub — Document Management',
   '/activitylogs':     'Activity Logs & Portal Audit Trail',
-  '/applicants':       'Global Mobility Participants Tracking',
-  '/reports':          'Reports & Analytics',
+  '/applicants':       'Global Mobility Participant',
+  '/reports':          'IZN Data Analytics',
   '/manual':           'User Manual',
-  '/events':           'Events Management',
-  '/memberships':      'Memberships Registry',
+  '/events':           'Global Mobility Activities',
+  '/memberships':      'International Membership',
   '/chedactivities':   'CHED Activities Tracking',
-  '/partnerhistory':   'Partner Renewal History',
+  '/partnerhistory':   'Partnership History',
   '/applicationforms': 'Application Forms',
 };
 
