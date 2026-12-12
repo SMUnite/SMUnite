@@ -375,6 +375,35 @@ export default function Partners() {
     });
   };
 
+  const openTerminate = (p) => {
+    setTerminateTarget(p);
+    setTerminateReason('');
+    setShowTerminateModal(true);
+  };
+
+  const handleTerminate = async () => {
+    if (!terminateTarget) return;
+    setTerminateSaving(true);
+    try {
+      const res = await api.put(`/partners/${terminateTarget._id}/terminate`, {
+        terminationDate:   new Date().toISOString(),
+        terminationReason: terminateReason,
+      });
+      setShowTerminateModal(false);
+      setTerminateTarget(null);
+      setTerminateReason('');
+      // Refresh detail panel if it's open for this partner
+      if (showDetails && detailPartner?._id === terminateTarget._id) {
+        setDetailPartner(res.data);
+      }
+      fetchPartners();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setTerminateSaving(false);
+    }
+  };
+
   // multi-term client-side filter
   const allTerms = [...searchTerms, ...(search.trim() ? [search.trim()] : [])];
   const filteredPartners = allTerms.length === 0
