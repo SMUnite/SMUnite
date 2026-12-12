@@ -94,14 +94,18 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const membership = await Membership.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!membership) return res.status(404).json({ message: 'Membership not found' });
-    await ActivityLog.create({
-      action: 'Membership Updated',
-      description: `Updated membership for ${membership.organizationName}`,
-      performedBy: req.user._id,
-      performedByName: req.user.name,
-      relatedTo: membership.organizationName,
-      category: 'Other',
-    });
+    try {
+      await ActivityLog.create({
+        action: 'Membership Updated',
+        description: `Updated membership for ${membership.organizationName}`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: membership.organizationName,
+        category: 'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (membership update):', logErr.message);
+    }
     res.json(membership);
   } catch (err) {
     res.status(500).json({ message: err.message });
