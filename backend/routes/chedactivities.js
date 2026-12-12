@@ -74,14 +74,18 @@ router.post('/', protect, staffOrAdmin, async (req, res) => {
       createdBy:     req.user._id,
       createdByName: req.user.name,
     });
-    await ActivityLog.create({
-      action:          'CHED Activity Added',
-      description:     `Logged CHED activity: ${activity.activityName}`,
-      performedBy:     req.user._id,
-      performedByName: req.user.name,
-      relatedTo:       activity.activityName,
-      category:        'Other',
-    });
+    try {
+      await ActivityLog.create({
+        action:          'CHED Activity Added',
+        description:     `Logged CHED activity: ${activity.activityName}`,
+        performedBy:     req.user._id,
+        performedByName: req.user.name,
+        relatedTo:       activity.activityName,
+        category:        'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (ched add):', logErr.message);
+    }
     res.status(201).json(activity);
   } catch (err) {
     res.status(500).json({ message: err.message });
