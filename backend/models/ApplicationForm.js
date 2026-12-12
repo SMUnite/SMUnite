@@ -44,6 +44,20 @@ const applicationFormSchema = new mongoose.Schema(
     // Internationalization exposures
     internationalMobilityExperience: { type: String },
 
+    // Applicant type
+    applicantType: {
+      type: String,
+      enum: ['Student', 'Faculty/Staff'],
+      required: false,
+    },
+
+    // Faculty/Staff professional background (optional, for backward compat)
+    department: { type: String },
+    positionDesignation: { type: String },
+    yearsOfService: { type: Number },
+    professionalAffiliations: { type: String },
+    relevantProjects: { type: String },
+
     // Admin
     status: {
       type: String,
