@@ -239,14 +239,31 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
     if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
 
     if (req.body.status === 'Accepted') {
-      await ActivityLog.create({
-        action: 'Application Approved',
-        description: `Approved application for ${applicant.studentName}`,
-        performedBy: req.user._id,
-        performedByName: req.user.name,
-        relatedTo: applicant.studentName,
-        category: 'Application Approved',
-      });
+      try {
+        await ActivityLog.create({
+          action: 'Application Approved',
+          description: `Approved application for ${applicant.studentName}`,
+          performedBy: req.user._id,
+          performedByName: req.user.name,
+          relatedTo: applicant.studentName,
+          category: 'Application Approved',
+        });
+      } catch (logErr) {
+        console.error('ActivityLog error (applicant approved):', logErr.message);
+      }
+    } else {
+      try {
+        await ActivityLog.create({
+          action: 'Participant Updated',
+          description: `Updated participant record for ${applicant.studentName}`,
+          performedBy: req.user._id,
+          performedByName: req.user.name,
+          relatedTo: applicant.studentName,
+          category: 'Other',
+        });
+      } catch (logErr) {
+        console.error('ActivityLog error (applicant update):', logErr.message);
+      }
     }
     res.json(applicant);
   } catch (err) {
