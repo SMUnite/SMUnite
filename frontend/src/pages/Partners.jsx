@@ -47,7 +47,7 @@ const ACTIVITY_STATUS_COLORS = {
   Completed: { bg: '#f3f4f6', color: '#6b7280' },
 };
 
-const EMPTY_CONTACT = { name: '', email: '', phone: '' };
+const EMPTY_CONTACT = { name: '', email: '', phone: '', phoneCountryCode: '' };
 
 const EMPTY_FORM = {
   institutionName: '', country: '', region: 'Asia',
