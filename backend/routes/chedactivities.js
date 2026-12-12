@@ -112,6 +112,18 @@ router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const activity = await ChedActivity.findByIdAndDelete(req.params.id);
     if (!activity) return res.status(404).json({ message: 'CHED activity not found' });
+    try {
+      await ActivityLog.create({
+        action:          'CHED Activity Deleted',
+        description:     `Deleted CHED activity: ${activity.activityName}`,
+        performedBy:     req.user._id,
+        performedByName: req.user.name,
+        relatedTo:       activity.activityName,
+        category:        'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (ched delete):', logErr.message);
+    }
     res.json({ message: 'CHED activity deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
