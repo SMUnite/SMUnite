@@ -464,8 +464,8 @@ export default function Partners() {
           </select>
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="All">Status: All</option>
-            <option>Active</option><option>Pending</option><option>Expired</option>
-            <option>No Agreement</option><option>No Activity</option>
+            <option>Active</option><option>Expiring Soon</option><option>Pending</option><option>Expired</option>
+            <option>No Agreement</option><option>No Activity</option><option>Terminated</option>
           </select>
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="name-asc">Sort: Name A?Z</option>
