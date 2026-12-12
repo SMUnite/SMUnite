@@ -68,11 +68,13 @@ const EMPTY_FORM = {
 // Helpers
 const statusBadge = (s) => {
   const map = {
-    Active:          'badge-active',
-    Pending:         'badge-pending',
-    Expired:         'badge-expired',
-    'No Agreement':  'badge-expired',
-    'No Activity':   'badge-pending',
+    Active:           'badge-active',
+    'Expiring Soon':  'badge-expiring',
+    Pending:          'badge-pending',
+    Expired:          'badge-expired',
+    'No Agreement':   'badge-expired',
+    'No Activity':    'badge-pending',
+    Terminated:       'badge-terminated',
   };
   return <span className={`badge ${map[s] || ''}`}>{s}</span>;
 };
