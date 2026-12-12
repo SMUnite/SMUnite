@@ -158,6 +158,7 @@ export default function ApplicationFormPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.applicantType) { setError('Please select whether you are applying as a Student or Faculty / Staff.'); return; }
     if (!form.firstName.trim() || !form.lastName.trim()) { setError('First name and last name are required.'); return; }
     if (!form.idNumber.trim()) { setError('ID Number is required.'); return; }
     if (!form.internalizationActivity.trim()) { setError('Please select or enter an Internationalization Activity.'); return; }
