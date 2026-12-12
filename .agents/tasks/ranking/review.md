@@ -25,29 +25,7 @@ The config panel now extracts the full `errors` array from a 422 response and jo
 
 </details>
 
-<details>
-<summary>Details</summary>
 
-### Country dropdown fix
-
-```
-// Before (prior pass): country list derived from same filtered call
-setCountries([...new Set(data.map(r => r.partner.country).filter(Boolean))].sort());
-
-// After: separate unfiltered call, runs once on mount
-const fetchCountries = useCallback(async () => {
-  const { data } = await api.get('/api/ranking');  // no params
-  setCountries([...new Set(data.map(r => r.partner.country).filter(Boolean))].sort());
-}, []);
-```
-
-`fetchCountries` has an empty dependency array, so it fires once on mount and doesn't re-run when filters change. After `handleCalculate` completes, it calls `Promise.all([fetchRankings(), fetchCountries()])` to refresh both — correct, since a new calculation might introduce partners from new countries.
-
-### Config error surfacing
-
-The prior pass flagged that `validateConfig` can return multiple errors (overlapping ranges, weight sum, etc.) but the UI only showed the first. The fix reads `err.response?.data?.errors` as an array and joins with `'\n'`, then renders in `white-space: pre-line`. The route already returns `{ message: errors[0], errors }` on a 422, so the full array is available. This closes the gap.
-
-</details>
 
 ---
 
