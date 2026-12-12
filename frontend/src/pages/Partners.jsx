@@ -1453,6 +1453,46 @@ export default function Partners() {
           </div>
         </div>
       )}
+      {/* Termination Modal */}
+      {showTerminateModal && terminateTarget && (
+        <div className="modal-overlay" onClick={() => setShowTerminateModal(false)}>
+          <div className="modal" style={{ maxWidth: 460 }} onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <h3>Terminate Partnership</h3>
+                <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>{terminateTarget.institutionName}</p>
+              </div>
+              <button className="modal-close" onClick={() => setShowTerminateModal(false)}>
+                <CloseIcon sx={{ fontSize: 18 }} />
+              </button>
+            </div>
+            <div className="msw-modal-body">
+              <p style={{ fontSize: 13, color: '#374151', marginBottom: 14 }}>
+                This will mark the partnership as <strong>Terminated</strong>. The record will be retained and visible in the partners list.
+              </p>
+              <div className="form-group form-full">
+                <label>Termination Reason <span style={{ fontWeight: 400, color: '#9ca3af' }}>(optional)</span></label>
+                <textarea
+                  rows={3}
+                  placeholder="e.g. Partnership expired without renewal, institution closed…"
+                  value={terminateReason}
+                  onChange={e => setTerminateReason(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="msw-footer">
+              <button className="btn btn-outline" onClick={() => setShowTerminateModal(false)}>Cancel</button>
+              <button
+                className="btn btn-danger"
+                disabled={terminateSaving}
+                onClick={handleTerminate}
+              >
+                {terminateSaving ? 'Terminating…' : 'Confirm Termination'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
