@@ -48,7 +48,7 @@ const partnerSchema = new mongoose.Schema(
 
     mouStatus: {
       type: String,
-      enum: ['Active', 'Pending', 'Expired', 'No Agreement', 'No Activity'],
+      enum: ['Active', 'Expiring Soon', 'Pending', 'Expired', 'No Agreement', 'No Activity', 'Terminated'],
       default: 'Active',
     },
     dateSigned:     { type: Date },
