@@ -1,0 +1,47 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "title": "Seeded Recent Engagement thresholds contradict AC-11",
+      "summary": "Design seeds 0–30 days → rating 5, so a partner 60 days inactive gets rating 4. Requirements and AC-11 require 0–90 days → rating 5, so 60 days must yield rating 5. The seeded ranges must be changed to match FR-1.4 / FR-3.5."
+    },
+    {
+      "id": 2,
+      "severity": "HIGH",
+      "title": "RankingConfig schema field named 'thresholds' but requirements and AC-6 name it 'ratingThresholds'",
+      "summary": "FR-1.2 defines the field as 'ratingThresholds'. AC-6 tests it as 'ratingThresholds'. The design schema and validateConfig both use 'thresholds'. This name mismatch makes AC-6 untestable as written and breaks the validation logic when documents round-trip through the API."
+    },
+    {
+      "id": 3,
+      "severity": "HIGH",
+      "title": "Criterion 4 (Partnership Continuity) seeded with activity-count ranges instead of one-to-one year-to-rating mapping",
+      "summary": "Requirements specify 1 year→1, 2 years→2, 3 years→3, 4 years→4, 5 years→5. Design applies the same 1–1→1, 2–3→2, 4–6→3, 7–9→4, 10+→5 ranges used for activity-count criteria. Within a 3-year evaluation window, ratings 3–5 are unreachable. A dedicated threshold block matching the requirements must be seeded for Criterion 4."
+    },
+    {
+      "id": 4,
+      "severity": "MEDIUM",
+      "title": "ActivityLog description values deviate from FR-9.2 and FR-9.3",
+      "summary": "PUT /api/ranking/config logs 'Updated ranking criteria weights and thresholds' (design) vs 'Ranking configuration updated' (FR-9.2). PUT /api/ranking/:partnerId logs 'Manually overrode evaluation ratings for X. Reason: Y' (design) vs 'Manual override applied for [institutionName]' (FR-9.3). Both must match the requirements exactly."
+    },
+    {
+      "id": 5,
+      "severity": "MEDIUM",
+      "title": "PUT /api/ranking/:partnerId does not validate that criteriaRatings is present",
+      "summary": "FR-5.7 marks criteriaRatings as required. The Input Validation table only lists adjustmentReason. A request with a valid adjustmentReason but no criteriaRatings will silently save an unchanged record with isManualOverride = true. HTTP 422 must be returned when criteriaRatings is absent or empty."
+    },
+    {
+      "id": 6,
+      "severity": "MEDIUM",
+      "title": "validateConfig does not detect overlapping or gapped ranges within a criterion's threshold ratings array",
+      "summary": "The function validates individual entries (minValue ≤ maxValue, rating 1–5) but does not check that entries within the same criterion's ratings array are non-overlapping and contiguous. Overlapping ranges cause lookupRating to silently skip ratings. The same gap/overlap check used for classificationTiers must be applied per-criterion."
+    },
+    {
+      "id": 7,
+      "severity": "NIT",
+      "title": "POST /calculate ActivityLog description appends error count, deviating from FR-9.1 exact wording",
+      "summary": "Design writes 'Calculated rankings for N partner(s) with 0 error(s)'. FR-9.1 specifies 'Calculated rankings for N partner(s)'. Minor cosmetic deviation; fix by matching FR-9.1 exactly or conditionally appending only when errors.length > 0."
+    }
+  ]
+}
