@@ -1,0 +1,9 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    "RenewalHistory activity count not status-gated — Criterion 1 adds RenewalHistory.countDocuments({ entryType: 'Event/Activity' }) with no completed filter. The RenewalHistory schema has no status field for activities. If users pre-log planned activities those inflate the score. Add a comment asserting the operational assumption or add a dateConducted: { $lte: new Date() } guard as a proxy.",
+    "Ranking page missing RoleRoute — <Route path=\"ranking\" element={<Ranking />} /> in App.jsx has no RoleRoute wrapper. All other non-public pages use RoleRoute. Decide whether viewers should see rankings and wrap accordingly. If viewers are allowed, RoleRoute with allowedRoles=['admin','staff','viewer'] makes the intent explicit.",
+    "In-memory partner join in GET / — Partner.find() with no projection or limit, followed by an application-level join, holds the full partner collection in memory per request. Add .select('_id institutionName country') at minimum."
+  ],
+  "reviewDoc": "c:\\Users\\Liatris\\Documents\\SMUnite\\.agents\\tasks\\ranking\\review.md"
+}
