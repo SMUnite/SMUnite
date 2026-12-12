@@ -98,9 +98,9 @@ export const MANUAL_PARTS = [
   },
   {
     id: 'p11',
-    title: '11  Reports & Analytics',
+    title: '11  IZN Data Analytics',
     pages: [
-      { id: 'p11-1',  title: 'Reports Overview',      content: [{ type: 'figure', caption: 'Reports — seven tabs overview', src: '/SMUnite_User_Manual/p11page1.jpg' }] },
+      { id: 'p11-1',  title: 'IZN Data Analytics Overview', content: [{ type: 'figure', caption: 'IZN Data Analytics — seven tabs overview', src: '/SMUnite_User_Manual/p11page1.jpg' }] },
       { id: 'p11-2',  title: 'Participation Trend',      content: [{ type: 'figure', caption: 'Participation Trend — YoY change cards and multi-line chart', src: '/SMUnite_User_Manual/p11page2.jpg' }] },
       { id: 'p11-3',  title: 'Participation Trend Chart', content: [{ type: 'figure', caption: 'Participation Trend — total participation line chart and YoY summary table', src: '/SMUnite_User_Manual/p11page3.jpg' }] },
       { id: 'p11-4',  title: 'Partners Tab',           content: [{ type: 'figure', caption: 'Partners tab — summary tiles, region pie chart, and status bar chart', src: '/SMUnite_User_Manual/p11page4.jpg' }] },
