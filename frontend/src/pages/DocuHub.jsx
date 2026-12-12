@@ -183,6 +183,24 @@ export default function DocuHub() {
     });
   };
 
+  const handleArchive = async (id) => {
+    try {
+      await api.put(`/documents/${id}/archive`);
+      fetchDocs();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleUnarchive = async (id) => {
+    try {
+      await api.put(`/documents/${id}/unarchive`);
+      fetchDocs();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   // Derive display names from populated refs or denorm fields
   const getPartnerName  = (d) => d.partner?.institutionName  || d.partnerName   || '—';
   const getApplicantName = (d) => d.applicant?.studentName    || d.applicantName  || '—';
