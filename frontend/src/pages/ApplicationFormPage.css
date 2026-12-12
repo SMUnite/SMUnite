@@ -475,3 +475,38 @@
   .afp-search-toggle { width: 190px; }
   .afp-search-body   { width: 190px; }
 }
+
+/* Applicant type selector */
+.afp-type-selector {
+  border: 2px solid #6366f1;
+  border-radius: 10px;
+  background: #f5f3ff;
+}
+.afp-type-options {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.afp-type-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 2px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  background: #fff;
+  transition: border-color 0.15s, background 0.15s;
+}
+.afp-type-option input[type='radio'] {
+  accent-color: #6366f1;
+  width: 16px;
+  height: 16px;
+}
+.afp-type-option.selected {
+  border-color: #6366f1;
+  background: #ede9fe;
+  color: #4338ca;
+}
