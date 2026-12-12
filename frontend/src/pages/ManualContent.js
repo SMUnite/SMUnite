@@ -87,9 +87,9 @@ export const MANUAL_PARTS = [
   },
   {
     id: 'p10',
-    title: '10  DocuHub',
+    title: '10  Data Hub',
     pages: [
-      { id: 'p10-1', title: 'DocuHub Overview',        content: [{ type: 'figure', caption: 'DocuHub — full page layout with folder sidebar and document table', src: '/SMUnite_User_Manual/p10page1.jpg' }] },
+      { id: 'p10-1', title: 'Data Hub Overview',        content: [{ type: 'figure', caption: 'Data Hub — full page layout with folder sidebar and document table', src: '/SMUnite_User_Manual/p10page1.jpg' }] },
       { id: 'p10-2', title: 'Cloud Storage Widget',    content: [{ type: 'figure', caption: 'Cloud Storage Widget — usage bar, GB used, and percentage', src: '/SMUnite_User_Manual/p10page2.jpg' }] },
       { id: 'p10-3', title: 'Document Table',          content: [{ type: 'figure', caption: 'Document Table — all columns including Chain badge, Type, Status badge, and action buttons', src: '/SMUnite_User_Manual/p10page3.jpg' }] },
       { id: 'p10-4', title: 'Uploading a Document',    content: [{ type: 'figure', caption: 'Upload Document Form — file dropzone, metadata fields, partner and participant selectors', src: '/SMUnite_User_Manual/p10page4.jpg' }] },
