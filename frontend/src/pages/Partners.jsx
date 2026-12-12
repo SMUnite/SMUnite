@@ -1260,12 +1260,10 @@ export default function Partners() {
                               <div className="contact-person-field-group contact-phone-group">
                                 <label>Phone</label>
                                 <div style={{ display: 'flex', gap: 6 }}>
-                                  <input
-                                    placeholder="+63"
-                                    value={cp.phoneCountryCode}
-                                    style={{ width: 60, flexShrink: 0 }}
-                                    onChange={e => {
-                                      const updated = form.contactPersons.map((c, i) => i === idx ? { ...c, phoneCountryCode: e.target.value } : c);
+                                  <DialCodeSelect
+                                    value={cp.phoneCountryCode || '+63'}
+                                    onChange={v => {
+                                      const updated = form.contactPersons.map((c, i) => i === idx ? { ...c, phoneCountryCode: v } : c);
                                       setForm({ ...form, contactPersons: updated });
                                     }}
                                   />
