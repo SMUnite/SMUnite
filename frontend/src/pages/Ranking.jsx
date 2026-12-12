@@ -250,7 +250,12 @@ export default function Ranking() {
       setConfig(data);
       setShowConfig(false);
     } catch (err) {
-      setConfigSaveError(err.response?.data?.message || 'Failed to save config.');
+      const errData = err.response?.data;
+      if (errData?.errors && Array.isArray(errData.errors) && errData.errors.length > 0) {
+        setConfigSaveError(errData.errors.join('\n'));
+      } else {
+        setConfigSaveError(errData?.message || 'Failed to save config.');
+      }
     } finally {
       setConfigSaving(false);
     }
