@@ -255,6 +255,14 @@ export default function DocuHub() {
                 <option>Under Review</option><option>Submitted</option>
                 <option>Expired</option><option>Pending</option>
               </select>
+              <label className="dh-archive-toggle" title="Show archived documents">
+                <input
+                  type="checkbox"
+                  checked={showArchived}
+                  onChange={e => setShowArchived(e.target.checked)}
+                />
+                <span>Show Archived</span>
+              </label>
             </div>
             <div className="dh-actions" style={{ marginLeft: 'auto' }}>
               <button className="btn btn-outline" onClick={() => {
