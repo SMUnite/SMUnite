@@ -262,3 +262,13 @@ router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
 });
 
 module.exports = router;
+
+// Handle multer file-filter errors (wrong file type)
+// eslint-disable-next-line no-unused-vars
+router.use((err, req, res, next) => {
+  if (err && err.message && err.message.includes('Only PDF')) {
+    return res.status(400).json({ message: err.message });
+  }
+  if (err) return res.status(500).json({ message: err.message });
+  next();
+});
