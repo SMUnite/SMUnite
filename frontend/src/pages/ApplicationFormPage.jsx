@@ -37,6 +37,7 @@ const EMPTY_FORM = {
   dateOfBirth: '',
   placeOfBirth: '',
   contactNumber: '',
+  contactDialCode: '',
   email: '',
   facebookName: '',
   passportNumber: '',
