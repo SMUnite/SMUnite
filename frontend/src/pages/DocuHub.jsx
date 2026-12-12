@@ -99,6 +99,7 @@ export default function DocuHub() {
       const params = {};
       if (activeTypes) params.types = activeTypes.join(',');
       if (status !== 'All') params.status = status;
+      if (showArchived) params.includeArchived = 'true';
       const [docsRes, statsRes, storageRes] = await Promise.all([
         api.get('/documents', { params }),
         api.get('/documents/stats'),
@@ -114,7 +115,7 @@ export default function DocuHub() {
     }
   };
 
-  useEffect(() => { fetchDocs(); }, [activeDir, status]);
+  useEffect(() => { fetchDocs(); }, [activeDir, status, showArchived]);
 
   const dirCount = (dir) => {
     if (dir === 'All Documents') return stats.total;
