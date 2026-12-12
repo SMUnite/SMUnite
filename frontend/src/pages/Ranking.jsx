@@ -582,7 +582,11 @@ export default function Ranking() {
               Total: {(configWeightSum * 100).toFixed(1)}% {configWeightValid ? '\u2713' : '(must equal 100%)'}
             </div>
 
-            {configSaveError && <p style={{ color: '#dc2626', marginTop: '0.5rem' }}>{configSaveError}</p>}
+            {configSaveError && (
+              <div style={{ color: '#dc2626', marginTop: '0.5rem', fontSize: '0.875rem', whiteSpace: 'pre-line' }}>
+                {configSaveError}
+              </div>
+            )}
 
             <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
               <button className="btn-outline" onClick={closeConfig}>Cancel</button>
