@@ -65,7 +65,7 @@ const complianceSummary = (a) => {
 // mobility type badge
 const mobilityBadge = (t) => {
   const map = {
-    'Outbound Filipino Students': { bg: '#fef9c3', color: '#a16207', short: 'Outbound' },
+    'Outbound Filipino Students': { bg: '#fef9c3', color: '#a16207', short: 'Outbound SMU Students' },
     'Inbound Foreign Students':   { bg: '#dcfce7', color: '#16a34a', short: 'Inbound' },
     'IZN Involvement of Faculty': { bg: '#d1d5e8', color: '#292974', short: 'Faculty' },
     'Foreign Visitors':           { bg: '#f3e8ff', color: '#7c3aed', short: 'Visitor' },
