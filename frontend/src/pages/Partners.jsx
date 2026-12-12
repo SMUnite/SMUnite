@@ -1253,18 +1253,29 @@ export default function Partners() {
                                   }}
                                 />
                               </div>
-                              <div className="contact-person-field-group">
+                              <div className="contact-person-field-group contact-phone-group">
                                 <label>Phone</label>
-                                <input
-                                  inputMode="tel"
-                                  placeholder="+1 234 567 8900"
-                                  value={cp.phone}
-                                  onChange={e => {
-                                    const v = e.target.value.replace(/[^0-9+\-() ]/g, '');
-                                    const updated = form.contactPersons.map((c, i) => i === idx ? { ...c, phone: v } : c);
-                                    setForm({ ...form, contactPersons: updated });
-                                  }}
-                                />
+                                <div style={{ display: 'flex', gap: 6 }}>
+                                  <input
+                                    placeholder="+63"
+                                    value={cp.phoneCountryCode}
+                                    style={{ width: 60, flexShrink: 0 }}
+                                    onChange={e => {
+                                      const updated = form.contactPersons.map((c, i) => i === idx ? { ...c, phoneCountryCode: e.target.value } : c);
+                                      setForm({ ...form, contactPersons: updated });
+                                    }}
+                                  />
+                                  <input
+                                    inputMode="tel"
+                                    placeholder="09171234567"
+                                    value={cp.phone}
+                                    onChange={e => {
+                                      const v = e.target.value.replace(/[^0-9+\-() ]/g, '');
+                                      const updated = form.contactPersons.map((c, i) => i === idx ? { ...c, phone: v } : c);
+                                      setForm({ ...form, contactPersons: updated });
+                                    }}
+                                  />
+                                </div>
                               </div>
                             </div>
                             {form.contactPersons.length > 1 && (
@@ -1290,6 +1301,16 @@ export default function Partners() {
                       >
                         <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Contact Person
                       </button>
+                    </div>
+                    <div className="form-group form-full">
+                      <label>Preferred Means of Communication</label>
+                      <select value={form.preferredContact} onChange={e => setForm({ ...form, preferredContact: e.target.value })}>
+                        <option value="">— Select —</option>
+                        <option>Email</option>
+                        <option>Phone Call</option>
+                        <option>Video Conference</option>
+                        <option>Other</option>
+                      </select>
                     </div>
                     <div className="form-section-label">CHED & Compliance</div>
                     <div className="form-group">
