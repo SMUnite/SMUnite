@@ -442,7 +442,18 @@ export default function ApplicationFormPage() {
             </div>
             <div className="afp-group">
               <label>Contact Number(s)</label>
-              <input type="tel" value={form.contactNumber} onChange={e => set('contactNumber', e.target.value)} />
+              <div style={{ display: 'flex', gap: 6 }}>
+                <DialCodeSelect
+                  value={form.contactDialCode || '+63'}
+                  onChange={v => set('contactDialCode', v)}
+                />
+                <input
+                  type="tel"
+                  style={{ flex: 1 }}
+                  value={form.contactNumber}
+                  onChange={e => set('contactNumber', e.target.value)}
+                />
+              </div>
             </div>
             <div className="afp-group">
               <label>Email Address</label>
