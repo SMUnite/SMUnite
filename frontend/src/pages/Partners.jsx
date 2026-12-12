@@ -615,8 +615,8 @@ export default function Partners() {
                 >
                   <HistoryOutlinedIcon sx={{ fontSize: 16 }} />
                 </button>
-                {!isViewer && <EditBtn onClick={() => { setShowDetails(false); openEdit(detailPartner); }} />}
-                {!isViewer && <DeleteBtn onClick={() => { handleDelete(detailPartner._id); setShowDetails(false); }} />}
+                {isStaffOrAdmin && <EditBtn onClick={() => { setShowDetails(false); openEdit(detailPartner); }} />}
+                {isAdmin && <DeleteBtn onClick={() => { handleDelete(detailPartner._id); setShowDetails(false); }} />}
               </div>
             </div>
 
