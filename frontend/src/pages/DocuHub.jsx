@@ -548,6 +548,7 @@ export default function DocuHub() {
                       setFileError('');
                       setFile(f);
                     }} />
+                  {fileError && <div className="dh-file-error">{fileError}</div>}
                 </div>
 
                 {/* Accomplishment flag */}
