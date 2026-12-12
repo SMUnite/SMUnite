@@ -906,7 +906,20 @@ export default function Events() {
                     {eventApplications.map(app => (
                       <div key={app._id} className="ev-app-row">
                         <div className="ev-app-info">
-                          <div className="ev-app-name">{formalFormName(app)}</div>
+                          <div className="ev-app-name">
+                            {formalFormName(app)}
+                            {app.applicantType && (
+                              <span style={{
+                                marginLeft: 6,
+                                fontSize: 11,
+                                fontWeight: 700,
+                                padding: '2px 7px',
+                                borderRadius: 10,
+                                background: app.applicantType === 'Faculty/Staff' ? '#e0e7ff' : '#d1fae5',
+                                color: app.applicantType === 'Faculty/Staff' ? '#3730a3' : '#065f46',
+                              }}>{app.applicantType}</span>
+                            )}
+                          </div>
                           <div className="ev-app-meta">
                             {app.courseAndYear && <span>{app.courseAndYear}</span>}
                             {app.email && <span>{app.email}</span>}
