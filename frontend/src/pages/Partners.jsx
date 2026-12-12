@@ -931,7 +931,7 @@ export default function Partners() {
               <div className="ph-modal-body">
 
                 {/* Toggle button */}
-                {!showRenewalForm && !isViewer ? (
+                {!showRenewalForm && isStaffOrAdmin ? (
                   <button
                     className="btn btn-primary"
                     style={{ marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6 }}
