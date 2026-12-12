@@ -74,7 +74,7 @@ export const tourSteps = [
   },
   {
     selector: '[data-tour="nav-docuhub"]',
-    title: "DocuHub",
+    title: "Data Hub",
     body: "Central document management — upload, organize and retrieve files.",
     placement: 'right',
   },
