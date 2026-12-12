@@ -613,10 +613,10 @@ export default function Applicants() {
         />
         <select value={mobility} onChange={(e) => setMobility(e.target.value)}>
           <option value="All">Mobility: All</option>
-          <option>Outbound Filipino Students</option>
-          <option>Inbound Foreign Students</option>
-          <option>IZN Involvement of Faculty</option>
-          <option>Foreign Visitors</option>
+          <option value="Outbound Filipino Students">Outbound SMU Students</option>
+          <option value="Inbound Foreign Students">Inbound Foreign Students</option>
+          <option value="IZN Involvement of Faculty">IZN Involvement of Faculty</option>
+          <option value="Foreign Visitors">Foreign Visitors</option>
         </select>
         <select value={sort} onChange={e => setSort(e.target.value)}>
           <option value="name-asc">Sort: Name A?Z</option>
