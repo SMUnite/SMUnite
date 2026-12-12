@@ -160,9 +160,11 @@
 
 /* Status badges */
 .badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-.badge-active   { background: #dcfce7; color: #16a34a; }
-.badge-pending  { background: #fef9c3; color: #a16207; }
-.badge-expired  { background: #fee2e2; color: #dc2626; }
+.badge-active     { background: #dcfce7; color: #16a34a; }
+.badge-expiring   { background: #fef3c7; color: #d97706; }
+.badge-pending    { background: #fef9c3; color: #a16207; }
+.badge-expired    { background: #fee2e2; color: #dc2626; }
+.badge-terminated { background: #3b1e1e; color: #f9d5d5; }
 
 /* Timeline Modal */
 .ph-modal-overlay {
