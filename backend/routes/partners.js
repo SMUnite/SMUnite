@@ -441,4 +441,34 @@ router.delete('/:id', protect, adminOnly, async (req, res) => {
   }
 });
 
+// PUT /api/partners/:id/terminate — set status to Terminated
+router.put('/:id/terminate', protect, staffOrAdmin, async (req, res) => {
+  try {
+    const { terminationDate, terminationReason } = req.body;
+    const partner = await Partner.findByIdAndUpdate(
+      req.params.id,
+      {
+        mouStatus:         'Terminated',
+        terminationDate:   terminationDate || new Date(),
+        terminationReason: terminationReason || '',
+      },
+      { new: true }
+    );
+    if (!partner) return res.status(404).json({ message: 'Partner not found' });
+
+    await ActivityLog.create({
+      action:          'Partnership Terminated',
+      description:     `Partnership with ${partner.institutionName} was terminated.`,
+      performedBy:     req.user._id,
+      performedByName: req.user.name,
+      relatedTo:       partner.institutionName,
+      category:        'Other',
+    });
+
+    res.json(partner);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;
