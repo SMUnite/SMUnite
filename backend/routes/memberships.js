@@ -117,6 +117,18 @@ router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const membership = await Membership.findByIdAndDelete(req.params.id);
     if (!membership) return res.status(404).json({ message: 'Membership not found' });
+    try {
+      await ActivityLog.create({
+        action: 'Membership Deleted',
+        description: `Deleted membership: ${membership.organizationName}`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: membership.organizationName,
+        category: 'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (membership delete):', logErr.message);
+    }
     res.json({ message: 'Membership deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
