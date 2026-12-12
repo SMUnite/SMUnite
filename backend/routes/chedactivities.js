@@ -97,14 +97,18 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
     const activity = await ChedActivity.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!activity) return res.status(404).json({ message: 'CHED activity not found' });
-    await ActivityLog.create({
-      action:          'CHED Activity Updated',
-      description:     `Updated CHED activity: ${activity.activityName}`,
-      performedBy:     req.user._id,
-      performedByName: req.user.name,
-      relatedTo:       activity.activityName,
-      category:        'Other',
-    });
+    try {
+      await ActivityLog.create({
+        action:          'CHED Activity Updated',
+        description:     `Updated CHED activity: ${activity.activityName}`,
+        performedBy:     req.user._id,
+        performedByName: req.user.name,
+        relatedTo:       activity.activityName,
+        category:        'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (ched update):', logErr.message);
+    }
     res.json(activity);
   } catch (err) {
     res.status(500).json({ message: err.message });
