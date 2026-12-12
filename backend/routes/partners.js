@@ -431,7 +431,7 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
 });
 
 // DELETE /api/partners/:id
-router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
+router.delete('/:id', protect, adminOnly, async (req, res) => {
   try {
     const partner = await Partner.findByIdAndDelete(req.params.id);
     if (!partner) return res.status(404).json({ message: 'Partner not found' });
