@@ -457,6 +457,18 @@ router.delete('/:id', protect, adminOnly, async (req, res) => {
   try {
     const partner = await Partner.findByIdAndDelete(req.params.id);
     if (!partner) return res.status(404).json({ message: 'Partner not found' });
+    try {
+      await ActivityLog.create({
+        action: 'Partner Deleted',
+        description: `Deleted partner: ${partner.institutionName}`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: partner.institutionName,
+        category: 'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (partner delete):', logErr.message);
+    }
     res.json({ message: 'Partner deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
