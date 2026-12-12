@@ -38,25 +38,25 @@ export const tourSteps = [
   },
   {
     selector: '[data-tour="nav-partners"]',
-    title: "Partners",
+    title: "International Partners",
     body: "Manage partner institutions and track their partnership status and renewals.",
     placement: 'right',
   },
   {
     selector: '[data-tour="nav-partnerhistory"]',
-    title: "Partner History",
+    title: "Partnership History",
     body: "Review the renewal history and timeline for each partner institution.",
     placement: 'right',
   },
   {
     selector: '[data-tour="nav-applicants"]',
-    title: "Participants",
+    title: "Global Mobility Participant",
     body: "Track global mobility participants and their application status.",
     placement: 'right',
   },
   {
     selector: '[data-tour="nav-events"]',
-    title: "Events",
+    title: "Global Mobility Activities",
     body: "Create and manage events, with start/end dates, venues and live countdowns.",
     placement: 'right',
   },
@@ -68,7 +68,7 @@ export const tourSteps = [
   },
   {
     selector: '[data-tour="nav-memberships"]',
-    title: "Memberships",
+    title: "International Membership",
     body: "Keep tabs on organizational memberships and their expiry dates.",
     placement: 'right',
   },
