@@ -1456,7 +1456,7 @@ export default function Applicants() {
                       <input
                         style={{ marginTop: 6, fontSize: 13 }}
                         placeholder="Or type a name not in the list…"
-                        value={form.partnerInstitution ? '' : (form.partnerInstitutionName || '')}
+                        value={form.partnerInstitutionName || ''}
                         onChange={e => setForm({ ...form, partnerInstitutionName: e.target.value, partnerInstitution: '' })}
                       />
                       {stepErrors.partnerInstitution && <span className="msw-field-error">{stepErrors.partnerInstitution}</span>}
