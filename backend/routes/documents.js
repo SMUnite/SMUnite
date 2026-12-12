@@ -14,8 +14,24 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_KEY
 );
 
-// Multer ΓÇö store in memory (no disk), then upload to Supabase
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
+// Multer — store in memory (no disk), then upload to Supabase
+const ACCEPTED_MIME_TYPES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+const ACCEPTED_EXTENSIONS = new Set(['.pdf', '.doc', '.docx']);
+
+const fileFilter = (req, file, cb) => {
+  const ext = require('path').extname(file.originalname).toLowerCase();
+  if (ACCEPTED_MIME_TYPES.has(file.mimetype) && ACCEPTED_EXTENSIONS.has(ext)) {
+    cb(null, true);
+  } else {
+    cb(new Error('Only PDF and Word documents (.doc, .docx) are accepted.'));
+  }
+};
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 }, fileFilter });
 
 // Helper: upload buffer to Supabase Storage, return public URL
 const uploadToSupabase = async (file) => {
