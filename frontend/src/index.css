@@ -61,9 +61,11 @@ input, select, textarea {
   font-size: 12px;
   font-weight: 600;
 }
-.badge-active   { background: #dcfce7; color: #16a34a; }
-.badge-pending  { background: #fef9c3; color: #a16207; }
-.badge-expired  { background: #fee2e2; color: #dc2626; }
+.badge-active     { background: #dcfce7; color: #16a34a; }
+.badge-expiring   { background: #fef3c7; color: #d97706; }
+.badge-pending    { background: #fef9c3; color: #a16207; }
+.badge-expired    { background: #fee2e2; color: #dc2626; }
+.badge-terminated { background: #3b1e1e; color: #f9d5d5; }
 .badge-signed   { background: #dcfce7; color: #16a34a; }
 .badge-draft    { background: #d1d5e8; color: #292974; }
 .badge-review   { background: #fef9c3; color: #a16207; }
