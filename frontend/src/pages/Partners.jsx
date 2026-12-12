@@ -1151,8 +1151,9 @@ export default function Partners() {
                     <div className="form-group">
                       <label>Status</label>
                       <select value={form.mouStatus} onChange={e => setForm({ ...form, mouStatus: e.target.value })}>
-                        <option>Active</option><option>Pending</option><option>Expired</option>
-                        <option>No Agreement</option><option>No Activity</option>
+                        <option>Active</option><option>Expiring Soon</option><option>Pending</option>
+                        <option>Expired</option><option>No Agreement</option><option>No Activity</option>
+                        <option>Terminated</option>
                       </select>
                     </div>
                     <div className="form-group">
