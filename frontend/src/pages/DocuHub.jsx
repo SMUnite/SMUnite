@@ -360,6 +360,24 @@ export default function DocuHub() {
                               a.click();
                             }} />
                           )}
+                          {!isViewer && !d.isArchived && (
+                            <button
+                              className="action-btn"
+                              title="Archive document"
+                              onClick={() => handleArchive(d._id)}
+                            >
+                              <ArchiveOutlinedIcon sx={{ fontSize: 15 }} />
+                            </button>
+                          )}
+                          {!isViewer && d.isArchived && (
+                            <button
+                              className="action-btn"
+                              title="Unarchive document"
+                              onClick={() => handleUnarchive(d._id)}
+                            >
+                              <UnarchiveOutlinedIcon sx={{ fontSize: 15 }} />
+                            </button>
+                          )}
                           {!isViewer && <DeleteBtn onClick={() => handleDelete(d._id)} />}
                         </div>
                       </td>
