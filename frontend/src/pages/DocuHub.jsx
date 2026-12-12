@@ -527,7 +527,19 @@ export default function DocuHub() {
                     )}
                   </div>
                   <input id="dh-file-input" type="file" style={{ display: 'none' }}
-                    onChange={e => setFile(e.target.files[0])} />
+                    accept=".pdf,.doc,.docx"
+                    onChange={e => {
+                      const f = e.target.files[0];
+                      if (!f) return;
+                      const ext = f.name.split('.').pop().toLowerCase();
+                      if (!['pdf', 'doc', 'docx'].includes(ext)) {
+                        setFileError('Only PDF and Word documents (.doc, .docx) are accepted.');
+                        e.target.value = '';
+                        return;
+                      }
+                      setFileError('');
+                      setFile(f);
+                    }} />
                 </div>
 
                 {/* Accomplishment flag */}
