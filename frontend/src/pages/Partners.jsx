@@ -661,16 +661,27 @@ export default function Partners() {
                     {(detailPartner.contactPersons?.length
                       ? detailPartner.contactPersons
                       : detailPartner.contactPhone
-                        ? [{ phone: detailPartner.contactPhone }]
+                        ? [{ phone: detailPartner.contactPhone, phoneCountryCode: '' }]
                         : []
                     ).map((c, i) => (
-                      <span key={i}>{c.phone || '—'}</span>
+                      <span key={i}>
+                        {c.phoneCountryCode && c.phone
+                          ? `${c.phoneCountryCode} ${c.phone}`
+                          : c.phone || '—'}
+                      </span>
                     ))}
                     {!(detailPartner.contactPersons?.length || detailPartner.contactPhone) && '—'}
                   </div>
                 </div>
+                <div className="detail-row"><span>Preferred Contact</span>{detailPartner.preferredContact || '—'}</div>
                 <div className="detail-row"><span>Implementing Unit</span>{detailPartner.implementingUnit || '—'}</div>
                 <div className="detail-row"><span>School Year</span>{detailPartner.schoolYear || '—'}</div>
+                {detailPartner.mouStatus === 'Terminated' && (
+                  <>
+                    <div className="detail-row"><span>Termination Date</span>{detailPartner.terminationDate ? new Date(detailPartner.terminationDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}</div>
+                    <div className="detail-row"><span>Termination Reason</span>{detailPartner.terminationReason || '—'}</div>
+                  </>
+                )}
               </div>
             </section>
 
