@@ -127,6 +127,7 @@ export default function DocuHub() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFile(null);
+    setFileError('');
     setShowModal(true);
     setSaveError('');
   };
@@ -142,6 +143,7 @@ export default function DocuHub() {
       applicantName: d.applicant?.studentName   || d.applicantName || '',
     });
     setFile(null);
+    setFileError('');
     setShowModal(true);
     setSaveError('');
   };
