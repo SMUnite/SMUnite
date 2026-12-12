@@ -101,6 +101,8 @@ mongoose
   .then(async () => {
     console.log('MongoDB connected');
     await seedAdmin();
+    const seedRankingConfig = require('./scripts/seedRankingConfig');
+    await seedRankingConfig();
     // Only listen on a port when running locally (not on Vercel)
     if (process.env.VERCEL !== '1') {
       const PORT = process.env.PORT || 5000;
