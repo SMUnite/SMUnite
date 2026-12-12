@@ -16,7 +16,7 @@ const pageTitles = {
   '/dashboard':       'Dashboard Overview',
   '/globalmap':       'Interactive Global Map',
   '/partners':        'Partner Institutions Registry',
-  '/docuhub':          'DocuHub — Document Management',
+  '/docuhub':          'Data Hub — Document Management',
   '/activitylogs':     'Activity Logs & Portal Audit Trail',
   '/applicants':       'Global Mobility Participants Tracking',
   '/reports':          'Reports & Analytics',
