@@ -12,6 +12,8 @@ const getBaseURL = () => {
 const BASE_URL = getBaseURL();
 
 const EMPTY_FORM = {
+  // Applicant type
+  applicantType: '',
   // Activity
   internalizationActivity: '',
   eventRef: '',
@@ -38,14 +40,20 @@ const EMPTY_FORM = {
   facebookName: '',
   passportNumber: '',
   passportValidUntil: '',
-  // Academic
+  // Academic (Student)
   courseAndYear: '',
   coCurricularAffiliations: '',
   positionRole: '',
   activitiesConducted: '',
-  // Extra-curricular
+  // Extra-curricular (Student)
   extraCurricularAffiliations: '',
   extraActivitiesConducted: '',
+  // Faculty/Staff professional background
+  department: '',
+  positionDesignation: '',
+  yearsOfService: '',
+  professionalAffiliations: '',
+  relevantProjects: '',
   // Exposures
   internationalMobilityExperience: '',
 };
