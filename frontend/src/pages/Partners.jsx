@@ -479,7 +479,7 @@ export default function Partners() {
           <button className="btn btn-outline btn-sm" type="button" style={{ marginLeft: 'auto' }} onClick={() => downloadCSV('reports/export/partners', 'partners.csv')}>
             <FileDownloadOutlinedIcon sx={{ fontSize: 14 }} /> Export
           </button>
-          {!isViewer && (
+          {isStaffOrAdmin && (
             <button className="btn btn-primary btn-sm" type="button" onClick={openAdd}>
               <AddOutlinedIcon sx={{ fontSize: 14 }} /> Add Partner
             </button>
