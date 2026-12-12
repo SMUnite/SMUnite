@@ -350,6 +350,7 @@ export default function Partners() {
         disciplineCovered: form.disciplineCovered
           ? form.disciplineCovered.split(',').map(a => a.trim()).filter(Boolean)
           : [],
+        preferredContact: form.preferredContact || '',
       };
       if (editTarget) {
         await api.put(`/partners/${editTarget._id}`, payload);
