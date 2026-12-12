@@ -55,6 +55,7 @@ const documentSchema = new mongoose.Schema(
     fileSize: { type: String },
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     uploadedByName: { type: String },
+    isArchived: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
