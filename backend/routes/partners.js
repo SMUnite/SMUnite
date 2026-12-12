@@ -414,16 +414,38 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
     // Fall back to manually entered lat/lng if link parsing didn't yield coords
     if (!data.latitude && req.body.latitude)   data.latitude  = parseFloat(req.body.latitude);
     if (!data.longitude && req.body.longitude) data.longitude = parseFloat(req.body.longitude);
+
+    // Capture before-state for audit trail
+    const before = await Partner.findById(req.params.id);
+    const previousValue = before ? {
+      mouStatus: before.mouStatus,
+      expirationDate: before.expirationDate,
+      institutionName: before.institutionName,
+    } : undefined;
+
     const partner = await Partner.findByIdAndUpdate(req.params.id, data, { new: true });
     if (!partner) return res.status(404).json({ message: 'Partner not found' });
-    await ActivityLog.create({
-      action: 'Partner Updated',
-      description: `Updated partner profile for ${partner.institutionName}`,
-      performedBy: req.user._id,
-      performedByName: req.user.name,
-      relatedTo: partner.institutionName,
-      category: 'Partner Updated',
-    });
+
+    const newValue = {
+      mouStatus: partner.mouStatus,
+      expirationDate: partner.expirationDate,
+      institutionName: partner.institutionName,
+    };
+
+    try {
+      await ActivityLog.create({
+        action: 'Partner Updated',
+        description: `Updated partner profile for ${partner.institutionName}`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: partner.institutionName,
+        category: 'Partner Updated',
+        previousValue,
+        newValue,
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (partner update):', logErr.message);
+    }
     res.json(partner);
   } catch (err) {
     res.status(500).json({ message: err.message });
