@@ -279,6 +279,18 @@ router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
     // Cascade: remove the applicant's participation history so no orphaned
     // records linger in report counts and exports.
     await ParticipationHistory.deleteMany({ applicant: req.params.id });
+    try {
+      await ActivityLog.create({
+        action: 'Participant Deleted',
+        description: `Deleted participant: ${applicant.studentName}`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: applicant.studentName,
+        category: 'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (applicant delete):', logErr.message);
+    }
     res.json({ message: 'Applicant deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
