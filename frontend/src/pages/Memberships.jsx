@@ -528,12 +528,19 @@ export default function Memberships() {
                   </div>
                   <div className="mb-form-group">
                     <label>Phone</label>
-                    <input
-                      type="tel"
-                      placeholder="+63 9XX XXX XXXX"
-                      value={form.focalPhone}
-                      onChange={e => setForm(f => ({ ...f, focalPhone: e.target.value }))}
-                    />
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <DialCodeSelect
+                        value={form.focalPhoneDialCode || '+63'}
+                        onChange={v => setForm(f => ({ ...f, focalPhoneDialCode: v }))}
+                      />
+                      <input
+                        type="tel"
+                        placeholder="+63 9XX XXX XXXX"
+                        style={{ flex: 1 }}
+                        value={form.focalPhone}
+                        onChange={e => setForm(f => ({ ...f, focalPhone: e.target.value }))}
+                      />
+                    </div>
                   </div>
                   <div className="mb-form-group">
                     <label>Social / Messenger</label>
