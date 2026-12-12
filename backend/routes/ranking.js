@@ -397,4 +397,6 @@ router.get('/:partnerId/history', protect, async (req, res) => {
   }
 });
 
+// (history route is grouped adjacent to the other /:partnerId handlers above)
+
 module.exports = router;
