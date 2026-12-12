@@ -56,6 +56,7 @@ const EMPTY_FORM = {
   titleOfAgreement: '',
   mouStatus: 'Active', dateSigned: '', expirationDate: '',
   contactPersons: [{ ...EMPTY_CONTACT }],
+  preferredContact: '',
   disciplineCovered: '',
   natureOfCooperation: '',
   implementingUnit: '', withEvidence: false,
