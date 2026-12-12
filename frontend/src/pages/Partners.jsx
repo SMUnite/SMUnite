@@ -143,6 +143,12 @@ export default function Partners() {
   const [renewalSaving,    setRenewalSaving]    = useState(false);
   const [renewalFormError, setRenewalFormError] = useState('');
 
+  // Termination modal
+  const [showTerminateModal, setShowTerminateModal] = useState(false);
+  const [terminateTarget,    setTerminateTarget]    = useState(null);
+  const [terminateReason,    setTerminateReason]    = useState('');
+  const [terminateSaving,    setTerminateSaving]    = useState(false);
+
   // fetch partners
   const fetchPartners = async () => {
     setLoading(true);
