@@ -1,0 +1,174 @@
+/* CountrySelect & DialCodeSelect shared styles */
+
+.cs-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.cs-input {
+  width: 100%;
+  padding: 7px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+}
+
+.cs-input:focus {
+  border-color: #292974;
+  box-shadow: 0 0 0 2px rgba(41, 41, 116, 0.1);
+}
+
+.cs-input:disabled {
+  background: #f9fafb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.cs-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 9999;
+  padding: 4px 0;
+}
+
+.cs-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  transition: background 0.1s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.cs-option:hover,
+.cs-option.focused {
+  background: #f0f1f8;
+  color: #292974;
+}
+
+.cs-option.selected {
+  background: #e8e9f4;
+  font-weight: 600;
+  color: #292974;
+}
+
+.cs-option-flag {
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.cs-option-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-option-dial {
+  font-size: 11px;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.cs-empty {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* ---- DialCodeSelect compact variant ---- */
+.dcs-wrapper {
+  position: relative;
+}
+
+.dcs-trigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+  min-width: 72px;
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+}
+
+.dcs-trigger:hover,
+.dcs-trigger:focus {
+  border-color: #292974;
+}
+
+.dcs-trigger:disabled {
+  background: #f9fafb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.dcs-chevron {
+  font-size: 10px;
+  color: #9ca3af;
+  margin-left: 2px;
+}
+
+.dcs-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 260px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  z-index: 9999;
+  padding: 6px;
+}
+
+.dcs-search {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  outline: none;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+}
+
+.dcs-search:focus {
+  border-color: #292974;
+}
+
+.dcs-list {
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
