@@ -27,7 +27,7 @@ const navItems = [
   { path: '/events',         label: 'Events',           Icon: EventOutlinedIcon,          tour: 'nav-events' },
   { path: '/chedactivities', label: 'CHED Activities',  Icon: FactCheckOutlinedIcon,      tour: 'nav-chedactivities' },
   { path: '/memberships',    label: 'Memberships',      Icon: CardMembershipOutlinedIcon, tour: 'nav-memberships' },
-  { path: '/docuhub',        label: 'DocuHub',          Icon: FolderOutlinedIcon,         tour: 'nav-docuhub' },
+  { path: '/docuhub',        label: 'Data Hub',         Icon: FolderOutlinedIcon,         tour: 'nav-docuhub' },
   { path: '/activitylogs',   label: 'Activity Logs',    Icon: AssignmentOutlinedIcon,     tour: 'nav-activitylogs' },
   { path: '/reports',        label: 'Reports',           Icon: BarChartOutlinedIcon,      tour: 'nav-reports' },
 ];
