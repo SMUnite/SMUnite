@@ -62,12 +62,20 @@ const partnerSchema = new mongoose.Schema(
     // ── Contact persons (multiple) ──
     contactPersons: [
       {
-        name:  { type: String },
-        email: { type: String },
-        phone: { type: String },
-        _id:   false,
+        name:            { type: String },
+        email:           { type: String },
+        phone:           { type: String },
+        phoneCountryCode: { type: String, default: '' },
+        _id:             false,
       },
     ],
+
+    // ── Preferred means of communication ──
+    preferredContact: {
+      type: String,
+      enum: ['Email', 'Phone Call', 'Video Conference', 'Other', ''],
+      default: '',
+    },
     // ── Areas of Collaboration (multi-select) ──
     areasOfCollaboration: [{ type: String }],   // values from COLLAB_AREAS
     areasOther: { type: String },               // custom value when 'Other' is checked
