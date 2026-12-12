@@ -97,9 +97,6 @@ export default function Ranking() {
       if (sort) params.sort = sort;
       const { data } = await api.get('/api/ranking', { params });
       setRankings(data);
-      // Collect unique countries from full list (no filter)
-      const allCountries = [...new Set(data.map(r => r.partner.country).filter(Boolean))].sort();
-      setCountries(allCountries);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load rankings.');
     } finally {
@@ -107,9 +104,22 @@ export default function Ranking() {
     }
   }, [debouncedSearch, classification, country, sort]);
 
+  // Fetch the full unfiltered list once to build the stable country dropdown.
+  const fetchCountries = useCallback(async () => {
+    try {
+      const { data } = await api.get('/api/ranking');
+      const allCountries = [...new Set(data.map(r => r.partner.country).filter(Boolean))].sort();
+      setCountries(allCountries);
+    } catch (_) {}
+  }, []);
+
   useEffect(() => {
     fetchRankings();
   }, [fetchRankings]);
+
+  useEffect(() => {
+    fetchCountries();
+  }, [fetchCountries]);
 
   useEffect(() => {
     if (!isAdmin) return;
