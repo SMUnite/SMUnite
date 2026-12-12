@@ -98,6 +98,10 @@ const partnerSchema = new mongoose.Schema(
     longitude: { type: Number },
     isNational: { type: Boolean, default: false }, // true = Philippine domestic partner
 
+    // ── Termination ──
+    terminationDate:   { type: Date },
+    terminationReason: { type: String, default: '' },
+
     notes: { type: String },
     website: { type: String },
   },
