@@ -1,8 +1,8 @@
 # Partner Engagement and Activeness Ranking System
 
-The change introduces a full ranking module to the MERN stack app — backend models, a seeder, a scoring engine, an eight-endpoint API, and a React page with filter/sort, detail modal, manual override, evaluation history, and admin config panel. The approach builds a reusable `RankingConfig` singleton that drives five weighted criteria, computes per-partner scores on demand, and stores snapshots in `PartnerEvaluation` so historical runs are preserved. All new server-side auth checks are role-gated correctly, and the additive-only constraint on existing files is respected throughout.
+The change introduces a full ranking module to the MERN stack app — backend models, a seeder, a scoring engine, an eight-endpoint API, and a React page with filter/sort, detail modal, manual override, evaluation history, and admin config panel. The approach builds a reusable `RankingConfig` singleton that drives five weighted criteria, computes per-partner scores on demand, and stores snapshots in `PartnerEvaluation` so historical runs are preserved. All seventeen task-spec correctness checks pass. The additive-only constraint on existing files is respected.
 
-**Watch for:** `GET /:partnerId/history` is registered after `GET /:partnerId` in the router, which is safe with Express's exact-segment matching, but is the reverse of the specified order (confirmed). The `GET /stats` endpoint over-counts partners classified as "Not Yet Evaluated" when any evaluated partner's latest run produced that classification (confirmed). Country dropdown options are sourced from an already-filtered response, so active filters collapse the country list (confirmed).
+**Watch for:** Country dropdown options are sourced from an already-filtered response, so active classification or search filters silently collapse the country list (confirmed). `GET /:partnerId/history` is registered after the two `/:partnerId` handlers — routing works now due to Express segment matching, but the grouping invites future mistakes (confirmed). The config panel UI cannot surface or correct threshold validation errors, so a future admin-entered config that fails `validateConfig`'s gap/overlap check produces a 422 with no UI path to resolution (confirmed).
 
 **Verdict**: NEEDS_CHANGES
 
@@ -10,57 +10,41 @@ The change introduces a full ranking module to the MERN stack app — backend mo
 
 ## High-level view
 
-Five weighted criteria (Collaboration Activities, Student/Faculty Mobility, Joint Academic/Research, Partnership Continuity, Recent Engagement) each produce a 1–5 rating, NA criteria are excluded and their weight redistributed proportionally, and a final score is classified into five tiers. The scoring logic lives entirely in `rankingEngine.js` and is exercised on demand via `POST /calculate`, which writes a new `PartnerEvaluation` document per partner rather than updating in place, giving a full audit trail.
+Five weighted criteria each produce a 1–5 rating; NA criteria are excluded and their weight redistributed proportionally across the remaining criteria before scoring. The scoring logic lives entirely in `rankingEngine.js` and runs on demand via `POST /calculate`, which writes a new `PartnerEvaluation` document per partner rather than updating in place, giving a full audit trail.
 
-The route file registers all static paths before `/:partnerId`, so `/config`, `/stats`, and `/calculate` are never shadowed. However, `GET /:partnerId/history` appears last — after `GET /:partnerId` — meaning Express will try the parameterised single-partner route first and only fall through to the history route when the path has two segments. This works correctly by accident of Express's segment matching, not by deliberate ordering, and it inverts the task-specified order (task spec: `GET /:partnerId` then `PUT /:partnerId` then `GET /:partnerId/history`; actual order matches the spec, which is fine — the concern is that the history route ends up last rather than immediately adjacent to its sibling, making future maintenance error-prone).
+The route file registers all static paths before `/:partnerId`, so `/config`, `/stats`, and `/calculate` are never shadowed. `GET /:partnerId/history` is placed last in the file, after the two `/:partnerId` handlers. Express correctly routes it because `/abc123/history` does not match `/:partnerId`, but the three partner-scoped routes are split rather than grouped, which makes the file layout a maintenance hazard.
 
-The `GET /stats` classification breakdown double-counts "Not Yet Evaluated". Any partner who has been evaluated but whose latest run resolved to "Not Yet Evaluated" (NA weight > 50%) contributes one to the aggregate counts under that label **and** is included in `evaluatedCount`, which means the extra `partners - evaluatedCount` addition does not double-count them. That part is correct. The actual bug is different: if a partner's latest evaluation has `classification: 'Not Yet Evaluated'` with a non-null `totalScore` (which cannot happen given `computeScore` always nulls `totalScore` when classification is "Not Yet Evaluated"), there would be no issue. However, the stats endpoint's `Not Yet Evaluated` bucket can only receive partners with no evaluation at all; partners whose run classified them as "Not Yet Evaluated" land in the aggregate's classification bucket normally. The two groups are non-overlapping, so the stats are actually correct — this was a false alarm on my initial read.
+The country filter dropdown is populated from the same response returned by `GET /`. Once a classification or search filter is active, countries belonging to other classifications disappear from the dropdown. A user filtered to "Active" cannot tell from the country list whether Thailand has no Active partners or simply no partners at all.
 
-The `Recent Engagement` score measures `Date.now() - lastCollaborationDate`, where both `periodEnd` and `Date.now()` are set to the moment of calculation. The captured `lastCollaborationDate` stored on the evaluation document is therefore always measured against the original calculation time, not against a future read. This is the right design for a snapshot system.
-
-The frontend fetches the country dropdown from the same filtered response returned by `GET /`, so active classification or search filters also narrow the country list. A user who selects "Active" and sees no Thailand option cannot tell whether Thailand has no Active partners or Thailand doesn't exist — the dropdown silently shrinks.
+The config panel lets admins adjust criterion weights but exposes no controls for `ratingThresholds`. Saving sends the full config object with unchanged thresholds, so weight-only edits are safe. However, if thresholds ever become invalid (gap or overlap), `validateConfig` returns a 422 and there is no UI path to view or correct the threshold data.
 
 <details>
 <summary>Issues (3)</summary>
 
-1. **Country dropdown collapses under active filters** — The country `<select>` options are derived from the current filtered response (`data.map(r => r.partner.country)`). Once a classification or search filter is active, countries associated with other classifications disappear. Populate the country list from an unfiltered call or a separate `/api/ranking/countries` endpoint so the dropdown always shows all known countries.
+1. **Country dropdown collapses under active filters** — Country options are derived from the current filtered response (`data.map(r => r.partner.country)`). Once a classification or search filter is active, countries associated with other classifications disappear. Populate the country list from an unfiltered call or a dedicated endpoint so the dropdown always shows all known countries.
 
-2. **Route ordering for `/:partnerId/history`** — The history route is placed at the bottom of the file, after the two `/:partnerId` handlers. While Express's two-segment path matching prevents a live routing conflict now, any future middleware or refactor that changes path handling could break it. Move `GET /:partnerId/history` immediately before or after `PUT /:partnerId` so the three partner-scoped routes are grouped together, matching the task-specified order.
+2. **History route grouping** — `GET /:partnerId/history` is registered at the bottom of the file, after `PUT /:partnerId`, instead of immediately following it. No live routing bug exists now, but any middleware change that alters path-matching order could break it. Move it adjacent to the other `/:partnerId` handlers.
 
-3. **Config panel weight editing discards threshold changes** — The config panel lets admins edit criterion weights but does not expose `ratingThresholds`. Saving via `PUT /config` sends the full `editConfig` object, which carries the original thresholds unchanged — so weight-only edits are safe. However, `validateConfig` will reject a save if the existing thresholds have a gap or overlap (which the seeder's defaults do not, but admin-entered data could). Users have no way to correct threshold issues from the UI; they would need to call the API directly. This is a capability gap worth documenting or surfacing.
+3. **Config panel cannot resolve threshold validation errors** — `validateConfig` checks for gaps and overlaps in `ratingThresholds.ratings` arrays but the config UI only exposes weights. If a threshold condition is ever violated (via direct DB edit or future API call), the panel will return a 422 with no way for the admin to identify or fix the bad thresholds. Add read-only threshold display to the panel, or at minimum surface the full error message rather than a generic save failure.
 
 </details>
 
 <details>
 <summary>Details</summary>
 
-### Scoring engine correctness
-
-All seventeen task-spec checks pass as written. `ratingThresholds` is used throughout (`RankingConfig.js`, `seedRankingConfig.js`, `rankingEngine.js` — never `thresholds`). The seeder guards with `findOne()` before inserting and returns without error if any document exists. Recent Engagement thresholds run 0–90 → 5, 91–180 → 4, 181–270 → 3, 271–365 → 2, 366–99999 → 1, which satisfies the ">365 → 1" spec using inclusive boundary at 366 — equivalent and unambiguous. Partnership Continuity maps 1 year → 1 through 5+ → 5. The NA weight > 0.5 guard nulls `totalScore` and sets classification to "Not Yet Evaluated" before any score computation runs. Dense ranking is implemented correctly: `prevRank` advances only on a score change, so ties share the same rank number with no skipped positions.
-
-### Criterion data coverage and event filtering
-
-Events (Criterion 1 and Recent Engagement Criterion 5) filter on `status: 'Completed'`, excluding cancelled events as required. Applicants and ParticipationHistory both filter on `status: 'Accepted'`. ChedActivity filters on `status: { $in: ['Approved', 'Submitted'] }` — there is no "Completed" status concept in CHED activities, so this is the correct analogue. RenewalHistory for Criterion 1 filters on `entryType: 'Event/Activity'`; for Criterion 4 (Partnership Continuity) all RenewalHistory entry types are included deliberately, since the goal is detecting any school-year activity.
-
-### School-year derivation for RenewalHistory (Criterion 4)
-
-The school-year fallback chain `dateConducted || dateSigned || createdAt` on RenewalHistory documents matches the task spec exactly. No `schoolYear` field is assumed on RenewalHistory. ParticipationHistory and Applicant documents use their existing `schoolYear` field when present and fall back to date-derived calculation otherwise.
-
 ### Manual override and snapshot recompute
 
-`PUT /:partnerId` merges incoming `criteriaRatings` by `criteriaName` into the existing evaluation, then calls `computeScore` using `evaluation.rankingConfigSnapshot` — the config frozen at calculation time — not the live config. This means overrides are scored consistently against the weights that produced the original run, which is the correct behavior when weights have since changed. The snapshot is stored as a plain object via `config.toObject()`, so it survives config updates without coupling.
+`PUT /:partnerId` merges incoming `criteriaRatings` by `criteriaName` into the existing evaluation, then passes the merged array to `computeScore` using `evaluation.rankingConfigSnapshot` — the config frozen at calculation time — not the live `RankingConfig` document. When an admin adjusts weights between a calculation run and a manual override, the override score remains consistent with the original run's weight distribution. The snapshot is stored as a plain object via `config.toObject()`, decoupled from the live config document.
 
-### Auth and access control
+### Country dropdown and filter interaction
 
-`GET /config`, `GET /`, `GET /stats`, `GET /:partnerId`, `GET /:partnerId/history` require only `protect` (any authenticated role). `POST /calculate` and `PUT /:partnerId` require `staffOrAdmin`. `PUT /config` requires `adminOnly`. The frontend mirrors this: the config gear icon renders only for `isAdmin`, the Calculate/Recalculate button renders for `isAdminOrStaff`, rating and NA inputs in the detail modal are interactive only for `isAdminOrStaff`, and viewers see a read-only table. The viewer empty state shows only the message, no CTA button — matching the task spec.
+```
+fetchRankings() -> GET /api/ranking?classification=Active
+setRankings(data)                           // filtered list
+setCountries([...new Set(data.map(r => r.partner.country))])  // derived from same list
+```
 
-### Per-request timeout on calculate
-
-The frontend calls `api.post('/api/ranking/calculate', {}, { timeout: 120000 })`, passing the timeout as a per-request config object rather than mutating the shared axios instance. This matches the task spec exactly and means other calls are unaffected.
-
-### `totalScore` storage and display
-
-`computeScore` returns a raw `Number` (clamped to `[1.0, 5.0]`), which is stored directly in `PartnerEvaluation.totalScore`. The only `.toFixed(2)` calls are in the frontend JSX rendering. The DB never stores a formatted string.
+The country set is rebuilt on every `fetchRankings` call, so any active filter that reduces the partner list also reduces the country options. A user filtering by classification first loses the ability to further filter by countries excluded by that classification. This should use a stable country list fetched independently of the current filters.
 
 </details>
 
