@@ -90,8 +90,15 @@ const resolveCoords = async (url) => {
 
 // Helper: compute effective status based on expiration date
 const effectiveStatus = (partner) => {
-  if (partner.expirationDate && new Date(partner.expirationDate) < new Date()) {
-    return 'Expired';
+  // Terminated partners keep their status regardless of expiry
+  if (partner.mouStatus === 'Terminated') return 'Terminated';
+  if (partner.expirationDate) {
+    const now = new Date();
+    const expiry = new Date(partner.expirationDate);
+    if (expiry < now) return 'Expired';
+    // Within 90 days and currently Active → show as Expiring Soon
+    const ninetyDaysFromNow = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+    if (expiry <= ninetyDaysFromNow && partner.mouStatus === 'Active') return 'Expiring Soon';
   }
   return partner.mouStatus;
 };
