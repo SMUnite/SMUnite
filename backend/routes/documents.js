@@ -196,9 +196,16 @@ router.put('/:id', protect, staffOrAdmin, upload.single('file'), async (req, res
     if (!body.partner)   delete body.partner;
     if (!body.applicant) delete body.applicant;
 
+    // Capture before-state for audit trail
+    const existing = await Document.findById(req.params.id);
+    const previousValue = existing ? {
+      documentName: existing.documentName,
+      status: existing.status,
+      type: existing.type,
+    } : undefined;
+
     if (req.file) {
       // Delete old file from Supabase if it exists
-      const existing = await Document.findById(req.params.id);
       if (existing?.filePath) await deleteFromSupabase(existing.filePath);
 
       const uploaded = await uploadToSupabase(req.file);
@@ -212,6 +219,28 @@ router.put('/:id', protect, staffOrAdmin, upload.single('file'), async (req, res
       .populate('applicant', 'studentName school');
 
     if (!doc) return res.status(404).json({ message: 'Document not found' });
+
+    const newValue = {
+      documentName: doc.documentName,
+      status: doc.status,
+      type: doc.type,
+    };
+
+    try {
+      await ActivityLog.create({
+        action: 'Document Updated',
+        description: `Updated document "${doc.documentName}"`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: doc.documentName,
+        category: 'Document Upload',
+        previousValue,
+        newValue,
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (document update):', logErr.message);
+    }
+
     res.json(doc);
   } catch (err) {
     res.status(500).json({ message: err.message });
