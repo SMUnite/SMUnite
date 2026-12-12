@@ -218,6 +218,36 @@ router.put('/:id', protect, staffOrAdmin, upload.single('file'), async (req, res
   }
 });
 
+// PUT /api/documents/:id/archive
+router.put('/:id/archive', protect, async (req, res) => {
+  try {
+    const doc = await Document.findByIdAndUpdate(
+      req.params.id,
+      { isArchived: true },
+      { new: true }
+    ).populate('partner', 'institutionName country').populate('applicant', 'studentName school');
+    if (!doc) return res.status(404).json({ message: 'Document not found' });
+    res.json(doc);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// PUT /api/documents/:id/unarchive
+router.put('/:id/unarchive', protect, async (req, res) => {
+  try {
+    const doc = await Document.findByIdAndUpdate(
+      req.params.id,
+      { isArchived: false },
+      { new: true }
+    ).populate('partner', 'institutionName country').populate('applicant', 'studentName school');
+    if (!doc) return res.status(404).json({ message: 'Document not found' });
+    res.json(doc);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // DELETE /api/documents/:id
 router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
