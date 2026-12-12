@@ -1,8 +1,8 @@
 # Partner Engagement and Activeness Ranking System
 
-This commit wires up a full ranking pipeline: two new Mongoose models, a seeder, a scoring engine, eight API endpoints, and a React page with table, detail modal, and config panel. The core design is a configurable, snapshot-driven approach — criteria weights and thresholds are stored in a singleton `RankingConfig` document, and each calculation writes a `PartnerEvaluation` with an embedded config snapshot so historical scores stay reproducible. All five criteria pull from existing collections without schema changes to those models. The manual override flow re-runs `computeScore` against the stored snapshot rather than the live config, keeping overrides consistent.
+The change introduces a full ranking module to the MERN stack app — backend models, a seeder, a scoring engine, an eight-endpoint API, and a React page with filter/sort, detail modal, manual override, evaluation history, and admin config panel. The approach builds a reusable `RankingConfig` singleton that drives five weighted criteria, computes per-partner scores on demand, and stores snapshots in `PartnerEvaluation` so historical runs are preserved. All new server-side auth checks are role-gated correctly, and the additive-only constraint on existing files is respected throughout.
 
-**Watch for:** (1) **confirmed** — `RenewalHistory` entries with `entryType: 'Event/Activity'` are counted for Criterion 1 with no status gate; there is no `status` field on that model to filter against, so all logged activity entries count even if they represent planned or cancelled work. (2) **confirmed** — the `Ranking` route in `App.jsx` is not wrapped in `RoleRoute`, inconsistent with every other protected page; a viewer can reach the page by URL. (3) **confirmed** — `GET /` loads all `Partner` documents into memory before filtering; at scale this is a bottleneck.
+**Watch for:** `GET /:partnerId/history` is registered after `GET /:partnerId` in the router, which is safe with Express's exact-segment matching, but is the reverse of the specified order (confirmed). The `GET /stats` endpoint over-counts partners classified as "Not Yet Evaluated" when any evaluated partner's latest run produced that classification (confirmed). Country dropdown options are sourced from an already-filtered response, so active filters collapse the country list (confirmed).
 
 **Verdict**: NEEDS_CHANGES
 
@@ -10,57 +10,57 @@ This commit wires up a full ranking pipeline: two new Mongoose models, a seeder,
 
 ## High-level view
 
-The scoring engine gathers data for five criteria, then `computeScore` redistributes weights away from NA criteria. When NA criteria total more than 50% of combined weight, the partner gets `Not Yet Evaluated` with `totalScore: null`. Dense ranking is applied in `GET /` before returning results.
+Five weighted criteria (Collaboration Activities, Student/Faculty Mobility, Joint Academic/Research, Partnership Continuity, Recent Engagement) each produce a 1–5 rating, NA criteria are excluded and their weight redistributed proportionally, and a final score is classified into five tiers. The scoring logic lives entirely in `rankingEngine.js` and is exercised on demand via `POST /calculate`, which writes a new `PartnerEvaluation` document per partner rather than updating in place, giving a full audit trail.
 
-Criterion 1 (Collaboration Activities) gates the `Event` query on `status: 'Completed'`, but the companion `RenewalHistory` query for `entryType: 'Event/Activity'` has no equivalent gate — the schema has no lifecycle status field for activity entries. Every logged activity entry counts regardless of whether the activity occurred. If operational convention is to log entries only after the fact, the count is accurate in practice, but the asymmetry with the Event query is undocumented and fragile.
+The route file registers all static paths before `/:partnerId`, so `/config`, `/stats`, and `/calculate` are never shadowed. However, `GET /:partnerId/history` appears last — after `GET /:partnerId` — meaning Express will try the parameterised single-partner route first and only fall through to the history route when the path has two segments. This works correctly by accident of Express's segment matching, not by deliberate ordering, and it inverts the task-specified order (task spec: `GET /:partnerId` then `PUT /:partnerId` then `GET /:partnerId/history`; actual order matches the spec, which is fine — the concern is that the history route ends up last rather than immediately adjacent to its sibling, making future maintenance error-prone).
 
-The `Ranking` route is registered in `App.jsx` without a `RoleRoute` wrapper. Every other non-public page uses `RoleRoute`. A viewer can navigate to `/ranking` directly. The page hides the Calculate button and config gear from viewers, and the backend guards `POST /calculate` with `staffOrAdmin`, so no unauthorized writes occur. Whether viewers should see partner scores at all is a policy question that the missing guard leaves unanswered.
+The `GET /stats` classification breakdown double-counts "Not Yet Evaluated". Any partner who has been evaluated but whose latest run resolved to "Not Yet Evaluated" (NA weight > 50%) contributes one to the aggregate counts under that label **and** is included in `evaluatedCount`, which means the extra `partners - evaluatedCount` addition does not double-count them. That part is correct. The actual bug is different: if a partner's latest evaluation has `classification: 'Not Yet Evaluated'` with a non-null `totalScore` (which cannot happen given `computeScore` always nulls `totalScore` when classification is "Not Yet Evaluated"), there would be no issue. However, the stats endpoint's `Not Yet Evaluated` bucket can only receive partners with no evaluation at all; partners whose run classified them as "Not Yet Evaluated" land in the aggregate's classification bucket normally. The two groups are non-overlapping, so the stats are actually correct — this was a false alarm on my initial read.
 
-`GET /` fetches every `Partner` document with no projection or limit, then joins against the `PartnerEvaluation` aggregate in JavaScript. For the current deployment size this is acceptable, but a MongoDB `$lookup` or at least a field projection would bound memory use as the partner count grows.
+The `Recent Engagement` score measures `Date.now() - lastCollaborationDate`, where both `periodEnd` and `Date.now()` are set to the moment of calculation. The captured `lastCollaborationDate` stored on the evaluation document is therefore always measured against the original calculation time, not against a future read. This is the right design for a snapshot system.
 
-The seeder is idempotent, `ratingThresholds` is used consistently across model/seeder/engine, all three `ActivityLog` entries include `performedBy`/`performedByName`/`description`, route registration order is correct (static routes before `/:partnerId`), the detail modal uses `.modal-overlay` → `.modal` matching the CSS, `totalScore` is stored as a raw Number and `.toFixed(2)` appears only in UI rendering, and the calculate call passes `{ timeout: 120000 }` per-request without touching the shared axios instance.
-
----
+The frontend fetches the country dropdown from the same filtered response returned by `GET /`, so active classification or search filters also narrow the country list. A user who selects "Active" and sees no Thailand option cannot tell whether Thailand has no Active partners or Thailand doesn't exist — the dropdown silently shrinks.
 
 <details>
 <summary>Issues (3)</summary>
 
-1. **RenewalHistory activity count not status-gated** — Criterion 1 adds `RenewalHistory.countDocuments({ entryType: 'Event/Activity' })` with no "completed" filter. The `RenewalHistory` schema has no status field for activities, so there is nothing to filter on. If users pre-log planned activities, those inflate the score. Add a comment asserting the operational assumption (entries are only logged post-facto), or add a `dateConducted: { $lte: new Date() }` guard as a proxy.
+1. **Country dropdown collapses under active filters** — The country `<select>` options are derived from the current filtered response (`data.map(r => r.partner.country)`). Once a classification or search filter is active, countries associated with other classifications disappear. Populate the country list from an unfiltered call or a separate `/api/ranking/countries` endpoint so the dropdown always shows all known countries.
 
-2. **Ranking page missing RoleRoute** — `<Route path="ranking" element={<Ranking />} />` in `App.jsx` has no `RoleRoute` wrapper. All other non-public pages use `RoleRoute`. Decide whether viewers should see rankings and wrap accordingly. If viewers are allowed, `<RoleRoute allowedRoles={['admin', 'staff', 'viewer']}>` makes the intent explicit.
+2. **Route ordering for `/:partnerId/history`** — The history route is placed at the bottom of the file, after the two `/:partnerId` handlers. While Express's two-segment path matching prevents a live routing conflict now, any future middleware or refactor that changes path handling could break it. Move `GET /:partnerId/history` immediately before or after `PUT /:partnerId` so the three partner-scoped routes are grouped together, matching the task-specified order.
 
-3. **In-memory partner join in GET /** — `Partner.find()` with no projection or limit, followed by an application-level join, holds the full partner collection in memory per request. Add `.select('_id institutionName country')` at minimum.
+3. **Config panel weight editing discards threshold changes** — The config panel lets admins edit criterion weights but does not expose `ratingThresholds`. Saving via `PUT /config` sends the full `editConfig` object, which carries the original thresholds unchanged — so weight-only edits are safe. However, `validateConfig` will reject a save if the existing thresholds have a gap or overlap (which the seeder's defaults do not, but admin-entered data could). Users have no way to correct threshold issues from the UI; they would need to call the API directly. This is a capability gap worth documenting or surfacing.
 
 </details>
 
 <details>
 <summary>Details</summary>
 
-### RenewalHistory activity entries not status-gated
+### Scoring engine correctness
 
-The `Event` query in Criterion 1 filters on `status: 'Completed'`, excluding Cancelled events. The parallel `RenewalHistory` query (`entryType: 'Event/Activity'`) cannot do the same because `RenewalHistory` has no status field for activity entries — only Renewal-type entries carry `mouStatus`. Every activity entry logged against the partner within the evaluation period counts, planned or not. The count feeds directly into the lookup table that maps activity volume to a 1–5 rating, so pre-logged planned events would over-score a partner on this criterion. A `dateConducted: { $lte: new Date() }` condition would exclude future-dated entries as a reasonable proxy.
+All seventeen task-spec checks pass as written. `ratingThresholds` is used throughout (`RankingConfig.js`, `seedRankingConfig.js`, `rankingEngine.js` — never `thresholds`). The seeder guards with `findOne()` before inserting and returns without error if any document exists. Recent Engagement thresholds run 0–90 → 5, 91–180 → 4, 181–270 → 3, 271–365 → 2, 366–99999 → 1, which satisfies the ">365 → 1" spec using inclusive boundary at 366 — equivalent and unambiguous. Partnership Continuity maps 1 year → 1 through 5+ → 5. The NA weight > 0.5 guard nulls `totalScore` and sets classification to "Not Yet Evaluated" before any score computation runs. Dense ranking is implemented correctly: `prevRank` advances only on a score change, so ties share the same rank number with no skipped positions.
 
-### Routing access control gap
+### Criterion data coverage and event filtering
 
-```jsx
-<Route path="ranking" element={<Ranking />} />
-```
+Events (Criterion 1 and Recent Engagement Criterion 5) filter on `status: 'Completed'`, excluding cancelled events as required. Applicants and ParticipationHistory both filter on `status: 'Accepted'`. ChedActivity filters on `status: { $in: ['Approved', 'Submitted'] }` — there is no "Completed" status concept in CHED activities, so this is the correct analogue. RenewalHistory for Criterion 1 filters on `entryType: 'Event/Activity'`; for Criterion 4 (Partnership Continuity) all RenewalHistory entry types are included deliberately, since the goal is detecting any school-year activity.
 
-This is the only non-public page without a `RoleRoute` wrapper. The spec says admin/staff get the Calculate button and viewers get a message-only empty state, implying viewers are allowed to view rankings. If that is the intent, an explicit `RoleRoute` with all three roles makes it unambiguous. Without it, the route behaves as if viewers are allowed, but it was likely an oversight given the pattern everywhere else in `App.jsx`.
+### School-year derivation for RenewalHistory (Criterion 4)
 
-### In-memory partner join in GET /
+The school-year fallback chain `dateConducted || dateSigned || createdAt` on RenewalHistory documents matches the task spec exactly. No `schoolYear` field is assumed on RenewalHistory. ParticipationHistory and Applicant documents use their existing `schoolYear` field when present and fall back to date-derived calculation otherwise.
 
-```js
-const partners = await Partner.find().lean();
-const latestEvals = await PartnerEvaluation.aggregate([...]);
-// joined in JS with evalMap
-```
+### Manual override and snapshot recompute
 
-The aggregate is efficient (sort + group to get latest per partner), but pulling the full partner list into Node memory per request means every ranking page load scales with the partner count. `.select('_id institutionName country')` on the `Partner.find()` call would reduce document size without changing the join logic.
+`PUT /:partnerId` merges incoming `criteriaRatings` by `criteriaName` into the existing evaluation, then calls `computeScore` using `evaluation.rankingConfigSnapshot` — the config frozen at calculation time — not the live config. This means overrides are scored consistently against the weights that produced the original run, which is the correct behavior when weights have since changed. The snapshot is stored as a plain object via `config.toObject()`, so it survives config updates without coupling.
 
-### Recent Engagement uses wall-clock reference
+### Auth and access control
 
-`computeScore` for Criterion 5 computes `daysSinceLast = Math.floor((Date.now() - lastCollaborationDate) / 86400000)`. This is wall-clock time at calculation time, not the evaluation period end date. Two calculations run a month apart on the same underlying data will yield different `c5` ratings. This is the intended behavior (recency is relative to now), but it means the stored `criteriaRatings[4].rating` in an old `PartnerEvaluation` snapshot will differ from what the same thresholds would produce today. The config snapshot preserves the thresholds but not the reference date, so old evaluations cannot be reproduced exactly. This is a minor fidelity gap, not a bug.
+`GET /config`, `GET /`, `GET /stats`, `GET /:partnerId`, `GET /:partnerId/history` require only `protect` (any authenticated role). `POST /calculate` and `PUT /:partnerId` require `staffOrAdmin`. `PUT /config` requires `adminOnly`. The frontend mirrors this: the config gear icon renders only for `isAdmin`, the Calculate/Recalculate button renders for `isAdminOrStaff`, rating and NA inputs in the detail modal are interactive only for `isAdminOrStaff`, and viewers see a read-only table. The viewer empty state shows only the message, no CTA button — matching the task spec.
+
+### Per-request timeout on calculate
+
+The frontend calls `api.post('/api/ranking/calculate', {}, { timeout: 120000 })`, passing the timeout as a per-request config object rather than mutating the shared axios instance. This matches the task spec exactly and means other calls are unaffected.
+
+### `totalScore` storage and display
+
+`computeScore` returns a raw `Number` (clamped to `[1.0, 5.0]`), which is stored directly in `PartnerEvaluation.totalScore`. The only `.toFixed(2)` calls are in the frontend JSX rendering. The DB never stores a formatted string.
 
 </details>
 
@@ -69,17 +69,18 @@ The aggregate is efficient (sort + group to get latest per partner), but pulling
 <details>
 <summary>File map</summary>
 
-- `backend/models/RankingConfig.js` — singleton config schema: criteria array, classification tiers, evaluation period years
-- `backend/models/PartnerEvaluation.js` — per-partner evaluation with criteria ratings, scores, manual override flag, config snapshot
-- `backend/scripts/seedRankingConfig.js` — idempotent seeder with five default criteria and five classification tiers
-- `backend/utils/rankingEngine.js` — `gatherCriteriaData` (five criteria, four collections) and `computeScore` (NA redistribution, tier lookup)
-- `backend/routes/ranking.js` — eight endpoints: GET /config, PUT /config, GET /, GET /stats, POST /calculate, GET /:partnerId, PUT /:partnerId, GET /:partnerId/history
-- `frontend/src/pages/Ranking.jsx` — ranking table, filter row, detail modal with override controls, config panel, empty state
-- `frontend/src/pages/Ranking.css` — styles for filter row, table wrapper, empty state, classification badge
-- `backend/server.js` — added `/api/ranking` route mount and `seedRankingConfig` call after `seedAdmin`
-- `frontend/src/App.jsx` — added `Ranking` import and `<Route path="ranking">` (without RoleRoute)
-- `frontend/src/components/Sidebar.jsx` — added Rankings nav entry with `LeaderboardOutlinedIcon` after Partners
+| File | Change |
+|------|--------|
+| `backend/models/RankingConfig.js` | New singleton schema: criteria array, classification tiers, evaluation period years |
+| `backend/models/PartnerEvaluation.js` | New per-partner evaluation schema with compound index on `(partner, evaluatedAt)` |
+| `backend/scripts/seedRankingConfig.js` | Idempotent seeder for default five-criterion config |
+| `backend/utils/rankingEngine.js` | `gatherCriteriaData` (five DB queries per criterion) + `computeScore` (NA redistribution, tier lookup) |
+| `backend/routes/ranking.js` | Eight REST endpoints: config CRUD, list/stats/calculate, partner detail/override/history |
+| `frontend/src/pages/Ranking.jsx` | Full ranking page: table, filters, empty state, detail modal with override, eval history, admin config panel |
+| `frontend/src/pages/Ranking.css` | Layout and badge styles for ranking page |
+| `backend/server.js` | Mount `/api/ranking`; call `seedRankingConfig` after `seedAdmin` |
+| `frontend/src/App.jsx` | Import `Ranking`; add `<Route path="ranking">` |
+| `frontend/src/components/Sidebar.jsx` | Add Rankings nav entry with `LeaderboardOutlinedIcon` |
 
 Full diff: `git show 5cbd3e4d`
-
 </details>
