@@ -23,8 +23,6 @@ const activityLogSchema = new mongoose.Schema(
       ],
       default: 'Other',
     },
-  },
-  {
     previousValue: { type: mongoose.Schema.Types.Mixed },
     newValue:      { type: mongoose.Schema.Types.Mixed },
   },
