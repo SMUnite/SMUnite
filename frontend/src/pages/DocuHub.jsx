@@ -506,7 +506,15 @@ export default function DocuHub() {
                       e.preventDefault();
                       setDragOver(false);
                       const dropped = e.dataTransfer.files[0];
-                      if (dropped) setFile(dropped);
+                      if (dropped) {
+                        const ext = dropped.name.split('.').pop().toLowerCase();
+                        if (!['pdf', 'doc', 'docx'].includes(ext)) {
+                          setFileError('Only PDF and Word documents (.doc, .docx) are accepted.');
+                          return;
+                        }
+                        setFileError('');
+                        setFile(dropped);
+                      }
                     }}
                     onClick={() => document.getElementById('dh-file-input').click()}
                   >
