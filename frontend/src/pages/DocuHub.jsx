@@ -71,11 +71,13 @@ export default function DocuHub() {
   const [editTarget, setEditTarget] = useState(null);
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [file,       setFile]       = useState(null);
+  const [fileError,  setFileError]  = useState('');
   const [saving,     setSaving]     = useState(false);
   const [saveError, setSaveError] = useState('');
   const [dragOver,   setDragOver]   = useState(false);
   const [stats,      setStats]      = useState({ total: 0, byType: [] });
   const [storage,    setStorage]    = useState({ usedGB: 0, capGB: 50, percent: 0, displayUsed: '0 MB', displayCap: '50 GB' });
+  const [showArchived, setShowArchived] = useState(false);
   const { user } = useAuth();
   const isViewer = user?.role === 'viewer';
 
