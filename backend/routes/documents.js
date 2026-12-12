@@ -284,6 +284,18 @@ router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
     if (!doc) return res.status(404).json({ message: 'Document not found' });
     // Remove the uploaded file from Supabase Storage
     if (doc.filePath) await deleteFromSupabase(doc.filePath);
+    try {
+      await ActivityLog.create({
+        action: 'Document Deleted',
+        description: `Deleted document "${doc.documentName}"`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: doc.documentName,
+        category: 'Other',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (document delete):', logErr.message);
+    }
     res.json({ message: 'Document deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
