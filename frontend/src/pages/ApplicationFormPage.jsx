@@ -461,7 +461,8 @@ export default function ApplicationFormPage() {
           </div>
         </div>
 
-        {/* Section 3 — Academic Background */}
+        {/* Section 3 — Academic Background (Student only) */}
+        {form.applicantType === 'Student' && (
         <div className="afp-section">
           <div className="afp-section-title">Academic Background</div>
           <div className="afp-grid">
@@ -485,8 +486,46 @@ export default function ApplicationFormPage() {
             </div>
           </div>
         </div>
+        )}
 
-        {/* Section 4 — Extra-Curricular */}
+        {/* Section 3 — Professional Background (Faculty/Staff only) */}
+        {form.applicantType === 'Faculty/Staff' && (
+        <div className="afp-section">
+          <div className="afp-section-title">Professional Background</div>
+          <div className="afp-grid">
+            <div className="afp-group">
+              <label>Department / College</label>
+              <input placeholder="e.g. College of Engineering" value={form.department}
+                onChange={e => set('department', e.target.value)} />
+            </div>
+            <div className="afp-group">
+              <label>Position / Designation</label>
+              <input placeholder="e.g. Assistant Professor, Staff" value={form.positionDesignation}
+                onChange={e => set('positionDesignation', e.target.value)} />
+            </div>
+            <div className="afp-group">
+              <label>Years of Service</label>
+              <input type="number" min="0" placeholder="e.g. 5" value={form.yearsOfService}
+                onChange={e => set('yearsOfService', e.target.value)} />
+            </div>
+            <div className="afp-group afp-full">
+              <label>Professional Affiliations</label>
+              <textarea rows={2} value={form.professionalAffiliations}
+                onChange={e => set('professionalAffiliations', e.target.value)}
+                placeholder="List professional memberships and affiliations" />
+            </div>
+            <div className="afp-group afp-full">
+              <label>Relevant Activities or Projects Conducted</label>
+              <textarea rows={2} value={form.relevantProjects}
+                onChange={e => set('relevantProjects', e.target.value)}
+                placeholder="List relevant activities or projects" />
+            </div>
+          </div>
+        </div>
+        )}
+
+        {/* Section 4 — Extra-Curricular (Student only) */}
+        {form.applicantType === 'Student' && (
         <div className="afp-section">
           <div className="afp-section-title">Extra-Curricular Activities</div>
           <div className="afp-grid">
@@ -502,6 +541,7 @@ export default function ApplicationFormPage() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Section 5 — Internationalization Exposures */}
         <div className="afp-section">
