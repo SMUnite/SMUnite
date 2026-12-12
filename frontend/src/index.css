@@ -72,6 +72,8 @@ input, select, textarea {
 .badge-new      { background: #d1d5e8; color: #292974; }
 .badge-accepted { background: #dcfce7; color: #16a34a; }
 .badge-rejected { background: #fee2e2; color: #dc2626; }
+.badge-archived { background: #e5e7eb; color: #6b7280; }
+.badge-rejected { background: #fee2e2; color: #dc2626; }
 
 /* Card */
 .card {
