@@ -123,7 +123,7 @@ export default function Ranking({ embedded = false }) {
 
   useEffect(() => {
     if (!isAdmin) return;
-    api.get('/api/ranking/config').then(({ data }) => setConfig(data)).catch(() => {});
+    api.get('/ranking/config').then(({ data }) => setConfig(data)).catch(() => {});
   }, [isAdmin]);
 
   // Debounce search
