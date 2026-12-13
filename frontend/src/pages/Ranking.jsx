@@ -137,7 +137,7 @@ export default function Ranking({ embedded = false }) {
     setCalculating(true);
     setCalcError('');
     try {
-      await api.post('/api/ranking/calculate', {}, { timeout: 120000 });
+      await api.post('/ranking/calculate', {}, { timeout: 120000 });
       await Promise.all([fetchRankings(), fetchCountries()]);
     } catch (err) {
       setCalcError(err.response?.data?.message || 'Calculation failed.');
