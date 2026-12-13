@@ -6,8 +6,11 @@
       "use": "@vercel/node"
     },
     {
-      "src": "frontend/dist/**",
-      "use": "@vercel/static"
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
     }
   ],
   "routes": [
@@ -15,15 +18,13 @@
     { "src": "/uploads/(.*)", "dest": "backend/server.js" },
     {
       "src": "/SMUnite_User_Manual_v7.pdf",
-      "dest": "frontend/dist/SMUnite_User_Manual_v7.pdf",
+      "dest": "/SMUnite_User_Manual_v7.pdf",
       "headers": {
         "Content-Type": "application/pdf",
         "Content-Disposition": "attachment; filename=\"SMUnite_User_Manual_v7.pdf\""
       }
     },
-    { "src": "/SMUnite_User_Manual/(.*)", "dest": "frontend/dist/SMUnite_User_Manual/$1" },
-    { "src": "/assets/(.*)", "dest": "frontend/dist/assets/$1" },
-    { "src": "/(.*\\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|map|webm|mp4|pdf))", "dest": "frontend/dist/$1" },
-    { "src": "/(.*)", "dest": "frontend/dist/index.html" }
+    { "src": "/SMUnite_User_Manual/(.*)", "dest": "/SMUnite_User_Manual/$1" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
