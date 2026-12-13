@@ -217,6 +217,7 @@ router.get('/dashboard', protect, async (req, res) => {
     const inboundFaculty  = await Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty' });
     const inboundStudent  = await Applicant.countDocuments({ mobilityType: 'Inbound Foreign Students' });
     const outboundFaculty = await Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty' });
+    const outboundStudent = await Applicant.countDocuments({ mobilityType: 'Outbound Filipino Students' });
 
     res.json({
       totalPartners: allPartners.length,
@@ -227,6 +228,7 @@ router.get('/dashboard', protect, async (req, res) => {
       inboundFaculty,
       inboundStudent,
       outboundFaculty,
+      outboundStudent,
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
