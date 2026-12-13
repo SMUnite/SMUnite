@@ -107,8 +107,8 @@ export default function Ranking({ embedded = false }) {
   // Fetch the full unfiltered list once to build the stable country dropdown.
   const fetchCountries = useCallback(async () => {
     try {
-      const { data } = await api.get('/api/ranking');
-      const allCountries = [...new Set(data.map(r => r.partner.country).filter(Boolean))].sort();
+      const { data } = await api.get('/ranking');
+      const allCountries = [...new Set((Array.isArray(data) ? data : []).map(r => r.partner?.country).filter(Boolean))].sort();
       setCountries(allCountries);
     } catch (_) {}
   }, []);
