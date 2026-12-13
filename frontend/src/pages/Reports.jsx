@@ -866,6 +866,13 @@ export default function Reports() {
       </div>
     ),
 
+    // Ranking
+    ranking: (
+      <div className="rpt-panel">
+        <Ranking embedded={true} />
+      </div>
+    ),
+
     // Insights — Decision Support
     insights: (
       <div className="rpt-panel">
