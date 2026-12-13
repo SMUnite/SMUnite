@@ -49,8 +49,7 @@ const applicantSchema = new mongoose.Schema(
     // Mobility direction for faculty (Inbound = visiting faculty, Outbound = SMU faculty going abroad)
     mobilityDirection: {
       type: String,
-      enum: ['Inbound', 'Outbound'],
-      default: null,
+      enum: ['Inbound', 'Outbound', null],
     },
     schoolYear: { type: String },
     notes: { type: String },
