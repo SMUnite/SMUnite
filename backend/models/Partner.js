@@ -70,11 +70,11 @@ const partnerSchema = new mongoose.Schema(
       },
     ],
 
-    // ── Preferred means of communication ──
+    // ── Preferred means of communication (multi-select) ──
+    // Migration note: legacy documents stored as a single String are displayed as-is
     preferredContact: {
-      type: String,
-      enum: ['Email', 'Phone Call', 'Video Conference', 'Other', ''],
-      default: '',
+      type: [String],
+      default: [],
     },
     // ── Areas of Collaboration (multi-select) ──
     areasOfCollaboration: [{ type: String }],   // values from COLLAB_AREAS

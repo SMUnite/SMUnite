@@ -49,6 +49,8 @@ const EMPTY_FORM = {
   focalSocial: '',
   benefits: '',
   annualFee: '',
+  feeCurrency: 'PHP',
+  feeAmount: '',
   notes: '',
 };
 
@@ -126,6 +128,8 @@ export default function Memberships() {
       focalSocial:      m.focalSocial  || '',
       benefits:         m.benefits     || '',
       annualFee:        m.annualFee    || '',
+      feeCurrency:      m.feeCurrency  || 'PHP',
+      feeAmount:        m.feeAmount != null ? String(m.feeAmount) : '',
       notes:            m.notes        || '',
     });
     setShowModal(true);
@@ -330,7 +334,11 @@ export default function Memberships() {
                         ? ` — ${viewItem.daysBeforeExpiry} days left` : ''}
                     </span>
                   </div>
-                  <div className="mb-detail-row"><span>Annual Fee</span>{viewItem.annualFee || '—'}</div>
+                  <div className="mb-detail-row"><span>Annual Fee</span>{
+                    viewItem.feeAmount != null && viewItem.feeAmount !== ''
+                      ? `${viewItem.feeCurrency || ''} ${Number(viewItem.feeAmount).toLocaleString()}`.trim()
+                      : (viewItem.annualFee || '—')
+                  }</div>
                   <div className="mb-detail-row">
                     <span>Website</span>
                     {viewItem.website
@@ -496,11 +504,34 @@ export default function Memberships() {
                   </div>
                   <div className="mb-form-group mb-form-full">
                     <label>Annual Fee</label>
-                    <input
-                      placeholder="e.g. USD 500 / year"
-                      value={form.annualFee}
-                      onChange={e => setForm(f => ({ ...f, annualFee: e.target.value }))}
-                    />
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <select
+                        style={{ width: 110, flexShrink: 0 }}
+                        value={form.feeCurrency}
+                        onChange={e => setForm(f => ({ ...f, feeCurrency: e.target.value }))}
+                      >
+                        <option value="PHP">PHP (₱)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="JPY">JPY (¥)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="AUD">AUD (A$)</option>
+                        <option value="CAD">CAD (C$)</option>
+                        <option value="SGD">SGD (S$)</option>
+                        <option value="KRW">KRW (₩)</option>
+                        <option value="CNY">CNY (¥)</option>
+                        <option value="Other">Other</option>
+                      </select>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        placeholder="0.00"
+                        style={{ flex: 1 }}
+                        value={form.feeAmount}
+                        onChange={e => setForm(f => ({ ...f, feeAmount: e.target.value }))}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -538,7 +569,7 @@ export default function Memberships() {
                         placeholder="+63 9XX XXX XXXX"
                         style={{ flex: 1 }}
                         value={form.focalPhone}
-                        onChange={e => setForm(f => ({ ...f, focalPhone: e.target.value }))}
+                        onChange={e => setForm(f => ({ ...f, focalPhone: e.target.value.replace(/[^0-9\-() ]/g, '') }))}
                       />
                     </div>
                   </div>

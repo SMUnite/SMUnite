@@ -58,7 +58,7 @@ const EMPTY_FORM = {
   titleOfAgreement: '',
   mouStatus: 'Active', dateSigned: '', expirationDate: '',
   contactPersons: [{ ...EMPTY_CONTACT }],
-  preferredContact: '',
+  preferredContact: [],
   disciplineCovered: '',
   natureOfCooperation: '',
   implementingUnit: '', withEvidence: false,
@@ -323,7 +323,9 @@ export default function Partners() {
       disciplineCovered:     Array.isArray(p.disciplineCovered)
         ? p.disciplineCovered.join(', ')
         : p.disciplineCovered || '',
-      preferredContact: p.preferredContact || '',
+      preferredContact: Array.isArray(p.preferredContact)
+        ? p.preferredContact
+        : (p.preferredContact ? [p.preferredContact] : []),
       contactPersons,
     });
     setStep(1);
@@ -352,7 +354,7 @@ export default function Partners() {
         disciplineCovered: form.disciplineCovered
           ? form.disciplineCovered.split(',').map(a => a.trim()).filter(Boolean)
           : [],
-        preferredContact: form.preferredContact || '',
+        preferredContact: Array.isArray(form.preferredContact) ? form.preferredContact : (form.preferredContact ? [form.preferredContact] : []),
       };
       if (editTarget) {
         await api.put(`/partners/${editTarget._id}`, payload);
@@ -674,7 +676,11 @@ export default function Partners() {
                     {!(detailPartner.contactPersons?.length || detailPartner.contactPhone) && '—'}
                   </div>
                 </div>
-                <div className="detail-row"><span>Preferred Contact</span>{detailPartner.preferredContact || '—'}</div>
+                <div className="detail-row"><span>Preferred Contact</span>{
+                  Array.isArray(detailPartner.preferredContact)
+                    ? (detailPartner.preferredContact.length ? detailPartner.preferredContact.join(', ') : '—')
+                    : (detailPartner.preferredContact || '—')
+                }</div>
                 <div className="detail-row"><span>Implementing Unit</span>{detailPartner.implementingUnit || '—'}</div>
                 <div className="detail-row"><span>School Year</span>{detailPartner.schoolYear || '—'}</div>
                 {detailPartner.mouStatus === 'Terminated' && (
@@ -1306,13 +1312,24 @@ export default function Partners() {
                     </div>
                     <div className="form-group form-full">
                       <label>Preferred Means of Communication</label>
-                      <select value={form.preferredContact} onChange={e => setForm({ ...form, preferredContact: e.target.value })}>
-                        <option value="">— Select —</option>
-                        <option>Email</option>
-                        <option>Phone Call</option>
-                        <option>Video Conference</option>
-                        <option>Other</option>
-                      </select>
+                      <div className="pref-comm-checkboxes">
+                        {['Email', 'Phone Call', 'Video Conference', 'In-Person Meeting', 'Other'].map(opt => (
+                          <label key={opt} className="pref-comm-option">
+                            <input
+                              type="checkbox"
+                              checked={Array.isArray(form.preferredContact) ? form.preferredContact.includes(opt) : form.preferredContact === opt}
+                              onChange={e => {
+                                const current = Array.isArray(form.preferredContact) ? form.preferredContact : (form.preferredContact ? [form.preferredContact] : []);
+                                const updated = e.target.checked
+                                  ? [...current, opt]
+                                  : current.filter(v => v !== opt);
+                                setForm({ ...form, preferredContact: updated });
+                              }}
+                            />
+                            {opt}
+                          </label>
+                        ))}
+                      </div>
                     </div>
                     <div className="form-section-label">CHED & Compliance</div>
                     <div className="form-group">

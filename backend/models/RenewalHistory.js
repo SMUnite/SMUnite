@@ -21,7 +21,7 @@ const renewalSchema = new mongoose.Schema(
     documents:        [{ type: String }],
     mouStatus: {
       type: String,
-      enum: ['Active', 'Pending', 'Expired', 'No Agreement', 'No Activity'],
+      enum: ['Active', 'Expiring Soon', 'Pending', 'Expired', 'No Agreement', 'No Activity'],
       default: 'Active',
     },
     dateSigned:     { type: Date },

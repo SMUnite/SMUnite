@@ -623,3 +623,26 @@
     overflow-x: auto;
   }
 }
+
+/* Preferred Means of Communication checkboxes */
+.pref-comm-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 4px;
+}
+.pref-comm-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  user-select: none;
+}
+.pref-comm-option input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  accent-color: #292974;
+}

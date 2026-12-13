@@ -42,7 +42,12 @@ const membershipSchema = new mongoose.Schema(
 
     // Benefits and obligations
     benefits: { type: String },   // free text
-    annualFee: { type: String },  // e.g. "USD 500 / year"
+    // Annual fee — stored as currency + numeric amount for structured display.
+    // Migration note: legacy records used a plain String in `annualFee`.
+    // New records use feeCurrency + feeAmount; annualFee kept for backwards compat read.
+    annualFee:    { type: String },  // legacy free-text field (read-only for old records)
+    feeCurrency:  { type: String, default: '' },  // e.g. 'PHP', 'USD'
+    feeAmount:    { type: Number, default: null }, // numeric amount
 
     notes: { type: String },
 

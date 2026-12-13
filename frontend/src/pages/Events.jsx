@@ -727,8 +727,11 @@ export default function Events() {
             <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} /> Calendar
           </button>
         </div>
-        <button className="btn btn-outline btn-sm" onClick={() => window.open('/apply', '_blank')}>
-          <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} /> Public Form
+        <button className="btn btn-outline btn-sm" onClick={() => window.open('/apply/student', '_blank')}>
+          <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} /> Student Form
+        </button>
+        <button className="btn btn-outline btn-sm" onClick={() => window.open('/apply/faculty', '_blank')}>
+          <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} /> Faculty/Staff Form
         </button>
         {!isViewer && (
           <button className="btn btn-primary btn-sm" onClick={openAdd}>

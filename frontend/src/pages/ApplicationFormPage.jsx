@@ -73,10 +73,13 @@ const buildFullName = (f) => {
   return f.suffix ? `${base} ${f.suffix}` : base;
 };
 
-export default function ApplicationFormPage() {
+export default function ApplicationFormPage({ formType }) {
   const [events, setEvents] = useState([]);
   const [chedActivities, setChedActivities] = useState([]);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(() => ({
+    ...EMPTY_FORM,
+    applicantType: formType === 'student' ? 'Student' : formType === 'faculty' ? 'Faculty/Staff' : '',
+  }));
   const [selectedActivity, setSelectedActivity] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -193,7 +196,7 @@ export default function ApplicationFormPage() {
           <div className="afp-success-icon">✓</div>
           <h2>Application Submitted!</h2>
           <p>Your application has been submitted successfully. You will be notified by the Internationalization Office regarding your application status.</p>
-          <button className="afp-btn" onClick={() => { setSubmitted(false); setForm(EMPTY_FORM); setSelectedActivity(''); }}>
+          <button className="afp-btn" onClick={() => { setSubmitted(false); setForm({ ...EMPTY_FORM, applicantType: formType === 'student' ? 'Student' : formType === 'faculty' ? 'Faculty/Staff' : '' }); setSelectedActivity(''); }}>
             Submit Another Application
           </button>
         </div>
@@ -281,13 +284,18 @@ export default function ApplicationFormPage() {
         </div>
         <div className="afp-header-title">
           <div className="afp-doc-code">EOMS-IZN-FO-005 · Rev. 01</div>
-          <h1>Internationalization Activity Application Form for Students</h1>
+          <h1>
+            {formType === 'faculty'
+              ? 'Internationalization Activity Application Form for Faculty / Staff'
+              : 'Internationalization Activity Application Form for Students'}
+          </h1>
         </div>
       </div>
 
       <form className="afp-form" onSubmit={handleSubmit}>
 
-        {/* Applicant Type Selector */}
+        {/* Applicant Type Selector — only shown on the generic /apply form */}
+        {!formType && (
         <div className="afp-section afp-type-selector">
           <div className="afp-section-title">Applicant Type</div>
           <div className="afp-grid">
@@ -318,6 +326,7 @@ export default function ApplicationFormPage() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Section 1 — Activity Details */}
         <div className="afp-section">
@@ -451,7 +460,7 @@ export default function ApplicationFormPage() {
                   type="tel"
                   style={{ flex: 1 }}
                   value={form.contactNumber}
-                  onChange={e => set('contactNumber', e.target.value)}
+                  onChange={e => set('contactNumber', e.target.value.replace(/[^0-9\-() ]/g, ''))}
                 />
               </div>
             </div>
