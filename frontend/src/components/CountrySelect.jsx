@@ -95,7 +95,7 @@ export default function CountrySelect({
 
   const select = useCallback(
     (country) => {
-      setInputVal(country.name);
+      setInputVal(countryDisplay(country));
       setOpen(false);
       setFocused(0);
       if (onChange) onChange(country.name);
