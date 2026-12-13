@@ -19,14 +19,15 @@
 /* Stat cards */
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
   flex-shrink: 0;
 }
-.stat-card { padding: 12px 16px; gap: 3px; }
-.stat-card .stat-label  { font-size: 13px; }
-.stat-card .stat-value  { font-size: 28px; }
-.stat-card .stat-change { font-size: 11px; }
+.stat-card { padding: 10px 12px; gap: 2px; }
+.stat-card .stat-icon { display: none; }
+.stat-card .stat-label  { font-size: 11px; }
+.stat-card .stat-value  { font-size: 22px; }
+.stat-card .stat-change { font-size: 10px; }
 
 /* ─────────────────────────────────────────────
    MAIN CONTENT AREA
