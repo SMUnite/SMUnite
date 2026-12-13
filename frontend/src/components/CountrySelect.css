@@ -5,7 +5,11 @@
   width: 100%;
 }
 
-.cs-input {
+/* ---- Trigger (closed state: flag + name; open state: flag + search input) ---- */
+.cs-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: 100%;
   padding: 7px 12px;
   border: 1px solid #e5e7eb;
@@ -13,20 +17,61 @@
   font-size: 13px;
   color: #374151;
   background: #fff;
+  cursor: pointer;
   outline: none;
   box-sizing: border-box;
   transition: border-color 0.15s;
+  min-height: 34px;
 }
 
-.cs-input:focus {
+.cs-trigger:hover {
+  border-color: #292974;
+}
+
+.cs-trigger:focus-within {
   border-color: #292974;
   box-shadow: 0 0 0 2px rgba(41, 41, 116, 0.1);
 }
 
-.cs-input:disabled {
+.cs-trigger.disabled {
   background: #f9fafb;
   color: #9ca3af;
   cursor: not-allowed;
+}
+
+.cs-trigger-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-trigger-placeholder {
+  flex: 1;
+  color: #9ca3af;
+}
+
+/* Transparent inline search input inside the trigger */
+.cs-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #374151;
+  padding: 0;
+  min-width: 0;
+}
+
+/* ---- Flag icon ---- */
+.cs-flag {
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  background-size: cover;
 }
 
 .cs-dropdown {
