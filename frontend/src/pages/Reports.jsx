@@ -207,6 +207,7 @@ const TABS = [
   { key: 'events',      label: 'Events',            Icon: EventOutlinedIcon },
   { key: 'memberships', label: 'Memberships',       Icon: CardMembershipOutlinedIcon },
   { key: 'ched',        label: 'CHED',              Icon: FactCheckOutlinedIcon },
+  { key: 'ranking',     label: 'Ranking',           Icon: LeaderboardOutlinedIcon },
   { key: 'insights',    label: 'Insights',          Icon: AutoAwesomeOutlinedIcon },
 ];
 
