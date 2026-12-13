@@ -46,6 +46,12 @@ const applicantSchema = new mongoose.Schema(
     // Faculty / Visitor info
     isFaculty: { type: Boolean, default: false },
     isForeignVisitor: { type: Boolean, default: false },
+    // Mobility direction for faculty (Inbound = visiting faculty, Outbound = SMU faculty going abroad)
+    mobilityDirection: {
+      type: String,
+      enum: ['Inbound', 'Outbound'],
+      default: null,
+    },
     schoolYear: { type: String },
     notes: { type: String },
     // Spreadsheet-sourced fields

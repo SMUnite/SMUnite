@@ -80,9 +80,9 @@ app.get('/api/stats', async (req, res) => {
     const Applicant = require('./models/Applicant');
     const [partners, inboundFaculty, inboundStudent, outboundFaculty, outboundStudent] = await Promise.all([
       Partner.countDocuments(),
-      Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty' }),
+      Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty', mobilityDirection: 'Inbound' }),
       Applicant.countDocuments({ mobilityType: 'Inbound Foreign Students' }),
-      Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty' }),
+      Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty', mobilityDirection: 'Outbound' }),
       Applicant.countDocuments({ mobilityType: 'Outbound Filipino Students' }),
     ]);
     res.json({ partners, inboundFaculty, inboundStudent, outboundFaculty, outboundStudent });

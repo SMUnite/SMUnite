@@ -84,7 +84,7 @@ const EMPTY_FORM = {
   firstName: '', middleName: '', lastName: '', suffix: '', idNumber: '',
   studentName: '', courseAndYear: '', studentLeadership: '',
   school: '', schoolYear: '',
-  mobilityType: '',
+  mobilityType: '', mobilityDirection: '',
   programType: '', dateOfActivity: '',
   natureOfInvolvement: '', platform: '',
   activityType: '', activityStatus: '',
@@ -103,7 +103,7 @@ const EMPTY_FORM = {
 
 const EMPTY_PARTICIPATION_FORM = {
   schoolYear: '', programType: '', activityName: '',
-  mobilityType: '',
+  mobilityType: '', mobilityDirection: '',
   activityType: '', activityStatus: '',
   activityStartDate: '', activityEndDate: '',
   dateOfActivity: '', platform: '', natureOfInvolvement: '',
@@ -1049,7 +1049,7 @@ export default function Applicants() {
                         <label>Mobility Type</label>
                         <select
                           value={participationForm.mobilityType || ''}
-                          onChange={e => setParticipationForm({ ...participationForm, mobilityType: e.target.value })}
+                          onChange={e => setParticipationForm({ ...participationForm, mobilityType: e.target.value, mobilityDirection: '' })}
                         >
                           <option value="">— Select —</option>
                           <option value="Outbound Filipino Students">Outbound SMU Students</option>
@@ -1058,6 +1058,19 @@ export default function Applicants() {
                           <option value="Foreign Visitors">Foreign Visitors</option>
                         </select>
                       </div>
+                      {participationForm.mobilityType === 'IZN Involvement of Faculty' && (
+                        <div className="ph-log-group">
+                          <label>Faculty Direction</label>
+                          <select
+                            value={participationForm.mobilityDirection || ''}
+                            onChange={e => setParticipationForm({ ...participationForm, mobilityDirection: e.target.value })}
+                          >
+                            <option value="">— Select —</option>
+                            <option value="Inbound">Inbound (Visiting Faculty)</option>
+                            <option value="Outbound">Outbound (SMU Faculty Abroad)</option>
+                          </select>
+                        </div>
+                      )}
                       <div className="ph-log-group">
                         <label>Activity Type</label>
                         <select
@@ -1420,7 +1433,7 @@ export default function Applicants() {
                       <label>Mobility Type *</label>
                       <select
                         value={form.mobilityType}
-                        onChange={e => setForm({ ...form, mobilityType: e.target.value })}
+                        onChange={e => setForm({ ...form, mobilityType: e.target.value, mobilityDirection: '' })}
                       >
                         <option value="">— Select —</option>
                         <option value="Outbound Filipino Students">Outbound SMU Students</option>
@@ -1430,6 +1443,19 @@ export default function Applicants() {
                       </select>
                       {stepErrors.mobilityType && <span className="msw-field-error">{stepErrors.mobilityType}</span>}
                     </div>
+                    {form.mobilityType === 'IZN Involvement of Faculty' && (
+                      <div className="form-group">
+                        <label>Faculty Direction</label>
+                        <select
+                          value={form.mobilityDirection || ''}
+                          onChange={e => setForm({ ...form, mobilityDirection: e.target.value })}
+                        >
+                          <option value="">— Select —</option>
+                          <option value="Inbound">Inbound (Visiting Faculty)</option>
+                          <option value="Outbound">Outbound (SMU Faculty Abroad)</option>
+                        </select>
+                      </div>
+                    )}
                   </div>
                 </>
               )}
