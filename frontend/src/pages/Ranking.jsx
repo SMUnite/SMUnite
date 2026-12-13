@@ -158,8 +158,8 @@ export default function Ranking({ embedded = false }) {
     setHistoryData([]);
     try {
       const [{ data: evalData }, { data: hist }] = await Promise.all([
-        api.get(`/api/ranking/${partnerId}`),
-        api.get(`/api/ranking/${partnerId}/history`),
+        api.get(`/ranking/${partnerId}`),
+        api.get(`/ranking/${partnerId}/history`),
       ]);
       setDetailData(evalData);
       setHistoryData(hist);
