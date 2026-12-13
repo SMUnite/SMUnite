@@ -72,16 +72,17 @@ export default function CountrySelect({
         setOpen(false);
         // If the input doesn't match any country exactly, revert to the last valid value
         const exact = COUNTRIES.find(
-          (c) => c.name.toLowerCase() === (inputVal || '').toLowerCase()
+          (c) => c.name.toLowerCase() === searchTerm
         );
         if (!exact) {
-          setInputVal(value || '');
+          const prev = COUNTRIES.find((c) => c.name === value);
+          setInputVal(prev ? countryDisplay(prev) : value || '');
         }
       }
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, [inputVal, value]);
+  }, [inputVal, value, searchTerm]);
 
   // Scroll focused item into view
   useEffect(() => {
