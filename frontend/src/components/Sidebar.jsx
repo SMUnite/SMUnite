@@ -31,7 +31,6 @@ const navItems = [
   { path: '/docuhub',        label: 'Data Hub',                   Icon: FolderOutlinedIcon,          tour: 'nav-docuhub' },
   { path: '/activitylogs',   label: 'Activity Logs',              Icon: AssignmentOutlinedIcon,      tour: 'nav-activitylogs' },
   { path: '/reports',        label: 'IZN Data Analytics',         Icon: BarChartOutlinedIcon,        tour: 'nav-reports' },
-  { path: '/ranking',        label: 'Ranking',                    Icon: LeaderboardOutlinedIcon,     tour: 'nav-rankings' },
 ];
 
 export default function Sidebar({ isOpen = false }) {
