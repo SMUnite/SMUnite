@@ -3,20 +3,14 @@ import { COUNTRIES } from '../utils/countries';
 import './CountrySelect.css';
 
 /**
- * Converts an ISO 3166-1 alpha-2 country code to its Unicode flag emoji.
- * e.g. 'PH' → '🇵🇭', 'US' → '🇺🇸'
+ * Renders a circular flag image for a given ISO 3166-1 alpha-2 country code
+ * using the flag-icons CSS library (fi fi-xx classes).
  */
-const flagEmoji = (countryCode) =>
-  countryCode
-    .toUpperCase()
-    .split('')
-    .map((char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
-    .join('');
-
-/**
- * Returns the display string shown in the input and dropdown for a country.
- */
-const countryDisplay = (c) => `${flagEmoji(c.code)} ${c.name}`;
+const FlagIcon = ({ code }) => (
+  <span
+    className={`fi fi-${code.toLowerCase()} cs-flag`}
+  />
+);
 
 /**
  * CountrySelect — searchable dropdown for selecting a country by name.
@@ -35,32 +29,39 @@ export default function CountrySelect({
   className = '',
   disabled = false,
 }) {
-  // inputVal holds the display string (flag + name) or whatever the user is typing.
-  const [inputVal, setInputVal] = useState(() => {
-    if (!value) return '';
-    const c = COUNTRIES.find((c) => c.name === value);
-    return c ? countryDisplay(c) : value;
-  });
+  // searchVal holds the text the user is typing for filtering.
+  const [searchVal, setSearchVal] = useState('');
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(0); // index in filtered list
   const wrapperRef = useRef(null);
   const listRef = useRef(null);
+  const inputRef = useRef(null);
 
-  // Sync input when external value changes (e.g. form reset)
+  // Derive the currently selected country object from the external value prop.
+  const selectedCountry = COUNTRIES.find((c) => c.name === value) || null;
+
+  // When the dropdown opens, reset the search term so the full list shows.
+  const openDropdown = () => {
+    setSearchVal('');
+    setFocused(0);
+    setOpen(true);
+  };
+
+  const closeDropdown = () => {
+    setOpen(false);
+    setSearchVal('');
+  };
+
+  // Sync state if external value is cleared (e.g. form reset)
   useEffect(() => {
     if (!value) {
-      setInputVal('');
-      return;
+      setSearchVal('');
     }
-    const c = COUNTRIES.find((c) => c.name === value);
-    setInputVal(c ? countryDisplay(c) : value);
   }, [value]);
 
-  // Strip non-ASCII characters (flag emoji) from the typed string before filtering,
-  // so the search works on the country name portion only.
-  const searchTerm = inputVal.replace(/[^\x00-\x7F]/g, '').trim().toLowerCase();
+  const searchTerm = searchVal.trim().toLowerCase();
 
-  // Filter by name only, not by flag emoji.
+  // Filter by name.
   const filtered = COUNTRIES.filter((c) =>
     c.name.toLowerCase().includes(searchTerm)
   );
@@ -69,20 +70,12 @@ export default function CountrySelect({
   useEffect(() => {
     const handler = (e) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
-        setOpen(false);
-        // If the input doesn't match any country exactly, revert to the last valid value
-        const exact = COUNTRIES.find(
-          (c) => c.name.toLowerCase() === searchTerm
-        );
-        if (!exact) {
-          const prev = COUNTRIES.find((c) => c.name === value);
-          setInputVal(prev ? countryDisplay(prev) : value || '');
-        }
+        closeDropdown();
       }
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, [inputVal, value, searchTerm]);
+  }, []);
 
   // Scroll focused item into view
   useEffect(() => {
@@ -95,8 +88,7 @@ export default function CountrySelect({
 
   const select = useCallback(
     (country) => {
-      setInputVal(countryDisplay(country));
-      setOpen(false);
+      closeDropdown();
       setFocused(0);
       if (onChange) onChange(country.name);
     },
@@ -104,16 +96,15 @@ export default function CountrySelect({
   );
 
   const handleInputChange = (e) => {
-    setInputVal(e.target.value);
-    setOpen(true);
+    setSearchVal(e.target.value);
     setFocused(0);
+    if (!open) setOpen(true);
   };
 
   const handleKeyDown = (e) => {
     if (!open) {
       if (e.key === 'ArrowDown' || e.key === 'Enter') {
-        setOpen(true);
-        setFocused(0);
+        openDropdown();
         e.preventDefault();
       }
       return;
@@ -128,28 +119,51 @@ export default function CountrySelect({
       if (filtered[focused]) select(filtered[focused]);
       e.preventDefault();
     } else if (e.key === 'Escape') {
-      setOpen(false);
-      const prev = COUNTRIES.find((c) => c.name === value);
-      setInputVal(prev ? countryDisplay(prev) : value || '');
+      closeDropdown();
       e.preventDefault();
     }
   };
 
   return (
     <div className={`cs-wrapper${className ? ' ' + className : ''}`} ref={wrapperRef}>
-      <input
-        type="text"
-        className="cs-input"
-        value={inputVal}
-        placeholder={placeholder}
-        disabled={disabled}
-        autoComplete="off"
-        onChange={handleInputChange}
-        onFocus={() => setOpen(true)}
-        onKeyDown={handleKeyDown}
+      {/* Trigger area: shows flag + name when closed, search input when open */}
+      <div
+        className={`cs-trigger${disabled ? ' disabled' : ''}`}
+        onClick={() => { if (!disabled) { openDropdown(); inputRef.current && inputRef.current.focus(); } }}
+        role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
-      />
+      >
+        {open ? (
+          <>
+            {selectedCountry && <FlagIcon code={selectedCountry.code} />}
+            <input
+              ref={inputRef}
+              type="text"
+              className="cs-search-input"
+              value={searchVal}
+              placeholder={selectedCountry ? selectedCountry.name : placeholder}
+              autoComplete="off"
+              onChange={handleInputChange}
+              onKeyDown={handleKeyDown}
+              onClick={(e) => e.stopPropagation()}
+              autoFocus
+            />
+          </>
+        ) : (
+          <>
+            {selectedCountry ? (
+              <>
+                <FlagIcon code={selectedCountry.code} />
+                <span className="cs-trigger-label">{selectedCountry.name}</span>
+              </>
+            ) : (
+              <span className="cs-trigger-placeholder">{placeholder}</span>
+            )}
+          </>
+        )}
+      </div>
+
       {open && (
         <div className="cs-dropdown" role="listbox" ref={listRef}>
           {filtered.length === 0 ? (
@@ -164,7 +178,8 @@ export default function CountrySelect({
                 role="option"
                 aria-selected={c.name === value}
               >
-                <span className="cs-option-name">{countryDisplay(c)}</span>
+                <FlagIcon code={c.code} />
+                <span className="cs-option-name">{c.name}</span>
               </button>
             ))
           )}
