@@ -833,6 +833,13 @@ export default function GlobalMap() {
       <div className="map-filters">
         <div className="filter-group">
           <label>Filter By:</label>
+          <input
+            type="text"
+            className="map-search-input"
+            placeholder="Search institution..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
           <select value={region} onChange={e => setRegion(e.target.value)}>
             <option value="All">Region: All</option>
             <option>Asia</option><option>Europe</option><option>Americas</option>

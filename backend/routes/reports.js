@@ -622,4 +622,58 @@ router.get('/notifications', protect, async (req, res) => {
   }
 });
 
+// GET /api/reports/partners-by-year
+// Returns partners whose MOU start–expiration range overlaps the selected school year.
+// School year format: "2024-2025". Overlap = startDate <= SY end AND expirationDate >= SY start.
+router.get('/partners-by-year', protect, async (req, res) => {
+  try {
+    const { schoolYear } = req.query;
+    const allPartners = await Partner.find().lean();
+
+    // Build sorted list of distinct school years from partner dates
+    const sySet = new Set();
+    allPartners.forEach(p => {
+      if (p.dateSigned)      sySet.add(getSchoolYear(p.dateSigned));
+      if (p.expirationDate)  sySet.add(getSchoolYear(p.expirationDate));
+    });
+    const schoolYears = [...sySet].filter(Boolean).sort();
+
+    let filtered = allPartners;
+
+    if (schoolYear && schoolYear !== 'All') {
+      // Parse school year bounds: "2024-2025" → Jun 2024 – May 2025
+      const parts = schoolYear.split('-');
+      const startYear = parseInt(parts[0], 10);
+      const endYear   = parseInt(parts[1], 10);
+      if (!isNaN(startYear) && !isNaN(endYear)) {
+        const syStart = new Date(startYear, 5, 1);  // June 1 of start year
+        const syEnd   = new Date(endYear,   4, 31); // May 31 of end year
+        filtered = allPartners.filter(p => {
+          const moStart = p.dateSigned      ? new Date(p.dateSigned)      : null;
+          const moEnd   = p.expirationDate  ? new Date(p.expirationDate)  : null;
+          // Overlap: MOU must have started on or before SY end AND expired on or after SY start
+          // Partners with no expiration date are treated as still active
+          const startOk = moStart ? moStart <= syEnd : true;
+          const endOk   = moEnd   ? moEnd   >= syStart : true;
+          return startOk && endOk;
+        });
+      }
+    }
+
+    const result = filtered.map(p => ({
+      _id:             p._id,
+      institutionName: p.institutionName,
+      country:         p.country,
+      region:          p.region,
+      mouStatus:       getEffectiveStatus(p),
+      dateSigned:      p.dateSigned,
+      expirationDate:  p.expirationDate,
+    }));
+
+    res.json({ partners: result, schoolYears });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;

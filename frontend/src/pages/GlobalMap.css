@@ -40,6 +40,20 @@
   color: #374151;
   background: #fff;
   outline: none;
+
+.map-search-input {
+  padding: 6px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  outline: none;
+  width: 180px;
+}
+.map-search-input:focus {
+  border-color: #292974;
+}
   cursor: pointer;
 }
 

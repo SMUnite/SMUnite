@@ -26,7 +26,7 @@ const navItems = [
   { path: '/partnerhistory', label: 'Partnership History',        Icon: HistoryOutlinedIcon,         tour: 'nav-partnerhistory' },
   { path: '/applicants',     label: 'Global Mobility Participant', Icon: PeopleOutlinedIcon,         tour: 'nav-applicants' },
   { path: '/events',         label: 'Global Mobility Activities', Icon: EventOutlinedIcon,           tour: 'nav-events' },
-  { path: '/chedactivities', label: 'CHED Activities',            Icon: FactCheckOutlinedIcon,       tour: 'nav-chedactivities' },
+  // CHED Activities intentionally hidden from nav — data preserved, accessible via partner tabs and Reports
   { path: '/docuhub',        label: 'Data Hub',                   Icon: FolderOutlinedIcon,          tour: 'nav-docuhub' },
   { path: '/activitylogs',   label: 'Activity Logs',              Icon: AssignmentOutlinedIcon,      tour: 'nav-activitylogs' },
   { path: '/reports',        label: 'IZN Data Analytics',         Icon: BarChartOutlinedIcon,        tour: 'nav-reports' },

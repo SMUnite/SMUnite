@@ -201,14 +201,15 @@ const Empty = () => (
 
 // Tab Definitions
 const TABS = [
-  { key: 'trend',       label: 'Participation Trend', Icon: TrendingUpOutlinedIcon },
-  { key: 'partners',    label: 'Partners',          Icon: HandshakeOutlinedIcon },
-  { key: 'applicants',  label: 'Participants',      Icon: PeopleOutlinedIcon },
-  { key: 'events',      label: 'Events',            Icon: EventOutlinedIcon },
-  { key: 'memberships', label: 'Memberships',       Icon: CardMembershipOutlinedIcon },
-  { key: 'ched',        label: 'CHED',              Icon: FactCheckOutlinedIcon },
-  { key: 'ranking',     label: 'Ranking',           Icon: LeaderboardOutlinedIcon },
-  { key: 'insights',    label: 'Insights',          Icon: AutoAwesomeOutlinedIcon },
+  { key: 'trend',        label: 'Participation Trend', Icon: TrendingUpOutlinedIcon },
+  { key: 'partners',     label: 'Partners',            Icon: HandshakeOutlinedIcon },
+  { key: 'partners-year',label: 'Partners by Year',    Icon: HandshakeOutlinedIcon },
+  { key: 'applicants',   label: 'Participants',         Icon: PeopleOutlinedIcon },
+  { key: 'events',       label: 'Events',               Icon: EventOutlinedIcon },
+  { key: 'memberships',  label: 'Memberships',          Icon: CardMembershipOutlinedIcon },
+  { key: 'ched',         label: 'CHED',                 Icon: FactCheckOutlinedIcon },
+  { key: 'ranking',      label: 'Ranking',              Icon: LeaderboardOutlinedIcon },
+  { key: 'insights',     label: 'Insights',             Icon: AutoAwesomeOutlinedIcon },
 ];
 
 // Component
@@ -232,6 +233,19 @@ export default function Reports() {
       .finally(() => setEventsByYearLoad(false));
   };
 
+  // partners by school year
+  const [partnersYear,       setPartnersYear]       = useState('All');
+  const [partnersByYear,     setPartnersByYear]     = useState(null);
+  const [partnersByYearLoad, setPartnersByYearLoad] = useState(false);
+
+  const fetchPartnersByYear = (sy) => {
+    setPartnersByYearLoad(true);
+    api.get('/reports/partners-by-year', { params: sy !== 'All' ? { schoolYear: sy } : {} })
+      .then(r => setPartnersByYear(r.data))
+      .catch(console.error)
+      .finally(() => setPartnersByYearLoad(false));
+  };
+
   useEffect(() => {
     api.get('/reports/summary')
       .then(r => setData(r.data))
@@ -248,11 +262,16 @@ export default function Reports() {
     if (tab === 'events') fetchEventsByYear(eventsYear);
   }, [tab, eventsYear]);
 
+  // Fetch partners-by-year whenever that tab is active or school year changes
+  useEffect(() => {
+    if (tab === 'partners-year') fetchPartnersByYear(partnersYear);
+  }, [tab, partnersYear]);
+
   // derived chart datasets
   const regionData     = (data?.partnersByRegion    || []).map(r => ({ name: r._id,  value: r.count }));
   const statusData     = (data?.partnersByStatus    || []).map(s => ({ name: s._id,  value: s.count }));
   const mobilityData   = (data?.applicantsByMobility|| []).map(m => ({
-    name: m._id === 'Outbound Filipino Students' ? 'Outbound'
+    name: m._id === 'Outbound Filipino Students' ? 'Outbound SMU Students'
         : m._id === 'Inbound Foreign Students'   ? 'Inbound'
         : m._id === 'IZN Involvement of Faculty' ? 'Faculty'
         : m._id === 'Foreign Visitors'           ? 'Visitors' : (m._id || 'Other'),
@@ -545,6 +564,92 @@ export default function Reports() {
               </table>
             </div>
           </div>
+        )}
+      </div>
+    ),
+
+    // Partners by School Year
+    'partners-year': (
+      <div className="rpt-panel">
+        <div className="rpt-panel-header">
+          <span className="rpt-panel-title">Partners by School Year</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <label style={{ fontSize: 12, color: '#6b7280' }}>School Year:</label>
+            <select
+              className="rpt-year-select"
+              value={partnersYear}
+              onChange={e => setPartnersYear(e.target.value)}
+            >
+              <option value="All">All Years</option>
+              {(partnersByYear?.schoolYears || []).map(sy => (
+                <option key={sy} value={sy}>{sy}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {partnersByYearLoad ? (
+          <div className="rpt-loading">Loading…</div>
+        ) : !partnersByYear ? (
+          <div className="rpt-loading">Select a school year to view partners active during that period.</div>
+        ) : (
+          <>
+            <div className="rpt-stat-row">
+              <div className="rpt-stat-card">
+                <div className="rpt-stat-value">{partnersByYear.partners.length}</div>
+                <div className="rpt-stat-label">
+                  {partnersYear === 'All' ? 'Total Partners' : `Partners Active in ${partnersYear}`}
+                </div>
+              </div>
+              <div className="rpt-stat-card">
+                <div className="rpt-stat-value" style={{ color: '#16a34a' }}>
+                  {partnersByYear.partners.filter(p => p.mouStatus === 'Active').length}
+                </div>
+                <div className="rpt-stat-label">Currently Active</div>
+              </div>
+              <div className="rpt-stat-card">
+                <div className="rpt-stat-value" style={{ color: '#dc2626' }}>
+                  {partnersByYear.partners.filter(p => p.mouStatus === 'Expired').length}
+                </div>
+                <div className="rpt-stat-label">Now Expired</div>
+              </div>
+            </div>
+
+            <div className="table-wrapper" style={{ maxHeight: 400 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Institution</th>
+                    <th>Country</th>
+                    <th>Region</th>
+                    <th>MOU Start</th>
+                    <th>MOU Expiry</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {partnersByYear.partners.length === 0 ? (
+                    <tr><td colSpan={6} style={{ textAlign: 'center', color: '#6b7280', padding: 20 }}>No partners found for this school year.</td></tr>
+                  ) : partnersByYear.partners.map(p => (
+                    <tr key={p._id}>
+                      <td style={{ fontWeight: 600 }}>{p.institutionName}</td>
+                      <td>{p.country}</td>
+                      <td>{p.region}</td>
+                      <td>{p.dateSigned ? p.dateSigned.slice(0,10) : '—'}</td>
+                      <td>{p.expirationDate ? p.expirationDate.slice(0,10) : '—'}</td>
+                      <td>
+                        <span style={{
+                          padding: '2px 8px', borderRadius: 20, fontSize: 11, fontWeight: 600,
+                          background: p.mouStatus === 'Active' ? '#dcfce7' : p.mouStatus === 'Expired' ? '#fee2e2' : '#fef9c3',
+                          color:      p.mouStatus === 'Active' ? '#16a34a' : p.mouStatus === 'Expired' ? '#dc2626' : '#a16207',
+                        }}>{p.mouStatus}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     ),
