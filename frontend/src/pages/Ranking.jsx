@@ -95,8 +95,8 @@ export default function Ranking({ embedded = false }) {
       if (classification) params.classification = classification;
       if (country) params.country = country;
       if (sort) params.sort = sort;
-      const { data } = await api.get('/api/ranking', { params });
-      setRankings(data);
+      const { data } = await api.get('/ranking', { params });
+      setRankings(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load rankings.');
     } finally {
