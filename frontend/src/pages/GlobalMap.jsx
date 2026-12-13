@@ -112,7 +112,6 @@ export default function GlobalMap() {
   // Auto-start Nixie's journey once the globe is ready in international view
   useEffect(() => {
     if (!globeReady) return;
-    if (scopeRef.current !== 'international') return;
     try {
       if (!sessionStorage.getItem('smunite_nixie_played')) {
         // Write the flag before starting so navigating away mid-journey can't re-trigger.
@@ -180,8 +179,6 @@ export default function GlobalMap() {
     // close continent/region panel
     continentPanelRef.current = null;
     setContinentPanel(null);
-    phRegionRef.current = null;
-    setPhRegion(null);
 
     if (globeInstance.current && partner.latitude && partner.longitude) {
       globeInstance.current.controls().autoRotate = false;

@@ -1,0 +1,20 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "A",
+      "file": "frontend/src/pages/GlobalMap.jsx",
+      "line": 115,
+      "description": "scopeRef is undeclared. The statement `if (scopeRef.current !== 'international') return;` throws TypeError: Cannot read properties of undefined (reading 'current') when globeReady becomes true, because scopeRef was removed with the national-view cleanup but this guard was not removed. The error fires outside the try block so it is not caught. The Nixie auto-journey never starts on page load.",
+      "correction": "Delete line 115 (`if (scopeRef.current !== 'international') return;`) entirely. The check is always vacuously true now that there is no scope toggle."
+    },
+    {
+      "id": "B",
+      "file": "frontend/src/pages/GlobalMap.jsx",
+      "lines": [183, 184],
+      "description": "phRegionRef and setPhRegion are undeclared. Inside openPartner(), `phRegionRef.current = null;` throws TypeError: Cannot read properties of undefined (reading 'current'), preventing the partner detail dialog from ever opening. The subsequent `setPhRegion(null)` call would also throw TypeError (calling undefined as a function). Both identifiers were removed with the national-view cleanup but these two lines were not.",
+      "correction": "Delete lines 183 and 184 (`phRegionRef.current = null;` and `setPhRegion(null);`)."
+    }
+  ],
+  "reviewDoc": "c:\\Users\\Liatris\\Documents\\SMUnite\\.agents\\tasks\\smunite-6-fixes\\review.md"
+}
