@@ -18,9 +18,11 @@ import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined';
 import TrendingDownOutlinedIcon from '@mui/icons-material/TrendingDownOutlined';
 import TrendingFlatOutlinedIcon from '@mui/icons-material/TrendingFlatOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import LeaderboardOutlinedIcon from '@mui/icons-material/LeaderboardOutlined';
 import './Reports.css';
 import downloadCSV from '../utils/downloadCSV';
 import { Skeleton } from '../components/Skeleton';
+import Ranking from './Ranking';
 
 // ── Decision Insights engine ──────────────────────────────────────────────────
 // Rule-based DSS: reads summary data + trend and produces action-oriented insights.
