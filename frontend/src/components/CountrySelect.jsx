@@ -164,8 +164,7 @@ export default function CountrySelect({
                 role="option"
                 aria-selected={c.name === value}
               >
-                <span className="cs-option-name">{c.name}</span>
-                <span className="cs-option-dial">{c.dialCode}</span>
+                <span className="cs-option-name">{countryDisplay(c)}</span>
               </button>
             ))
           )}
