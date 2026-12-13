@@ -246,7 +246,7 @@ export default function Ranking({ embedded = false }) {
     setConfigSaving(true);
     setConfigSaveError('');
     try {
-      const { data } = await api.put('/api/ranking/config', editConfig);
+      const { data } = await api.put('/ranking/config', editConfig);
       setConfig(data);
       setShowConfig(false);
     } catch (err) {
