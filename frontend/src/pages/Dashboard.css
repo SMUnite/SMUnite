@@ -20,14 +20,14 @@
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
-.stat-card { padding: 8px 10px; gap: 1px; min-width: 0; }
+.stat-card { padding: 6px 8px; gap: 1px; min-width: 0; }
 .stat-card .stat-icon { display: none; }
-.stat-card .stat-label  { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stat-card .stat-value  { font-size: 20px; }
-.stat-card .stat-change { font-size: 10px; }
+.stat-card .stat-label  { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-card .stat-value  { font-size: 16px; }
+.stat-card .stat-change { font-size: 9px; }
 
 /* ─────────────────────────────────────────────
    MAIN CONTENT AREA
