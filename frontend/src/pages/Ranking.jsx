@@ -207,7 +207,7 @@ export default function Ranking({ embedded = false }) {
           : c.rating;
         return { criteriaName: c.criteriaName, rating, isNA };
       });
-      await api.put(`/api/ranking/${detailPartnerId}`, {
+      await api.put(`/ranking/${detailPartnerId}`, {
         criteriaRatings,
         adjustmentReason,
       });
