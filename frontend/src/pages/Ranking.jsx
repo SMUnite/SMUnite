@@ -262,7 +262,7 @@ export default function Ranking({ embedded = false }) {
   };
 
   return (
-    <div className="ranking-page">
+    <div className={embedded ? 'ranking-embedded' : 'ranking-page'}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
