@@ -470,6 +470,8 @@ export default function Ranking({ embedded = false }) {
 
   return (
     <div className={embedded ? 'ranking-embedded' : 'ranking-page'}>
+      {/* Sticky top — header + filters, never scrolls */}
+      <div className="rk-sticky-top">
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -547,7 +549,10 @@ export default function Ranking({ embedded = false }) {
           Showing filtered results
         </div>
       )}
+      </div>{/* end rk-sticky-top */}
 
+      {/* Scrollable body — only this part scrolls */}
+      <div className="rk-scroll-body">
       {/* Table / chart / states */}
       {loading ? (
         <p style={{ color: '#6b7280' }}>Loading rankings\u2026</p>
@@ -608,6 +613,7 @@ export default function Ranking({ embedded = false }) {
           </table>
         </div>
       )}
+      </div>{/* end rk-scroll-body */}
 
       {/* Detail Modal */}
       {detailPartnerId && (
