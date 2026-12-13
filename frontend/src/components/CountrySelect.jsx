@@ -3,6 +3,22 @@ import { COUNTRIES } from '../utils/countries';
 import './CountrySelect.css';
 
 /**
+ * Converts an ISO 3166-1 alpha-2 country code to its Unicode flag emoji.
+ * e.g. 'PH' → '🇵🇭', 'US' → '🇺🇸'
+ */
+const flagEmoji = (countryCode) =>
+  countryCode
+    .toUpperCase()
+    .split('')
+    .map((char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
+    .join('');
+
+/**
+ * Returns the display string shown in the input and dropdown for a country.
+ */
+const countryDisplay = (c) => `${flagEmoji(c.code)} ${c.name}`;
+
+/**
  * CountrySelect — searchable dropdown for selecting a country by name.
  *
  * Props:
@@ -19,7 +35,12 @@ export default function CountrySelect({
   className = '',
   disabled = false,
 }) {
-  const [inputVal, setInputVal] = useState(value || '');
+  // inputVal holds the display string (flag + name) or whatever the user is typing.
+  const [inputVal, setInputVal] = useState(() => {
+    if (!value) return '';
+    const c = COUNTRIES.find((c) => c.name === value);
+    return c ? countryDisplay(c) : value;
+  });
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(0); // index in filtered list
   const wrapperRef = useRef(null);
@@ -27,13 +48,21 @@ export default function CountrySelect({
 
   // Sync input when external value changes (e.g. form reset)
   useEffect(() => {
-    setInputVal(value || '');
+    if (!value) {
+      setInputVal('');
+      return;
+    }
+    const c = COUNTRIES.find((c) => c.name === value);
+    setInputVal(c ? countryDisplay(c) : value);
   }, [value]);
 
-  // Filter: if the typed value exactly matches a country name, show all (so list stays open after selection).
-  // Otherwise filter by substring match on name.
+  // Strip non-ASCII characters (flag emoji) from the typed string before filtering,
+  // so the search works on the country name portion only.
+  const searchTerm = inputVal.replace(/[^\x00-\x7F]/g, '').trim().toLowerCase();
+
+  // Filter by name only, not by flag emoji.
   const filtered = COUNTRIES.filter((c) =>
-    c.name.toLowerCase().includes((inputVal || '').toLowerCase())
+    c.name.toLowerCase().includes(searchTerm)
   );
 
   // Close on outside click
