@@ -129,7 +129,8 @@ export default function CountrySelect({
       e.preventDefault();
     } else if (e.key === 'Escape') {
       setOpen(false);
-      setInputVal(value || '');
+      const prev = COUNTRIES.find((c) => c.name === value);
+      setInputVal(prev ? countryDisplay(prev) : value || '');
       e.preventDefault();
     }
   };
