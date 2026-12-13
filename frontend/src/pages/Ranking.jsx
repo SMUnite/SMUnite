@@ -45,7 +45,7 @@ function formatPeriod(evaluationPeriod) {
   return `${formatDate(startDate)} \u2013 ${formatDate(endDate)}`;
 }
 
-export default function Ranking() {
+export default function Ranking({ embedded = false }) {
   const { user } = useAuth();
   const role = user?.role;
   const isAdminOrStaff = role === 'admin' || role === 'staff';
