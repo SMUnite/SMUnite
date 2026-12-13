@@ -3,7 +3,13 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import LeaderboardOutlinedIcon from '@mui/icons-material/LeaderboardOutlined';
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
+import BarChartIcon from '@mui/icons-material/BarChart';
 import CloseIcon from '@mui/icons-material/Close';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, Cell, PieChart, Pie, Legend, ReferenceLine,
+} from 'recharts';
 import './Ranking.css';
 
 const BADGE_STYLES = {
@@ -13,6 +19,15 @@ const BADGE_STYLES = {
   'Low Activity':      { color: '#ea580c', background: '#ffedd5' },
   'Inactive':          { color: '#dc2626', background: '#fee2e2' },
   'Not Yet Evaluated': { color: '#6b7280', background: '#f3f4f6' },
+};
+
+const CLASSIFICATION_COLORS = {
+  'Highly Active':     '#16a34a',
+  'Active':            '#2563eb',
+  'Moderately Active': '#d97706',
+  'Low Activity':      '#ea580c',
+  'Inactive':          '#dc2626',
+  'Not Yet Evaluated': '#9ca3af',
 };
 
 const CLASSIFICATIONS = [
@@ -45,6 +60,193 @@ function formatPeriod(evaluationPeriod) {
   return `${formatDate(startDate)} \u2013 ${formatDate(endDate)}`;
 }
 
+function shortenName(name, max = 25) {
+  if (!name) return '';
+  return name.length > max ? name.slice(0, max - 1) + '\u2026' : name;
+}
+
+// Custom tooltip for the bar chart
+function BarTooltipContent({ active, payload }) {
+  if (!active || !payload || !payload.length) return null;
+  const d = payload[0].payload;
+  return (
+    <div className="rk-chart-tooltip">
+      <div className="rk-chart-tooltip-title">{d.fullName}</div>
+      <div className="rk-chart-tooltip-row"><span>Country</span><span>{d.country || '\u2014'}</span></div>
+      <div className="rk-chart-tooltip-row"><span>Score</span><strong>{d.score != null ? d.score.toFixed(2) : '\u2014'}</strong></div>
+      <div className="rk-chart-tooltip-row"><span>Classification</span>
+        <span style={{ color: CLASSIFICATION_COLORS[d.classification] || '#6b7280', fontWeight: 600 }}>
+          {d.classification}
+        </span>
+      </div>
+      <div className="rk-chart-tooltip-row"><span>Last Collaboration</span><span>{formatDate(d.lastCollab)}</span></div>
+    </div>
+  );
+}
+
+// Custom tooltip for the pie chart
+function PieTooltipContent({ active, payload }) {
+  if (!active || !payload || !payload.length) return null;
+  const d = payload[0];
+  return (
+    <div className="rk-chart-tooltip">
+      <div className="rk-chart-tooltip-title" style={{ color: d.payload.color }}>{d.name}</div>
+      <div className="rk-chart-tooltip-row"><span>Count</span><strong>{d.value}</strong></div>
+      <div className="rk-chart-tooltip-row"><span>Percentage</span><span>{d.payload.pct}%</span></div>
+    </div>
+  );
+}
+
+// Custom label for pie slices
+function PieLabel({ cx, cy, midAngle, innerRadius, outerRadius, name, pct, value }) {
+  if (pct < 5) return null; // skip tiny slices
+  const RADIAN = Math.PI / 180;
+  const radius = innerRadius + (outerRadius - innerRadius) * 0.55;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+  return (
+    <text x={x} y={y} fill="#fff" textAnchor="middle" dominantBaseline="central" fontSize={11} fontWeight={700}>
+      {value}
+    </text>
+  );
+}
+
+function RankingChartView({ rankings }) {
+  // Separate evaluated vs not-yet-evaluated
+  const evaluated = rankings
+    .filter(r => r.evaluation.totalScore != null)
+    .sort((a, b) => (b.evaluation.totalScore || 0) - (a.evaluation.totalScore || 0));
+
+  const notEvaluated = rankings.filter(r => r.evaluation.totalScore == null);
+
+  // Build bar chart data
+  const barData = evaluated.map(r => ({
+    name: shortenName(r.partner.institutionName, 25),
+    fullName: r.partner.institutionName,
+    score: parseFloat((r.evaluation.totalScore || 0).toFixed(2)),
+    classification: r.evaluation.classification || 'Not Yet Evaluated',
+    country: r.partner.country,
+    lastCollab: r.evaluation.lastCollaborationDate,
+    color: CLASSIFICATION_COLORS[r.evaluation.classification] || '#9ca3af',
+  }));
+
+  // Not-yet-evaluated appended as gray entries
+  const notEvalBarData = notEvaluated.map(r => ({
+    name: shortenName(r.partner.institutionName, 25),
+    fullName: r.partner.institutionName,
+    score: 0,
+    classification: 'Not Yet Evaluated',
+    country: r.partner.country,
+    lastCollab: null,
+    color: '#9ca3af',
+  }));
+
+  const allBarData = [...barData, ...notEvalBarData];
+  const barChartHeight = Math.max(300, allBarData.length * 40);
+
+  // Build pie chart data
+  const classCounts = {};
+  rankings.forEach(r => {
+    const cls = r.evaluation.classification || 'Not Yet Evaluated';
+    classCounts[cls] = (classCounts[cls] || 0) + 1;
+  });
+  const total = rankings.length;
+  const pieData = Object.entries(classCounts)
+    .filter(([, count]) => count > 0)
+    .map(([name, count]) => ({
+      name,
+      value: count,
+      color: CLASSIFICATION_COLORS[name] || '#9ca3af',
+      pct: total > 0 ? Math.round((count / total) * 100) : 0,
+    }))
+    .sort((a, b) => {
+      const order = CLASSIFICATIONS.indexOf(a.name) - CLASSIFICATIONS.indexOf(b.name);
+      return order;
+    });
+
+  return (
+    <div className="rk-chart-view">
+      {/* Bar Chart */}
+      <div className="rk-chart-box">
+        <div className="rk-chart-box-title">Partner Scores by Institution</div>
+        {allBarData.length === 0 ? (
+          <div className="rk-chart-empty">No data to display</div>
+        ) : (
+          <ResponsiveContainer width="100%" height={barChartHeight}>
+            <BarChart
+              data={allBarData}
+              layout="vertical"
+              margin={{ top: 8, right: 60, left: 8, bottom: 8 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
+              <XAxis
+                type="number"
+                domain={[0, 5]}
+                tick={{ fontSize: 11 }}
+                tickCount={6}
+              />
+              <YAxis
+                dataKey="name"
+                type="category"
+                tick={{ fontSize: 11 }}
+                width={180}
+              />
+              <Tooltip content={<BarTooltipContent />} />
+              <ReferenceLine x={4.5} stroke="#16a34a" strokeDasharray="4 4" strokeWidth={1.5} label={{ value: '4.50', position: 'insideTopRight', fontSize: 10, fill: '#16a34a' }} />
+              <ReferenceLine x={3.5} stroke="#2563eb" strokeDasharray="4 4" strokeWidth={1.5} label={{ value: '3.50', position: 'insideTopRight', fontSize: 10, fill: '#2563eb' }} />
+              <Bar dataKey="score" radius={[0, 4, 4, 0]} maxBarSize={28} label={{ position: 'right', fontSize: 11, fill: '#374151', formatter: (v) => v > 0 ? v.toFixed(2) : '' }}>
+                {allBarData.map((entry, i) => (
+                  <Cell key={i} fill={entry.color} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+
+      {/* Pie Chart */}
+      <div className="rk-chart-box">
+        <div className="rk-chart-box-title">Classification Distribution</div>
+        {pieData.length === 0 ? (
+          <div className="rk-chart-empty">No data to display</div>
+        ) : (
+          <ResponsiveContainer width="100%" height={320}>
+            <PieChart>
+              <Pie
+                data={pieData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={110}
+                innerRadius={52}
+                paddingAngle={2}
+                labelLine={false}
+                label={PieLabel}
+              >
+                {pieData.map((entry, i) => (
+                  <Cell key={i} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip content={<PieTooltipContent />} />
+              <Legend
+                iconType="circle"
+                iconSize={10}
+                wrapperStyle={{ fontSize: 12 }}
+                formatter={(value, entry) => (
+                  <span style={{ color: '#374151' }}>
+                    {value} <span style={{ color: '#6b7280' }}>({entry.payload.value})</span>
+                  </span>
+                )}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Ranking({ embedded = false }) {
   const { user } = useAuth();
   const role = user?.role;
@@ -57,6 +259,9 @@ export default function Ranking({ embedded = false }) {
   const [error, setError] = useState('');
   const [calculating, setCalculating] = useState(false);
   const [calcError, setCalcError] = useState('');
+
+  // View mode
+  const [viewMode, setViewMode] = useState('list'); // 'list' | 'chart'
 
   // Filters
   const [search, setSearch] = useState('');
@@ -261,6 +466,8 @@ export default function Ranking({ embedded = false }) {
     }
   };
 
+  const filtersActive = !!(debouncedSearch || classification || country);
+
   return (
     <div className={embedded ? 'ranking-embedded' : 'ranking-page'}>
       {/* Header */}
@@ -272,6 +479,24 @@ export default function Ranking({ embedded = false }) {
           </h2>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          {/* List / Chart toggle */}
+          <div className="rk-view-toggle">
+            <button
+              className={`rk-view-btn${viewMode === 'list' ? ' active' : ''}`}
+              onClick={() => setViewMode('list')}
+              title="List view"
+            >
+              <FormatListBulletedIcon sx={{ fontSize: 16 }} /> List
+            </button>
+            <button
+              className={`rk-view-btn${viewMode === 'chart' ? ' active' : ''}`}
+              onClick={() => setViewMode('chart')}
+              title="Chart view"
+            >
+              <BarChartIcon sx={{ fontSize: 16 }} /> Chart
+            </button>
+          </div>
+
           {isAdmin && (
             <button className="btn-outline" onClick={openConfig} title="Ranking Config">
               <SettingsOutlinedIcon sx={{ fontSize: 18 }} />
@@ -316,7 +541,14 @@ export default function Ranking({ embedded = false }) {
         </select>
       </div>
 
-      {/* Table / states */}
+      {/* Filtered notice */}
+      {viewMode === 'chart' && filtersActive && (
+        <div className="rk-filter-notice">
+          Showing filtered results
+        </div>
+      )}
+
+      {/* Table / chart / states */}
       {loading ? (
         <p style={{ color: '#6b7280' }}>Loading rankings\u2026</p>
       ) : rankings.length === 0 ? (
@@ -334,6 +566,8 @@ export default function Ranking({ embedded = false }) {
             <p>No rankings have been calculated yet. Please contact an administrator.</p>
           )}
         </div>
+      ) : viewMode === 'chart' ? (
+        <RankingChartView rankings={rankings} />
       ) : (
         <div className="table-wrapper">
           <table>
