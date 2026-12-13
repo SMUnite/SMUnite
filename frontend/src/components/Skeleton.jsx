@@ -107,7 +107,7 @@ export function SkeletonDashboard() {
 
       {/* Stat cards */}
       <div className="sk-stat-grid">
-        {[80, 100, 70, 90, 80, 75, 85, 70].map((w, i) => (
+        {[80, 100, 70, 90, 80, 75, 85].map((w, i) => (
           <div key={i} className="sk-stat-card">
             <Skeleton height={10} width={w} style={{ marginBottom: 8 }} />
             <Skeleton height={20} width={40} />
