@@ -116,6 +116,8 @@
 .login-stat {
   flex: 1;
   text-align: center;
+  min-width: 0;
+  padding: 0 4px;
 }
 
 .login-stat-divider {
@@ -126,7 +128,7 @@
 }
 
 .login-stat-value {
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 800;
   color: #fff;
   line-height: 1;
@@ -134,7 +136,7 @@
 }
 
 .login-stat-name {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   color: rgba(255,255,255,0.5);
   letter-spacing: 0.04em;

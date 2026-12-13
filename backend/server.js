@@ -78,13 +78,14 @@ app.get('/api/stats', async (req, res) => {
   try {
     const Partner   = require('./models/Partner');
     const Applicant = require('./models/Applicant');
-    const Document  = require('./models/Document');
-    const [partners, applicants, documents] = await Promise.all([
+    const [partners, inboundFaculty, inboundStudent, outboundFaculty, outboundStudent] = await Promise.all([
       Partner.countDocuments(),
-      Applicant.countDocuments(),
-      Document.countDocuments(),
+      Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty' }),
+      Applicant.countDocuments({ mobilityType: 'Inbound Foreign Students' }),
+      Applicant.countDocuments({ mobilityType: 'IZN Involvement of Faculty' }),
+      Applicant.countDocuments({ mobilityType: 'Outbound Filipino Students' }),
     ]);
-    res.json({ partners, applicants, documents });
+    res.json({ partners, inboundFaculty, inboundStudent, outboundFaculty, outboundStudent });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

@@ -7,7 +7,8 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
-import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
+import FlightLandOutlinedIcon from '@mui/icons-material/FlightLandOutlined';
+import FlightTakeoffOutlinedIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
@@ -25,7 +26,7 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [liveStats, setLiveStats] = useState({ partners: null, applicants: null, documents: null });
+  const [liveStats, setLiveStats] = useState({ partners: null, inboundFaculty: null, inboundStudent: null, outboundFaculty: null, outboundStudent: null });
   const [showForgot, setShowForgot] = useState(false);
   const [logoFlash, setLogoFlash] = useState(false); // brief feedback after triple-click
 
@@ -183,27 +184,47 @@ export default function LoginPage() {
               </div>
               <div className="login-stat-name">
                 <HandshakeOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
-                PARTNER INSTITUTIONS
+                INTERNATIONAL PARTNERSHIPS
               </div>
             </div>
             <div className="login-stat-divider" />
             <div className="login-stat">
               <div className="login-stat-value">
-                {liveStats.applicants !== null ? liveStats.applicants : '—'}
+                {liveStats.inboundFaculty !== null ? liveStats.inboundFaculty : '—'}
               </div>
               <div className="login-stat-name">
-                <PeopleAltOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
-                PARTICIPANTS
+                <FlightLandOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
+                INBOUND FACULTY
               </div>
             </div>
             <div className="login-stat-divider" />
             <div className="login-stat">
               <div className="login-stat-value">
-                {liveStats.documents !== null ? liveStats.documents : '—'}
+                {liveStats.inboundStudent !== null ? liveStats.inboundStudent : '—'}
               </div>
               <div className="login-stat-name">
-                <FolderOpenOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
-                DOCUMENTS
+                <FlightLandOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
+                INBOUND STUDENT
+              </div>
+            </div>
+            <div className="login-stat-divider" />
+            <div className="login-stat">
+              <div className="login-stat-value">
+                {liveStats.outboundFaculty !== null ? liveStats.outboundFaculty : '—'}
+              </div>
+              <div className="login-stat-name">
+                <FlightTakeoffOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
+                OUTBOUND FACULTY
+              </div>
+            </div>
+            <div className="login-stat-divider" />
+            <div className="login-stat">
+              <div className="login-stat-value">
+                {liveStats.outboundStudent !== null ? liveStats.outboundStudent : '—'}
+              </div>
+              <div className="login-stat-name">
+                <FlightTakeoffOutlinedIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
+                OUTBOUND STUDENT
               </div>
             </div>
           </div>
