@@ -17,26 +17,26 @@
 .dash-subtitle { font-size: 12px; color: #6b7280; margin-top: 1px; }
 
 /* Stat cards */
-.stat-grid {
+.dashboard .stat-grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 6px;
   flex-shrink: 0;
 }
-.stat-card {
-  padding: 10px 10px 8px !important;
-  gap: 0 !important;
+.dashboard .stat-card {
+  padding: 10px 10px 8px;
+  gap: 0;
   min-width: 0;
-  display: flex !important;
-  flex-direction: column !important;
+  display: flex;
+  flex-direction: column;
 }
-.stat-card .stat-icon {
-  display: flex !important;
+.dashboard .stat-card .stat-icon {
+  display: flex;
   color: var(--primary);
   margin-bottom: 4px;
 }
-.stat-card .stat-label {
-  font-size: 10px !important;
+.dashboard .stat-card .stat-label {
+  font-size: 10px;
   color: var(--text-muted);
   font-weight: 500;
   white-space: nowrap;
@@ -44,13 +44,13 @@
   text-overflow: ellipsis;
   margin-bottom: 2px;
 }
-.stat-card .stat-value {
-  font-size: 20px !important;
+.dashboard .stat-card .stat-value {
+  font-size: 20px;
   font-weight: 700;
   color: var(--text-dark);
   line-height: 1;
 }
-.stat-card .stat-change { font-size: 9px !important; }
+.dashboard .stat-card .stat-change { font-size: 9px; }
 
 /* ─────────────────────────────────────────────
    MAIN CONTENT AREA
@@ -281,13 +281,13 @@
   .dash-bottom-right     { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 1024px) {
-  .stat-grid             { grid-template-columns: repeat(4, 1fr); }
+  .dashboard .stat-grid  { grid-template-columns: repeat(4, 1fr); }
   .dash-mid              { grid-template-columns: 1fr; }
   .dash-bottom-right     { grid-template-columns: 1fr 1fr; }
   .dashboard             { height: auto; }
 }
 @media (max-width: 768px) {
-  .stat-grid             { grid-template-columns: repeat(2, 1fr); }
+  .dashboard .stat-grid  { grid-template-columns: repeat(2, 1fr); }
   .dash-mid              { grid-template-columns: 1fr; flex-direction: column; }
   .dash-bottom-right     { grid-template-columns: 1fr; flex-direction: column; }
   .dashboard             { height: auto; }
@@ -297,7 +297,7 @@
   .dash-quick-card       { width: 100%; }
 }
 @media (max-width: 480px) {
-  .stat-grid             { grid-template-columns: repeat(1, 1fr); }
+  .dashboard .stat-grid  { grid-template-columns: repeat(1, 1fr); }
 }
 
 /* Dashboard Search Bar */

@@ -84,21 +84,20 @@ input, select, textarea {
   padding: 20px;
 }
 
-/* Stat card */
+/* Stat card — base structure only; sizing is set per-page */
 .stat-card {
   background: var(--card-bg);
   border-radius: var(--radius);
   border: 1px solid var(--border);
   border-left: 3px solid var(--primary);
   padding: 18px 20px;
+  gap: 6px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 .stat-card .stat-icon {
   display: flex;
   align-items: center;
-  margin-bottom: 2px;
   color: var(--primary);
 }
 .stat-card .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
@@ -107,11 +106,8 @@ input, select, textarea {
 .stat-card .stat-change.up   { color: var(--success); }
 .stat-card .stat-change.down { color: var(--danger); }
 
-/* Compact stat cards — same height as Events page */
-.stat-grid-compact .stat-card {
-  padding: 10px 14px;
-  gap: 2px;
-}
+/* Compact stat cards — Events / other pages */
+.stat-grid-compact .stat-card { padding: 10px 14px; gap: 2px; }
 .stat-grid-compact .stat-card .stat-label { font-size: 12px; }
 .stat-grid-compact .stat-card .stat-value { font-size: 24px; }
 
