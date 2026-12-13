@@ -13,6 +13,8 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import TodayOutlinedIcon from '@mui/icons-material/TodayOutlined';
 import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
 import HowToVoteOutlinedIcon from '@mui/icons-material/HowToVoteOutlined';
+import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
+import ExpandLessOutlinedIcon from '@mui/icons-material/ExpandLessOutlined';
 import useDebounce from '../hooks/useDebounce';
 import './ActivityLogs.css';
 import downloadCSV from '../utils/downloadCSV';
@@ -38,6 +40,45 @@ const timeAgo = (date) => {
   if (diff < 86400) return `${Math.floor(diff / 3600)} hours ago`;
   return `${Math.floor(diff / 86400)} days ago`;
 };
+
+const hasChanges = (log) => {
+  const prev = log.previousValue;
+  const next = log.newValue;
+  return (prev != null && prev !== '') || (next != null && next !== '');
+};
+
+const formatValue = (val) => {
+  if (val == null) return '—';
+  if (typeof val === 'object') return JSON.stringify(val, null, 2);
+  return String(val);
+};
+
+function ChangesDiff({ log }) {
+  const [open, setOpen] = useState(false);
+  if (!hasChanges(log)) return null;
+  return (
+    <div className="actlogs-changes">
+      <button className="actlogs-changes-toggle" onClick={() => setOpen(o => !o)}>
+        {open
+          ? <><ExpandLessOutlinedIcon sx={{ fontSize: 13 }} /> Hide changes</>
+          : <><ExpandMoreOutlinedIcon sx={{ fontSize: 13 }} /> Show changes</>
+        }
+      </button>
+      {open && (
+        <div className="actlogs-changes-body">
+          <div className="actlogs-changes-row">
+            <span className="actlogs-changes-label actlogs-changes-before">Before:</span>
+            <code className="actlogs-changes-value">{formatValue(log.previousValue)}</code>
+          </div>
+          <div className="actlogs-changes-row">
+            <span className="actlogs-changes-label actlogs-changes-after">After:</span>
+            <code className="actlogs-changes-value">{formatValue(log.newValue)}</code>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function ActivityLogs() {
   const [logs, setLogs] = useState([]);
@@ -146,6 +187,7 @@ export default function ActivityLogs() {
                       )}
                     </div>
                     <div className="feed-desc">{log.description}</div>
+                    <ChangesDiff log={log} />
                   </div>
                   <div className="feed-right">
                     <div className="feed-related">{log.relatedTo}</div>

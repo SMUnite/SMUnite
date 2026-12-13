@@ -723,6 +723,23 @@
   line-height: 1.5;
 }
 .ev-cal-event-bar:hover { opacity: 0.85; }
+
+/* Status label badge inside calendar event bar */
+.ev-cal-bar-label {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  background: rgba(255,255,255,0.22);
+  border-radius: 3px;
+  padding: 1px 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .ev-cal-event-more {
   font-size: 10px;
   color: #6b7280;

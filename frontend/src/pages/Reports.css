@@ -90,6 +90,20 @@
   color: #111827;
 }
 
+/* Year filter dropdown used in tabs */
+.rpt-year-select {
+  padding: 5px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.rpt-year-select:focus { border-color: #292974; }
+
 /* Tiles row */
 .rpt-tiles {
   display: flex;

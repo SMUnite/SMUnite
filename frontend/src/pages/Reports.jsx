@@ -233,7 +233,49 @@ export default function Reports() {
       .finally(() => setEventsByYearLoad(false));
   };
 
-  // partners by school year
+  // Partners tab year filter
+  const [partnersTabYear, setPartnersTabYear] = useState('All');
+  const [partnersTabData, setPartnersTabData] = useState(null);
+  const [partnersTabLoad, setPartnersTabLoad] = useState(false);
+
+  const fetchPartnersTab = (sy) => {
+    setPartnersTabLoad(true);
+    const params = {};
+    if (sy !== 'All') params.partnersYear = sy;
+    api.get('/reports/summary', params ? { params } : {})
+      .then(r => setPartnersTabData(r.data))
+      .catch(console.error)
+      .finally(() => setPartnersTabLoad(false));
+  };
+
+  // Participants tab year filter
+  const [participantsYear, setParticipantsYear] = useState('All');
+  const [participantsData, setParticipantsData] = useState(null);
+  const [participantsLoad, setParticipantsLoad] = useState(false);
+
+  const fetchParticipantsTab = (sy) => {
+    setParticipantsLoad(true);
+    const params = {};
+    if (sy !== 'All') params.schoolYear = sy;
+    api.get('/reports/summary', { params })
+      .then(r => setParticipantsData(r.data))
+      .catch(console.error)
+      .finally(() => setParticipantsLoad(false));
+  };
+
+  // Per-institution table
+  const [instData, setInstData] = useState(null);
+  const [instLoad, setInstLoad] = useState(false);
+
+  const fetchInstData = (sy) => {
+    setInstLoad(true);
+    api.get('/reports/participants-by-institution', { params: sy !== 'All' ? { schoolYear: sy } : {} })
+      .then(r => setInstData(r.data))
+      .catch(console.error)
+      .finally(() => setInstLoad(false));
+  };
+
+  // partners by school year (Partners by Year tab)
   const [partnersYear,       setPartnersYear]       = useState('All');
   const [partnersByYear,     setPartnersByYear]     = useState(null);
   const [partnersByYearLoad, setPartnersByYearLoad] = useState(false);
@@ -262,22 +304,37 @@ export default function Reports() {
     if (tab === 'events') fetchEventsByYear(eventsYear);
   }, [tab, eventsYear]);
 
+  // Fetch partners tab data when partners tab is active or year changes
+  useEffect(() => {
+    if (tab === 'partners') fetchPartnersTab(partnersTabYear);
+  }, [tab, partnersTabYear]);
+
+  // Fetch participants tab data + per-institution when participants tab is active or year changes
+  useEffect(() => {
+    if (tab === 'applicants') {
+      fetchParticipantsTab(participantsYear);
+      fetchInstData(participantsYear);
+    }
+  }, [tab, participantsYear]);
+
   // Fetch partners-by-year whenever that tab is active or school year changes
   useEffect(() => {
     if (tab === 'partners-year') fetchPartnersByYear(partnersYear);
   }, [tab, partnersYear]);
 
-  // derived chart datasets
-  const regionData     = (data?.partnersByRegion    || []).map(r => ({ name: r._id,  value: r.count }));
-  const statusData     = (data?.partnersByStatus    || []).map(s => ({ name: s._id,  value: s.count }));
-  const mobilityData   = (data?.applicantsByMobility|| []).map(m => ({
+  // derived chart datasets — Partners tab uses partnersTabData (year-filtered), others use data
+  const pData         = partnersTabData || data;
+  const partData      = participantsData || data;
+  const regionData     = (pData?.partnersByRegion    || []).map(r => ({ name: r._id,  value: r.count }));
+  const statusData     = (pData?.partnersByStatus    || []).map(s => ({ name: s._id,  value: s.count }));
+  const mobilityData   = (partData?.applicantsByMobility|| []).map(m => ({
     name: m._id === 'Outbound Filipino Students' ? 'Outbound SMU Students'
         : m._id === 'Inbound Foreign Students'   ? 'Inbound'
         : m._id === 'IZN Involvement of Faculty' ? 'Faculty'
         : m._id === 'Foreign Visitors'           ? 'Visitors' : (m._id || 'Other'),
     count: m.count,
   }));
-  const programData    = (data?.applicantsByProgram  || []).slice(0,8).map(p => ({
+  const programData    = (partData?.applicantsByProgram  || []).slice(0,8).map(p => ({
     name:  ((p._id || 'Other').length > 22 ? (p._id || 'Other').slice(0,20)+'…' : (p._id || 'Other')),
     count: p.count,
   }));
@@ -491,16 +548,33 @@ export default function Reports() {
       <div className="rpt-panel">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Partners Overview</span>
-          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/partners','partners.csv')}>
-            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <label style={{ fontSize: 12, color: '#6b7280' }}>School Year:</label>
+            <select
+              className="rpt-year-select"
+              value={partnersTabYear}
+              onChange={e => setPartnersTabYear(e.target.value)}
+            >
+              <option value="All">All Years</option>
+              {(data?.partnerSchoolYears || []).map(sy => (
+                <option key={sy} value={sy}>{sy}</option>
+              ))}
+            </select>
+            <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/partners','partners.csv')}>
+              <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+            </button>
+          </div>
         </div>
 
+        {partnersTabLoad ? (
+          <div className="rpt-loading">Loading…</div>
+        ) : (
+          <>
         <div className="rpt-tiles">
-          <Tile label="Total Partners"  value={data?.totalPartners}   color="#292974" />
-          <Tile label="Active"          value={data?.activePartners}  color="#16a34a" />
-          <Tile label="Pending"         value={data?.pendingPartners} color="#d97706" />
-          <Tile label="Expired"         value={data?.expiredCount}    color="#dc2626" />
+          <Tile label="Total Partners"  value={pData?.totalPartners}   color="#292974" />
+          <Tile label="Active"          value={pData?.activePartners}  color="#16a34a" />
+          <Tile label="Pending"         value={pData?.pendingPartners} color="#d97706" />
+          <Tile label="Expired"         value={pData?.expiredCount}    color="#dc2626" />
         </div>
 
         <div className="rpt-charts-row">
@@ -543,16 +617,16 @@ export default function Reports() {
           </div>
         </div>
 
-        {(data?.expiredPartners||[]).length > 0 && (
+        {(pData?.expiredPartners||[]).length > 0 && (
           <div className="rpt-table-section">
             <div className="rpt-table-label" style={{ color: '#dc2626' }}>
-              Expired Partnerships — {data.expiredPartners.length} record{data.expiredPartners.length!==1?'s':''}
+              Expired Partnerships — {pData.expiredPartners.length} record{pData.expiredPartners.length!==1?'s':''}
             </div>
             <div className="table-wrapper" style={{ maxHeight: 220 }}>
               <table>
                 <thead><tr><th>Institution</th><th>Country</th><th>Region</th><th>Expired On</th></tr></thead>
                 <tbody>
-                  {data.expiredPartners.map(p => (
+                  {pData.expiredPartners.map(p => (
                     <tr key={p._id}>
                       <td style={{ fontWeight: 600 }}>{p.institutionName}</td>
                       <td>{p.country}</td>
@@ -564,6 +638,8 @@ export default function Reports() {
               </table>
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
     ),
@@ -659,23 +735,40 @@ export default function Reports() {
       <div className="rpt-panel">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Participants & Global Mobility</span>
-          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/applicants','applicants.csv')}>
-            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <label style={{ fontSize: 12, color: '#6b7280' }}>School Year:</label>
+            <select
+              className="rpt-year-select"
+              value={participantsYear}
+              onChange={e => setParticipantsYear(e.target.value)}
+            >
+              <option value="All">All Years</option>
+              {(data?.participantSchoolYears || []).map(sy => (
+                <option key={sy} value={sy}>{sy}</option>
+              ))}
+            </select>
+            <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/applicants','applicants.csv')}>
+              <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+            </button>
+          </div>
         </div>
 
+        {participantsLoad ? (
+          <div className="rpt-loading">Loading…</div>
+        ) : (
+          <>
         <div className="rpt-tiles">
-          <Tile label="Outbound"         value={data?.outbound}        color="#292974" />
-          <Tile label="Inbound"          value={data?.inbound}         color="#16a34a" />
-          <Tile label="Faculty (IZN)"    value={data?.faculty}         color="#7c3aed" />
-          <Tile label="Foreign Visitors" value={data?.foreignVisitors} color="#0891b2" />
-          <Tile label="Award Qualifiers" value={data?.awardQualifiers} color="#d97706" />
+          <Tile label="Outbound"         value={partData?.outbound}        color="#292974" />
+          <Tile label="Inbound"          value={partData?.inbound}         color="#16a34a" />
+          <Tile label="Faculty (IZN)"    value={partData?.faculty}         color="#7c3aed" />
+          <Tile label="Foreign Visitors" value={partData?.foreignVisitors} color="#0891b2" />
+          <Tile label="Award Qualifiers" value={partData?.awardQualifiers} color="#d97706" />
         </div>
 
-        {data?.awardQualifiers > 0 && (
+        {partData?.awardQualifiers > 0 && (
           <div className="rpt-callout">
             <EmojiEventsOutlinedIcon sx={{ fontSize: 18, color: '#d97706' }} />
-            <span><strong>{data.awardQualifiers}</strong> participant{data.awardQualifiers!==1?'s':''} qualified for the Global Mobility Award</span>
+            <span><strong>{partData.awardQualifiers}</strong> participant{partData.awardQualifiers!==1?'s':''} qualified for the Global Mobility Award</span>
           </div>
         )}
 
@@ -720,6 +813,56 @@ export default function Reports() {
             )}
           </div>
         </div>
+
+        {/* Per Institution Table */}
+        <div className="rpt-table-section">
+          <div className="rpt-panel-header" style={{ marginBottom: 8 }}>
+            <span className="rpt-table-label">Per Institution</span>
+            <button className="btn btn-outline btn-sm" onClick={() => {
+              const rows = [
+                ['Institution','Students','Faculty','Visitors','Total'],
+                ...(instData || []).map(r => [r.institutionName, r.students, r.faculty, r.visitors, r.total]),
+              ];
+              const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+              const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+              a.download = 'participants-by-institution.csv'; a.click();
+            }}>
+              <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+            </button>
+          </div>
+          {instLoad ? (
+            <div className="rpt-loading">Loading…</div>
+          ) : (
+            <div className="table-wrapper" style={{ maxHeight: 320 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Institution</th>
+                    <th>Students</th>
+                    <th>Faculty</th>
+                    <th>Visitors</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(!instData || instData.length === 0) ? (
+                    <tr><td colSpan={5} style={{ textAlign: 'center', color: '#9ca3af', padding: 20 }}>No data</td></tr>
+                  ) : instData.map((row, i) => (
+                    <tr key={i}>
+                      <td style={{ fontWeight: 600 }}>{row.institutionName}</td>
+                      <td>{row.students}</td>
+                      <td>{row.faculty}</td>
+                      <td>{row.visitors}</td>
+                      <td style={{ fontWeight: 700 }}>{row.total}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+          </>
+        )}
       </div>
     ),
 

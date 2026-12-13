@@ -176,6 +176,13 @@ const STATUS_DOT = {
   cancelled: '#dc2626',
 };
 
+const STATUS_ABBR = {
+  upcoming:  'UP',
+  ongoing:   'ON',
+  completed: 'DONE',
+  cancelled: 'OFF',
+};
+
 // Returns true if `date` falls within [start, end] inclusive (day precision)
 const dayInRange = (date, start, end) => {
   const d = date.getTime();
@@ -300,6 +307,7 @@ function CalendarView({ events, onEventClick }) {
                     title={ev.eventName}
                     onClick={e => { e.stopPropagation(); onEventClick(ev); }}
                   >
+                    <span className="ev-cal-bar-label">{STATUS_ABBR[statusKey(ev.status)] || ''}</span>
                     {ev.eventName}
                   </div>
                 ))}

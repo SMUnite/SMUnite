@@ -20,13 +20,33 @@ const getEffectiveStatus = (p) => {
 // GET /api/reports/summary
 router.get('/summary', protect, async (req, res) => {
   try {
+    const { schoolYear: filterSY, partnersYear: filterPY } = req.query;
     const allPartners = await Partner.find();
     const now = new Date();
+
+    // Partners — optionally filtered by school year (overlap logic)
+    let partnersForStats = allPartners;
+    if (filterPY && filterPY !== 'All') {
+      const parts = filterPY.split(/[-\u2013]/);
+      const startYear = parseInt(parts[0], 10);
+      const endYear   = parseInt(parts[1], 10);
+      if (!isNaN(startYear) && !isNaN(endYear)) {
+        const syStart = new Date(startYear, 5, 1);
+        const syEnd   = new Date(endYear,   4, 31);
+        partnersForStats = allPartners.filter(p => {
+          const moStart = p.dateSigned     ? new Date(p.dateSigned)     : null;
+          const moEnd   = p.expirationDate ? new Date(p.expirationDate) : null;
+          const startOk = moStart ? moStart <= syEnd : true;
+          const endOk   = moEnd   ? moEnd   >= syStart : true;
+          return startOk && endOk;
+        });
+      }
+    }
 
     // Partners by region (all including expired)
     const regionMap = {};
     const statusMap = { Active: 0, Pending: 0, Expired: 0 };
-    allPartners.forEach(p => {
+    partnersForStats.forEach(p => {
       const s = getEffectiveStatus(p);
       regionMap[p.region] = (regionMap[p.region] || 0) + 1;
       if (statusMap[s] !== undefined) statusMap[s]++;
@@ -38,7 +58,7 @@ router.get('/summary', protect, async (req, res) => {
     const partnersByStatus = Object.entries(statusMap).map(([_id, count]) => ({ _id, count }));
 
     // Expired partners list (for the report)
-    const expiredPartners = allPartners
+    const expiredPartners = partnersForStats
       .filter(p => getEffectiveStatus(p) === 'Expired')
       .map(p => ({
         _id: p._id,
@@ -48,10 +68,27 @@ router.get('/summary', protect, async (req, res) => {
         expirationDate: p.expirationDate,
       }));
 
+    // Build distinct school years from all partner dates (always use all partners)
+    const sySet = new Set();
+    allPartners.forEach(p => {
+      if (p.dateSigned)     sySet.add(getSchoolYear(p.dateSigned));
+      if (p.expirationDate) sySet.add(getSchoolYear(p.expirationDate));
+    });
+    const partnerSchoolYears = [...sySet].filter(Boolean).sort();
+
     // Participation-based stats: merge ParticipationHistory records with
     // Applicant documents (Applicants that never got a mirrored history
     // record still contribute one participation each).
-    const { participations, applicantsById } = await getMergedParticipations();
+    const { participations: allParticipations, applicantsById } = await getMergedParticipations();
+
+    // Filter participations by school year if requested
+    const participations = filterSY && filterSY !== 'All'
+      ? allParticipations.filter(p => p.schoolYear === filterSY)
+      : allParticipations;
+
+    // Distinct participant school years (from all participations)
+    const participantSYSet = new Set(allParticipations.map(p => p.schoolYear).filter(Boolean));
+    const participantSchoolYears = [...participantSYSet].sort();
 
     const programMap = {};
     const mobilityMap = {};
@@ -74,9 +111,11 @@ router.get('/summary', protect, async (req, res) => {
 
       if (p.globalMobilityAwardQualifier) awarded.add(p.applicantId);
     });
-    applicantsById.forEach((a, id) => {
-      if (a.globalMobilityAwardQualifier) awarded.add(id);
-    });
+    if (!filterSY || filterSY === 'All') {
+      applicantsById.forEach((a, id) => {
+        if (a.globalMobilityAwardQualifier) awarded.add(id);
+      });
+    }
     const awardQualifiers = awarded.size;
 
     // Participations by program type
@@ -99,15 +138,17 @@ router.get('/summary', protect, async (req, res) => {
       partnersByStatus,
       expiredPartners,
       expiredCount: statusMap.Expired || 0,
+      partnerSchoolYears,
       applicantsByProgram,
       applicantsByMobility,
+      participantSchoolYears,
       documentsByType,
       outbound,
       inbound,
       faculty,
       foreignVisitors,
       awardQualifiers,
-      totalPartners: allPartners.length,
+      totalPartners: partnersForStats.length,
       activePartners: statusMap.Active || 0,
       pendingPartners: statusMap.Pending || 0,
 
@@ -485,6 +526,45 @@ const getSchoolYear = (date) => {
   const start = month >= 6 ? year : year - 1;
   return `${start}–${start + 1}`;
 };
+
+// GET /api/reports/participants-by-institution
+// Returns participant counts grouped by partnerInstitutionName.
+// Optional query param: ?schoolYear=2024-2025
+router.get('/participants-by-institution', protect, async (req, res) => {
+  try {
+    const { schoolYear } = req.query;
+    const { participations } = await getMergedParticipations();
+
+    const filtered = schoolYear && schoolYear !== 'All'
+      ? participations.filter(p => p.schoolYear === schoolYear)
+      : participations;
+
+    const institutionMap = {};
+    filtered.forEach(p => {
+      const name = (p.partnerInstitutionName || '').trim() || 'Unknown';
+      if (!institutionMap[name]) {
+        institutionMap[name] = { students: 0, faculty: 0, visitors: 0, total: 0 };
+      }
+      const mob = p.mobilityType ?? '';
+      if (mob === 'Outbound Filipino Students' || mob === 'Inbound Foreign Students') {
+        institutionMap[name].students++;
+      } else if (mob === 'IZN Involvement of Faculty') {
+        institutionMap[name].faculty++;
+      } else if (mob === 'Foreign Visitors') {
+        institutionMap[name].visitors++;
+      }
+      institutionMap[name].total++;
+    });
+
+    const rows = Object.entries(institutionMap)
+      .map(([institutionName, counts]) => ({ institutionName, ...counts }))
+      .sort((a, b) => b.total - a.total);
+
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 // GET /api/reports/events-by-year
 // Returns all distinct school years + filtered event list
