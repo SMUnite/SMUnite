@@ -383,6 +383,7 @@ export default function Events() {
   const [form,       setForm]       = useState(EMPTY_FORM);
   const [saving,     setSaving]     = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [formErrors, setFormErrors] = useState({});
   const [collabDupErrors,      setCollabDupErrors]      = useState({}); // { rowIndex: message }
   const [participantDupErrors, setParticipantDupErrors] = useState({}); // { rowIndex: message }
 
@@ -490,6 +491,7 @@ export default function Events() {
     setParticipantDupErrors({});
     setShowModal(true);
     setSaveError('');
+    setFormErrors({});
   };
 
   // open edit modal
@@ -517,12 +519,18 @@ export default function Events() {
     });
     setShowModal(true);
     setSaveError('');
+    setFormErrors({});
     setCollabDupErrors({});
     setParticipantDupErrors({});
   };
   const handleSave = async () => {
-    if (!form.eventName.trim() || !form.startDate) return;
+    // Validate required fields and show red glow
+    const errors = {};
+    if (!form.eventName.trim()) errors.eventName = 'Event name is required.';
+    if (!form.startDate)        errors.startDate = 'Start date is required.';
+    if (Object.keys(errors).length) { setFormErrors(errors); return; }
     if (Object.keys(collabDupErrors).length || Object.keys(participantDupErrors).length) return;
+    setFormErrors({});
     setSaving(true);
     try {
       // denormalize names before save
@@ -996,10 +1004,12 @@ export default function Events() {
                   <div className="ev-form-group ev-form-full">
                     <label>Event Name *</label>
                     <input
+                      className={formErrors.eventName ? 'ev-field-error' : ''}
                       placeholder="e.g. International Week 2025"
                       value={form.eventName}
-                      onChange={e => setForm(f => ({ ...f, eventName: e.target.value }))}
+                      onChange={e => { setForm(f => ({ ...f, eventName: e.target.value })); setFormErrors(p => ({ ...p, eventName: '' })); }}
                     />
+                    {formErrors.eventName && <span className="ev-field-error-msg">{formErrors.eventName}</span>}
                   </div>
                   <div className="ev-form-group ev-form-full">
                     <label>Description</label>
@@ -1020,10 +1030,12 @@ export default function Events() {
                   <div className="ev-form-group">
                     <label>Start Date *</label>
                     <input
+                      className={formErrors.startDate ? 'ev-field-error' : ''}
                       type="date"
                       value={form.startDate}
-                      onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))}
+                      onChange={e => { setForm(f => ({ ...f, startDate: e.target.value })); setFormErrors(p => ({ ...p, startDate: '' })); }}
                     />
+                    {formErrors.startDate && <span className="ev-field-error-msg">{formErrors.startDate}</span>}
                   </div>
                   <div className="ev-form-group">
                     <label>End Date</label>
@@ -1151,8 +1163,6 @@ export default function Events() {
                 className="btn btn-primary"
                 disabled={
                   saving ||
-                  !form.eventName.trim() ||
-                  !form.startDate ||
                   Object.keys(collabDupErrors).length > 0 ||
                   Object.keys(participantDupErrors).length > 0
                 }
