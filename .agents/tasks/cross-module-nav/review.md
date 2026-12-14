@@ -1,8 +1,8 @@
-# Cross-module deep-link navigation
+# Cross-module deep-link navigation — URL param fix pass
 
-This change wires every linked name and reference across the five main modules (Partners, Applicants, Events, GlobalMap) into a navigable surface. Clicking a participant in a partner's detail panel now navigates to `/applicants?open=[id]`; clicking a partner in an event navigates to `/partners?open=[id]`; and so on across all eight named targets. Each receiving page reads its `?open=` (or `?partner=` for GlobalMap) param on mount, waits for its record list to load, then opens the matching detail panel automatically. The build committed at HEAD records 0 errors, 2010 modules transformed.
+This pass addresses the single blocking issue from the prior review: the `?open=`/`?partner=` effect in Partners.jsx, Applicants.jsx, and GlobalMap.jsx would fire repeatedly whenever the data array reference changed after a filter, sort, or debounce re-fetch, re-opening the detail panel as long as the URL carried the param. The fix calls `navigate(window.location.pathname, { replace: true })` immediately after `openDetails(match)` / `openPartner(match)`, stripping the query string from history on first successful match. The build committed at HEAD records 0 errors, 2010 modules transformed.
 
-**Watch for:** The `?open=` effect has no one-shot guard — confirmed. It fires every time the `partners` or `applicants` array reference changes (e.g., after a sort, filter, or debounce re-fetch), which will re-open the panel repeatedly as long as the URL param remains in the address bar.
+**Watch for:** The same re-open loop bug is still present in Events.jsx — confirmed. Its `?open=` effect was already in the codebase before the cross-module nav work landed, but the fix was not applied there.
 
 **Verdict**: NEEDS_CHANGES
 
@@ -10,58 +10,54 @@ This change wires every linked name and reference across the five main modules (
 
 ## High-level view
 
-All eight navigation targets from the task spec are implemented and present in the diff. The receiving-side `?open=` and `?partner=` param handlers are in all four named files. The GlobalMap "View Full Record →" button, the partner "View on Global Map" icon, the participant and event name links in every detail panel — all accounted for.
+Partners.jsx, Applicants.jsx, and GlobalMap.jsx now clear the URL param immediately after the deep-link panel opens. The re-open loop is closed for these three files.
 
-The URL param effect pattern used in all four files — `useEffect(() => { ... }, [loading, partners, locationSearch])` — will fire on every re-render that changes the `partners` or `applicants` state reference, not just on first mount. Because the URL is never cleared after the panel opens, any background re-fetch (triggered by filter or debounce change) will silently re-open the panel. This is a confirmed behavioral bug that could disrupt normal browsing after a deep-link arrival.
+Events.jsx was noted in the prior review as pre-existing (`?open=` support pre-dates this feature). The fix commit was not applied there. Its effect has the same `[loading, events, location.search]` dependency array and no URL-clearing call, so a sort or filter change after a deep-link arrival will re-open the event panel.
 
-Events.jsx and GlobalMap.jsx use inline `onMouseEnter`/`onMouseLeave` handlers to apply the hover underline, while Partners.jsx and Applicants.jsx use CSS classes. The visual result is the same but the approach is inconsistent.
+All 8 navigation targets from the task spec remain intact and accounted for in the current source, confirmed by reading the live files. The visual styles (cursor pointer, underline on hover) are present in both CSS files and in inline handlers for Events.jsx and GlobalMap.jsx.
 
 ---
 
 <details>
 <summary>Issues (1)</summary>
 
-1. **Re-open loop on filter/sort change** — The `?open=` effect in Partners.jsx, Applicants.jsx, and GlobalMap.jsx depends on `[loading, partners, locationSearch]` (or `[loading, applicants, location.search]`). The URL param is never cleared after the panel opens. Any re-fetch that produces a new array reference — a debounce firing, a sort change, any filter change — will re-trigger the effect and re-open the panel. Fix by either replacing `replace` navigation to strip the param after opening, or adding a `useRef` fired flag that short-circuits after the first successful match.
+1. **Re-open loop in Events.jsx** — The `?open=` effect at line 483 (`useEffect(() => { ... }, [loading, events, location.search])`) does not call `navigate(pathname, { replace: true })` after opening the panel. Any re-fetch that produces a new `events` array reference — triggered by a filter or debounce change while the URL still carries `?open=` — will re-open the event panel. Apply the same fix used in Partners.jsx/Applicants.jsx/GlobalMap.jsx: add `navigate(window.location.pathname, { replace: true })` after `openViewEvent(match)`.
 
 </details>
 
 <details>
 <summary>Details</summary>
 
-## Re-open loop on filter/sort change
+## Re-open loop still open in Events.jsx
 
-Partners.jsx lines 181–189 (also the equivalent blocks in Applicants.jsx lines 248–255 and GlobalMap.jsx lines 163–171):
+Events.jsx lines 480–488:
 
 ```js
 useEffect(() => {
-  if (loading || partners.length === 0) return;
-  const openId = new URLSearchParams(locationSearch).get('open');
+  if (loading || events.length === 0) return;
+  const params = new URLSearchParams(location.search);
+  const openId = params.get('open');
   if (!openId) return;
-  const match = partners.find(p => p._id === openId);
-  if (match) openDetails(match);
-}, [loading, partners, locationSearch]); // eslint-disable-line react-hooks/exhaustive-deps
+  const match = events.find(e => e._id === openId);
+  if (match) openViewEvent(match);
+}, [loading, events, location.search]);
 ```
 
-`partners` is set by `setPartners(res.data)` inside `fetchPartners`, which runs on every `[region, status, debouncedSearch, sort]` change. Each call produces a new array reference, so the deep-link effect fires again even though `locationSearch` hasn't changed. The panel closes on clicking away, but while the URL still carries `?open=`, the next filter or sort keystroke will reopen it. The fix is straightforward: either call `navigate(location.pathname, { replace: true })` immediately after the `openDetails` call to strip the query string, or gate the effect with a `useRef` boolean that is set to `true` after the first successful open.
-
-Events.jsx is not affected by this — its `?open=` support pre-dates this feature and was already present before the cross-module nav work landed.
+There is no `navigate(window.location.pathname, { replace: true })` after `openViewEvent(match)`. Events.jsx fetches its own `partners` and `applicants` lists on mount, but `events` itself is re-fetched on filter changes too — every new array reference re-triggers this effect. The prior review noted this file "pre-dates this feature," but the fix commit explicitly addressed all three affected files; Events.jsx was not included. The fix is a two-line addition identical to the ones applied in the other three files.
 
 </details>
 
 ---
 
 <details>
-<summary>Files changed</summary>
+<summary>Files changed in this pass</summary>
 
 | File | What changed |
 |---|---|
-| `frontend/src/pages/Partners.jsx` | Added `useLocation`/`useNavigate`; `?open=` auto-open effect; "View on Map" icon button in detail header; participant names and event names converted to `td-name-link` buttons with `navigate()` |
-| `frontend/src/pages/Applicants.jsx` | Added `useLocation`; `?open=` auto-open effect; partner institution link in table row changed from `?highlight=` to `?open=`; partner institution in detail panel made clickable |
-| `frontend/src/pages/Events.jsx` | Added `useNavigate`; collaborator partner names and participant names in detail panel made conditionally clickable |
-| `frontend/src/pages/GlobalMap.jsx` | Added `useNavigate`/`useLocation`; `?partner=` auto-open effect; "View Full Record →" button in partner info panel header; people tab names made clickable |
-| `frontend/src/pages/Partners.css` | Added `.td-name-link` and `.td-name-link:hover` styles |
-| `frontend/src/pages/Applicants.css` | Added `.partner-link` and `.td-name-link` styles |
+| `frontend/src/pages/Partners.jsx` | Added `navigate(window.location.pathname, { replace: true })` after `openDetails(match)` in the `?open=` effect |
+| `frontend/src/pages/Applicants.jsx` | Same URL-clearing fix after `openDetails(match)` |
+| `frontend/src/pages/GlobalMap.jsx` | Same URL-clearing fix after `openPartner(match)` |
 
-[Full diff: `git diff 94c4538a..HEAD -- frontend/src/pages/Partners.jsx frontend/src/pages/Applicants.jsx frontend/src/pages/Events.jsx frontend/src/pages/GlobalMap.jsx`]
+[Full diff: `git show fdb4b46b -- frontend/src/pages/Partners.jsx frontend/src/pages/Applicants.jsx frontend/src/pages/GlobalMap.jsx`]
 
 </details>

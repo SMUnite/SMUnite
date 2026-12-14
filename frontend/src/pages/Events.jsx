@@ -484,7 +484,10 @@ export default function Events() {
     const openId = params.get('open');
     if (!openId) return;
     const match = events.find(e => e._id === openId);
-    if (match) openViewEvent(match);
+    if (match) {
+      openViewEvent(match);
+      navigate(window.location.pathname, { replace: true });
+    }
   }, [loading, events, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
