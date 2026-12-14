@@ -301,7 +301,14 @@ export default function Reports() {
       .catch(console.error)
       .finally(() => setLoading(false));
     api.get('/reports/enrollment-trend')
-      .then(r => setTrend(r.data))
+      .then(r => {
+        // Filter out malformed school years (must be YYYY-YYYY with consecutive years)
+        const valid = (r.data || []).filter(row => {
+          const m = (row.schoolYear || '').match(/^(\d{4})-(\d{4})$/);
+          return m && parseInt(m[2]) === parseInt(m[1]) + 1;
+        });
+        setTrend(valid);
+      })
       .catch(console.error)
       .finally(() => setTrendLoad(false));
   }, []);
