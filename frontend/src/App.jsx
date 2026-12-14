@@ -10,6 +10,7 @@ import GlobalMap from './pages/GlobalMap';
 import Partners from './pages/Partners';
 import PartnerHistory from './pages/PartnerHistory';
 import ApplicationFormPage from './pages/ApplicationFormPage';
+import FacultyApplicationFormPage from './pages/FacultyApplicationFormPage';
 import Events from './pages/Events';
 import Memberships from './pages/Memberships';
 import ChedActivities from './pages/ChedActivities';
@@ -61,6 +62,7 @@ function ApplyLandingPage() {
               <div style={{ fontSize: 48, marginBottom: 12 }}>🎓</div>
               <div style={{ fontSize: 16, fontWeight: 700, color: '#292974' }}>Student Form</div>
               <div style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>For SMU students applying for international activities</div>
+              <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 4 }}>EOMS-IZN-FO-005</div>
             </div>
           </Link>
           <Link to="/apply/faculty" style={{ textDecoration: 'none' }}>
@@ -72,6 +74,7 @@ function ApplyLandingPage() {
               <div style={{ fontSize: 48, marginBottom: 12 }}>👩‍🏫</div>
               <div style={{ fontSize: 16, fontWeight: 700, color: '#16a34a' }}>Faculty / Staff Form</div>
               <div style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>For SMU faculty and staff applying for international activities</div>
+              <div style={{ fontSize: 10, color: '#9ca3af', marginTop: 4 }}>EOMS-IZN-FO-004</div>
             </div>
           </Link>
         </div>
@@ -89,7 +92,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/apply" element={<ApplyLandingPage />} />
             <Route path="/apply/student" element={<ApplicationFormPage formType="student" />} />
-            <Route path="/apply/faculty" element={<ApplicationFormPage formType="faculty" />} />
+            <Route path="/apply/faculty" element={<FacultyApplicationFormPage />} />
             <Route
               path="/"
               element={

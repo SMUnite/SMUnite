@@ -58,6 +58,22 @@ const applicationFormSchema = new mongoose.Schema(
     professionalAffiliations: { type: String },
     relevantProjects: { type: String },
 
+    // Faculty/Staff professional background — EOMS-IZN-FO-004 Rev.01 fields
+    currentDesignation:      { type: String },
+    officeUnit:              { type: String },
+    yearsInService:          { type: Number },
+    employmentStatus:        { type: String },
+    educationalAttainment:   { type: String },
+    professionalAffiliation: { type: String },
+
+    // Form metadata
+    formType:     { type: String },   // 'student' | 'faculty'
+    mobilityType: { type: String },   // e.g. 'IZN Involvement of Faculty'
+
+    // Faculty personal: single complete name + current address
+    completeName:   { type: String },
+    currentAddress: { type: String },
+
     // Admin
     status: {
       type: String,

@@ -35,9 +35,33 @@ router.get('/public-events', async (req, res) => {
 
 // GET /api/applicationforms/search?idNumber=...&name=... (public, no auth)
 // idNumber is required; name is optional. idNumber must match exactly (case-insensitive).
+// For faculty, name alone is accepted when applicantType=Faculty/Staff is passed.
 router.get('/search', async (req, res) => {
   try {
-    const { idNumber, name } = req.query;
+    const { idNumber, name, applicantType } = req.query;
+    const isFacultySearch = applicantType === 'Faculty/Staff';
+
+    // Faculty search: name only (no idNumber required)
+    if (isFacultySearch) {
+      if (!name || name.trim().length < 2) return res.json([]);
+      const nameRegex = new RegExp(escapeRegex(name.trim()), 'i');
+      const filter = {
+        applicantType: 'Faculty/Staff',
+        $or: [
+          { completeName: nameRegex },
+          { name: nameRegex },
+          { firstName: nameRegex },
+          { lastName: nameRegex },
+        ],
+      };
+      const forms = await ApplicationForm.find(filter)
+        .select('completeName name firstName lastName middleName idNumber internalizationActivity dateOfApplication createdAt status email contactNumber contactDialCode currentDesignation positionDesignation officeUnit department')
+        .sort({ createdAt: -1 })
+        .limit(20);
+      return res.json(forms);
+    }
+
+    // Default (student) search: idNumber required
     if (!idNumber || idNumber.trim().length < 2) return res.json([]);
 
     const idRegex = new RegExp('^' + escapeRegex(idNumber.trim()) + '$', 'i');
