@@ -371,7 +371,10 @@ export default function Reports() {
     (data?.partnerSchoolYears || []).forEach(sy => years.add(sy));
     (data?.participantSchoolYears || []).forEach(sy => years.add(sy));
     (eventsByYear?.schoolYears || []).forEach(sy => years.add(sy));
-    return [...years].filter(sy => /^\d{4}-\d{4}$/.test(sy)).sort().reverse();
+    return [...years].filter(sy => {
+      const m = sy.match(/^(\d{4})-(\d{4})$/);
+      return m && parseInt(m[2]) === parseInt(m[1]) + 1;
+    }).sort().reverse();
   }, [trend, data, eventsByYear]);
 
   // trend tooltip
