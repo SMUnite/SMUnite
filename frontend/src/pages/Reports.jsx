@@ -445,6 +445,9 @@ export default function Reports() {
             }}>
               <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
             </button>
+            <button className="btn btn-outline btn-sm" disabled={tabPdfLoading === 'trend'} onClick={() => exportTabPDF('trend', 'Participation-Trend', 'rpt-panel-trend')}>
+              <PrintOutlinedIcon sx={{ fontSize: 13 }} /> {tabPdfLoading === 'trend' ? 'Generating…' : 'Export PDF'}
+            </button>
           </div>
         </div>
 
@@ -664,6 +667,9 @@ export default function Reports() {
             <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/partners','partners.csv')}>
               <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
             </button>
+            <button className="btn btn-outline btn-sm" disabled={tabPdfLoading === 'partners'} onClick={() => exportTabPDF('partners', 'Partners', 'rpt-panel-partners')}>
+              <PrintOutlinedIcon sx={{ fontSize: 13 }} /> {tabPdfLoading === 'partners' ? 'Generating…' : 'Export PDF'}
+            </button>
           </div>
         </div>
 
@@ -820,6 +826,9 @@ export default function Reports() {
             <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/applicants','applicants.csv')}>
               <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
             </button>
+            <button className="btn btn-outline btn-sm" disabled={tabPdfLoading === 'applicants'} onClick={() => exportTabPDF('applicants', 'Participants', 'rpt-panel-applicants')}>
+              <PrintOutlinedIcon sx={{ fontSize: 13 }} /> {tabPdfLoading === 'applicants' ? 'Generating…' : 'Export PDF'}
+            </button>
           </div>
         </div>
 
@@ -953,6 +962,9 @@ export default function Reports() {
             <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/events','events.csv')}>
               <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
             </button>
+            <button className="btn btn-outline btn-sm" disabled={tabPdfLoading === 'events'} onClick={() => exportTabPDF('events', 'Events', 'rpt-panel-events')}>
+              <PrintOutlinedIcon sx={{ fontSize: 13 }} /> {tabPdfLoading === 'events' ? 'Generating…' : 'Export PDF'}
+            </button>
           </div>
         </div>
 
@@ -1080,6 +1092,9 @@ export default function Reports() {
             <span style={{fontSize:12,color:'#9ca3af'}}>{globalYear !== 'All' ? 'Note: Memberships shown for all years (no school year field on memberships)' : ''}</span>
             <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/memberships','memberships.csv')}>
               <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+            </button>
+            <button className="btn btn-outline btn-sm" disabled={tabPdfLoading === 'memberships'} onClick={() => exportTabPDF('memberships', 'Memberships', 'rpt-panel-memberships')}>
+              <PrintOutlinedIcon sx={{ fontSize: 13 }} /> {tabPdfLoading === 'memberships' ? 'Generating…' : 'Export PDF'}
             </button>
           </div>
         </div>
