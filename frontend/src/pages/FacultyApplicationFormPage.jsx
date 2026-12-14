@@ -535,21 +535,6 @@ export default function FacultyApplicationFormPage() {
               />
             </div>
           </div>
-          <p className="afp-note">* Attach a photocopy of certificates received from international mobility attended.</p>
-        </div>
-
-        {/* Footer signature labels */}
-        <div className="afp-section afp-signature-section">
-          <div className="afp-grid">
-            <div className="afp-group afp-signature-line">
-              <span className="afp-signature-label">Signature of Applicant:</span>
-              <span className="afp-signature-blank" />
-            </div>
-            <div className="afp-group afp-signature-line">
-              <span className="afp-signature-label">Received by:</span>
-              <span className="afp-signature-blank" />
-            </div>
-          </div>
         </div>
 
         {errors.submit && <div className="afp-error">{errors.submit}</div>}
