@@ -76,7 +76,7 @@ const buildFullName = (f) => {
 };
 
 export default function ApplicationFormPage({ formType }) {
-  const { user: authUser } = useAuth();
+  const { user: authUser } = useAuth(); // unused — kept in case auth check needed later
   const [events, setEvents] = useState([]);
   const [chedActivities, setChedActivities] = useState([]);
   const [form, setForm] = useState(() => ({
@@ -203,9 +203,6 @@ export default function ApplicationFormPage({ formType }) {
             Submit Another Application
           </button>
           <div style={{ marginTop: 16 }}>
-            <Link to="/login" style={{ fontSize: 13, color: '#6b7280', textDecoration: 'underline' }}>
-              ← Back to Login
-            </Link>
           </div>
         </div>
       </div>
@@ -214,25 +211,6 @@ export default function ApplicationFormPage({ formType }) {
 
   return (
     <div className="afp-root">
-      {/* Auth banner — shown to logged-in users who navigate to a public form */}
-      {authUser && (
-        <div style={{
-          background: '#fffbeb', borderBottom: '2px solid #fcd34d',
-          padding: '10px 24px', display: 'flex', alignItems: 'center', gap: 12,
-          fontSize: 13, color: '#92400e',
-        }}>
-          <span>⚠️ You are logged in as <strong>{authUser.name || authUser.email}</strong>.</span>
-          <Link to="/dashboard" style={{ color: '#292974', fontWeight: 700, textDecoration: 'underline' }}>
-            Go to Dashboard →
-          </Link>
-        </div>
-      )}
-      {/* Back to Login link — always visible */}
-      <div style={{ background: '#f8fafc', borderBottom: '1px solid #e5e7eb', padding: '8px 24px' }}>
-        <Link to="/login" style={{ fontSize: 12, color: '#6b7280', textDecoration: 'none' }}>
-          ← Back to Login
-        </Link>
-      </div>
       {/* Floating name-search widget */}
       <div className="afp-search-widget">
         <button
