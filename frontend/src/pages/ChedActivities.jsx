@@ -93,6 +93,10 @@ export default function ChedActivities() {
   const [saving,     setSaving]     = useState(false);
   const [saveError, setSaveError] = useState('');
   const [dupError,   setDupError]   = useState('');
+
+  // School year validation
+  const isValidSchoolYear = (v) => { const m = /^(\d{4})-(\d{4})$/.exec(v); return m && parseInt(m[2]) === parseInt(m[1]) + 1; };
+  const [schoolYearError, setSchoolYearError] = useState('');
   const [partnerDupErrors,     setPartnerDupErrors]     = useState({});
   const [participantDupErrors, setParticipantDupErrors] = useState({});
 
@@ -198,6 +202,10 @@ export default function ChedActivities() {
   // save activity
   const handleSave = async () => {
     if (!form.activityName.trim()) return;
+    if (form.schoolYear && !isValidSchoolYear(form.schoolYear)) {
+      setSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+      return;
+    }
     setSaving(true);
     try {
       // denormalize names before save
@@ -220,6 +228,7 @@ export default function ChedActivities() {
         await api.post('/chedactivities', payload);
       }
       setShowModal(false);
+      setSchoolYearError('');
       fetchAll();
       notifyMutated();
     } catch (err) { setSaveError(err.response?.data?.message || 'Save failed. Please try again.'); }
@@ -531,7 +540,7 @@ export default function ChedActivities() {
                 <h3>{editTarget ? 'Edit CHED Activity' : 'Add CHED Activity'}</h3>
                 <p>Log a CHED submission, endorsement, or compliance activity</p>
               </div>
-              <button className="action-btn" onClick={() => setShowModal(false)}>
+              <button className="action-btn" onClick={() => { setShowModal(false); setSchoolYearError(''); }}>
                 <CloseIcon sx={{ fontSize: 18 }} />
               </button>
             </div>
@@ -575,10 +584,16 @@ export default function ChedActivities() {
                   <div className="ched-form-group">
                     <label>School Year</label>
                     <input
-                      placeholder="e.g. 2024—2025"
+                      placeholder="e.g. 2026-2027"
                       value={form.schoolYear}
                       onChange={e => setForm(f => ({ ...f, schoolYear: e.target.value }))}
+                      onBlur={e => {
+                        const v = e.target.value;
+                        if (v && !isValidSchoolYear(v)) setSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+                        else setSchoolYearError('');
+                      }}
                     />
+                    {schoolYearError && <div style={{color:'#dc2626',fontSize:12,marginTop:2}}>{schoolYearError}</div>}
                   </div>
                   <div className="ched-form-group">
                     <label>Implementing Unit</label>
@@ -725,7 +740,7 @@ export default function ChedActivities() {
 
             <div className="ched-modal-footer">
               {saveError && <div className="form-save-error">{saveError}</div>}
-              <button className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
+              <button className="btn btn-outline" onClick={() => { setShowModal(false); setSchoolYearError(''); }}>Cancel</button>
               <button
                 className="btn btn-primary"
                 disabled={saving || !form.activityName.trim()}

@@ -1,10 +1,10 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState, useMemo } from 'react';
 import api from '../api/axios';
 import {
   BarChart, Bar, PieChart, Pie, Cell,
   LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  ReferenceLine,
+  ReferenceLine, Brush,
 } from 'recharts';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined';
@@ -203,11 +203,9 @@ const Empty = () => (
 const TABS = [
   { key: 'trend',        label: 'Participation Trend', Icon: TrendingUpOutlinedIcon },
   { key: 'partners',     label: 'Partners',            Icon: HandshakeOutlinedIcon },
-  { key: 'partners-year',label: 'Partners by Year',    Icon: HandshakeOutlinedIcon },
   { key: 'applicants',   label: 'Participants',         Icon: PeopleOutlinedIcon },
   { key: 'events',       label: 'Events',               Icon: EventOutlinedIcon },
   { key: 'memberships',  label: 'Memberships',          Icon: CardMembershipOutlinedIcon },
-  { key: 'ched',         label: 'CHED',                 Icon: FactCheckOutlinedIcon },
   { key: 'ranking',      label: 'Ranking',              Icon: LeaderboardOutlinedIcon },
   { key: 'insights',     label: 'Insights',             Icon: AutoAwesomeOutlinedIcon },
 ];
@@ -277,18 +275,25 @@ export default function Reports() {
       .finally(() => setInstLoad(false));
   };
 
-  // partners by school year (Partners by Year tab)
-  const [partnersYear,       setPartnersYear]       = useState('All');
-  const [partnersByYear,     setPartnersByYear]     = useState(null);
-  const [partnersByYearLoad, setPartnersByYearLoad] = useState(false);
+  // partners by school year (Partners by Year tab) — now used for global filter on Partners tab
+  const [globalPartnersByYear, setGlobalPartnersByYear] = useState(null);
+  const [globalPartnersByYearLoad, setGlobalPartnersByYearLoad] = useState(false);
 
-  const fetchPartnersByYear = (sy) => {
-    setPartnersByYearLoad(true);
+  const fetchGlobalPartnersByYear = (sy) => {
+    setGlobalPartnersByYearLoad(true);
     api.get('/reports/partners-by-year', { params: sy !== 'All' ? { schoolYear: sy } : {} })
-      .then(r => setPartnersByYear(r.data))
+      .then(r => setGlobalPartnersByYear(r.data))
       .catch(console.error)
-      .finally(() => setPartnersByYearLoad(false));
+      .finally(() => setGlobalPartnersByYearLoad(false));
   };
+
+  // Global school year filter
+  const [globalYear, setGlobalYear] = useState('All');
+  const [membershipsYear, setMembershipsYear] = useState('All');
+
+  // Cross-chart filter state
+  const [selectedRegion,   setSelectedRegion]   = useState(null);
+  const [selectedMobility, setSelectedMobility] = useState(null);
 
   useEffect(() => {
     api.get('/reports/summary')
@@ -319,10 +324,19 @@ export default function Reports() {
     }
   }, [tab, participantsYear]);
 
-  // Fetch partners-by-year whenever that tab is active or school year changes
+  // Fetch partners-by-year when Partners tab is active and globalYear is set
   useEffect(() => {
-    if (tab === 'partners-year') fetchPartnersByYear(partnersYear);
-  }, [tab, partnersYear]);
+    if (tab === 'partners') fetchGlobalPartnersByYear(globalYear);
+  }, [tab, globalYear]);
+
+  // Sync all per-tab year states when globalYear changes
+  useEffect(() => {
+    setTrendYear(globalYear);
+    setPartnersTabYear(globalYear);
+    setParticipantsYear(globalYear);
+    setEventsYear(globalYear);
+    setMembershipsYear(globalYear);
+  }, [globalYear]);
 
   // derived chart datasets — Partners tab uses partnersTabData (year-filtered), others use data
   const pData         = partnersTabData || data;
@@ -342,8 +356,16 @@ export default function Reports() {
   }));
   const eventStatusData  = (data?.eventsByStatus     || []).map(e => ({ name: e._id,  count: e.count }));
   const memberTypeData   = (data?.membershipsByType  || []).map(m => ({ name: m._id,  value: m.count }));
-  const chedTypeData     = (data?.chedByType         || []).map(c => ({ name: c._id,  count: c.count }));
-  const chedStatusData   = (data?.chedByStatus       || []).map(c => ({ name: c._id,  value: c.count }));
+
+  // Global year options computed from already-fetched data (no extra API call)
+  const globalYearOptions = useMemo(() => {
+    const years = new Set();
+    trend.forEach(r => r.schoolYear && years.add(r.schoolYear));
+    (data?.partnerSchoolYears || []).forEach(sy => years.add(sy));
+    (data?.participantSchoolYears || []).forEach(sy => years.add(sy));
+    (eventsByYear?.schoolYears || []).forEach(sy => years.add(sy));
+    return [...years].filter(sy => /^\d{4}-\d{4}$/.test(sy)).sort().reverse();
+  }, [trend, data, eventsByYear]);
 
   // trend tooltip
   const TrendTooltip = ({ active, payload, label }) => {
@@ -499,8 +521,8 @@ export default function Reports() {
               {/* Main Line Chart */}
               <div className="rpt-chart-box">
                 <div className="rpt-chart-label">Participants per School Year by Mobility Type</div>
-                <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={filteredTrend} margin={{ top: 8, right: 24, left: 0, bottom: 4 }}>
+                <ResponsiveContainer width="100%" height={340}>
+                  <LineChart data={filteredTrend} syncId="izn-trend" margin={{ top: 8, right: 24, left: 0, bottom: 24 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
                     <XAxis dataKey="schoolYear" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
@@ -508,13 +530,21 @@ export default function Reports() {
                     <Legend iconSize={10} wrapperStyle={{ fontSize: 12 }} />
                     <ReferenceLine y={0} stroke="#e5e7eb" />
                     <Line type="monotone" dataKey="Outbound" name="Outbound"
-                      stroke="#292974" strokeWidth={2.5} dot={{ r: 4, fill: '#292974' }} activeDot={{ r: 6 }} />
+                      stroke="#292974" strokeWidth={2.5} dot={{ r: 4, fill: '#292974' }} activeDot={{ r: 6 }}
+                      isAnimationActive={true} animationDuration={400} />
                     <Line type="monotone" dataKey="Inbound"  name="Inbound"
-                      stroke="#16a34a" strokeWidth={2.5} dot={{ r: 4, fill: '#16a34a' }} activeDot={{ r: 6 }} />
+                      stroke="#16a34a" strokeWidth={2.5} dot={{ r: 4, fill: '#16a34a' }} activeDot={{ r: 6 }}
+                      isAnimationActive={true} animationDuration={400} />
                     <Line type="monotone" dataKey="Faculty"  name="Faculty (IZN)"
-                      stroke="#7c3aed" strokeWidth={2.5} dot={{ r: 4, fill: '#7c3aed' }} activeDot={{ r: 6 }} />
+                      stroke="#7c3aed" strokeWidth={2.5} dot={{ r: 4, fill: '#7c3aed' }} activeDot={{ r: 6 }}
+                      isAnimationActive={true} animationDuration={400} />
                     <Line type="monotone" dataKey="Visitors" name="Foreign Visitors"
-                      stroke="#0891b2" strokeWidth={2.5} dot={{ r: 4, fill: '#0891b2' }} activeDot={{ r: 6 }} />
+                      stroke="#0891b2" strokeWidth={2.5} dot={{ r: 4, fill: '#0891b2' }} activeDot={{ r: 6 }}
+                      isAnimationActive={true} animationDuration={400} />
+                    <Brush dataKey="schoolYear" height={20} stroke="#292974"
+                      fill="#f0f0ff" travellerWidth={8}
+                      startIndex={Math.max(0, filteredTrend.length - 6)}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -523,7 +553,7 @@ export default function Reports() {
               <div className="rpt-chart-box">
                 <div className="rpt-chart-label">Total Participation per School Year (All Types)</div>
                 <ResponsiveContainer width="100%" height={200}>
-                  <LineChart data={filteredTrend} margin={{ top: 8, right: 24, left: 0, bottom: 4 }}>
+                  <LineChart data={filteredTrend} syncId="izn-trend" margin={{ top: 8, right: 24, left: 0, bottom: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
                     <XAxis dataKey="schoolYear" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
@@ -539,6 +569,7 @@ export default function Reports() {
                     />
                     <Line type="monotone" dataKey="total" name="Total"
                       stroke="#292974" strokeWidth={3}
+                      isAnimationActive={true} animationDuration={400}
                       dot={({ cx, cy, payload }) => {
                         const pct = payload.pctChange;
                         const fill = pct == null ? '#292974' : pct > 0 ? '#16a34a' : pct < 0 ? '#dc2626' : '#6b7280';
@@ -618,17 +649,6 @@ export default function Reports() {
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Partners Overview</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <label style={{ fontSize: 12, color: '#6b7280' }}>School Year:</label>
-            <select
-              className="rpt-year-select"
-              value={partnersTabYear}
-              onChange={e => setPartnersTabYear(e.target.value)}
-            >
-              <option value="All">All Years</option>
-              {(data?.partnerSchoolYears || []).map(sy => (
-                <option key={sy} value={sy}>{sy}</option>
-              ))}
-            </select>
             <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/partners','partners.csv')}>
               <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
             </button>
@@ -648,18 +668,29 @@ export default function Reports() {
 
         <div className="rpt-charts-row">
           <div className="rpt-chart-box">
-            <div className="rpt-chart-label">Partners by Region</div>
+            <div className="rpt-chart-label" style={{ display:'flex', alignItems:'center', gap:8 }}>
+              Partners by Region
+              {selectedRegion && (
+                <button className="btn btn-outline btn-sm" style={{marginLeft:8}} onClick={() => setSelectedRegion(null)}>Clear filter</button>
+              )}
+            </div>
             {regionData.length === 0 ? <Empty /> : (
               <ResponsiveContainer width="100%" height={220}>
                 <PieChart>
                   <Pie data={regionData} dataKey="value" nameKey="name"
                     cx="50%" cy="50%" outerRadius={80} innerRadius={36}
                     paddingAngle={3}
+                    isAnimationActive={true} animationDuration={400}
                     label={({ name, percent }) => `${name} ${(percent*100).toFixed(0)}%`}
-                    labelLine={true}>
-                    {regionData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                    labelLine={true}
+                    onClick={(_, index) => { const name = regionData[index]?.name; setSelectedRegion(prev => prev === name ? null : name); }}>
+                    {regionData.map((entry, i) => (
+                      <Cell key={i} fill={COLORS[i % COLORS.length]}
+                        stroke={selectedRegion === entry.name ? '#292974' : 'none'}
+                        strokeWidth={selectedRegion === entry.name ? 3 : 0} />
+                    ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip formatter={(value, name) => [`${value} (${((value / regionData.reduce((s,d) => s+d.value,0))*100).toFixed(1)}%)`, name]} />
                   <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
                 </PieChart>
               </ResponsiveContainer>
@@ -667,15 +698,17 @@ export default function Reports() {
           </div>
 
           <div className="rpt-chart-box">
-            <div className="rpt-chart-label">Partners by Status</div>
+            <div className="rpt-chart-label">
+              {`Partners by Status${selectedRegion ? ` — ${selectedRegion}` : ''}`}
+            </div>
             {statusData.length === 0 ? <Empty /> : (
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={statusData} layout="vertical" margin={{ left: 8, right: 16 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
                   <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
                   <YAxis dataKey="name" type="category" tick={{ fontSize: 12 }} width={70} />
-                  <Tooltip />
-                  <Bar dataKey="value" radius={[0,6,6,0]} maxBarSize={32}>
+                  <Tooltip formatter={(value, name) => [value, name === 'value' ? 'Count' : name]} />
+                  <Bar dataKey="value" radius={[0,6,6,0]} maxBarSize={32} isAnimationActive={true} animationDuration={400}>
                     {statusData.map((s, i) => (
                       <Cell key={i} fill={s.name==='Active'?'#16a34a':s.name==='Pending'?'#d97706':'#dc2626'} />
                     ))}
@@ -686,114 +719,81 @@ export default function Reports() {
           </div>
         </div>
 
-        {(pData?.expiredPartners||[]).length > 0 && (
+        {/* Partners by Year filtered list when globalYear is set */}
+        {globalYear !== 'All' && (
           <div className="rpt-table-section">
-            <div className="rpt-table-label" style={{ color: '#dc2626' }}>
-              Expired Partnerships — {pData.expiredPartners.length} record{pData.expiredPartners.length!==1?'s':''}
+            <div className="rpt-table-label">
+              Partners Active in {globalYear}
+              {globalPartnersByYearLoad && <span style={{fontSize:12,color:'#9ca3af',marginLeft:8}}>Loading…</span>}
             </div>
-            <div className="table-wrapper" style={{ maxHeight: 220 }}>
-              <table>
-                <thead><tr><th>Institution</th><th>Country</th><th>Region</th><th>Expired On</th></tr></thead>
-                <tbody>
-                  {pData.expiredPartners.map(p => (
-                    <tr key={p._id}>
-                      <td style={{ fontWeight: 600 }}>{p.institutionName}</td>
-                      <td>{p.country}</td>
-                      <td>{p.region}</td>
-                      <td style={{ color: '#dc2626' }}>{p.expirationDate?.slice(0,10)||'—'}</td>
+            {!globalPartnersByYearLoad && globalPartnersByYear && (
+              <div className="table-wrapper" style={{ maxHeight: 320 }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Institution</th>
+                      <th>Country</th>
+                      <th>Region</th>
+                      <th>MOU Start</th>
+                      <th>MOU Expiry</th>
+                      <th>Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {globalPartnersByYear.partners.length === 0 ? (
+                      <tr><td colSpan={6} style={{ textAlign: 'center', color: '#6b7280', padding: 20 }}>No partners found for {globalYear}.</td></tr>
+                    ) : globalPartnersByYear.partners.map(p => (
+                      <tr key={p._id}>
+                        <td style={{ fontWeight: 600 }}>{p.institutionName}</td>
+                        <td>{p.country}</td>
+                        <td>{p.region}</td>
+                        <td>{p.dateSigned ? p.dateSigned.slice(0,10) : '—'}</td>
+                        <td>{p.expirationDate ? p.expirationDate.slice(0,10) : '—'}</td>
+                        <td>
+                          <span style={{
+                            padding: '2px 8px', borderRadius: 20, fontSize: 11, fontWeight: 600,
+                            background: p.mouStatus === 'Active' ? '#dcfce7' : p.mouStatus === 'Expired' ? '#fee2e2' : '#fef9c3',
+                            color:      p.mouStatus === 'Active' ? '#16a34a' : p.mouStatus === 'Expired' ? '#dc2626' : '#a16207',
+                          }}>{p.mouStatus}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
-          </>
-        )}
-      </div>
-    ),
 
-    // Partners by School Year
-    'partners-year': (
-      <div className="rpt-panel">
-        <div className="rpt-panel-header">
-          <span className="rpt-panel-title">Partners by School Year</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <label style={{ fontSize: 12, color: '#6b7280' }}>School Year:</label>
-            <select
-              className="rpt-year-select"
-              value={partnersYear}
-              onChange={e => setPartnersYear(e.target.value)}
-            >
-              <option value="All">All Years</option>
-              {(partnersByYear?.schoolYears || []).map(sy => (
-                <option key={sy} value={sy}>{sy}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {partnersByYearLoad ? (
-          <div className="rpt-loading">Loading…</div>
-        ) : !partnersByYear ? (
-          <div className="rpt-loading">Select a school year to view partners active during that period.</div>
-        ) : (
-          <>
-            <div className="rpt-stat-row">
-              <div className="rpt-stat-card">
-                <div className="rpt-stat-value">{partnersByYear.partners.length}</div>
-                <div className="rpt-stat-label">
-                  {partnersYear === 'All' ? 'Total Partners' : `Partners Active in ${partnersYear}`}
-                </div>
+        {(() => {
+          const filteredExpired = selectedRegion
+            ? (pData?.expiredPartners||[]).filter(p => p.region === selectedRegion)
+            : (pData?.expiredPartners||[]);
+          if (filteredExpired.length === 0) return null;
+          return (
+            <div className="rpt-table-section">
+              <div className="rpt-table-label" style={{ color: '#dc2626' }}>
+                {selectedRegion ? `Filtered by: ${selectedRegion} — ` : ''}
+                Expired Partnerships — {filteredExpired.length} record{filteredExpired.length!==1?'s':''}
               </div>
-              <div className="rpt-stat-card">
-                <div className="rpt-stat-value" style={{ color: '#16a34a' }}>
-                  {partnersByYear.partners.filter(p => p.mouStatus === 'Active').length}
-                </div>
-                <div className="rpt-stat-label">Currently Active</div>
-              </div>
-              <div className="rpt-stat-card">
-                <div className="rpt-stat-value" style={{ color: '#dc2626' }}>
-                  {partnersByYear.partners.filter(p => p.mouStatus === 'Expired').length}
-                </div>
-                <div className="rpt-stat-label">Now Expired</div>
+              <div className="table-wrapper" style={{ maxHeight: 220 }}>
+                <table>
+                  <thead><tr><th>Institution</th><th>Country</th><th>Region</th><th>Expired On</th></tr></thead>
+                  <tbody>
+                    {filteredExpired.map(p => (
+                      <tr key={p._id}>
+                        <td style={{ fontWeight: 600 }}>{p.institutionName}</td>
+                        <td>{p.country}</td>
+                        <td>{p.region}</td>
+                        <td style={{ color: '#dc2626' }}>{p.expirationDate?.slice(0,10)||'—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
-
-            <div className="table-wrapper" style={{ maxHeight: 400 }}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Institution</th>
-                    <th>Country</th>
-                    <th>Region</th>
-                    <th>MOU Start</th>
-                    <th>MOU Expiry</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {partnersByYear.partners.length === 0 ? (
-                    <tr><td colSpan={6} style={{ textAlign: 'center', color: '#6b7280', padding: 20 }}>No partners found for this school year.</td></tr>
-                  ) : partnersByYear.partners.map(p => (
-                    <tr key={p._id}>
-                      <td style={{ fontWeight: 600 }}>{p.institutionName}</td>
-                      <td>{p.country}</td>
-                      <td>{p.region}</td>
-                      <td>{p.dateSigned ? p.dateSigned.slice(0,10) : '—'}</td>
-                      <td>{p.expirationDate ? p.expirationDate.slice(0,10) : '—'}</td>
-                      <td>
-                        <span style={{
-                          padding: '2px 8px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                          background: p.mouStatus === 'Active' ? '#dcfce7' : p.mouStatus === 'Expired' ? '#fee2e2' : '#fef9c3',
-                          color:      p.mouStatus === 'Active' ? '#16a34a' : p.mouStatus === 'Expired' ? '#dc2626' : '#a16207',
-                        }}>{p.mouStatus}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          );
+        })()}
           </>
         )}
       </div>
@@ -805,17 +805,6 @@ export default function Reports() {
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Participants & Global Mobility</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <label style={{ fontSize: 12, color: '#6b7280' }}>School Year:</label>
-            <select
-              className="rpt-year-select"
-              value={participantsYear}
-              onChange={e => setParticipantsYear(e.target.value)}
-            >
-              <option value="All">All Years</option>
-              {(data?.participantSchoolYears || []).map(sy => (
-                <option key={sy} value={sy}>{sy}</option>
-              ))}
-            </select>
             <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/applicants','applicants.csv')}>
               <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
             </button>
@@ -850,8 +839,9 @@ export default function Reports() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                  <Tooltip />
-                  <Bar dataKey="count" radius={[6,6,0,0]} maxBarSize={40}>
+                  <Tooltip formatter={(value, name) => [value, name === 'count' ? 'Count' : name]} />
+                  <Bar dataKey="count" radius={[6,6,0,0]} maxBarSize={40} isAnimationActive={true} animationDuration={400}
+                    onClick={(data) => { setSelectedMobility(prev => prev === data.name ? null : data.name); }}>
                     {mobilityData.map((entry, i) => {
                       const mobilityColorMap = {
                         'Outbound': '#292974',
@@ -859,11 +849,18 @@ export default function Reports() {
                         'Faculty':  '#7c3aed',
                         'Visitors': '#0891b2',
                       };
-                      return <Cell key={i} fill={mobilityColorMap[entry.name] || COLORS[i % COLORS.length]} />;
+                      return <Cell key={i} fill={mobilityColorMap[entry.name] || COLORS[i % COLORS.length]}
+                        opacity={selectedMobility && selectedMobility !== entry.name ? 0.4 : 1} />;
                     })}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
+            )}
+            {selectedMobility && (
+              <div style={{fontSize:12,color:'#6b7280',marginTop:4}}>
+                Filtered by mobility type: <strong>{selectedMobility}</strong>{' '}
+                <button className="btn btn-outline btn-sm" onClick={() => setSelectedMobility(null)}>Clear</button>
+              </div>
             )}
           </div>
 
@@ -875,8 +872,8 @@ export default function Reports() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
                   <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
                   <YAxis dataKey="name" type="category" tick={{ fontSize: 10 }} width={130} />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#292974" radius={[0,6,6,0]} maxBarSize={20} />
+                  <Tooltip formatter={(value, name) => [value, name === 'count' ? 'Count' : name]} />
+                  <Bar dataKey="count" fill="#292974" radius={[0,6,6,0]} maxBarSize={20} isAnimationActive={true} animationDuration={400} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -941,17 +938,6 @@ export default function Reports() {
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Events</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {/* School year filter */}
-            <select
-              value={eventsYear}
-              onChange={e => setEventsYear(e.target.value)}
-              style={{ padding: '5px 10px', border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 13, color: '#374151', background: '#fff', outline: 'none' }}
-            >
-              <option value="All">All School Years</option>
-              {(eventsByYear?.schoolYears || []).map(sy => (
-                <option key={sy} value={sy}>{sy}</option>
-              ))}
-            </select>
             <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/events','events.csv')}>
               <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
             </button>
@@ -977,7 +963,7 @@ export default function Reports() {
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="count" radius={[6,6,0,0]} maxBarSize={40}>
+                  <Bar dataKey="count" radius={[6,6,0,0]} maxBarSize={40} isAnimationActive={true} animationDuration={400}>
                     {eventStatusData.map((e, i) => (
                       <Cell key={i} fill={
                         e.name==='Upcoming'?'#292974':e.name==='Ongoing'?'#16a34a':e.name==='Completed'?'#9ca3af':'#dc2626'
@@ -999,10 +985,10 @@ export default function Reports() {
                   <XAxis dataKey="schoolYear" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="completed" name="Completed" stackId="a" fill="#9ca3af" radius={[0,0,0,0]} />
-                  <Bar dataKey="ongoing"   name="Ongoing"   stackId="a" fill="#16a34a" />
-                  <Bar dataKey="upcoming"  name="Upcoming"  stackId="a" fill="#292974" />
-                  <Bar dataKey="cancelled" name="Cancelled" stackId="a" fill="#dc2626" radius={[6,6,0,0]} />
+                  <Bar dataKey="completed" name="Completed" stackId="a" fill="#9ca3af" radius={[0,0,0,0]} isAnimationActive={true} animationDuration={400} />
+                  <Bar dataKey="ongoing"   name="Ongoing"   stackId="a" fill="#16a34a" isAnimationActive={true} animationDuration={400} />
+                  <Bar dataKey="upcoming"  name="Upcoming"  stackId="a" fill="#292974" isAnimationActive={true} animationDuration={400} />
+                  <Bar dataKey="cancelled" name="Cancelled" stackId="a" fill="#dc2626" radius={[6,6,0,0]} isAnimationActive={true} animationDuration={400} />
                   <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
                 </BarChart>
               </ResponsiveContainer>
@@ -1078,9 +1064,12 @@ export default function Reports() {
       <div className="rpt-panel">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Memberships</span>
-          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/memberships','memberships.csv')}>
-            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{fontSize:12,color:'#9ca3af'}}>{globalYear !== 'All' ? 'Note: Memberships shown for all years (no school year field on memberships)' : ''}</span>
+            <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/memberships','memberships.csv')}>
+              <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+            </button>
+          </div>
         </div>
 
         <div className="rpt-tiles">
@@ -1096,10 +1085,11 @@ export default function Reports() {
               <ResponsiveContainer width="100%" height={220}>
                 <PieChart>
                   <Pie data={memberTypeData} dataKey="value" nameKey="name"
-                    cx="50%" cy="50%" outerRadius={80} innerRadius={36} paddingAngle={3}>
+                    cx="50%" cy="50%" outerRadius={80} innerRadius={36} paddingAngle={3}
+                    isAnimationActive={true} animationDuration={400}>
                     {memberTypeData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip formatter={(value, name) => [`${value} (${((value / memberTypeData.reduce((s,d) => s+d.value,0))*100).toFixed(1)}%)`, name]} />
                   <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
                 </PieChart>
               </ResponsiveContainer>
@@ -1129,63 +1119,14 @@ export default function Reports() {
       </div>
     ),
 
-    // CHED
-    ched: (
-      <div className="rpt-panel">
-        <div className="rpt-panel-header">
-          <span className="rpt-panel-title">CHED Activities</span>
-          <button className="btn btn-outline btn-sm" onClick={() => downloadCSV('reports/export/ched','ched-activities.csv')}>
-            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
-          </button>
-        </div>
-
-        <div className="rpt-tiles">
-          <Tile label="Total"      value={data?.totalChed}     color="#292974" />
-          <Tile label="Pending"    value={data?.pendingChed}   color="#d97706" />
-          <Tile label="Submitted"  value={data?.submittedChed} color="#0891b2" />
-          <Tile label="Approved"   value={data?.approvedChed}  color="#16a34a" />
-        </div>
-
-        <div className="rpt-charts-row">
-          <div className="rpt-chart-box">
-            <div className="rpt-chart-label">By Activity Type</div>
-            {chedTypeData.length === 0 ? <Empty /> : (
-              <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={chedTypeData} layout="vertical" margin={{ left: 8, right: 16 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
-                  <YAxis dataKey="name" type="category" tick={{ fontSize: 10 }} width={140} />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#292974" radius={[0,6,6,0]} maxBarSize={22}>
-                    {chedTypeData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-
-          <div className="rpt-chart-box">
-            <div className="rpt-chart-label">By Status</div>
-            {chedStatusData.length === 0 ? <Empty /> : (
-              <ResponsiveContainer width="100%" height={220}>
-                <PieChart>
-                  <Pie data={chedStatusData} dataKey="value" nameKey="name"
-                    cx="50%" cy="50%" outerRadius={80} innerRadius={36} paddingAngle={3}>
-                    {chedStatusData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                  </Pie>
-                  <Tooltip />
-                  <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </div>
-      </div>
-    ),
-
     // Ranking
     ranking: (
       <div className="rpt-panel">
+        {globalYear !== 'All' && (
+          <div style={{padding:'8px 16px',background:'#f8f9ff',borderRadius:8,marginBottom:12,fontSize:12,color:'#6b7280',border:'1px solid #e5e7eb'}}>
+            Ranking and Insights always show all-time data regardless of the year filter.
+          </div>
+        )}
         <Ranking embedded={true} />
       </div>
     ),
@@ -1220,6 +1161,11 @@ export default function Reports() {
           <div className="rpt-loading">Analyzing data…</div>
         ) : (
           <div className="rpt-insights-list">
+            {globalYear !== 'All' && (
+              <div style={{padding:'8px 16px',background:'#f8f9ff',borderRadius:8,marginBottom:12,fontSize:12,color:'#6b7280',border:'1px solid #e5e7eb'}}>
+                Ranking and Insights always show all-time data regardless of the year filter.
+              </div>
+            )}
             {generateInsights(data, trend)
               .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])
               .map((ins, i) => {
@@ -1246,6 +1192,18 @@ export default function Reports() {
 
   return (
     <div className="rpt-page">
+
+      {/* Global school year filter */}
+      <div className="rpt-global-filter">
+        <label style={{fontWeight:600,fontSize:13,color:'#292974',marginRight:8}}>School Year:</label>
+        <select className="rpt-year-select" value={globalYear} onChange={e => setGlobalYear(e.target.value)}>
+          <option value="All">All Years</option>
+          {globalYearOptions.map(sy => <option key={sy} value={sy}>{sy}</option>)}
+        </select>
+        {globalYear !== 'All' && (
+          <span style={{marginLeft:8,fontSize:12,color:'#6b7280'}}>Filtering all tabs by {globalYear}</span>
+        )}
+      </div>
 
       {/* Tab bar + Print button */}
       <div className="rpt-tabbar">

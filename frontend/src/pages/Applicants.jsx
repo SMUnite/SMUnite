@@ -205,6 +205,11 @@ export default function Applicants() {
   const [participationFormError, setParticipationFormError] = useState('');
   const [participationYearFilter, setParticipationYearFilter] = useState('All');
 
+  // School year validation
+  const isValidSchoolYear = (v) => { const m = /^(\d{4})-(\d{4})$/.exec(v); return m && parseInt(m[2]) === parseInt(m[1]) + 1; };
+  const [schoolYearError, setSchoolYearError] = useState('');
+  const [partSchoolYearError, setPartSchoolYearError] = useState('');
+
   // Duplicate-check dialog state
   const [dupCheckLoading, setDupCheckLoading] = useState(false);
   const [dupMatches,      setDupMatches]      = useState(null);
@@ -334,6 +339,10 @@ export default function Applicants() {
       setParticipationFormError('Activity Status is required.');
       return;
     }
+    if (participationForm.schoolYear && !isValidSchoolYear(participationForm.schoolYear)) {
+      setPartSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+      return;
+    }
     setParticipationSaving(true);
     try {
       const payload = {
@@ -368,6 +377,7 @@ export default function Applicants() {
       setParticipationForm(EMPTY_PARTICIPATION_FORM);
       setEditingParticipation(null);
       setParticipationFormError('');
+      setPartSchoolYearError('');
     } catch (err) {
       setParticipationFormError(err.response?.data?.message || 'Failed to save.');
     } finally {
@@ -431,6 +441,10 @@ export default function Applicants() {
   };
 
   const _doSave = async () => {
+    if (form.schoolYear && !isValidSchoolYear(form.schoolYear)) {
+      setSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+      return;
+    }
     setSaving(true);
     setSaveError('');
     try {
@@ -988,10 +1002,16 @@ export default function Applicants() {
                       <div className="ph-log-group">
                         <label>School Year</label>
                         <input
-                          placeholder="e.g. 2024-2025"
+                          placeholder="e.g. 2026-2027"
                           value={participationForm.schoolYear || ''}
                           onChange={e => setParticipationForm({ ...participationForm, schoolYear: e.target.value })}
+                          onBlur={e => {
+                            const v = e.target.value;
+                            if (v && !isValidSchoolYear(v)) setPartSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+                            else setPartSchoolYearError('');
+                          }}
                         />
+                        {partSchoolYearError && <div style={{color:'#dc2626',fontSize:12,marginTop:2}}>{partSchoolYearError}</div>}
                       </div>
                       <div className="ph-log-group">
                         <label>Mobility Type</label>
@@ -1124,7 +1144,7 @@ export default function Applicants() {
                     <div className="ph-log-actions" style={{ gap: 8 }}>
                       <button
                         className="btn btn-outline"
-                        onClick={() => { setShowParticipationForm(false); setParticipationFormError(''); setEditingParticipation(null); }}
+                        onClick={() => { setShowParticipationForm(false); setParticipationFormError(''); setPartSchoolYearError(''); setEditingParticipation(null); }}
                       >
                         Cancel
                       </button>
@@ -1258,7 +1278,7 @@ export default function Applicants() {
                   Track a participant's mobility activity
                 </p>
               </div>
-              <button className="modal-close" onClick={() => setShowModal(false)}>
+              <button className="modal-close" onClick={() => { setShowModal(false); setSchoolYearError(''); }}>
                 <CloseIcon sx={{ fontSize: 18 }} />
               </button>
             </div>
@@ -1369,8 +1389,14 @@ export default function Applicants() {
                     </div>
                     <div className="form-group">
                       <label>School Year</label>
-                      <input placeholder="e.g. 2024—2025" value={form.schoolYear}
-                        onChange={e => setForm({ ...form, schoolYear: e.target.value })} />
+                      <input placeholder="e.g. 2026-2027" value={form.schoolYear}
+                        onChange={e => setForm({ ...form, schoolYear: e.target.value })}
+                        onBlur={e => {
+                          const v = e.target.value;
+                          if (v && !isValidSchoolYear(v)) setSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+                          else setSchoolYearError('');
+                        }} />
+                      {schoolYearError && <div style={{color:'#dc2626',fontSize:12,marginTop:2}}>{schoolYearError}</div>}
                     </div>
                     <div className="form-group">
                       <label>Student Leadership Involvement</label>

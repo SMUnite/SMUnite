@@ -117,6 +117,10 @@ export default function Partners() {
   const [stepErrors, setStepErrors] = useState({});
   const [locationMode, setLocationMode] = useState('link'); // 'link' | 'latlng'
 
+  // School year validation
+  const isValidSchoolYear = (v) => { const m = /^(\d{4})-(\d{4})$/.exec(v); return m && parseInt(m[2]) === parseInt(m[1]) + 1; };
+  const [schoolYearError, setSchoolYearError] = useState('');
+
   // Partner Details view modal
   const [showDetails, setShowDetails] = useState(false);
   const [detailPartner, setDetailPartner] = useState(null);
@@ -338,6 +342,10 @@ export default function Partners() {
 
   // save partner
   const handleSave = async () => {
+    if (form.schoolYear && !isValidSchoolYear(form.schoolYear)) {
+      setSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+      return;
+    }
     setSaving(true);
     try {
       // remove empty contact rows
@@ -364,6 +372,7 @@ export default function Partners() {
       setShowModal(false);
       setStep(1);
       setSaveError('');
+      setSchoolYearError('');
       fetchPartners();
     } catch (err) {
       setSaveError(err.response?.data?.message || 'Failed to save. Please try again.');
@@ -1094,7 +1103,7 @@ export default function Partners() {
                   Register an academic partner institution
                 </p>
               </div>
-              <button className="modal-close" onClick={() => setShowModal(false)}>
+              <button className="modal-close" onClick={() => { setShowModal(false); setSchoolYearError(''); }}>
                 <CloseIcon sx={{ fontSize: 18 }} />
               </button>
             </div>
@@ -1161,8 +1170,14 @@ export default function Partners() {
                     </div>
                     <div className="form-group">
                       <label>School Year</label>
-                      <input placeholder="e.g. 2024—2025" value={form.schoolYear}
-                        onChange={e => setForm({ ...form, schoolYear: e.target.value })} />
+                      <input placeholder="e.g. 2026-2027" value={form.schoolYear}
+                        onChange={e => setForm({ ...form, schoolYear: e.target.value })}
+                        onBlur={e => {
+                          const v = e.target.value;
+                          if (v && !isValidSchoolYear(v)) setSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+                          else setSchoolYearError('');
+                        }} />
+                      {schoolYearError && <div style={{color:'#dc2626',fontSize:12,marginTop:2}}>{schoolYearError}</div>}
                     </div>
                     <div className="form-group">
                       <label>Date Signed</label>

@@ -75,6 +75,10 @@ export default function DocuHub() {
   const [saving,     setSaving]     = useState(false);
   const [saveError, setSaveError] = useState('');
   const [dragOver,   setDragOver]   = useState(false);
+
+  // School year validation
+  const isValidSchoolYear = (v) => { const m = /^(\d{4})-(\d{4})$/.exec(v); return m && parseInt(m[2]) === parseInt(m[1]) + 1; };
+  const [schoolYearError, setSchoolYearError] = useState('');
   const [stats,      setStats]      = useState({ total: 0, byType: [] });
   const [storage,    setStorage]    = useState({ usedGB: 0, capGB: 50, percent: 0, displayUsed: '0 MB', displayCap: '50 GB' });
   const [showArchived, setShowArchived] = useState(false);
@@ -150,6 +154,10 @@ export default function DocuHub() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (form.schoolYear && !isValidSchoolYear(form.schoolYear)) {
+      setSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+      return;
+    }
     setSaving(true);
     try {
       const fd = new FormData();
@@ -169,6 +177,7 @@ export default function DocuHub() {
       setForm(EMPTY_FORM);
       setFile(null);
       setEditTarget(null);
+      setSchoolYearError('');
       fetchDocs();
     } catch (err) {
       console.error(err);
@@ -398,7 +407,7 @@ export default function DocuHub() {
           <div className="modal dh-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3>{editTarget ? 'Edit Document' : 'Upload Document'}</h3>
-              <button className="modal-close" onClick={() => setShowModal(false)}>
+              <button className="modal-close" onClick={() => { setShowModal(false); setSchoolYearError(''); }}>
                 <CloseIcon sx={{ fontSize: 18 }} />
               </button>
             </div>
@@ -474,8 +483,14 @@ export default function DocuHub() {
                 {/* Row 4: School Year + Mobility */}
                 <div className="form-group">
                   <label>School Year</label>
-                  <input placeholder="e.g. 2024–2025" value={form.schoolYear}
-                    onChange={e => setForm({ ...form, schoolYear: e.target.value })} />
+                  <input placeholder="e.g. 2026-2027" value={form.schoolYear}
+                    onChange={e => setForm({ ...form, schoolYear: e.target.value })}
+                    onBlur={e => {
+                      const v = e.target.value;
+                      if (v && !isValidSchoolYear(v)) setSchoolYearError('Format must be YYYY-YYYY (consecutive years, e.g. 2026-2027)');
+                      else setSchoolYearError('');
+                    }} />
+                  {schoolYearError && <div style={{color:'#dc2626',fontSize:12,marginTop:2}}>{schoolYearError}</div>}
                 </div>
 
                 <div className="form-group">
@@ -567,7 +582,7 @@ export default function DocuHub() {
 
               <div className="modal-actions">
               {saveError && <div className="form-save-error">{saveError}</div>}
-                <button type="button" className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
+                <button type="button" className="btn btn-outline" onClick={() => { setShowModal(false); setSchoolYearError(''); }}>Cancel</button>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
                   {saving ? 'Saving…' : editTarget ? 'Update' : 'Upload'}
                 </button>
