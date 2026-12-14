@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../api/axios';
 import { notifyMutated } from '../utils/notifyMutated';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -243,6 +243,16 @@ export default function Applicants() {
   };
 
   useEffect(() => { fetchAll(); }, [mobility, debouncedSearch, sort]);
+
+  // Auto-open from URL ?open=[id]
+  const location = useLocation();
+  useEffect(() => {
+    if (loading || applicants.length === 0) return;
+    const openId = new URLSearchParams(location.search).get('open');
+    if (!openId) return;
+    const match = applicants.find(a => a._id === openId);
+    if (match) openDetails(match);
+  }, [loading, applicants, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fire duplicate check when first and last name are both filled in Add mode
   useEffect(() => {
@@ -692,7 +702,7 @@ export default function Applicants() {
                     <td className="app-institution">
                       {a.partnerInstitution ? (
                         <button className="partner-link"
-                          onClick={() => navigate(`/partners?highlight=${a.partnerInstitution._id || a.partnerInstitution}`)}>
+                          onClick={() => navigate(`/partners?open=${a.partnerInstitution._id || a.partnerInstitution}`)}>
                           {a.partnerInstitutionName || a.partnerInstitution?.institutionName || '—'}
                         </button>
                       ) : (a.partnerInstitutionName || '—')}
@@ -801,7 +811,19 @@ export default function Applicants() {
                 </div>
                 <div className="detail-row">
                   <span>Partner Institution</span>
-                  {detailApplicant.partnerInstitutionName || detailApplicant.partnerInstitution?.institutionName || '—'}
+                  {(detailApplicant.partnerInstitution?._id || detailApplicant.partnerInstitution)
+                    ? (
+                      <span
+                        style={{ cursor: 'pointer', color: '#292974', fontWeight: 500 }}
+                        onClick={() => { setShowDetails(false); navigate(`/partners?open=${detailApplicant.partnerInstitution?._id || detailApplicant.partnerInstitution}`); }}
+                        onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
+                        onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}
+                        title="View partner record"
+                      >
+                        {detailApplicant.partnerInstitutionName || detailApplicant.partnerInstitution?.institutionName || '—'}
+                      </span>
+                    ) : (detailApplicant.partnerInstitutionName || '—')
+                  }
                 </div>
                 {detailApplicant.sendingInstitution && (
                   <div className="detail-row"><span>Sending Institution</span>{detailApplicant.sendingInstitution}</div>

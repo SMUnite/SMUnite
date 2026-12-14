@@ -417,20 +417,32 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
 
     // Capture before-state for audit trail
     const before = await Partner.findById(req.params.id);
-    const previousValue = before ? {
-      mouStatus: before.mouStatus,
-      expirationDate: before.expirationDate,
-      institutionName: before.institutionName,
-    } : undefined;
+
+    // Compare fields and collect only what changed
+    const TRACKED_FIELDS = [
+      'institutionName', 'country', 'region', 'mouStatus', 'dateSigned', 'expirationDate',
+      'titleOfAgreement', 'areasOfCollaboration', 'documents', 'implementingUnit',
+      'schoolYear', 'disciplineCovered', 'natureOfCooperation', 'notes', 'website',
+    ];
 
     const partner = await Partner.findByIdAndUpdate(req.params.id, data, { new: true });
     if (!partner) return res.status(404).json({ message: 'Partner not found' });
 
-    const newValue = {
-      mouStatus: partner.mouStatus,
-      expirationDate: partner.expirationDate,
-      institutionName: partner.institutionName,
-    };
+    // Build diff of only changed fields
+    const previousValue = {};
+    const newValue = {};
+    if (before) {
+      TRACKED_FIELDS.forEach(field => {
+        const oldVal = before[field];
+        const newVal = partner[field];
+        const oldStr = JSON.stringify(oldVal);
+        const newStr = JSON.stringify(newVal);
+        if (oldStr !== newStr) {
+          previousValue[field] = oldVal;
+          newValue[field] = newVal;
+        }
+      });
+    }
 
     try {
       await ActivityLog.create({
@@ -440,8 +452,8 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
         performedByName: req.user.name,
         relatedTo: partner.institutionName,
         category: 'Partner Updated',
-        previousValue,
-        newValue,
+        previousValue: Object.keys(previousValue).length ? previousValue : undefined,
+        newValue: Object.keys(newValue).length ? newValue : undefined,
       });
     } catch (logErr) {
       console.error('ActivityLog error (partner update):', logErr.message);
@@ -496,7 +508,7 @@ router.put('/:id/terminate', protect, staffOrAdmin, async (req, res) => {
       performedBy:     req.user._id,
       performedByName: req.user.name,
       relatedTo:       partner.institutionName,
-      category:        'Other',
+      category:        'Partner Updated',
     });
 
     res.json(partner);

@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { notifyMutated } from '../utils/notifyMutated';
 import { useAuth } from '../context/AuthContext';
@@ -377,6 +377,7 @@ export default function Events() {
   const [applicants,setApplicants]= useState([]);
   const [loading,   setLoading]   = useState(true);
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isViewer = user?.role === 'viewer';
   const [search,    setSearch]    = useState('');
@@ -864,7 +865,13 @@ export default function Events() {
                     {viewEvent.collaborators.map((c, i) => (
                       <div className="ev-detail-person-row" key={i}>
                         <HandshakeOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
-                        <span>{c.partnerName || '—'}</span>
+                        <span
+                          style={c.partner ? { cursor: 'pointer', color: '#292974', fontWeight: 500 } : {}}
+                          onClick={c.partner ? () => { setViewEvent(null); navigate(`/partners?open=${c.partner}`); } : undefined}
+                          onMouseEnter={c.partner ? (e => e.currentTarget.style.textDecoration = 'underline') : undefined}
+                          onMouseLeave={c.partner ? (e => e.currentTarget.style.textDecoration = 'none') : undefined}
+                          title={c.partner ? 'View partner record' : undefined}
+                        >{c.partnerName || '—'}</span>
                         {c.role && <span className="ev-detail-person-role">{c.role}</span>}
                       </div>
                     ))}
@@ -884,7 +891,13 @@ export default function Events() {
                     {viewEvent.participants.map((p, i) => (
                       <div className="ev-detail-person-row" key={i}>
                         <PeopleOutlinedIcon sx={{ fontSize: 15, color: '#9ca3af' }} />
-                        <span>{p.participantName || '—'}</span>
+                        <span
+                          style={p.applicant ? { cursor: 'pointer', color: '#292974', fontWeight: 500 } : {}}
+                          onClick={p.applicant ? () => { setViewEvent(null); navigate(`/applicants?open=${p.applicant}`); } : undefined}
+                          onMouseEnter={p.applicant ? (e => e.currentTarget.style.textDecoration = 'underline') : undefined}
+                          onMouseLeave={p.applicant ? (e => e.currentTarget.style.textDecoration = 'none') : undefined}
+                          title={p.applicant ? 'View participant record' : undefined}
+                        >{p.participantName || '—'}</span>
                         {p.role && <span className="ev-detail-person-role">{p.role}</span>}
                       </div>
                     ))}

@@ -256,6 +256,18 @@ router.put('/:id/archive', protect, async (req, res) => {
       { new: true }
     ).populate('partner', 'institutionName country').populate('applicant', 'studentName school');
     if (!doc) return res.status(404).json({ message: 'Document not found' });
+    try {
+      await ActivityLog.create({
+        action: 'Document Archived',
+        description: `Archived document "${doc.documentName}"`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: doc.documentName,
+        category: 'Document Upload',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (document archive):', logErr.message);
+    }
     res.json(doc);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -271,6 +283,18 @@ router.put('/:id/unarchive', protect, async (req, res) => {
       { new: true }
     ).populate('partner', 'institutionName country').populate('applicant', 'studentName school');
     if (!doc) return res.status(404).json({ message: 'Document not found' });
+    try {
+      await ActivityLog.create({
+        action: 'Document Unarchived',
+        description: `Unarchived document "${doc.documentName}"`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: doc.documentName,
+        category: 'Document Upload',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (document unarchive):', logErr.message);
+    }
     res.json(doc);
   } catch (err) {
     res.status(500).json({ message: err.message });

@@ -78,7 +78,7 @@ router.post('/', protect, staffOrAdmin, async (req, res) => {
         performedBy: req.user._id,
         performedByName: req.user.name,
         relatedTo: membership.organizationName,
-        category: 'Other',
+        category: 'User Action',
       });
     } catch (logErr) {
       console.error('ActivityLog error (membership add):', logErr.message);
@@ -101,7 +101,7 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
         performedBy: req.user._id,
         performedByName: req.user.name,
         relatedTo: membership.organizationName,
-        category: 'Other',
+        category: 'User Action',
       });
     } catch (logErr) {
       console.error('ActivityLog error (membership update):', logErr.message);
@@ -124,7 +124,7 @@ router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
         performedBy: req.user._id,
         performedByName: req.user.name,
         relatedTo: membership.organizationName,
-        category: 'Other',
+        category: 'User Action',
       });
     } catch (logErr) {
       console.error('ActivityLog error (membership delete):', logErr.message);

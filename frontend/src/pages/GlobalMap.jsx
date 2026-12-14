@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../api/axios';
 import GridViewOutlinedIcon from '@mui/icons-material/GridViewOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
@@ -95,6 +96,8 @@ const SMU_LNG = 121.15537;
 export default function GlobalMap() {
   const containerRef  = useRef(null);
   const globeInstance = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [partners, setPartners] = useState([]);
   const [filtered, setFiltered] = useState([]);
@@ -157,6 +160,15 @@ export default function GlobalMap() {
       .then(res => { setPartners(res.data); setLoading(false); })
       .catch(() => setLoading(false));
   }, []);
+
+  // Auto-open from URL ?partner=[id]
+  useEffect(() => {
+    if (loading || partners.length === 0) return;
+    const openId = new URLSearchParams(location.search).get('partner');
+    if (!openId) return;
+    const match = partners.find(p => p._id === openId);
+    if (match) openPartner(match);
+  }, [loading, partners, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // apply filters
   useEffect(() => {
@@ -831,9 +843,23 @@ export default function GlobalMap() {
                     <div className="partner-dialog-name">{selected.institutionName}</div>
                     <div className="partner-dialog-sub">{selected.country} · {selected.region}</div>
                   </div>
-                  <button className="partner-dialog-close" onClick={closePartner}>
-                    <CloseIcon sx={{ fontSize: 16 }} />
-                  </button>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
+                    <button
+                      title="View full record"
+                      onClick={() => { closePartner(); navigate(`/partners?open=${selected._id}`); }}
+                      style={{
+                        background: 'none', border: '1px solid #334155', borderRadius: 6,
+                        color: '#94a3b8', cursor: 'pointer', padding: '4px 8px',
+                        fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
+                        display: 'flex', alignItems: 'center', gap: 4,
+                      }}
+                    >
+                      View Full Record →
+                    </button>
+                    <button className="partner-dialog-close" onClick={closePartner}>
+                      <CloseIcon sx={{ fontSize: 16 }} />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="partner-dialog-status">
@@ -925,7 +951,14 @@ export default function GlobalMap() {
                       <ul className="dialog-people-list">
                         {partnerPeople.map(a => (
                           <li key={a._id} className="dialog-people-item">
-                            <div className="dialog-people-name">{a.studentName}</div>
+                            <div
+                              className="dialog-people-name"
+                              style={{ cursor: 'pointer', color: '#292974', fontWeight: 500 }}
+                              onClick={() => { closePartner(); navigate(`/applicants?open=${a._id}`); }}
+                              onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
+                              onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}
+                              title="View participant record"
+                            >{a.studentName}</div>
                             <div className="dialog-people-meta">
                               <span style={{ fontSize: 11, color: '#6b7280' }}>{a.school || '—'}</span>
                               <span style={{

@@ -215,8 +215,8 @@ router.post('/', protect, staffOrAdmin, async (req, res) => {
       recordedByName:         req.user.name,
     });
     await ActivityLog.create({
-      action: 'Application Received',
-      description: `New application from ${applicant.studentName} for ${applicant.programType}`,
+      action: 'Participant Added',
+      description: `Added new participant: ${applicant.studentName} for ${applicant.programType}`,
       performedBy: req.user._id,
       performedByName: req.user.name,
       relatedTo: applicant.studentName,
@@ -231,12 +231,36 @@ router.post('/', protect, staffOrAdmin, async (req, res) => {
 // PUT /api/applicants/:id
 router.put('/:id', protect, staffOrAdmin, async (req, res) => {
   try {
+    const before = await Applicant.findById(req.params.id);
+
+    const TRACKED_FIELDS = [
+      'studentName', 'firstName', 'lastName', 'middleName', 'courseAndYear', 'school',
+      'mobilityType', 'programType', 'activityType', 'activityStatus',
+      'activityStartDate', 'activityEndDate', 'dateOfActivity',
+      'partnerInstitutionName', 'sendingInstitution', 'status', 'notes',
+      'awardReceived', 'iznAwardReceived',
+    ];
+
     const applicant = await Applicant.findByIdAndUpdate(
       req.params.id,
       req.body,
       { new: true }
     );
     if (!applicant) return res.status(404).json({ message: 'Applicant not found' });
+
+    // Build diff
+    const previousValue = {};
+    const newValue = {};
+    if (before) {
+      TRACKED_FIELDS.forEach(field => {
+        const oldStr = JSON.stringify(before[field]);
+        const newStr = JSON.stringify(applicant[field]);
+        if (oldStr !== newStr) {
+          previousValue[field] = before[field];
+          newValue[field] = applicant[field];
+        }
+      });
+    }
 
     if (req.body.status === 'Accepted') {
       try {
@@ -247,6 +271,8 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
           performedByName: req.user.name,
           relatedTo: applicant.studentName,
           category: 'Application Approved',
+          previousValue: Object.keys(previousValue).length ? previousValue : undefined,
+          newValue: Object.keys(newValue).length ? newValue : undefined,
         });
       } catch (logErr) {
         console.error('ActivityLog error (applicant approved):', logErr.message);
@@ -259,7 +285,9 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
           performedBy: req.user._id,
           performedByName: req.user.name,
           relatedTo: applicant.studentName,
-          category: 'Other',
+          category: 'User Action',
+          previousValue: Object.keys(previousValue).length ? previousValue : undefined,
+          newValue: Object.keys(newValue).length ? newValue : undefined,
         });
       } catch (logErr) {
         console.error('ActivityLog error (applicant update):', logErr.message);
@@ -286,7 +314,7 @@ router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
         performedBy: req.user._id,
         performedByName: req.user.name,
         relatedTo: applicant.studentName,
-        category: 'Other',
+        category: 'User Action',
       });
     } catch (logErr) {
       console.error('ActivityLog error (applicant delete):', logErr.message);
@@ -392,6 +420,19 @@ router.put('/:id/participations/:histId', protect, staffOrAdmin, async (req, res
       { new: true }
     );
     if (!record) return res.status(404).json({ message: 'Participation record not found' });
+    const applicant = await Applicant.findById(req.params.id);
+    try {
+      await ActivityLog.create({
+        action: 'Participation Record Updated',
+        description: `Updated participation record for ${applicant ? applicant.studentName : req.params.id}`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: applicant ? applicant.studentName : req.params.id,
+        category: 'User Action',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (participation update):', logErr.message);
+    }
     res.json(record);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -406,6 +447,19 @@ router.delete('/:id/participations/:histId', protect, staffOrAdmin, async (req, 
       applicant: req.params.id,
     });
     if (!record) return res.status(404).json({ message: 'Participation record not found' });
+    const applicant = await Applicant.findById(req.params.id);
+    try {
+      await ActivityLog.create({
+        action: 'Participation Record Deleted',
+        description: `Deleted participation record for ${applicant ? applicant.studentName : req.params.id}`,
+        performedBy: req.user._id,
+        performedByName: req.user.name,
+        relatedTo: applicant ? applicant.studentName : req.params.id,
+        category: 'User Action',
+      });
+    } catch (logErr) {
+      console.error('ActivityLog error (participation delete):', logErr.message);
+    }
     res.json({ message: 'Participation record deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });

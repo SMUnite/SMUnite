@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { notifyMutated } from '../utils/notifyMutated';
 import { ViewBtn, EditBtn, DeleteBtn } from '../components/TableActions';
@@ -12,6 +13,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
+import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import useDebounce from '../hooks/useDebounce';
 import MultiSearchInput from '../components/MultiSearchInput';
 import { useAuth } from '../context/AuthContext';
@@ -64,7 +67,6 @@ const EMPTY_FORM = {
   implementingUnit: '', withEvidence: false,
   chedIASDateRegistered: '',
   schoolYear: '', googleMapsLink: '', latitude: '', longitude: '', notes: '', website: '',
-  isNational: false,
 };
 
 // Helpers
@@ -100,6 +102,8 @@ export default function Partners() {
   const isViewer = user?.role === 'viewer';
   const isAdmin  = user?.role === 'admin';
   const isStaffOrAdmin = user?.role === 'admin' || user?.role === 'staff';
+  const navigate = useNavigate();
+  const { search: locationSearch } = useLocation();
   const [search, setSearch] = useState('');
   const [searchTerms, setSearchTerms] = useState([]);
   const debouncedSearch = useDebounce(search, 400);
@@ -174,6 +178,15 @@ export default function Partners() {
   };
 
   useEffect(() => { fetchPartners(); }, [region, status, debouncedSearch, sort]);
+
+  // Auto-open from URL ?open=[id]
+  useEffect(() => {
+    if (loading || partners.length === 0) return;
+    const openId = new URLSearchParams(locationSearch).get('open');
+    if (!openId) return;
+    const match = partners.find(p => p._id === openId);
+    if (match) openDetails(match);
+  }, [loading, partners, locationSearch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearch = (e) => { e.preventDefault(); };
 
@@ -622,6 +635,13 @@ export default function Partners() {
               <div className="modal-header-actions">
                 <button
                   className="action-btn"
+                  title="View on Global Map"
+                  onClick={() => { setShowDetails(false); navigate(`/globalmap?partner=${detailPartner._id}`); }}
+                >
+                  <PublicOutlinedIcon sx={{ fontSize: 16 }} />
+                </button>
+                <button
+                  className="action-btn"
                   title="Renewal History"
                   onClick={() => openHistory(detailPartner)}
                 >
@@ -780,7 +800,17 @@ export default function Partners() {
                       <tbody>
                         {detailApplicants.map((a) => (
                           <tr key={a._id}>
-                            <td style={{ fontWeight: 600 }}>{a.studentName}</td>
+                            <td style={{ fontWeight: 600 }}>
+                              <button
+                                className="td-name-link"
+                                style={{ fontWeight: 600 }}
+                                onClick={() => { setShowDetails(false); navigate(`/applicants?open=${a._id}`); }}
+                                title="View participant"
+                              >
+                                {a.studentName}
+                                <OpenInNewOutlinedIcon sx={{ fontSize: 12, marginLeft: 4, opacity: 0.5 }} />
+                              </button>
+                            </td>
                             <td>
                               <span className={`mobility-pill ${a.mobilityType?.toLowerCase()}`}>
                                 {a.isFaculty ? 'Faculty' : a.mobilityType}
@@ -821,7 +851,17 @@ export default function Partners() {
                           );
                           return (
                             <tr key={ev._id}>
-                              <td style={{ fontWeight: 600 }}>{ev.eventName}</td>
+                              <td style={{ fontWeight: 600 }}>
+                                <button
+                                  className="td-name-link"
+                                  style={{ fontWeight: 600 }}
+                                  onClick={() => { setShowDetails(false); navigate(`/events?open=${ev._id}`); }}
+                                  title="View event"
+                                >
+                                  {ev.eventName}
+                                  <OpenInNewOutlinedIcon sx={{ fontSize: 12, marginLeft: 4, opacity: 0.5 }} />
+                                </button>
+                              </td>
                               <td>{ev.venue || '—'}</td>
                               <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
                                 {ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
@@ -1416,11 +1456,6 @@ export default function Partners() {
                         <input type="checkbox" checked={form.withEvidence}
                           onChange={e => setForm({ ...form, withEvidence: e.target.checked })} />
                         With Evidence
-                      </label>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginTop: 6 }}>
-                        <input type="checkbox" checked={form.isNational || false}
-                          onChange={e => setForm({ ...form, isNational: e.target.checked })} />
-                        National Partner <span style={{ fontSize: 11, color: '#9ca3af' }}>(Philippine domestic institution)</span>
                       </label>
                     </div>
                   </div>

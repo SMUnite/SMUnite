@@ -93,7 +93,7 @@ router.post('/', protect, staffOrAdmin, async (req, res) => {
       performedBy: req.user._id,
       performedByName: req.user.name,
       relatedTo: event.eventName,
-      category: 'Other',
+      category: 'User Action',
     });
     res.status(201).json(event);
   } catch (err) {
@@ -113,7 +113,7 @@ router.put('/:id', protect, staffOrAdmin, async (req, res) => {
         performedBy: req.user._id,
         performedByName: req.user.name,
         relatedTo: event.eventName,
-        category: 'Other',
+        category: 'User Action',
       });
     } catch (logErr) {
       console.error('ActivityLog error (event update):', logErr.message);
@@ -136,7 +136,7 @@ router.delete('/:id', protect, staffOrAdmin, async (req, res) => {
         performedBy: req.user._id,
         performedByName: req.user.name,
         relatedTo: event.eventName,
-        category: 'Other',
+        category: 'User Action',
       });
     } catch (logErr) {
       console.error('ActivityLog error (event delete):', logErr.message);

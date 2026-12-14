@@ -1204,6 +1204,152 @@ export default function Reports() {
 
   // ── PDF generation ──────────────────────────────────────────────────────────
   const [pdfBtnLabel, setPdfBtnLabel] = useState('Print / Save PDF');
+  const [tabPdfLoading, setTabPdfLoading] = useState(''); // key of tab currently generating
+
+  // Wait for a panel to fully render: no loading spinners and charts settled
+  const waitForRender = async (panelEl, ms = 1800) => {
+    // First fixed wait for React state to flush
+    await new Promise(r => setTimeout(r, 400));
+    // Then poll until no loading text visible or max wait elapsed
+    const start = Date.now();
+    while (Date.now() - start < ms) {
+      const loadingEl = panelEl.querySelector('.rpt-loading');
+      if (!loadingEl) break;
+      await new Promise(r => setTimeout(r, 150));
+    }
+    // Final settle wait for chart animations (Recharts default 400ms)
+    await new Promise(r => setTimeout(r, 600));
+  };
+
+  // Capture a single panel as a jsPDF page
+  const capturePanelToPDF = async (pdf, panelId, panelName, pageNum, totalPages, addFooterFn) => {
+    const A4_W_MM  = 210;
+    const MARGIN   = 15;
+    const CONTENT_W = A4_W_MM - MARGIN * 2;
+
+    const panelEl = document.getElementById(panelId);
+    if (!panelEl) return;
+
+    const imgCanvas = await html2canvas(panelEl, {
+      scale: 2,
+      useCORS: true,
+      logging: false,
+      allowTaint: false,
+      backgroundColor: '#ffffff',
+    });
+
+    pdf.addPage();
+
+    // Section header
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(13);
+    pdf.setTextColor(41, 41, 116);
+    pdf.text(panelName, MARGIN, 15);
+    pdf.setDrawColor(41, 41, 116);
+    pdf.setLineWidth(0.4);
+    pdf.line(MARGIN, 20, A4_W_MM - MARGIN, 20);
+
+    const imgW    = imgCanvas.width;
+    const imgH    = imgCanvas.height;
+    const pdfImgW = CONTENT_W;
+    const pdfImgH = (imgH / imgW) * pdfImgW;
+    const maxH    = 255; // mm available below header + above footer
+
+    if (pdfImgH <= maxH) {
+      pdf.addImage(imgCanvas.toDataURL('image/png'), 'PNG', MARGIN, 24, pdfImgW, pdfImgH);
+    } else {
+      // Split across pages
+      const pxPerMm  = imgW / pdfImgW;
+      const pxPerPage = maxH * pxPerMm;
+      let yPx = 0;
+      let isFirstSlice = true;
+      let pg = pageNum;
+      while (yPx < imgH) {
+        const sliceH    = Math.min(pxPerPage, imgH - yPx);
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width  = imgW;
+        sliceCanvas.height = sliceH;
+        sliceCanvas.getContext('2d').drawImage(imgCanvas, 0, -yPx);
+        const sliceMmH = (sliceH / imgW) * pdfImgW;
+        if (!isFirstSlice) { pdf.addPage(); pg++; }
+        pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', MARGIN, isFirstSlice ? 24 : MARGIN, pdfImgW, sliceMmH);
+        addFooterFn(pg, totalPages);
+        yPx += sliceH;
+        isFirstSlice = false;
+      }
+      return;
+    }
+    addFooterFn(pageNum, totalPages);
+  };
+
+  // Build a cover page and return helpers
+  const buildCoverPage = async (pdf, syLabel) => {
+    const A4_W_MM = 210;
+    const MARGIN  = 15;
+    const centerX = A4_W_MM / 2;
+
+    const addFooter = (pageNum, totalPages) => {
+      pdf.setDrawColor(200, 200, 200);
+      pdf.setLineWidth(0.3);
+      pdf.line(MARGIN, 285, A4_W_MM - MARGIN, 285);
+      pdf.setFontSize(8);
+      pdf.setTextColor(136, 136, 136);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text('SMUnite IZN Data Analytics', MARGIN, 290);
+      pdf.text(`Page ${pageNum} of ${totalPages}`, A4_W_MM - MARGIN, 290, { align: 'right' });
+    };
+
+    try {
+      const imgEl = new Image();
+      imgEl.crossOrigin = 'anonymous';
+      await new Promise((res, rej) => { imgEl.onload = res; imgEl.onerror = rej; imgEl.src = '/SMUnite_Sidebar_Logo.png'; });
+      const c = document.createElement('canvas');
+      c.width = imgEl.naturalWidth; c.height = imgEl.naturalHeight;
+      c.getContext('2d').drawImage(imgEl, 0, 0);
+      const logoData = c.toDataURL('image/png');
+      const logoW = 60; const logoH = logoW / (imgEl.naturalWidth / imgEl.naturalHeight);
+      pdf.addImage(logoData, 'PNG', centerX - logoW / 2, 20, logoW, logoH);
+      let y = 20 + logoH + 12;
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(22); pdf.setTextColor(41, 41, 116);
+      pdf.text('IZN Data Analytics Report', centerX, y, { align: 'center' });
+      y += 10; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(12);
+      pdf.text("Saint Mary's University — Office of Internationalization & Linkages", centerX, y, { align: 'center' });
+      y += 10; pdf.setFontSize(10); pdf.setTextColor(85, 85, 85);
+      pdf.text(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' }), centerX, y, { align: 'center' });
+      y += 6; pdf.text(`School Year: ${syLabel}`, centerX, y, { align: 'center' });
+    } catch (_) {
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(22); pdf.setTextColor(41, 41, 116);
+      pdf.text('IZN Data Analytics Report', centerX, 50, { align: 'center' });
+    }
+    return addFooter;
+  };
+
+  // Export a single tab as PDF
+  const exportTabPDF = async (tabKey, tabName, panelId) => {
+    setTabPdfLoading(tabKey);
+    try {
+      const prevTab = tab;
+      if (tab !== tabKey) { setTab(tabKey); }
+      const panelEl = document.getElementById(panelId);
+      if (panelEl) await waitForRender(panelEl);
+
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const syLabel = globalYear !== 'All' ? globalYear : 'All Years';
+      const addFooter = await buildCoverPage(pdf, syLabel);
+      addFooter(1, 2);
+      await capturePanelToPDF(pdf, panelId, tabName.toUpperCase(), 2, 2, addFooter);
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const syTag   = globalYear !== 'All' ? globalYear.replace('/', '-') : 'all';
+      pdf.save(`SMUnite-${tabName}-${syTag}-${dateTag}.pdf`);
+      if (tab !== prevTab) setTab(prevTab);
+    } catch (err) {
+      console.error('Tab PDF error:', err);
+      window.print();
+    } finally {
+      setTabPdfLoading('');
+    }
+  };
 
   const generatePDF = async () => {
     setPdfBtnLabel('Generating PDF…');
@@ -1335,10 +1481,11 @@ export default function Reports() {
         if (tab !== targetTabKey) {
           setTab(targetTabKey);
           switched = true;
-          await new Promise(r => setTimeout(r, 300));
         }
 
         const panelEl = document.getElementById(panelId);
+        if (panelEl) await waitForRender(panelEl);
+
         if (!panelEl) {
           currentPage++;
           pdf.addPage();
@@ -1358,7 +1505,7 @@ export default function Reports() {
           continue;
         }
 
-        const imgCanvas = await html2canvas(panelEl, { scale: 2, useCORS: true, logging: false });
+        const imgCanvas = await html2canvas(panelEl, { scale: 2, useCORS: true, logging: false, allowTaint: false, backgroundColor: '#ffffff' });
 
         if (switched) setTab(prevTab);
 
