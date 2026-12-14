@@ -1,0 +1,7 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    "Re-open loop on filter/sort change — The ?open= effect in Partners.jsx, Applicants.jsx, and GlobalMap.jsx depends on [loading, partners, locationSearch]. The URL param is never cleared after the panel opens. Any re-fetch that produces a new array reference (debounce firing, sort change, filter change) will re-trigger the effect and re-open the panel. Fix by calling navigate(location.pathname, { replace: true }) after openDetails, or add a useRef fired flag to short-circuit after the first successful match."
+  ],
+  "reviewDoc": "c:\\Users\\Liatris\\Documents\\SMUnite\\.agents\\tasks\\cross-module-nav\\review.md"
+}

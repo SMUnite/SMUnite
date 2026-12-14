@@ -167,7 +167,10 @@ export default function GlobalMap() {
     const openId = new URLSearchParams(location.search).get('partner');
     if (!openId) return;
     const match = partners.find(p => p._id === openId);
-    if (match) openPartner(match);
+    if (match) {
+      openPartner(match);
+      navigate(window.location.pathname, { replace: true });
+    }
   }, [loading, partners, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // apply filters

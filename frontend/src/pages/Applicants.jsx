@@ -251,7 +251,10 @@ export default function Applicants() {
     const openId = new URLSearchParams(location.search).get('open');
     if (!openId) return;
     const match = applicants.find(a => a._id === openId);
-    if (match) openDetails(match);
+    if (match) {
+      openDetails(match);
+      navigate(window.location.pathname, { replace: true });
+    }
   }, [loading, applicants, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fire duplicate check when first and last name are both filled in Add mode

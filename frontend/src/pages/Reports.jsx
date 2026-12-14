@@ -1,6 +1,4 @@
 ﻿import React, { useEffect, useState, useMemo } from 'react';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import api from '../api/axios';
 import {
   BarChart, Bar, PieChart, Pie, Cell,
@@ -1237,7 +1235,7 @@ export default function Reports() {
   };
 
   // Capture a single panel as a jsPDF page
-  const capturePanelToPDF = async (pdf, panelId, panelName, pageNum, totalPages, addFooterFn) => {
+  const capturePanelToPDF = async (pdf, html2canvas, panelId, panelName, pageNum, totalPages, addFooterFn) => {
     const A4_W_MM  = 210;
     const MARGIN   = 15;
     const CONTENT_W = A4_W_MM - MARGIN * 2;
@@ -1343,6 +1341,9 @@ export default function Reports() {
   const exportTabPDF = async (tabKey, tabName, panelId) => {
     setTabPdfLoading(tabKey);
     try {
+      const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
+        import('jspdf'), import('html2canvas')
+      ]);
       const prevTab = tab;
       if (tab !== tabKey) { setTab(tabKey); }
       const panelEl = document.getElementById(panelId);
@@ -1352,7 +1353,7 @@ export default function Reports() {
       const syLabel = globalYear !== 'All' ? globalYear : 'All Years';
       const addFooter = await buildCoverPage(pdf, syLabel);
       addFooter(1, 2);
-      await capturePanelToPDF(pdf, panelId, tabName.toUpperCase(), 2, 2, addFooter);
+      await capturePanelToPDF(pdf, html2canvas, panelId, tabName.toUpperCase(), 2, 2, addFooter);
 
       const dateTag = new Date().toISOString().slice(0, 10);
       const syTag   = globalYear !== 'All' ? globalYear.replace('/', '-') : 'all';
@@ -1369,6 +1370,9 @@ export default function Reports() {
   const generatePDF = async () => {
     setPdfBtnLabel('Generating PDF…');
     try {
+      const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
+        import('jspdf'), import('html2canvas')
+      ]);
       const A4_W_MM = 210;
       const A4_H_MM = 297;
       const MARGIN  = 15;

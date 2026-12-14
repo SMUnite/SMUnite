@@ -185,7 +185,10 @@ export default function Partners() {
     const openId = new URLSearchParams(locationSearch).get('open');
     if (!openId) return;
     const match = partners.find(p => p._id === openId);
-    if (match) openDetails(match);
+    if (match) {
+      openDetails(match);
+      navigate(window.location.pathname, { replace: true });
+    }
   }, [loading, partners, locationSearch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearch = (e) => { e.preventDefault(); };
