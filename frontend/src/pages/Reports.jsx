@@ -1,4 +1,6 @@
 ﻿import React, { useEffect, useState, useMemo } from 'react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import api from '../api/axios';
 import {
   BarChart, Bar, PieChart, Pie, Cell,
@@ -410,7 +412,7 @@ export default function Reports() {
 
     // Participation Trend
     trend: (
-      <div className="rpt-panel">
+      <div className="rpt-panel" id="rpt-panel-trend">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Participation Trend by School Year</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -655,7 +657,7 @@ export default function Reports() {
 
     // Partners
     partners: (
-      <div className="rpt-panel">
+      <div className="rpt-panel" id="rpt-panel-partners">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Partners Overview</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -811,7 +813,7 @@ export default function Reports() {
 
     // Applicants
     applicants: (
-      <div className="rpt-panel">
+      <div className="rpt-panel" id="rpt-panel-applicants">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Participants & Global Mobility</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -944,7 +946,7 @@ export default function Reports() {
 
     // Events
     events: (
-      <div className="rpt-panel">
+      <div className="rpt-panel" id="rpt-panel-events">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Events</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1071,7 +1073,7 @@ export default function Reports() {
 
     // Memberships
     memberships: (
-      <div className="rpt-panel">
+      <div className="rpt-panel" id="rpt-panel-memberships">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Memberships</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1200,6 +1202,277 @@ export default function Reports() {
     ),
   };
 
+  // ── PDF generation ──────────────────────────────────────────────────────────
+  const [pdfBtnLabel, setPdfBtnLabel] = useState('Print / Save PDF');
+
+  const generatePDF = async () => {
+    setPdfBtnLabel('Generating PDF…');
+    try {
+      const A4_W_MM = 210;
+      const A4_H_MM = 297;
+      const MARGIN  = 15;
+      const CONTENT_W = A4_W_MM - MARGIN * 2; // 180mm
+
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      // Helper: add footer to current page
+      const addFooter = (pageNum, totalPages) => {
+        pdf.setDrawColor(200, 200, 200);
+        pdf.setLineWidth(0.3);
+        pdf.line(MARGIN, 285, A4_W_MM - MARGIN, 285);
+        pdf.setFontSize(8);
+        pdf.setTextColor(136, 136, 136);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text('SMUnite IZN Data Analytics', MARGIN, 290);
+        pdf.text(`Page ${pageNum} of ${totalPages}`, A4_W_MM - MARGIN, 290, { align: 'right' });
+      };
+
+      // ── Cover page ───────────────────────────────────────────────────────────
+      const centerX = A4_W_MM / 2;
+
+      // Load logo
+      try {
+        const logoUrl = '/SMUnite_Sidebar_Logo.png';
+        const imgEl = new Image();
+        imgEl.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+          imgEl.onload = resolve;
+          imgEl.onerror = reject;
+          imgEl.src = logoUrl;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width  = imgEl.naturalWidth;
+        canvas.height = imgEl.naturalHeight;
+        canvas.getContext('2d').drawImage(imgEl, 0, 0);
+        const logoData = canvas.toDataURL('image/png');
+
+        const logoMaxW = 60; // mm
+        const aspect   = imgEl.naturalWidth / imgEl.naturalHeight;
+        const logoW    = logoMaxW;
+        const logoH    = logoW / aspect;
+        const logoX    = centerX - logoW / 2;
+        pdf.addImage(logoData, 'PNG', logoX, 20, logoW, logoH);
+
+        // Position text below logo
+        let textY = 20 + logoH + 12;
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(22);
+        pdf.setTextColor(41, 41, 116); // #292974
+        pdf.text('IZN Data Analytics Report', centerX, textY, { align: 'center' });
+
+        textY += 10;
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(12);
+        pdf.setTextColor(41, 41, 116);
+        pdf.text('Saint Mary\'s University — Office of Internationalization & Linkages', centerX, textY, { align: 'center' });
+
+        const now    = new Date();
+        const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' });
+        const syLabel = globalYear !== 'All' ? globalYear : 'All Years';
+
+        textY += 10;
+        pdf.setFontSize(10);
+        pdf.setTextColor(85, 85, 85);
+        pdf.text(dateStr, centerX, textY, { align: 'center' });
+
+        textY += 6;
+        pdf.text(`School Year: ${syLabel}`, centerX, textY, { align: 'center' });
+      } catch (_logoErr) {
+        // Logo failed to load — just draw text cover
+        let textY = 40;
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(22);
+        pdf.setTextColor(41, 41, 116);
+        pdf.text('IZN Data Analytics Report', centerX, textY, { align: 'center' });
+
+        textY += 10;
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(12);
+        pdf.setTextColor(41, 41, 116);
+        pdf.text('Saint Mary\'s University — Office of Internationalization & Linkages', centerX, textY, { align: 'center' });
+
+        const now    = new Date();
+        const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' });
+        const syLabel = globalYear !== 'All' ? globalYear : 'All Years';
+
+        textY += 10;
+        pdf.setFontSize(10);
+        pdf.setTextColor(85, 85, 85);
+        pdf.text(dateStr, centerX, textY, { align: 'center' });
+
+        textY += 6;
+        pdf.text(`School Year: ${syLabel}`, centerX, textY, { align: 'center' });
+      }
+
+      const PANEL_IDS   = ['rpt-panel-trend', 'rpt-panel-partners', 'rpt-panel-applicants', 'rpt-panel-events', 'rpt-panel-memberships'];
+      const PANEL_NAMES = ['PARTICIPATION TREND', 'PARTNERS', 'PARTICIPANTS', 'EVENTS', 'MEMBERSHIPS'];
+      const totalPages  = 1 + PANEL_IDS.length + 2; // cover + 5 panels + ranking + insights
+
+      let currentPage = 1;
+
+      // Cover page footer (page 1)
+      addFooter(currentPage, totalPages);
+
+      // Remember previously active tab
+      const prevTab = tab;
+
+      // ── Canvas tab sections ────────────────────────────────────────────────
+      for (let i = 0; i < PANEL_IDS.length; i++) {
+        const panelId   = PANEL_IDS[i];
+        const panelName = PANEL_NAMES[i];
+
+        const tabKeyMap = {
+          'rpt-panel-trend':        'trend',
+          'rpt-panel-partners':     'partners',
+          'rpt-panel-applicants':   'applicants',
+          'rpt-panel-events':       'events',
+          'rpt-panel-memberships':  'memberships',
+        };
+        const targetTabKey = tabKeyMap[panelId];
+
+        // Switch to tab if not currently visible
+        let switched = false;
+        if (tab !== targetTabKey) {
+          setTab(targetTabKey);
+          switched = true;
+          await new Promise(r => setTimeout(r, 300));
+        }
+
+        const panelEl = document.getElementById(panelId);
+        if (!panelEl) {
+          currentPage++;
+          pdf.addPage();
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(14);
+          pdf.setTextColor(41, 41, 116);
+          pdf.text(panelName, MARGIN, 15);
+          pdf.setDrawColor(41, 41, 116);
+          pdf.setLineWidth(0.4);
+          pdf.line(MARGIN, 22, A4_W_MM - MARGIN, 22);
+          pdf.setFont('helvetica', 'italic');
+          pdf.setFontSize(11);
+          pdf.setTextColor(136, 136, 136);
+          pdf.text('Panel data not available.', centerX, 50, { align: 'center' });
+          addFooter(currentPage, totalPages);
+          if (switched) setTab(prevTab);
+          continue;
+        }
+
+        const imgCanvas = await html2canvas(panelEl, { scale: 2, useCORS: true, logging: false });
+
+        if (switched) setTab(prevTab);
+
+        currentPage++;
+        pdf.addPage();
+
+        // Section header
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(14);
+        pdf.setTextColor(41, 41, 116);
+        pdf.text(panelName, MARGIN, 15);
+
+        // Divider line
+        pdf.setDrawColor(41, 41, 116);
+        pdf.setLineWidth(0.4);
+        pdf.line(MARGIN, 22, A4_W_MM - MARGIN, 22);
+
+        // Embed image
+        const imgData   = imgCanvas.toDataURL('image/png');
+        const imgAspect = imgCanvas.width / imgCanvas.height;
+        const imgW      = CONTENT_W;
+        const imgH      = imgW / imgAspect;
+
+        const startY = 25;
+        const maxH   = 285 - startY - 8; // leave room for footer
+
+        if (imgH <= maxH) {
+          pdf.addImage(imgData, 'PNG', MARGIN, startY, imgW, imgH);
+          addFooter(currentPage, totalPages);
+        } else {
+          // Split across pages using sliced canvases
+          const scale      = imgW / imgCanvas.width; // mm per pixel
+          const slicePixH  = Math.floor(maxH / scale);
+
+          let pixelOffset = 0;
+          let firstSlice  = true;
+
+          while (pixelOffset < imgCanvas.height) {
+            const remaining  = imgCanvas.height - pixelOffset;
+            const thisSliceH = Math.min(slicePixH, remaining);
+
+            const sliceCanvas = document.createElement('canvas');
+            sliceCanvas.width  = imgCanvas.width;
+            sliceCanvas.height = thisSliceH;
+            sliceCanvas.getContext('2d').drawImage(
+              imgCanvas,
+              0, pixelOffset, imgCanvas.width, thisSliceH,
+              0, 0,           imgCanvas.width, thisSliceH
+            );
+
+            const sliceData = sliceCanvas.toDataURL('image/png');
+            const sliceMMH  = thisSliceH * scale;
+            const yPos      = firstSlice ? startY : 15;
+
+            if (!firstSlice) {
+              currentPage++;
+              pdf.addPage();
+            }
+
+            pdf.addImage(sliceData, 'PNG', MARGIN, yPos, imgW, sliceMMH);
+            addFooter(currentPage, totalPages);
+
+            firstSlice = false;
+            pixelOffset += thisSliceH;
+          }
+        }
+      }
+
+      // ── Ranking note page ────────────────────────────────────────────────────
+      currentPage++;
+      pdf.addPage();
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(14);
+      pdf.setTextColor(41, 41, 116);
+      pdf.text('RANKING', MARGIN, 15);
+      pdf.setDrawColor(41, 41, 116);
+      pdf.setLineWidth(0.4);
+      pdf.line(MARGIN, 22, A4_W_MM - MARGIN, 22);
+      pdf.setFont('helvetica', 'italic');
+      pdf.setFontSize(11);
+      pdf.setTextColor(136, 136, 136);
+      pdf.text('See dashboard for interactive view', centerX, 50, { align: 'center' });
+      addFooter(currentPage, totalPages);
+
+      // ── Insights note page ───────────────────────────────────────────────────
+      currentPage++;
+      pdf.addPage();
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(14);
+      pdf.setTextColor(41, 41, 116);
+      pdf.text('INSIGHTS', MARGIN, 15);
+      pdf.setDrawColor(41, 41, 116);
+      pdf.setLineWidth(0.4);
+      pdf.line(MARGIN, 22, A4_W_MM - MARGIN, 22);
+      pdf.setFont('helvetica', 'italic');
+      pdf.setFontSize(11);
+      pdf.setTextColor(136, 136, 136);
+      pdf.text('See dashboard for interactive view', centerX, 50, { align: 'center' });
+      addFooter(currentPage, totalPages);
+
+      // ── Save ─────────────────────────────────────────────────────────────────
+      const sySlug   = (globalYear !== 'All' ? globalYear : 'All-Years').replace(/[\s/\\]/g, '-');
+      const today    = new Date();
+      const dateSlug = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      pdf.save(`SMUnite-IZN-Report-${sySlug}-${dateSlug}.pdf`);
+
+    } catch (err) {
+      console.error('PDF generation failed, falling back to window.print():', err);
+      window.print();
+    } finally {
+      setPdfBtnLabel('Print / Save PDF');
+    }
+  };
+
   return (
     <div className="rpt-page">
 
@@ -1228,8 +1501,8 @@ export default function Reports() {
           </button>
         ))}
         <div className="rpt-tabbar-spacer" />
-        <button className="btn btn-outline btn-sm rpt-print-btn" onClick={() => window.print()}>
-          <PrintOutlinedIcon sx={{ fontSize: 14 }} /> Print / Save PDF
+        <button className="btn btn-outline btn-sm rpt-print-btn" onClick={generatePDF} disabled={pdfBtnLabel !== 'Print / Save PDF'}>
+          <PrintOutlinedIcon sx={{ fontSize: 14 }} /> {pdfBtnLabel}
         </button>
       </div>
 
