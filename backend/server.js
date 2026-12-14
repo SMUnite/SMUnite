@@ -105,6 +105,24 @@ mongoose
     await seedAdmin();
     const seedRankingConfig = require('./scripts/seedRankingConfig');
     await seedRankingConfig();
+
+    // One-time fix: null out malformed schoolYear values (e.g. "2024-2027")
+    try {
+      const Applicant = require('./models/Applicant');
+      const all = await Applicant.find({ schoolYear: { $exists: true, $ne: null } }).lean();
+      const badIds = all
+        .filter(doc => {
+          const m = (doc.schoolYear || '').match(/^(\d{4})-(\d{4})$/);
+          return !m || parseInt(m[2]) !== parseInt(m[1]) + 1;
+        })
+        .map(doc => doc._id);
+      if (badIds.length > 0) {
+        await Applicant.updateMany({ _id: { $in: badIds } }, { $set: { schoolYear: null } });
+        console.log(`[startup] Fixed ${badIds.length} malformed schoolYear record(s).`);
+      }
+    } catch (fixErr) {
+      console.error('[startup] schoolYear fix error:', fixErr.message);
+    }
     // Only listen on a port when running locally (not on Vercel)
     if (process.env.VERCEL !== '1') {
       const PORT = process.env.PORT || 5000;
