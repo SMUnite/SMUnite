@@ -732,7 +732,6 @@ export default function Applicants() {
               {[
                 { key: 'info',    label: 'Info',                  count: null },
                 { key: 'events',  label: 'Events',                count: detailEvents.length },
-                { key: 'ched',    label: 'CHED Activities',       count: detailChed.length },
                 { key: 'docs',    label: 'Documents',             count: detailDocs.length },
                 { key: 'history', label: 'Participation History', count: participations.length },
               ].map(t => (
@@ -909,58 +908,7 @@ export default function Applicants() {
               </section>
             )}
 
-            {/* CHED Activities tab */}
-            {detailTab === 'ched' && (
-              <section className="detail-section">
-                {detailLoading ? (
-                  <SkeletonDetailRows rows={4} />
-                ) : detailChed.length === 0 ? (
-                  <p className="detail-empty">No CHED activities linked to this participant yet.</p>
-                ) : (
-                  <div className="table-wrapper">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Activity Name</th><th>Type</th><th>School Year</th>
-                          <th>Deadline</th><th>Ref. No.</th><th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {detailChed.map(c => {
-                          const sc = {
-                            Pending:        { bg: '#fef9c3', color: '#a16207' },
-                            Submitted:      { bg: '#d1d5e8', color: '#292974' },
-                            Approved:       { bg: '#dcfce7', color: '#16a34a' },
-                            Rejected:       { bg: '#fee2e2', color: '#dc2626' },
-                            'For Revision': { bg: '#f3e8ff', color: '#7c3aed' },
-                          }[c.status] || { bg: '#f3f4f6', color: '#6b7280' };
-                          return (
-                            <tr key={c._id}>
-                              <td style={{ fontWeight: 600 }}>{c.activityName}</td>
-                              <td>
-                                <span style={{ background: '#f3f4f6', color: '#374151', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
-                                  {c.activityType}
-                                </span>
-                              </td>
-                              <td>{c.schoolYear || '—'}</td>
-                              <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                {c.deadline ? new Date(c.deadline).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
-                              </td>
-                              <td style={{ fontSize: 12 }}>{c.referenceNumber || '—'}</td>
-                              <td>
-                                <span style={{ background: sc.bg, color: sc.color, borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
-                                  {c.status}
-                                </span>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </section>
-            )}
+            {/* CHED Activities tab — removed per Bug 2 */}
 
             {/* Documents tab */}
             {detailTab === 'docs' && (

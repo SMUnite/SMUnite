@@ -45,6 +45,11 @@ function ApplyLandingPage() {
           <div style={{ fontSize: 11, color: '#9ca3af' }}>EOMS-IZN-FO-005 · Rev. 01</div>
           <h1 style={{ fontSize: 18, fontWeight: 700, color: '#fff', margin: 0 }}>Internationalization Activity Application</h1>
         </div>
+        <div style={{ marginLeft: 'auto' }}>
+          <Link to="/login" style={{ fontSize: 13, color: '#9ca3af', textDecoration: 'underline' }}>
+            ← Back to Login
+          </Link>
+        </div>
       </div>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 32, gap: 32 }}>
         <div style={{ textAlign: 'center' }}>

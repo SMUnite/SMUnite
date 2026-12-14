@@ -122,8 +122,8 @@ export default function Partners() {
   const [detailPartner, setDetailPartner] = useState(null);
   const [detailApplicants, setDetailApplicants] = useState([]);
   const [detailEvents, setDetailEvents] = useState([]);
-  const [detailChed, setDetailChed] = useState([]);
-  const [detailTab, setDetailTab] = useState('participants'); // 'participants' | 'events' | 'ched'
+  const [detailDocs, setDetailDocs] = useState([]);
+  const [detailTab, setDetailTab] = useState('participants'); // 'participants' | 'events' | 'docs'
   const [detailLoading, setDetailLoading] = useState(false);
 
   // Renewal History
@@ -180,17 +180,17 @@ export default function Partners() {
     setDetailTab('participants');
     setDetailApplicants([]);
     setDetailEvents([]);
-    setDetailChed([]);
+    setDetailDocs([]);
     setDetailLoading(true);
     try {
-      const [appRes, evRes, chedRes] = await Promise.all([
+      const [appRes, evRes, docsRes] = await Promise.all([
         api.get(`/partners/${p._id}/applicants`),
         api.get(`/partners/${p._id}/events`),
-        api.get(`/partners/${p._id}/chedactivities`),
+        api.get(`/partners/${p._id}/documents`),
       ]);
       setDetailApplicants(appRes.data);
       setDetailEvents(evRes.data);
-      setDetailChed(chedRes.data);
+      setDetailDocs(docsRes.data);
     } catch (err) {
       console.error(err);
     } finally {
@@ -747,10 +747,10 @@ export default function Partners() {
                   Events <span className="detail-tab-count">{detailEvents.length}</span>
                 </button>
                 <button
-                  className={`detail-tab${detailTab === 'ched' ? ' active' : ''}`}
-                  onClick={() => setDetailTab('ched')}
+                  className={`detail-tab${detailTab === 'docs' ? ' active' : ''}`}
+                  onClick={() => setDetailTab('docs')}
                 >
-                  CHED Activities <span className="detail-tab-count">{detailChed.length}</span>
+                  Documents <span className="detail-tab-count">{detailDocs.length}</span>
                 </button>
               </div>
 
@@ -834,48 +834,41 @@ export default function Partners() {
                   </div>
                 )
               ) : (
-                detailChed.length === 0 ? (
-                  <p className="detail-empty">No CHED activities linked to this partner yet.</p>
+                detailDocs.length === 0 ? (
+                  <p className="detail-empty">No documents linked to this partner yet.</p>
                 ) : (
                   <div className="table-wrapper">
                     <table>
                       <thead>
                         <tr>
-                          <th>Activity Name</th><th>Type</th><th>School Year</th>
-                          <th>Deadline</th><th>Ref. No.</th><th>Status</th>
+                          <th>Document Name</th><th>Type</th><th>Status</th>
+                          <th>School Year</th><th>Link</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {detailChed.map((c) => {
-                          const statusColors = {
-                            Pending:       { bg: '#fef9c3', color: '#a16207' },
-                            Submitted:     { bg: '#d1d5e8', color: '#292974' },
-                            Approved:      { bg: '#dcfce7', color: '#16a34a' },
-                            Rejected:      { bg: '#fee2e2', color: '#dc2626' },
-                            'For Revision':{ bg: '#f3e8ff', color: '#7c3aed' },
-                          };
-                          const sc = statusColors[c.status] || { bg: '#f3f4f6', color: '#6b7280' };
-                          return (
-                            <tr key={c._id}>
-                              <td style={{ fontWeight: 600 }}>{c.activityName}</td>
-                              <td>
-                                <span style={{ background: '#f3f4f6', color: '#374151', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
-                                  {c.activityType}
-                                </span>
-                              </td>
-                              <td>{c.schoolYear || '—'}</td>
-                              <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                {c.deadline ? new Date(c.deadline).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
-                              </td>
-                              <td style={{ fontSize: 12 }}>{c.referenceNumber || '—'}</td>
-                              <td>
-                                <span style={{ background: sc.bg, color: sc.color, borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>
-                                  {c.status}
-                                </span>
-                              </td>
-                            </tr>
-                          );
-                        })}
+                        {detailDocs.map((d) => (
+                          <tr key={d._id}>
+                            <td style={{ fontWeight: 600 }}>{d.documentName}</td>
+                            <td>
+                              <span style={{ background: '#f3f4f6', color: '#374151', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
+                                {d.type}
+                              </span>
+                            </td>
+                            <td>
+                              <span style={{
+                                background: d.status === 'Signed' || d.status === 'Submitted' ? '#dcfce7' : d.status === 'Expired' ? '#fee2e2' : '#d1d5e8',
+                                color:      d.status === 'Signed' || d.status === 'Submitted' ? '#16a34a' : d.status === 'Expired' ? '#dc2626' : '#292974',
+                                borderRadius: 10, padding: '2px 9px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
+                              }}>{d.status}</span>
+                            </td>
+                            <td>{d.schoolYear || d.year || '—'}</td>
+                            <td>
+                              {d.externalLink
+                                ? <a href={d.externalLink} target="_blank" rel="noreferrer" style={{ color: '#292974', fontSize: 12 }}>View →</a>
+                                : '—'}
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>

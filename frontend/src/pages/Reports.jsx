@@ -219,6 +219,8 @@ export default function Reports() {
   const [tab,     setTab]     = useState('trend');
   const [trend,      setTrend]      = useState([]);
   const [trendLoad,  setTrendLoad]  = useState(true);
+  const [trendYear,  setTrendYear]  = useState('All');  // year filter for Participation Trend tab
+  const [showOlderCards, setShowOlderCards] = useState(false); // collapse toggle for old year cards
 
   // events by school year
   const [eventsYear,     setEventsYear]     = useState('All');
@@ -379,20 +381,37 @@ export default function Reports() {
       <div className="rpt-panel">
         <div className="rpt-panel-header">
           <span className="rpt-panel-title">Participation Trend by School Year</span>
-          <button className="btn btn-outline btn-sm" onClick={() => {
-            const rows = [
-              ['School Year','Outbound','Inbound','Faculty (IZN)','Foreign Visitors','Total','YoY Change (%)'],
-              ...trend.map(r => [
-                r.schoolYear, r.Outbound, r.Inbound, r.Faculty, r.Visitors, r.total,
-                r.pctChange != null ? r.pctChange : '—',
-              ]),
-            ];
-            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-            a.download = 'participation-trend.csv'; a.click();
-          }}>
-            <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <label style={{ fontSize: 12, color: '#6b7280' }}>School Year:</label>
+            <select
+              className="rpt-year-select"
+              value={trendYear}
+              onChange={e => { setTrendYear(e.target.value); setShowOlderCards(false); }}
+            >
+              <option value="All">All Years</option>
+              {[...trend].sort((a, b) => {
+                const ay = parseInt((a.schoolYear || '').split('-')[0]) || 0;
+                const by = parseInt((b.schoolYear || '').split('-')[0]) || 0;
+                return by - ay;
+              }).map(r => (
+                <option key={r.schoolYear} value={r.schoolYear}>{r.schoolYear}</option>
+              ))}
+            </select>
+            <button className="btn btn-outline btn-sm" onClick={() => {
+              const rows = [
+                ['School Year','Outbound','Inbound','Faculty (IZN)','Foreign Visitors','Total','YoY Change (%)'],
+                ...trend.map(r => [
+                  r.schoolYear, r.Outbound, r.Inbound, r.Faculty, r.Visitors, r.total,
+                  r.pctChange != null ? r.pctChange : '—',
+                ]),
+              ];
+              const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+              const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+              a.download = 'participation-trend.csv'; a.click();
+            }}>
+              <FileDownloadOutlinedIcon sx={{ fontSize: 13 }} /> Export CSV
+            </button>
+          </div>
         </div>
 
         {trendLoad ? (
@@ -403,143 +422,193 @@ export default function Reports() {
               No participants with a School Year value found. Add a School Year when recording participants to see the trend.
             </div>
           </div>
-        ) : (
-          <>
-            {/* YoY Change Cards */}
-            {trend.length >= 2 && (
-              <div className="rpt-trend-changes">
-                {trend.slice(1).map(row => {
-                  const pct = row.pctChange;
-                  const Icon = pct > 0 ? TrendingUpOutlinedIcon : pct < 0 ? TrendingDownOutlinedIcon : TrendingFlatOutlinedIcon;
-                  const color = pct > 0 ? '#16a34a' : pct < 0 ? '#dc2626' : '#6b7280';
-                  const bg    = pct > 0 ? '#dcfce7' : pct < 0 ? '#fee2e2' : '#f3f4f6';
-                  return (
-                    <div key={row.schoolYear} className="rpt-trend-change-card" style={{ borderTopColor: color }}>
-                      <div className="rpt-trend-change-year">{row.schoolYear}</div>
-                      <div className="rpt-trend-change-total">{row.total} participants</div>
-                      <div className="rpt-trend-change-pill" style={{ background: bg, color }}>
-                        <Icon sx={{ fontSize: 14 }} />
-                        {pct != null ? `${pct > 0 ? '+' : ''}${pct}%` : '—'}
+        ) : (() => {
+          // Client-side filter: when a specific year is selected, show only that year's data
+          // For charts we need at least 2 points for YoY context, so include the previous year too
+          const sortedTrend = [...trend].sort((a, b) => {
+            const ay = parseInt((a.schoolYear || '').split('-')[0]) || 0;
+            const by = parseInt((b.schoolYear || '').split('-')[0]) || 0;
+            return ay - by;
+          });
+          const filteredTrend = trendYear === 'All'
+            ? sortedTrend
+            : (() => {
+                const idx = sortedTrend.findIndex(r => r.schoolYear === trendYear);
+                if (idx === -1) return sortedTrend;
+                // include previous year for YoY context (if it exists)
+                const start = Math.max(0, idx - 1);
+                return sortedTrend.slice(start, idx + 1);
+              })();
+
+          // Cards: show 2 most recent by default; older ones collapsible
+          // For the cards we always use the full sorted trend (descending) but filter by trendYear if set
+          const cardsSource = trendYear === 'All'
+            ? [...sortedTrend].reverse() // most recent first
+            : filteredTrend.slice().reverse();
+          const recentCards = cardsSource.slice(0, 2);
+          const olderCards  = trendYear === 'All' ? cardsSource.slice(2) : [];
+
+          const renderCard = (row) => {
+            const pct = row.pctChange;
+            const Icon = pct > 0 ? TrendingUpOutlinedIcon : pct < 0 ? TrendingDownOutlinedIcon : TrendingFlatOutlinedIcon;
+            const color = pct > 0 ? '#16a34a' : pct < 0 ? '#dc2626' : '#6b7280';
+            const bg    = pct > 0 ? '#dcfce7' : pct < 0 ? '#fee2e2' : '#f3f4f6';
+            return (
+              <div key={row.schoolYear} className="rpt-trend-change-card" style={{ borderTopColor: color }}>
+                <div className="rpt-trend-change-year">{row.schoolYear}</div>
+                <div className="rpt-trend-change-total">{row.total} participants</div>
+                <div className="rpt-trend-change-pill" style={{ background: bg, color }}>
+                  <Icon sx={{ fontSize: 14 }} />
+                  {pct != null ? `${pct > 0 ? '+' : ''}${pct}%` : '—'}
+                </div>
+                <div className="rpt-trend-change-label" style={{ color: '#9ca3af' }}>vs prev year</div>
+              </div>
+            );
+          };
+
+          return (
+            <>
+              {/* YoY Change Cards */}
+              {filteredTrend.length >= 1 && (
+                <div>
+                  {/* Older years (collapsible) */}
+                  {olderCards.length > 0 && (
+                    <>
+                      {showOlderCards && (
+                        <div className="rpt-trend-changes" style={{ marginBottom: 8 }}>
+                          {olderCards.map(renderCard)}
+                        </div>
+                      )}
+                      <div style={{ marginBottom: 8 }}>
+                        <button
+                          className="btn btn-outline btn-sm"
+                          onClick={() => setShowOlderCards(v => !v)}
+                        >
+                          {showOlderCards ? `Hide older years (${olderCards.length})` : `Show older years (${olderCards.length})`}
+                        </button>
                       </div>
-                      <div className="rpt-trend-change-label" style={{ color: '#9ca3af' }}>vs prev year</div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                    </>
+                  )}
+                  {/* 2 most recent cards */}
+                  <div className="rpt-trend-changes">
+                    {recentCards.map(renderCard)}
+                  </div>
+                </div>
+              )}
 
-            {/* Main Line Chart */}
-            <div className="rpt-chart-box">
-              <div className="rpt-chart-label">Participants per School Year by Mobility Type</div>
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={trend} margin={{ top: 8, right: 24, left: 0, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-                  <XAxis dataKey="schoolYear" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                  <Tooltip content={<TrendTooltip />} />
-                  <Legend iconSize={10} wrapperStyle={{ fontSize: 12 }} />
-                  <ReferenceLine y={0} stroke="#e5e7eb" />
-                  <Line type="monotone" dataKey="Outbound" name="Outbound"
-                    stroke="#292974" strokeWidth={2.5} dot={{ r: 4, fill: '#292974' }} activeDot={{ r: 6 }} />
-                  <Line type="monotone" dataKey="Inbound"  name="Inbound"
-                    stroke="#16a34a" strokeWidth={2.5} dot={{ r: 4, fill: '#16a34a' }} activeDot={{ r: 6 }} />
-                  <Line type="monotone" dataKey="Faculty"  name="Faculty (IZN)"
-                    stroke="#7c3aed" strokeWidth={2.5} dot={{ r: 4, fill: '#7c3aed' }} activeDot={{ r: 6 }} />
-                  <Line type="monotone" dataKey="Visitors" name="Foreign Visitors"
-                    stroke="#0891b2" strokeWidth={2.5} dot={{ r: 4, fill: '#0891b2' }} activeDot={{ r: 6 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Total Participation Chart */}
-            <div className="rpt-chart-box">
-              <div className="rpt-chart-label">Total Participation per School Year (All Types)</div>
-              <ResponsiveContainer width="100%" height={200}>
-                <LineChart data={trend} margin={{ top: 8, right: 24, left: 0, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-                  <XAxis dataKey="schoolYear" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                  <Tooltip
-                    formatter={(val, name, props) => {
-                      const row = trend.find(r => r.schoolYear === props.payload.schoolYear);
-                      const pct = row?.pctChange;
-                      return [
-                        `${val}${pct != null ? `  (${pct > 0 ? '+' : ''}${pct}%)` : ''}`,
-                        'Total Participants',
-                      ];
-                    }}
-                  />
-                  <Line type="monotone" dataKey="total" name="Total"
-                    stroke="#292974" strokeWidth={3}
-                    dot={({ cx, cy, payload }) => {
-                      const pct = payload.pctChange;
-                      const fill = pct == null ? '#292974' : pct > 0 ? '#16a34a' : pct < 0 ? '#dc2626' : '#6b7280';
-                      return <circle key={cx} cx={cx} cy={cy} r={5} fill={fill} stroke="#fff" strokeWidth={2} />;
-                    }}
-                    activeDot={{ r: 7 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-              <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 8, textAlign: 'center' }}>
-                Dots colored <span style={{ color: '#16a34a', fontWeight: 600 }}>green ▲</span> for increase,&nbsp;
-                <span style={{ color: '#dc2626', fontWeight: 600 }}>red ▼</span> for decrease vs previous year
+              {/* Main Line Chart */}
+              <div className="rpt-chart-box">
+                <div className="rpt-chart-label">Participants per School Year by Mobility Type</div>
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={filteredTrend} margin={{ top: 8, right: 24, left: 0, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                    <XAxis dataKey="schoolYear" tick={{ fontSize: 11 }} />
+                    <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                    <Tooltip content={<TrendTooltip />} />
+                    <Legend iconSize={10} wrapperStyle={{ fontSize: 12 }} />
+                    <ReferenceLine y={0} stroke="#e5e7eb" />
+                    <Line type="monotone" dataKey="Outbound" name="Outbound"
+                      stroke="#292974" strokeWidth={2.5} dot={{ r: 4, fill: '#292974' }} activeDot={{ r: 6 }} />
+                    <Line type="monotone" dataKey="Inbound"  name="Inbound"
+                      stroke="#16a34a" strokeWidth={2.5} dot={{ r: 4, fill: '#16a34a' }} activeDot={{ r: 6 }} />
+                    <Line type="monotone" dataKey="Faculty"  name="Faculty (IZN)"
+                      stroke="#7c3aed" strokeWidth={2.5} dot={{ r: 4, fill: '#7c3aed' }} activeDot={{ r: 6 }} />
+                    <Line type="monotone" dataKey="Visitors" name="Foreign Visitors"
+                      stroke="#0891b2" strokeWidth={2.5} dot={{ r: 4, fill: '#0891b2' }} activeDot={{ r: 6 }} />
+                  </LineChart>
+                </ResponsiveContainer>
               </div>
-            </div>
 
-            {/* Data Table */}
-            <div className="rpt-table-section">
-              <div className="rpt-table-label">Year-over-Year Summary</div>
-              <div className="table-wrapper">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>School Year</th>
-                      <th>Outbound</th>
-                      <th>Inbound</th>
-                      <th>Faculty</th>
-                      <th>Visitors</th>
-                      <th>Total</th>
-                      <th>YoY Change</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {trend.map((row, i) => {
-                      const pct = row.pctChange;
-                      return (
-                        <tr key={row.schoolYear}>
-                          <td style={{ fontWeight: 600 }}>{row.schoolYear}</td>
-                          <td>{row.Outbound}</td>
-                          <td>{row.Inbound}</td>
-                          <td>{row.Faculty}</td>
-                          <td>{row.Visitors}</td>
-                          <td style={{ fontWeight: 700 }}>{row.total}</td>
-                          <td>
-                            {pct == null ? (
-                              <span style={{ color: '#9ca3af', fontSize: 12 }}>—</span>
-                            ) : (
-                              <span style={{
-                                display: 'inline-flex', alignItems: 'center', gap: 3,
-                                fontSize: 12, fontWeight: 700,
-                                color: pct > 0 ? '#16a34a' : pct < 0 ? '#dc2626' : '#6b7280',
-                              }}>
-                                {pct > 0
-                                  ? <TrendingUpOutlinedIcon sx={{ fontSize: 14 }} />
-                                  : pct < 0
-                                  ? <TrendingDownOutlinedIcon sx={{ fontSize: 14 }} />
-                                  : <TrendingFlatOutlinedIcon sx={{ fontSize: 14 }} />}
-                                {pct > 0 ? '+' : ''}{pct}%
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              {/* Total Participation Chart */}
+              <div className="rpt-chart-box">
+                <div className="rpt-chart-label">Total Participation per School Year (All Types)</div>
+                <ResponsiveContainer width="100%" height={200}>
+                  <LineChart data={filteredTrend} margin={{ top: 8, right: 24, left: 0, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                    <XAxis dataKey="schoolYear" tick={{ fontSize: 11 }} />
+                    <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                    <Tooltip
+                      formatter={(val, name, props) => {
+                        const row = filteredTrend.find(r => r.schoolYear === props.payload.schoolYear);
+                        const pct = row?.pctChange;
+                        return [
+                          `${val}${pct != null ? `  (${pct > 0 ? '+' : ''}${pct}%)` : ''}`,
+                          'Total Participants',
+                        ];
+                      }}
+                    />
+                    <Line type="monotone" dataKey="total" name="Total"
+                      stroke="#292974" strokeWidth={3}
+                      dot={({ cx, cy, payload }) => {
+                        const pct = payload.pctChange;
+                        const fill = pct == null ? '#292974' : pct > 0 ? '#16a34a' : pct < 0 ? '#dc2626' : '#6b7280';
+                        return <circle key={cx} cx={cx} cy={cy} r={5} fill={fill} stroke="#fff" strokeWidth={2} />;
+                      }}
+                      activeDot={{ r: 7 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+                <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 8, textAlign: 'center' }}>
+                  Dots colored <span style={{ color: '#16a34a', fontWeight: 600 }}>green ▲</span> for increase,&nbsp;
+                  <span style={{ color: '#dc2626', fontWeight: 600 }}>red ▼</span> for decrease vs previous year
+                </div>
               </div>
-            </div>
-          </>
-        )}
+
+              {/* Data Table */}
+              <div className="rpt-table-section">
+                <div className="rpt-table-label">Year-over-Year Summary</div>
+                <div className="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>School Year</th>
+                        <th>Outbound</th>
+                        <th>Inbound</th>
+                        <th>Faculty</th>
+                        <th>Visitors</th>
+                        <th>Total</th>
+                        <th>YoY Change</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredTrend.map((row) => {
+                        const pct = row.pctChange;
+                        return (
+                          <tr key={row.schoolYear}>
+                            <td style={{ fontWeight: 600 }}>{row.schoolYear}</td>
+                            <td>{row.Outbound}</td>
+                            <td>{row.Inbound}</td>
+                            <td>{row.Faculty}</td>
+                            <td>{row.Visitors}</td>
+                            <td style={{ fontWeight: 700 }}>{row.total}</td>
+                            <td>
+                              {pct == null ? (
+                                <span style={{ color: '#9ca3af', fontSize: 12 }}>—</span>
+                              ) : (
+                                <span style={{
+                                  display: 'inline-flex', alignItems: 'center', gap: 3,
+                                  fontSize: 12, fontWeight: 700,
+                                  color: pct > 0 ? '#16a34a' : pct < 0 ? '#dc2626' : '#6b7280',
+                                }}>
+                                  {pct > 0
+                                    ? <TrendingUpOutlinedIcon sx={{ fontSize: 14 }} />
+                                    : pct < 0
+                                    ? <TrendingDownOutlinedIcon sx={{ fontSize: 14 }} />
+                                    : <TrendingFlatOutlinedIcon sx={{ fontSize: 14 }} />}
+                                  {pct > 0 ? '+' : ''}{pct}%
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          );
+        })()}
       </div>
     ),
 
