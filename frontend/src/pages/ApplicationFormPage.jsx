@@ -578,10 +578,9 @@ export default function ApplicationFormPage({ formType }) {
               <label>International Mobility Experience</label>
               <textarea rows={3} value={form.internationalMobilityExperience}
                 onChange={e => set('internationalMobilityExperience', e.target.value)}
-                placeholder="List any international mobility experience. Attach photocopies of certificates received." />
+                placeholder="List any international mobility experience in the past 2 years." />
             </div>
           </div>
-          <p className="afp-note">* Attach a photocopy of certificates received from international mobility attended.</p>
         </div>
 
         {error && <div className="afp-error">{error}</div>}
