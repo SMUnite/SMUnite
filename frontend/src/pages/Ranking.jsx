@@ -8,7 +8,7 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import CloseIcon from '@mui/icons-material/Close';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, Cell, PieChart, Pie, Legend, ReferenceLine,
+  Cell, PieChart, Pie, Legend, ReferenceLine,
 } from 'recharts';
 import './Ranking.css';
 
@@ -172,12 +172,13 @@ function RankingChartView({ rankings }) {
         {allBarData.length === 0 ? (
           <div className="rk-chart-empty">No data to display</div>
         ) : (
-          <div style={{ width: '100%', height: barChartHeight, minHeight: barChartHeight }}>
-            <ResponsiveContainer width="100%" height={barChartHeight}>
-              <BarChart
+          <div className="rk-bar-wrap">
+            <BarChart
+              width={700}
+              height={barChartHeight}
               data={allBarData}
               layout="vertical"
-              margin={{ top: 8, right: 60, left: 8, bottom: 8 }}
+              margin={{ top: 8, right: 70, left: 8, bottom: 8 }}
             >
               <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
               <XAxis
@@ -201,7 +202,6 @@ function RankingChartView({ rankings }) {
                 ))}
               </Bar>
             </BarChart>
-          </ResponsiveContainer>
           </div>
         )}
       </div>

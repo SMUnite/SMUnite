@@ -131,12 +131,28 @@
 }
 .rk-chart-tooltip-row span:first-child { color: #6b7280; }
 
+/* Bar chart wrapper — full width, SVG scales down on narrow screens */
+.rk-bar-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.rk-bar-wrap svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 /* Pie chart wrapper — centers the fixed-size SVG */
 .rk-pie-wrap {
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 0.5rem 0;
+}
+.rk-pie-wrap svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 /* ── Print / PDF export ──────────────────────────────────────── */
@@ -179,19 +195,18 @@
     overflow: visible !important;
   }
 
-  /* Bar chart SVG: scale to paper width */
-  .rk-chart-box .recharts-wrapper,
-  .rk-chart-box .recharts-responsive-container {
+  /* Both charts: scale SVG to paper width, preserve aspect ratio */
+  .rk-bar-wrap,
+  .rk-pie-wrap {
     width: 100% !important;
     overflow: visible !important;
+    justify-content: flex-start;
   }
-  .rk-chart-box svg.recharts-surface {
+  .rk-bar-wrap svg,
+  .rk-pie-wrap svg {
+    width: 100% !important;
+    height: auto !important;
     max-width: 100% !important;
     overflow: visible !important;
-  }
-
-  /* Pie: center and ensure the fixed SVG fits on paper */
-  .rk-pie-wrap {
-    justify-content: flex-start;
   }
 }
