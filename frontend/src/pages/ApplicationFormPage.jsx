@@ -432,6 +432,7 @@ export default function ApplicationFormPage({ formType }) {
               )}
             </div>
             <div className="afp-group afp-full">
+              <label>Student ID *</label>
               <input
                 placeholder="Student ID / Employee ID / Passport No."
                 required

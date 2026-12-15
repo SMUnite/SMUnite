@@ -48,6 +48,7 @@ const EMPTY_FACULTY_FORM = {
   applicantType: 'Faculty/Staff',
   formType: 'faculty',
   mobilityType: 'IZN Involvement of Faculty',
+  idNumber: '',
 };
 
 const EMPLOYMENT_STATUSES = ['Regular', 'Contractual', 'Part-time', 'Visiting', 'Other'];
@@ -419,6 +420,16 @@ export default function FacultyApplicationFormPage() {
                 className={errors.completeName ? 'afp-input-error' : ''}
               />
               {errors.completeName && <span className="afp-field-error">{errors.completeName}</span>}
+            </div>
+
+            <div className="afp-group afp-full">
+              <label>Faculty / Staff ID</label>
+              <input
+                id="faf-idNumber"
+                placeholder="e.g. 2021-00123"
+                value={form.idNumber}
+                onChange={e => set('idNumber', e.target.value)}
+              />
             </div>
 
             <div className="afp-group">
