@@ -333,7 +333,7 @@ export default function TopBar({ onMenuToggle }) {
                     <>
                       {pendingAppsItems.map(a => {
                         const dest = a.eventRef
-                          ? `/events?open=${a.eventRef}`
+                          ? `/events?open=${a.eventRef._id}`
                           : a.chedActivityRef
                           ? `/chedactivities?open=${a.chedActivityRef}`
                           : '/applicationforms';
