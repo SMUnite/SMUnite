@@ -69,6 +69,14 @@ npm run dev
 
 The frontend runs on **http://localhost:3000** and proxies `/api` requests to the backend on port 5000.
 
+### Install and use SMUnite offline
+
+The production build includes an installable PWA. Deploy over HTTPS (or use `localhost`), then install SMUnite from the browser's install option. To test the production service worker locally, run `npm run build` followed by `npm run preview` from `frontend`.
+
+The service worker caches the frontend app shell and the public activity list (for up to 24 hours). It does not cache private API data. Eligible JSON changes and public student/faculty application submissions are stored in this browser's IndexedDB and sent when the app is open and online; if the app was closed, reopen it with a connection to sync. The app shows pending or rejected changes and lets you retry or discard them.
+
+Login, document uploads, ranking calculations, maintenance jobs, and other file-based requests still require a connection. Offline records are stored on the device and are not encrypted by the app; use only a trusted, access-controlled device. A queued application is not received by the office until it syncs successfully.
+
 ---
 
 ## Create First Admin User

@@ -21,6 +21,8 @@ app.use(cors({
     const allowed = [
       'http://localhost:3000',
       'http://127.0.0.1:3000',
+      'http://localhost:4173',
+      'http://127.0.0.1:4173',
       'http://localhost:5173',
       'http://127.0.0.1:5173',
       'https://smunite.vercel.app',
@@ -34,6 +36,9 @@ app.use(cors({
 // Body size limits ΓÇö prevent oversized payload DoS
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+
+// Replay safe responses when an offline mutation is retried.
+app.use('/api', require('./middleware/idempotency'));
 
 // Static folder for uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -102,6 +107,7 @@ mongoose
   .connect(process.env.MONGO_URI)
   .then(async () => {
     console.log('MongoDB connected');
+    await require('./models/IdempotencyRecord').init();
     await seedAdmin();
     const seedRankingConfig = require('./scripts/seedRankingConfig');
     await seedRankingConfig();

@@ -156,6 +156,11 @@ export default function PartnerHistory() {
     setSaving(true);
     try {
       const res = await api.post(`/partners/${selected._id}/renewals`, form);
+      if (res.data?.offlineQueued || res.data?.idempotentReplay) {
+        setShowForm(false);
+        setForm(EMPTY_RENEWAL);
+        return;
+      }
       setRenewals(prev => [res.data, ...prev]);
       // refresh partner status
       const partnerRes = await api.get(`/partners/${selected._id}`);

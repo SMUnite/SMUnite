@@ -290,6 +290,11 @@ export default function Partners() {
     setRenewalSaving(true);
     try {
       const res = await api.post(`/partners/${historyPartner._id}/renewals`, renewalForm);
+      if (res.data?.offlineQueued || res.data?.idempotentReplay) {
+        setShowRenewalForm(false);
+        setRenewalForm(EMPTY_RENEWAL_FORM);
+        return;
+      }
       setRenewals(prev => [res.data, ...prev]);
       if (!isEvent) {
         const partnerRes = await api.get(`/partners/${historyPartner._id}`);
@@ -422,7 +427,8 @@ export default function Partners() {
       setTerminateTarget(null);
       setTerminateReason('');
       // Refresh detail panel if it's open for this partner
-      if (showDetails && detailPartner?._id === terminateTarget._id) {
+      if (!res.data?.offlineQueued && !res.data?.idempotentReplay
+        && showDetails && detailPartner?._id === terminateTarget._id) {
         setDetailPartner(res.data);
       }
       fetchPartners();

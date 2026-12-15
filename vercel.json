@@ -23,7 +23,7 @@
     },
     { "src": "/SMUnite_User_Manual/(.*)", "dest": "frontend/dist/SMUnite_User_Manual/$1" },
     { "src": "/assets/(.*)", "dest": "frontend/dist/assets/$1" },
-    { "src": "/(.*\\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|map|webm|mp4|pdf))", "dest": "frontend/dist/$1" },
+    { "src": "/(.*\\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|map|webm|mp4|pdf|webmanifest))", "dest": "frontend/dist/$1" },
     { "src": "/(.*)", "dest": "frontend/dist/index.html" }
   ]
 }

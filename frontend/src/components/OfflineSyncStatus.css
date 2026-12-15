@@ -1,0 +1,92 @@
+.offline-sync {
+  position: fixed;
+  z-index: 1500;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(390px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1px solid #d1d5e8;
+  border-left: 4px solid #292974;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(17, 24, 39, 0.16);
+  color: #111827;
+  font-size: 13px;
+}
+
+.offline-sync__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.offline-sync__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d97706;
+}
+
+.offline-sync__dot.is-online {
+  background: #16a34a;
+}
+
+.offline-sync p {
+  margin: 6px 0 0;
+  color: #4b5563;
+  line-height: 1.45;
+}
+
+.offline-sync__error {
+  color: #b91c1c !important;
+}
+
+.offline-sync__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.offline-sync__item > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.offline-sync__item span {
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.offline-sync__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.offline-sync__actions button {
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: #292974;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.offline-sync__actions button.is-secondary {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+}
+
+.offline-sync__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

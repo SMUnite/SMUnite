@@ -491,7 +491,7 @@ export default function Ranking({ embedded = false }) {
     setConfigSaveError('');
     try {
       const { data } = await api.put('/ranking/config', editConfig);
-      setConfig(data);
+      if (!data.offlineQueued && !data.idempotentReplay) setConfig(data);
       setShowConfig(false);
     } catch (err) {
       const errData = err.response?.data;

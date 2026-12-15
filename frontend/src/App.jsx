@@ -19,6 +19,7 @@ import ActivityLogs from './pages/ActivityLogs';
 import Applicants from './pages/Applicants';
 import Reports from './pages/Reports';
 import Manual from './pages/Manual';
+import OfflineSyncStatus from './components/OfflineSyncStatus';
 
 const PrivateRoute = ({ children }) => {
   const { user } = useAuth();
@@ -119,6 +120,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
           <Tour />
+          <OfflineSyncStatus />
         </BrowserRouter>
       </TourProvider>
     </AuthProvider>

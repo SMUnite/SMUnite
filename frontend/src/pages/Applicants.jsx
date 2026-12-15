@@ -376,15 +376,19 @@ export default function Applicants() {
           `/applicants/${detailApplicant._id}/participations/${editingParticipation._id}`,
           payload
         );
-        saved = res.data;
-        setParticipations(prev => prev.map(p => (p._id === saved._id ? saved : p)));
+        if (!res.data?.offlineQueued && !res.data?.idempotentReplay) {
+          saved = res.data;
+          setParticipations(prev => prev.map(p => (p._id === saved._id ? saved : p)));
+        }
       } else {
         const res = await api.post(
           `/applicants/${detailApplicant._id}/participations`,
           payload
         );
-        saved = res.data;
-        setParticipations(prev => [saved, ...prev]);
+        if (!res.data?.offlineQueued && !res.data?.idempotentReplay) {
+          saved = res.data;
+          setParticipations(prev => [saved, ...prev]);
+        }
       }
       setShowParticipationForm(false);
       setParticipationForm(EMPTY_PARTICIPATION_FORM);

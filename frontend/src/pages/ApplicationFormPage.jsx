@@ -5,6 +5,7 @@ import useDebounce from '../hooks/useDebounce';
 import SearchIcon from '@mui/icons-material/Search';
 import DialCodeSelect from '../components/DialCodeSelect';
 import { useAuth } from '../context/AuthContext';
+import api from '../api/axios';
 
 // get base API URL
 const getBaseURL = () => {
@@ -86,6 +87,7 @@ export default function ApplicationFormPage({ formType }) {
   const [selectedActivity, setSelectedActivity] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submissionQueued, setSubmissionQueued] = useState(false);
   const [errors, setErrors] = useState({});
 
   const [searchQuery, setSearchQuery]     = useState('');
@@ -180,15 +182,11 @@ export default function ApplicationFormPage({ formType }) {
     setErrors({});
     setSubmitting(true);
     try {
-      const res = await fetch(`${BASE_URL}/applicationforms`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      if (!res.ok) throw new Error('Submission failed');
+      const { data } = await api.post('/applicationforms', form);
+      setSubmissionQueued(Boolean(data.offlineQueued));
       setSubmitted(true);
     } catch (err) {
-      setErrors({ submit: 'Submission failed. Please try again.' });
+      setErrors({ submit: err.message || 'Submission failed. Please try again.' });
     } finally {
       setSubmitting(false);
     }
@@ -204,9 +202,13 @@ export default function ApplicationFormPage({ formType }) {
         </div>
         <div className="afp-success">
           <div className="afp-success-icon">✓</div>
-          <h2>Application Submitted!</h2>
-          <p>Your application has been submitted successfully. You will be notified by the Internationalization Office regarding your application status.</p>
-          <button className="afp-btn" onClick={() => { setSubmitted(false); setForm({ ...EMPTY_FORM, applicantType: formType === 'student' ? 'Student' : formType === 'faculty' ? 'Faculty/Staff' : '' }); setSelectedActivity(''); }}>
+          <h2>{submissionQueued ? 'Application saved on this device' : 'Application Submitted!'}</h2>
+          <p>
+            {submissionQueued
+              ? 'This application has not reached the Internationalization Office yet. Keep this browser data; it will be submitted when the app is online again.'
+              : 'Your application has been submitted successfully. You will be notified by the Internationalization Office regarding your application status.'}
+          </p>
+          <button className="afp-btn" onClick={() => { setSubmitted(false); setSubmissionQueued(false); setForm({ ...EMPTY_FORM, applicantType: formType === 'student' ? 'Student' : formType === 'faculty' ? 'Faculty/Staff' : '' }); setSelectedActivity(''); }}>
             Submit Another Application
           </button>
           <div style={{ marginTop: 16 }}>
