@@ -453,7 +453,7 @@ export default function ApplicationFormPage({ formType }) {
               <input value={form.placeOfBirth} onChange={e => set('placeOfBirth', e.target.value)} />
             </div>
             <div className="afp-group">
-              <label>Contact Number(s)</label>
+              <label>Contact Number(s) *</label>
               <div style={{ display: 'flex', gap: 6 }}>
                 <DialCodeSelect
                   value={form.contactDialCode || '+63'}
@@ -468,7 +468,7 @@ export default function ApplicationFormPage({ formType }) {
               </div>
             </div>
             <div className="afp-group">
-              <label>Email Address</label>
+              <label>Email Address *</label>
               <input type="email" value={form.email} onChange={e => set('email', e.target.value)} />
             </div>
             <div className="afp-group">
