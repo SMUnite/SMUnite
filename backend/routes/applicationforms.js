@@ -22,7 +22,7 @@ router.get('/public-events', async (req, res) => {
       { $set: { status: 'Ongoing' } }
     );
 
-    const events = await Event.find({ status: { $in: ['Upcoming', 'Ongoing'] } })
+    const events = await Event.find({ status: 'Upcoming' })
       .select('_id eventName startDate endDate venue status collaborators')
       .sort({ startDate: 1 });
 

@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
-import { ViewBtn, EditBtn, DeleteBtn, DownloadBtn } from '../components/TableActions';
+import { EditBtn, DeleteBtn, DownloadBtn } from '../components/TableActions';
 import { SkeletonTableRows } from '../components/Skeleton';
 import SearchableSelect from '../components/SearchableSelect';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -84,6 +85,24 @@ export default function DocuHub() {
   const [showArchived, setShowArchived] = useState(false);
   const { user } = useAuth();
   const isViewer = user?.role === 'viewer';
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Info modal state
+  const [viewDoc, setViewDoc] = useState(null);
+
+  // Deep-link: ?open=<docId>
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const openId = params.get('open');
+    if (openId && docs.length > 0) {
+      const found = docs.find(d => d._id === openId);
+      if (found) {
+        setViewDoc(found);
+        navigate(location.pathname, { replace: true });
+      }
+    }
+  }, [location.search, docs]);
 
   // Dropdown option lists
   const [partners,   setPartners]   = useState([]);
@@ -304,21 +323,19 @@ export default function DocuHub() {
                   <th>Status</th>
                   <th>School Year</th>
                   <th>Mobility</th>
-                  <th>Link</th>
                   <th>Last Modified</th>
-                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <SkeletonTableRows rows={6} cols={11} />
+                  <SkeletonTableRows rows={6} cols={9} />
                 ) : docs.length === 0 ? (
-                  <tr><td colSpan={11} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No documents found</td></tr>
+                  <tr><td colSpan={9} style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>No documents found</td></tr>
                 ) : (
                   docs.map(d => (
-                    <tr key={d._id} className={d.isArchived ? 'doc-row-archived' : ''}>
+                    <tr key={d._id} className={d.isArchived ? 'doc-row-archived' : ''} style={{ cursor: 'pointer' }} onClick={() => setViewDoc(d)}>
                       <td className="doc-name">
-                        {d.documentName}
+                        <span style={{ fontWeight: 600, color: '#292974' }}>{d.documentName}</span>
                         {d.isArchived && <span className="badge badge-archived" style={{ marginLeft: 6 }}>Archived</span>}
                       </td>
                       <td className="doc-partner">{getPartnerName(d)}</td>
@@ -346,52 +363,7 @@ export default function DocuHub() {
                           {d.mobility}
                         </span>
                       </td>
-                      <td>
-                        {d.externalLink
-                          ? <a href={d.externalLink} target="_blank" rel="noreferrer" className="doc-link">
-                              <LinkOutlinedIcon sx={{ fontSize: 13 }} /> View
-                            </a>
-                          : '—'}
-                      </td>
                       <td>{new Date(d.updatedAt).toISOString().slice(0, 10)}</td>
-                      <td>
-                        <div className="row-actions">
-                          <ViewBtn  onClick={() => openEdit(d)} />
-                          {!isViewer && <EditBtn  onClick={() => openEdit(d)} />}
-                          {(d.filePath || d.externalLink) && (
-                            <DownloadBtn onClick={() => {
-                              // Use Supabase public URL if available, else fall back to relative path
-                              const url = d.externalLink && d.externalLink.startsWith('http')
-                                ? d.externalLink
-                                : `${window.location.origin}/uploads/${d.filePath?.replace(/\\/g, '/').split('/').pop()}`;
-                              const a = document.createElement('a');
-                              a.href = url;
-                              a.download = d.documentName || 'document';
-                              a.target = '_blank';
-                              a.click();
-                            }} />
-                          )}
-                          {!isViewer && !d.isArchived && (
-                            <button
-                              className="action-btn"
-                              title="Archive document"
-                              onClick={() => handleArchive(d._id)}
-                            >
-                              <ArchiveOutlinedIcon sx={{ fontSize: 15 }} />
-                            </button>
-                          )}
-                          {!isViewer && d.isArchived && (
-                            <button
-                              className="action-btn"
-                              title="Unarchive document"
-                              onClick={() => handleUnarchive(d._id)}
-                            >
-                              <UnarchiveOutlinedIcon sx={{ fontSize: 15 }} />
-                            </button>
-                          )}
-                          {!isViewer && <DeleteBtn onClick={() => handleDelete(d._id)} />}
-                        </div>
-                      </td>
                     </tr>
                   ))
                 )}
@@ -400,6 +372,72 @@ export default function DocuHub() {
           </div>
         </div>
       </div>
+
+      {/* Document Info Modal */}
+      {viewDoc && (
+        <div className="modal-overlay" onClick={() => setViewDoc(null)}>
+          <div className="modal" style={{ maxWidth: 540, width: '95%' }} onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3 style={{ margin: 0, fontSize: '1rem' }}>Document Info</h3>
+              <button className="btn btn-outline" onClick={() => setViewDoc(null)} style={{ padding: '4px 8px' }}>
+                <CloseIcon sx={{ fontSize: 16 }} />
+              </button>
+            </div>
+            <div style={{ padding: '1.25rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="detail-row"><span>Name</span><strong>{viewDoc.documentName}</strong></div>
+              <div className="detail-row"><span>Type</span><span>{viewDoc.type || '—'}</span></div>
+              <div className="detail-row"><span>Status</span>{statusBadge(viewDoc.status)}</div>
+              <div className="detail-row"><span>School Year</span><span>{viewDoc.schoolYear || viewDoc.year || '—'}</span></div>
+              <div className="detail-row"><span>Mobility</span><span>{viewDoc.mobility || '—'}</span></div>
+              {viewDoc.partnerName && <div className="detail-row"><span>Partner</span><span>{viewDoc.partnerName}</span></div>}
+              {viewDoc.applicantName && <div className="detail-row"><span>Participant</span><span>{viewDoc.applicantName}</span></div>}
+              {viewDoc.externalLink && (
+                <div className="detail-row">
+                  <span>External Link</span>
+                  <a href={viewDoc.externalLink} target="_blank" rel="noreferrer" style={{ color: '#292974', fontSize: 13 }}>
+                    <LinkOutlinedIcon sx={{ fontSize: 13, verticalAlign: 'middle' }} /> Open Link
+                  </a>
+                </div>
+              )}
+              <div className="detail-row"><span>Last Modified</span><span>{new Date(viewDoc.updatedAt).toISOString().slice(0, 10)}</span></div>
+            </div>
+            <div style={{ padding: '0.75rem 1.5rem 1.25rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap', borderTop: '1px solid #f3f4f6' }}>
+              {/* File actions */}
+              {(viewDoc.filePath || viewDoc.externalLink) && (
+                <>
+                  <a
+                    href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
+                    target="_blank" rel="noreferrer"
+                    className="btn btn-outline" style={{ textDecoration: 'none' }}
+                  >Open File</a>
+                  <a
+                    href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
+                    download={viewDoc.documentName || 'document'}
+                    className="btn btn-primary" style={{ textDecoration: 'none' }}
+                  >Download</a>
+                </>
+              )}
+              {/* Edit/archive/delete — staff and admin only */}
+              {!isViewer && (
+                <>
+                  <button className="btn btn-outline" onClick={() => { setViewDoc(null); openEdit(viewDoc); }}>Edit</button>
+                  {!viewDoc.isArchived
+                    ? <button className="btn btn-outline" onClick={() => { handleArchive(viewDoc._id); setViewDoc(null); }}>
+                        <ArchiveOutlinedIcon sx={{ fontSize: 15 }} /> Archive
+                      </button>
+                    : <button className="btn btn-outline" onClick={() => { handleUnarchive(viewDoc._id); setViewDoc(null); }}>
+                        <UnarchiveOutlinedIcon sx={{ fontSize: 15 }} /> Unarchive
+                      </button>
+                  }
+                  <button className="btn btn-outline" style={{ color: '#dc2626', borderColor: '#fca5a5' }}
+                    onClick={() => { handleDelete(viewDoc._id); setViewDoc(null); }}>Delete</button>
+                </>
+              )}
+              <button className="btn btn-outline" onClick={() => setViewDoc(null)} style={{ marginLeft: 'auto' }}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Upload / Edit Modal */}
       {showModal && (

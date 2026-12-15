@@ -195,9 +195,6 @@ export default function Applicants() {
   const [detailTab,       setDetailTab]       = useState('info'); // info | events | ched | docs
   const [detailLoading,   setDetailLoading]   = useState(false);
 
-  // Document preview modal
-  const [previewDoc, setPreviewDoc] = useState(null);
-
   // Participation History state (mirrors renewal history pattern)
   const [participations,        setParticipations]        = useState([]);
   const [participationLoading,  setParticipationLoading]  = useState(false);
@@ -849,8 +846,31 @@ export default function Applicants() {
             <section className="detail-section">
               <div className="detail-section-title">Awards</div>
               <div className="detail-grid">
-                <div className="detail-row"><span>Award Received</span>{detailApplicant.awardReceived || '—'}</div>
-                <div className="detail-row"><span>IZN Award</span>{detailApplicant.iznAwardReceived || '—'}</div>
+                {(() => {
+                  // Derive from most recent participation record that has an award
+                  const latestWithAward = [...participations]
+                    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                    .find(r => r.awardReceived);
+                  const displayAward = latestWithAward?.awardReceived || detailApplicant.awardReceived;
+                  const displayIzn   = latestWithAward?.iznAwardReceived || detailApplicant.iznAwardReceived;
+                  return (
+                    <>
+                      <div className="detail-row">
+                        <span>Award Received</span>
+                        {displayAward
+                          ? <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                              🏆 {displayAward}
+                              {latestWithAward && <span style={{ fontSize: 11, color: '#6b7280' }}>(from participation history)</span>}
+                            </span>
+                          : '—'}
+                      </div>
+                      <div className="detail-row">
+                        <span>IZN Award</span>
+                        {displayIzn || '—'}
+                      </div>
+                    </>
+                  );
+                })()}
                 <div className="detail-row">
                   <span>Global Mobility Qualifier</span>
                   {detailApplicant.globalMobilityAwardQualifier ? (
@@ -970,7 +990,7 @@ export default function Applicants() {
                       </thead>
                       <tbody>
                         {detailDocs.map(d => (
-                          <tr key={d._id} style={{ cursor: 'pointer' }} onClick={() => setPreviewDoc(d)}>
+                          <tr key={d._id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/data-hub?open=${d._id}`)}>
                             <td style={{ fontWeight: 600, color: '#292974' }}>{d.documentName}</td>
                             <td>
                               <span style={{ background: '#f3f4f6', color: '#374151', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
@@ -985,7 +1005,7 @@ export default function Applicants() {
                               }}>{d.status}</span>
                             </td>
                             <td>{d.schoolYear || d.year || '—'}</td>
-                            <td style={{ color: '#6b7280', fontSize: 12 }}>Click to view</td>
+                            <td style={{ color: '#6b7280', fontSize: 12 }}>Click to view in Data Hub</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1284,60 +1304,6 @@ export default function Applicants() {
 
             <div className="modal-actions" style={{ padding: '16px 28px', flexShrink: 0 }}>
               <button className="btn btn-primary" onClick={() => setShowDetails(false)}>Close</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Document Preview Modal */}
-      {previewDoc && (
-        <div className="modal-overlay" onClick={() => setPreviewDoc(null)}>
-          <div className="modal" style={{ maxWidth: 500, width: '95%' }} onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 style={{ margin: 0, fontSize: '1rem' }}>Document Info</h3>
-              <button className="btn btn-outline" onClick={() => setPreviewDoc(null)} style={{ padding: '4px 8px' }}>✕</button>
-            </div>
-            <div style={{ padding: '1.25rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <div className="detail-row"><span>Name</span><strong>{previewDoc.documentName}</strong></div>
-              <div className="detail-row"><span>Type</span><span>{previewDoc.type || '—'}</span></div>
-              <div className="detail-row">
-                <span>Status</span>
-                <span style={{
-                  background: previewDoc.status === 'Signed' || previewDoc.status === 'Submitted' ? '#dcfce7' : previewDoc.status === 'Expired' ? '#fee2e2' : '#d1d5e8',
-                  color:      previewDoc.status === 'Signed' || previewDoc.status === 'Submitted' ? '#16a34a' : previewDoc.status === 'Expired' ? '#dc2626' : '#292974',
-                  borderRadius: 10, padding: '2px 10px', fontSize: 12, fontWeight: 600,
-                }}>{previewDoc.status || '—'}</span>
-              </div>
-              <div className="detail-row"><span>School Year</span><span>{previewDoc.schoolYear || previewDoc.year || '—'}</span></div>
-              {previewDoc.remarks && <div className="detail-row"><span>Remarks</span><span>{previewDoc.remarks}</span></div>}
-            </div>
-            <div className="modal-actions" style={{ padding: '0.75rem 1.5rem 1.25rem', display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-              {(previewDoc.externalLink || previewDoc.filePath) && (
-                <>
-                  <a
-                    href={previewDoc.externalLink && previewDoc.externalLink.startsWith('http')
-                      ? previewDoc.externalLink
-                      : `${window.location.origin}/uploads/${previewDoc.filePath?.replace(/\\/g, '/').split('/').pop()}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-outline"
-                    style={{ textDecoration: 'none' }}
-                  >
-                    Open File
-                  </a>
-                  <a
-                    href={previewDoc.externalLink && previewDoc.externalLink.startsWith('http')
-                      ? previewDoc.externalLink
-                      : `${window.location.origin}/uploads/${previewDoc.filePath?.replace(/\\/g, '/').split('/').pop()}`}
-                    download={previewDoc.documentName || 'document'}
-                    className="btn btn-primary"
-                    style={{ textDecoration: 'none' }}
-                  >
-                    Download
-                  </a>
-                </>
-              )}
-              <button className="btn btn-outline" onClick={() => setPreviewDoc(null)}>Close</button>
             </div>
           </div>
         </div>
