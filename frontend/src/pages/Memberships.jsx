@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { notifyMutated } from '../utils/notifyMutated';
 import { useAuth } from '../context/AuthContext';
@@ -67,6 +68,8 @@ export default function Memberships() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter,   setTypeFilter]   = useState('All');
   const [sort,         setSort]         = useState('name-asc');
+  const location = useLocation();
+  const navigate = useNavigate();
 
   // Add / Edit modal
   const [showModal,  setShowModal]  = useState(false);
@@ -98,6 +101,18 @@ export default function Memberships() {
   };
 
   useEffect(() => { fetchAll(); }, [statusFilter, typeFilter, debouncedSearch, sort]);
+
+  // Auto-open from notification link ?open=<id>
+  useEffect(() => {
+    if (loading || memberships.length === 0) return;
+    const openId = new URLSearchParams(location.search).get('open');
+    if (!openId) return;
+    const match = memberships.find(m => m._id === openId);
+    if (match) {
+      setViewItem(match);
+      navigate(window.location.pathname, { replace: true });
+    }
+  }, [loading, memberships, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // open add modal
   const openAdd = () => {

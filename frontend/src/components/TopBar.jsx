@@ -258,7 +258,7 @@ export default function TopBar({ onMenuToggle }) {
                   ) : (
                     <>
                       {notifs.expiredPartners.map(p => (
-                        <div key={p._id} className="notif-item" onClick={() => goTo(`/partnerhistory?partnerId=${p._id}`)}>
+                        <div key={p._id} className="notif-item" onClick={() => goTo(`/partners?open=${p._id}`)}>
                           <div className="notif-item-icon red">
                             <WarningAmberOutlinedIcon sx={{ fontSize: 14 }} />
                           </div>
@@ -268,8 +268,8 @@ export default function TopBar({ onMenuToggle }) {
                           </div>
                         </div>
                       ))}
-                      <button className="notif-action-btn" onClick={() => goTo('/partnerhistory')}>
-                        View all in Partner History →
+                      <button className="notif-action-btn" onClick={() => goTo('/partners?status=Expired')}>
+                        View all expired partners →
                       </button>
                     </>
                   )
@@ -282,7 +282,7 @@ export default function TopBar({ onMenuToggle }) {
                   ) : (
                     <>
                       {notifs.expiringPartners.map(p => (
-                        <div key={p._id} className="notif-item" onClick={() => goTo(`/partnerhistory?partnerId=${p._id}`)}>
+                        <div key={p._id} className="notif-item" onClick={() => goTo(`/partners?open=${p._id}`)}>
                           <div className="notif-item-icon amber">
                             <HandshakeOutlinedIcon sx={{ fontSize: 14 }} />
                           </div>
@@ -292,8 +292,8 @@ export default function TopBar({ onMenuToggle }) {
                           </div>
                         </div>
                       ))}
-                      <button className="notif-action-btn" onClick={() => goTo('/partnerhistory')}>
-                        View all in Partner History →
+                      <button className="notif-action-btn" onClick={() => goTo('/partners?status=Expiring+Soon')}>
+                        View all expiring partners →
                       </button>
                     </>
                   )
@@ -306,7 +306,7 @@ export default function TopBar({ onMenuToggle }) {
                   ) : (
                     <>
                       {notifs.expiringMemberships.map(m => (
-                        <div key={m._id} className="notif-item" onClick={() => goTo('/memberships')}>
+                        <div key={m._id} className="notif-item" onClick={() => goTo(`/memberships?open=${m._id}`)}>
                           <div className="notif-item-icon amber">
                             <CardMembershipOutlinedIcon sx={{ fontSize: 14 }} />
                           </div>
