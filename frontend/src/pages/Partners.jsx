@@ -894,13 +894,13 @@ export default function Partners() {
                       <thead>
                         <tr>
                           <th>Document Name</th><th>Type</th><th>Status</th>
-                          <th>School Year</th><th>Link</th>
+                          <th>School Year</th>
                         </tr>
                       </thead>
                       <tbody>
                         {detailDocs.map((d) => (
-                          <tr key={d._id}>
-                            <td style={{ fontWeight: 600 }}>{d.documentName}</td>
+                          <tr key={d._id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/docuhub?open=${d._id}`)}>
+                            <td style={{ fontWeight: 600, color: '#292974' }}>{d.documentName}</td>
                             <td>
                               <span style={{ background: '#f3f4f6', color: '#374151', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
                                 {d.type}
@@ -914,11 +914,6 @@ export default function Partners() {
                               }}>{d.status}</span>
                             </td>
                             <td>{d.schoolYear || d.year || '—'}</td>
-                            <td>
-                              {d.externalLink
-                                ? <a href={d.externalLink} target="_blank" rel="noreferrer" style={{ color: '#292974', fontSize: 12 }}>View →</a>
-                                : '—'}
-                            </td>
                           </tr>
                         ))}
                       </tbody>
