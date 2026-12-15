@@ -70,11 +70,11 @@ router.get('/search', async (req, res) => {
       return res.json(forms);
     }
 
-    // Default (student) search: idNumber required
+    // Default (student) search: idNumber required, exclude Faculty/Staff records
     if (!idNumber || idNumber.trim().length < 2) return res.json([]);
 
     const idRegex = new RegExp('^' + escapeRegex(idNumber.trim()) + '$', 'i');
-    let filter = { idNumber: idRegex };
+    let filter = { idNumber: idRegex, applicantType: { $ne: 'Faculty/Staff' } };
 
     if (name && name.trim().length >= 2) {
       const nameRegex = new RegExp(escapeRegex(name.trim()), 'i');

@@ -226,30 +226,18 @@ export default function ApplicationFormPage({ formType }) {
         {widgetOpen && (
           <div className="afp-search-body">
             <div className="afp-search-field-group">
-              <label className="afp-search-field-label" htmlFor="afp-search-name">Name</label>
-              <input
-                id="afp-search-name"
-                type="text"
-                className="afp-search-input"
-                placeholder="Enter your full name"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                autoComplete="off"
-              />
-            </div>
-            <div className="afp-search-field-group">
               <input
                 id="afp-search-id"
                 type="text"
                 className="afp-search-input"
-                placeholder="Student ID / Employee ID / Passport No."
+                placeholder="Student ID / Passport No."
                 value={searchIdNumber}
                 onChange={e => setSearchIdNumber(e.target.value)}
                 autoComplete="off"
               />
             </div>
             <div className="afp-search-privacy">
-              Enter your ID number to find your submitted applications.
+              Enter your Student ID to find your submitted applications.
             </div>
             {searchLoading && <div className="afp-search-loading">Searching…</div>}
             {searchIdNumber.trim().length >= 2 && !searchLoading && searchResults.length === 0 && (
