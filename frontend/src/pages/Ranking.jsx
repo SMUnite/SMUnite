@@ -172,8 +172,9 @@ function RankingChartView({ rankings }) {
         {allBarData.length === 0 ? (
           <div className="rk-chart-empty">No data to display</div>
         ) : (
-          <ResponsiveContainer width="100%" height={barChartHeight}>
-            <BarChart
+          <div style={{ width: '100%', height: barChartHeight }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
               data={allBarData}
               layout="vertical"
               margin={{ top: 8, right: 60, left: 8, bottom: 8 }}
@@ -201,6 +202,7 @@ function RankingChartView({ rankings }) {
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+          </div>
         )}
       </div>
 
