@@ -447,8 +447,26 @@ export default function DocuHub() {
               <div className="detail-row"><span>Status</span>{statusBadge(viewDoc.status)}</div>
               <div className="detail-row"><span>School Year</span><span>{viewDoc.schoolYear || viewDoc.year || '—'}</span></div>
               <div className="detail-row"><span>Mobility</span><span>{viewDoc.mobility || '—'}</span></div>
-              {viewDoc.partnerName && <div className="detail-row"><span>Partner</span><span>{viewDoc.partnerName}</span></div>}
-              {viewDoc.applicantName && <div className="detail-row"><span>Participant</span><span>{viewDoc.applicantName}</span></div>}
+              {viewDoc.partnerName && (
+                <div className="detail-row">
+                  <span>Partner</span>
+                  <span
+                    style={{ color: '#292974', fontWeight: 500, cursor: 'pointer', textDecoration: 'underline' }}
+                    onClick={() => { setViewDoc(null); navigate(`/partners?open=${viewDoc.partner?._id || viewDoc.partner}`); }}
+                    title="View partner record"
+                  >{viewDoc.partnerName}</span>
+                </div>
+              )}
+              {viewDoc.applicantName && (
+                <div className="detail-row">
+                  <span>Participant</span>
+                  <span
+                    style={{ color: '#292974', fontWeight: 500, cursor: 'pointer', textDecoration: 'underline' }}
+                    onClick={() => { setViewDoc(null); navigate(`/applicants?open=${viewDoc.applicant?._id || viewDoc.applicant}`); }}
+                    title="View participant record"
+                  >{viewDoc.applicantName}</span>
+                </div>
+              )}
               {viewDoc.externalLink && (
                 <div className="detail-row">
                   <span>External Link</span>

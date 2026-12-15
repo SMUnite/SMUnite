@@ -930,18 +930,17 @@ export default function GlobalMap() {
                     ) : (
                       <ul className="dialog-doc-list">
                         {partnerDocs.map(d => (
-                          <li key={d._id} className="dialog-doc-item">
+                          <li key={d._id} className="dialog-doc-item"
+                            style={{ cursor: 'pointer' }}
+                            onClick={() => { closePartner(); navigate(`/docuhub?open=${d._id}`); }}
+                          >
                             <div className="dialog-doc-name">
                               <DescriptionOutlinedIcon sx={{ fontSize: 13, color: '#6b7280' }} />
-                              <span>{d.documentName}</span>
+                              <span style={{ color: '#292974', fontWeight: 500 }}>{d.documentName}</span>
                             </div>
                             <div className="dialog-doc-meta">
                               <span style={{ fontSize: 11, color: '#6b7280' }}>{d.type}</span>
                               {docStatusBadge(d.status)}
-                              {d.externalLink && (
-                                <a href={d.externalLink} target="_blank" rel="noreferrer"
-                                  style={{ fontSize: 11, color: '#292974' }}>View ↗</a>
-                              )}
                             </div>
                           </li>
                         ))}
