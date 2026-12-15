@@ -12,6 +12,10 @@ const getBaseURL = () => {
 
 const BASE_URL = getBaseURL();
 
+const PREFIXES = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.', 'Engr.', 'Atty.'];
+const SUFFIXES = ['Jr.', 'Sr.', 'II', 'III', 'IV'];
+const buildFullName = (f) => [f.prefix, f.firstName, f.middleName, f.lastName, f.suffix].filter(Boolean).join(' ');
+
 const EMPTY_FACULTY_FORM = {
   // Activity
   internalizationActivity: '',
@@ -24,6 +28,11 @@ const EMPTY_FACULTY_FORM = {
   dateOfApplication: new Date().toISOString().slice(0, 10),
   reasonForApplying: '',
   // Personal
+  prefix: '',
+  firstName: '',
+  middleName: '',
+  lastName: '',
+  suffix: '',
   completeName: '',
   currentAddress: '',
   homeAddress: '',
@@ -117,6 +126,9 @@ export default function FacultyApplicationFormPage() {
   const handlePrefill = (record) => {
     setForm(f => ({
       ...f,
+      firstName:  record.firstName  || f.firstName,
+      middleName: record.middleName || f.middleName,
+      lastName:   record.lastName   || f.lastName,
       completeName: record.completeName || record.name ||
         [record.firstName, record.middleName, record.lastName].filter(Boolean).join(' '),
       email: record.email || f.email,
@@ -124,6 +136,7 @@ export default function FacultyApplicationFormPage() {
       contactDialCode: record.contactDialCode || f.contactDialCode,
       currentDesignation: record.currentDesignation || record.positionDesignation || f.currentDesignation,
       officeUnit: record.officeUnit || record.department || f.officeUnit,
+      idNumber: record.idNumber || f.idNumber,
     }));
     setWidgetOpen(false);
   };
@@ -131,7 +144,7 @@ export default function FacultyApplicationFormPage() {
   const validate = () => {
     const errs = {};
     if (!form.internalizationActivity.trim()) errs.internalizationActivity = 'Internationalization Activity is required.';
-    if (!form.completeName.trim()) errs.completeName = 'Complete Name is required.';
+    if (!form.firstName.trim() || !form.lastName.trim()) errs.name = 'Full name is required.';
     if (!form.idNumber.trim()) errs.idNumber = 'Faculty / Staff ID is required.';
     if (!form.contactNumber.trim()) errs.contactNumber = 'Contact Number is required.';
     if (!form.email.trim()) errs.email = 'Email Address is required.';
@@ -159,19 +172,17 @@ export default function FacultyApplicationFormPage() {
             : form.dateOfActivityStart)
         : '';
 
-      // Map completeName to firstName/lastName for backend compatibility
-      const nameParts = form.completeName.trim().split(/\s+/);
-      const firstName = nameParts[0] || form.completeName;
-      const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
-      const middleName = nameParts.length > 2 ? nameParts.slice(1, -1).join(' ') : '';
+      // Build completeName from split fields
+      const completeName = buildFullName(form);
 
       const payload = {
         ...form,
         dateOfActivity,
-        name: form.completeName,
-        firstName,
-        middleName,
-        lastName,
+        completeName,
+        name: completeName,
+        firstName: form.firstName,
+        middleName: form.middleName,
+        lastName: form.lastName,
         // map new fields to existing schema fields where possible
         positionDesignation: form.currentDesignation,
         department: form.officeUnit,
@@ -381,15 +392,42 @@ export default function FacultyApplicationFormPage() {
           <div className="afp-grid">
 
             <div className="afp-group afp-full">
-              <label>Complete Name *</label>
-              <input
-                id="faf-completeName"
-                placeholder="e.g. Juan Dela Cruz"
-                value={form.completeName}
-                onChange={e => { set('completeName', e.target.value); if (e.target.value.trim()) setErrors(errs => { const n = { ...errs }; delete n.completeName; return n; }); }}
-                className={errors.completeName ? 'afp-input-error' : ''}
-              />
-              {errors.completeName && <span className="afp-field-error">{errors.completeName}</span>}
+              <label>Full Name *</label>
+              <div className={`afp-name-row${errors.name ? ' afp-name-row-error' : ''}`} id="faf-name">
+                <select className="afp-name-prefix" value={form.prefix} onChange={e => set('prefix', e.target.value)}>
+                  <option value="">Prefix</option>
+                  {PREFIXES.map(p => <option key={p}>{p}</option>)}
+                </select>
+                <input
+                  className={`afp-name-first${errors.name ? ' afp-input-error' : ''}`}
+                  placeholder="First Name *"
+                  value={form.firstName}
+                  onChange={e => { set('firstName', e.target.value); if (e.target.value.trim()) setErrors(errs => { const n = { ...errs }; delete n.name; return n; }); }}
+                />
+                <input
+                  className="afp-name-middle"
+                  placeholder="Middle Name"
+                  value={form.middleName}
+                  onChange={e => set('middleName', e.target.value)}
+                />
+                <input
+                  className={`afp-name-last${errors.name ? ' afp-input-error' : ''}`}
+                  placeholder="Last Name *"
+                  value={form.lastName}
+                  onChange={e => { set('lastName', e.target.value); if (e.target.value.trim()) setErrors(errs => { const n = { ...errs }; delete n.name; return n; }); }}
+                />
+                <select className="afp-name-suffix" value={form.suffix} onChange={e => set('suffix', e.target.value)}>
+                  <option value="">Suffix</option>
+                  {SUFFIXES.map(s => <option key={s}>{s}</option>)}
+                </select>
+              </div>
+              {errors.name && <span className="afp-field-error">{errors.name}</span>}
+              {(form.firstName || form.lastName) && (
+                <div className="afp-name-preview">
+                  {form.prefix && <span className="afp-name-preview-prefix">{form.prefix}</span>}
+                  {buildFullName(form) || '—'}
+                </div>
+              )}
             </div>
 
             <div className="afp-group afp-full">
