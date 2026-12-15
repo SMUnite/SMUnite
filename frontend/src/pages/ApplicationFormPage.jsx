@@ -86,7 +86,7 @@ export default function ApplicationFormPage({ formType }) {
   const [selectedActivity, setSelectedActivity] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({});
 
   const [searchQuery, setSearchQuery]     = useState('');
   const [searchIdNumber, setSearchIdNumber] = useState('');
@@ -166,11 +166,18 @@ export default function ApplicationFormPage({ formType }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.applicantType) { setError('Please select whether you are applying as a Student or Faculty / Staff.'); return; }
-    if (!form.firstName.trim() || !form.lastName.trim()) { setError('First name and last name are required.'); return; }
-    if (!form.idNumber.trim()) { setError('ID Number is required.'); return; }
-    if (!form.internalizationActivity.trim()) { setError('Please select or enter an Internationalization Activity.'); return; }
-    setError('');
+    const errs = {};
+    if (!form.firstName.trim() || !form.lastName.trim()) errs.name = 'Full name is required.';
+    if (!form.idNumber.trim()) errs.idNumber = 'Student ID is required.';
+    if (!form.internalizationActivity.trim()) errs.internalizationActivity = 'Please select or enter an Internationalization Activity.';
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
+      const firstKey = Object.keys(errs)[0];
+      const el = document.getElementById(`afp-${firstKey}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    setErrors({});
     setSubmitting(true);
     try {
       const res = await fetch(`${BASE_URL}/applicationforms`, {
@@ -181,7 +188,7 @@ export default function ApplicationFormPage({ formType }) {
       if (!res.ok) throw new Error('Submission failed');
       setSubmitted(true);
     } catch (err) {
-      setError('Submission failed. Please try again.');
+      setErrors({ submit: 'Submission failed. Please try again.' });
     } finally {
       setSubmitting(false);
     }
@@ -326,7 +333,12 @@ export default function ApplicationFormPage({ formType }) {
           <div className="afp-grid">
             <div className="afp-group afp-full">
               <label>Internationalization Activity *</label>
-              <select value={selectedActivity} onChange={e => handleActivitySelect(e.target.value)}>
+              <select
+                id="afp-internalizationActivity"
+                className={errors.internalizationActivity && !selectedActivity ? 'afp-input-error' : ''}
+                value={selectedActivity}
+                onChange={e => { handleActivitySelect(e.target.value); if (e.target.value) setErrors(prev => { const n = {...prev}; delete n.internalizationActivity; return n; }); }}
+              >
                 <option value="">— Select an Activity or Event —</option>
                 {events.length > 0 && (
                   <optgroup label="Events">
@@ -335,15 +347,19 @@ export default function ApplicationFormPage({ formType }) {
                     ))}
                   </optgroup>
                 )}
-
               </select>
               {!selectedActivity && (
                 <div className="afp-group afp-full" style={{ marginTop: 8 }}>
                   <label>Or type activity name manually *</label>
-                  <input placeholder="Activity name" value={form.internalizationActivity}
-                    onChange={e => set('internalizationActivity', e.target.value)} />
+                  <input
+                    className={errors.internalizationActivity ? 'afp-input-error' : ''}
+                    placeholder="Activity name"
+                    value={form.internalizationActivity}
+                    onChange={e => { set('internalizationActivity', e.target.value); if (e.target.value.trim()) setErrors(prev => { const n = {...prev}; delete n.internalizationActivity; return n; }); }}
+                  />
                 </div>
               )}
+              {errors.internalizationActivity && <span className="afp-field-error">{errors.internalizationActivity}</span>}
             </div>
             <div className="afp-group">
               <label>Date of Activity</label>
@@ -381,17 +397,17 @@ export default function ApplicationFormPage({ formType }) {
             {/* Name row: Prefix | First | Middle | Last | Suffix */}
             <div className="afp-group afp-full">
               <label>Full Name *</label>
-              <div className="afp-name-row">
+              <div className={`afp-name-row${errors.name ? ' afp-name-row-error' : ''}`} id="afp-name">
                 <select className="afp-name-prefix" value={form.prefix} onChange={e => set('prefix', e.target.value)}>
                   <option value="">Prefix</option>
                   {PREFIXES.map(p => <option key={p}>{p}</option>)}
                 </select>
                 <input
-                  className="afp-name-first"
+                  className={`afp-name-first${errors.name ? ' afp-input-error' : ''}`}
                   placeholder="First Name *"
                   required
                   value={form.firstName}
-                  onChange={e => set('firstName', e.target.value)}
+                  onChange={e => { set('firstName', e.target.value); if (e.target.value.trim()) setErrors(prev => { const n = {...prev}; delete n.name; return n; }); }}
                 />
                 <input
                   className="afp-name-middle"
@@ -400,17 +416,18 @@ export default function ApplicationFormPage({ formType }) {
                   onChange={e => set('middleName', e.target.value)}
                 />
                 <input
-                  className="afp-name-last"
+                  className={`afp-name-last${errors.name ? ' afp-input-error' : ''}`}
                   placeholder="Last Name *"
                   required
                   value={form.lastName}
-                  onChange={e => set('lastName', e.target.value)}
+                  onChange={e => { set('lastName', e.target.value); if (e.target.value.trim()) setErrors(prev => { const n = {...prev}; delete n.name; return n; }); }}
                 />
                 <select className="afp-name-suffix" value={form.suffix} onChange={e => set('suffix', e.target.value)}>
                   <option value="">Suffix</option>
                   {SUFFIXES.map(s => <option key={s}>{s}</option>)}
                 </select>
               </div>
+              {errors.name && <span className="afp-field-error">{errors.name}</span>}
               {/* Preview */}
               {(form.firstName || form.lastName) && (
                 <div className="afp-name-preview">
@@ -422,11 +439,14 @@ export default function ApplicationFormPage({ formType }) {
             <div className="afp-group afp-full">
               <label>Student ID *</label>
               <input
+                id="afp-idNumber"
                 placeholder="Student ID / Employee ID / Passport No."
                 required
+                className={errors.idNumber ? 'afp-input-error' : ''}
                 value={form.idNumber}
-                onChange={e => set('idNumber', e.target.value)}
+                onChange={e => { set('idNumber', e.target.value); if (e.target.value.trim()) setErrors(prev => { const n = {...prev}; delete n.idNumber; return n; }); }}
               />
+              {errors.idNumber && <span className="afp-field-error">{errors.idNumber}</span>}
             </div>
             <div className="afp-group afp-full">
               <label>Home Address</label>
@@ -569,7 +589,7 @@ export default function ApplicationFormPage({ formType }) {
           </div>
         </div>
 
-        {error && <div className="afp-error">{error}</div>}
+        {errors.submit && <div className="afp-error">{errors.submit}</div>}
 
         <div className="afp-submit-row">
           <button type="submit" className="afp-btn" disabled={submitting}>

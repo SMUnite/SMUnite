@@ -132,6 +132,7 @@ export default function FacultyApplicationFormPage() {
     const errs = {};
     if (!form.internalizationActivity.trim()) errs.internalizationActivity = 'Internationalization Activity is required.';
     if (!form.completeName.trim()) errs.completeName = 'Complete Name is required.';
+    if (!form.idNumber.trim()) errs.idNumber = 'Faculty / Staff ID is required.';
     if (!form.contactNumber.trim()) errs.contactNumber = 'Contact Number is required.';
     if (!form.email.trim()) errs.email = 'Email Address is required.';
     return errs;
@@ -392,13 +393,15 @@ export default function FacultyApplicationFormPage() {
             </div>
 
             <div className="afp-group afp-full">
-              <label>Faculty / Staff ID</label>
+              <label>Faculty / Staff ID *</label>
               <input
                 id="faf-idNumber"
                 placeholder="e.g. 2021-00123"
+                className={errors.idNumber ? 'afp-input-error' : ''}
                 value={form.idNumber}
-                onChange={e => set('idNumber', e.target.value)}
+                onChange={e => { set('idNumber', e.target.value); if (e.target.value.trim()) setErrors(errs => { const n = { ...errs }; delete n.idNumber; return n; }); }}
               />
+              {errors.idNumber && <span className="afp-field-error">{errors.idNumber}</span>}
             </div>
 
             <div className="afp-group">
