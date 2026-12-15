@@ -261,7 +261,7 @@ export default function Ranking({ embedded = false }) {
   const [calcError, setCalcError] = useState('');
 
   // View mode
-  const [viewMode, setViewMode] = useState('list'); // 'list' | 'chart'
+  const [viewMode, setViewMode] = useState('chart'); // 'list' | 'chart'
 
   // Filters
   const [search, setSearch] = useState('');

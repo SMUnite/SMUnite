@@ -130,3 +130,60 @@
   margin-bottom: 0.2rem;
 }
 .rk-chart-tooltip-row span:first-child { color: #6b7280; }
+
+/* ── Print / PDF export ──────────────────────────────────────── */
+@media print {
+  /* Remove scroll containers so the full content paints */
+  .ranking-page,
+  .ranking-embedded {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .rk-scroll-body {
+    overflow: visible !important;
+    height: auto !important;
+    flex: none !important;
+  }
+
+  /* Hide interactive chrome */
+  .rk-sticky-top .rk-view-toggle,
+  .rk-sticky-top button,
+  .rk-filter-notice,
+  .modal-overlay {
+    display: none !important;
+  }
+
+  /* Charts must not be clipped — let them grow to full natural height */
+  .rk-chart-view {
+    display: block !important;
+  }
+
+  .rk-chart-box {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0.5rem 0 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    overflow: visible !important;
+  }
+
+  /* ResponsiveContainer uses an SVG wrapper; let it expand to natural size */
+  .rk-chart-box .recharts-responsive-container {
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .rk-chart-box svg {
+    overflow: visible !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Bar chart: give it enough vertical room for all entries */
+  .rk-chart-box:first-child .recharts-responsive-container {
+    min-height: 400px;
+  }
+}
