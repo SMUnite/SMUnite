@@ -41,8 +41,17 @@ router.get('/search', async (req, res) => {
     const { idNumber, name, applicantType } = req.query;
     const isFacultySearch = applicantType === 'Faculty/Staff';
 
-    // Faculty search: name only (no idNumber required)
+    // Faculty search: by idNumber OR name
     if (isFacultySearch) {
+      // ID search takes priority
+      if (idNumber && idNumber.trim().length >= 2) {
+        const idRegex = new RegExp('^' + escapeRegex(idNumber.trim()) + '$', 'i');
+        const forms = await ApplicationForm.find({ applicantType: 'Faculty/Staff', idNumber: idRegex })
+          .select('completeName name firstName lastName middleName idNumber internalizationActivity dateOfApplication createdAt status email contactNumber contactDialCode currentDesignation positionDesignation officeUnit department')
+          .sort({ createdAt: -1 })
+          .limit(20);
+        return res.json(forms);
+      }
       if (!name || name.trim().length < 2) return res.json([]);
       const nameRegex = new RegExp(escapeRegex(name.trim()), 'i');
       const filter = {

@@ -66,10 +66,12 @@ export default function FacultyApplicationFormPage() {
 
   // Floating name-search widget
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchIdNumber, setSearchIdNumber] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [widgetOpen, setWidgetOpen] = useState(false);
   const debouncedQuery = useDebounce(searchQuery, 400);
+  const debouncedIdNumber = useDebounce(searchIdNumber, 400);
 
   useEffect(() => {
     fetch(`${BASE_URL}/applicationforms/public-events`)
@@ -78,10 +80,10 @@ export default function FacultyApplicationFormPage() {
       .catch(() => {});
   }, []);
 
-  // Search previous faculty applications by complete name to pre-fill
+  // Search by name
   useEffect(() => {
     if (debouncedQuery.trim().length < 2) {
-      setSearchResults([]);
+      if (!debouncedIdNumber.trim()) setSearchResults([]);
       return;
     }
     setSearchLoading(true);
@@ -92,6 +94,21 @@ export default function FacultyApplicationFormPage() {
       .catch(() => setSearchResults([]))
       .finally(() => setSearchLoading(false));
   }, [debouncedQuery]);
+
+  // Search by Employee/Faculty ID
+  useEffect(() => {
+    if (debouncedIdNumber.trim().length < 2) {
+      if (!debouncedQuery.trim()) setSearchResults([]);
+      return;
+    }
+    setSearchLoading(true);
+    const params = new URLSearchParams({ idNumber: debouncedIdNumber.trim(), applicantType: 'Faculty/Staff' });
+    fetch(`${BASE_URL}/applicationforms/search?${params.toString()}`)
+      .then(r => r.json())
+      .then(data => setSearchResults(Array.isArray(data) ? data : []))
+      .catch(() => setSearchResults([]))
+      .finally(() => setSearchLoading(false));
+  }, [debouncedIdNumber]);
 
   const handleActivitySelect = (val) => {
     setSelectedActivity(val);
@@ -235,19 +252,29 @@ export default function FacultyApplicationFormPage() {
         {widgetOpen && (
           <div className="afp-search-body">
             <div className="afp-search-field-group">
-              <label className="afp-search-field-label" htmlFor="faf-search-name">Search by Name</label>
+              <input
+                id="faf-search-id"
+                type="text"
+                className="afp-search-input"
+                placeholder="Faculty / Staff ID (e.g. 2021-00123)"
+                value={searchIdNumber}
+                onChange={e => { setSearchIdNumber(e.target.value); setSearchQuery(''); }}
+                autoComplete="off"
+              />
+            </div>
+            <div className="afp-search-field-group" style={{ marginTop: '0.5rem' }}>
               <input
                 id="faf-search-name"
                 type="text"
                 className="afp-search-input"
-                placeholder="Enter your name"
+                placeholder="Or search by name"
                 value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                onChange={e => { setSearchQuery(e.target.value); setSearchIdNumber(''); }}
                 autoComplete="off"
               />
             </div>
             <div className="afp-search-privacy">
-              Search previous submissions to auto-fill your details.
+              Enter your Faculty/Staff ID or name to check your application status or auto-fill your details.
             </div>
             {searchLoading && <div className="afp-search-loading">Searching…</div>}
             {searchQuery.trim().length >= 2 && !searchLoading && searchResults.length === 0 && (
