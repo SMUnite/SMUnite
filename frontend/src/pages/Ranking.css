@@ -140,6 +140,8 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 .rk-pie-print-table th,
 .rk-pie-print-table td {
@@ -158,15 +160,24 @@
 }
 .rk-pie-print-dot {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   margin-right: 0.5rem;
   vertical-align: middle;
+  flex-shrink: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.rk-pie-print-table td:first-child {
+  display: flex;
+  align-items: center;
 }
 .rk-pie-print-total td {
   font-weight: 700;
   background: #f9fafb;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 /* ── Print / PDF export ──────────────────────────────────────── */
