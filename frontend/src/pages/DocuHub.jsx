@@ -6,6 +6,7 @@ import { SkeletonTableRows } from '../components/Skeleton';
 import SearchableSelect from '../components/SearchableSelect';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { useAuth } from '../context/AuthContext';
+import Tooltip from '@mui/material/Tooltip';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
@@ -13,6 +14,9 @@ import CloseIcon from '@mui/icons-material/Close';
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
 import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined';
 import UnarchiveOutlinedIcon from '@mui/icons-material/UnarchiveOutlined';
+import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import './DocuHub.css';
 import downloadCSV from '../utils/downloadCSV';
 
@@ -401,36 +405,56 @@ export default function DocuHub() {
               )}
               <div className="detail-row"><span>Last Modified</span><span>{new Date(viewDoc.updatedAt).toISOString().slice(0, 10)}</span></div>
             </div>
-            <div style={{ padding: '0.75rem 1.5rem 1.25rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap', borderTop: '1px solid #f3f4f6' }}>
+            <div style={{ padding: '0.75rem 1.5rem 1.25rem', display: 'flex', gap: '0.4rem', alignItems: 'center', borderTop: '1px solid #f3f4f6' }}>
               {/* File actions */}
               {(viewDoc.filePath || viewDoc.externalLink) && (
                 <>
-                  <a
-                    href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
-                    target="_blank" rel="noreferrer"
-                    className="btn btn-outline" style={{ textDecoration: 'none' }}
-                  >Open File</a>
-                  <a
-                    href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
-                    download={viewDoc.documentName || 'document'}
-                    className="btn btn-primary" style={{ textDecoration: 'none' }}
-                  >Download</a>
+                  <Tooltip title="Open file in new tab" arrow>
+                    <a
+                      href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
+                      target="_blank" rel="noreferrer"
+                      className="action-btn" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                    >
+                      <OpenInNewOutlinedIcon sx={{ fontSize: 18 }} />
+                    </a>
+                  </Tooltip>
+                  <Tooltip title="Download" arrow>
+                    <a
+                      href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
+                      download={viewDoc.documentName || 'document'}
+                      className="action-btn" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                    >
+                      <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />
+                    </a>
+                  </Tooltip>
                 </>
               )}
               {/* Edit/archive/delete — staff and admin only */}
               {!isViewer && (
                 <>
-                  <button className="btn btn-outline" onClick={() => { setViewDoc(null); openEdit(viewDoc); }}>Edit</button>
+                  <Tooltip title="Edit" arrow>
+                    <button className="action-btn" onClick={() => { setViewDoc(null); openEdit(viewDoc); }}>
+                      <EditOutlinedIcon sx={{ fontSize: 18 }} />
+                    </button>
+                  </Tooltip>
                   {!viewDoc.isArchived
-                    ? <button className="btn btn-outline" onClick={() => { handleArchive(viewDoc._id); setViewDoc(null); }}>
-                        <ArchiveOutlinedIcon sx={{ fontSize: 15 }} /> Archive
-                      </button>
-                    : <button className="btn btn-outline" onClick={() => { handleUnarchive(viewDoc._id); setViewDoc(null); }}>
-                        <UnarchiveOutlinedIcon sx={{ fontSize: 15 }} /> Unarchive
-                      </button>
+                    ? <Tooltip title="Archive" arrow>
+                        <button className="action-btn" onClick={() => { handleArchive(viewDoc._id); setViewDoc(null); }}>
+                          <ArchiveOutlinedIcon sx={{ fontSize: 18 }} />
+                        </button>
+                      </Tooltip>
+                    : <Tooltip title="Unarchive" arrow>
+                        <button className="action-btn" onClick={() => { handleUnarchive(viewDoc._id); setViewDoc(null); }}>
+                          <UnarchiveOutlinedIcon sx={{ fontSize: 18 }} />
+                        </button>
+                      </Tooltip>
                   }
-                  <button className="btn btn-outline" style={{ color: '#dc2626', borderColor: '#fca5a5' }}
-                    onClick={() => { handleDelete(viewDoc._id); setViewDoc(null); }}>Delete</button>
+                  <Tooltip title="Delete" arrow>
+                    <button className="action-btn" style={{ color: '#dc2626' }}
+                      onClick={() => { handleDelete(viewDoc._id); setViewDoc(null); }}>
+                      <DeleteOutlineOutlinedIcon sx={{ fontSize: 18 }} />
+                    </button>
+                  </Tooltip>
                 </>
               )}
               <button className="btn btn-outline" onClick={() => setViewDoc(null)} style={{ marginLeft: 'auto' }}>Close</button>

@@ -990,7 +990,7 @@ export default function Applicants() {
                       </thead>
                       <tbody>
                         {detailDocs.map(d => (
-                          <tr key={d._id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/data-hub?open=${d._id}`)}>
+                          <tr key={d._id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/docuhub?open=${d._id}`)}>
                             <td style={{ fontWeight: 600, color: '#292974' }}>{d.documentName}</td>
                             <td>
                               <span style={{ background: '#f3f4f6', color: '#374151', borderRadius: 8, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>
@@ -1005,7 +1005,7 @@ export default function Applicants() {
                               }}>{d.status}</span>
                             </td>
                             <td>{d.schoolYear || d.year || '—'}</td>
-                            <td style={{ color: '#6b7280', fontSize: 12 }}>Click to view in Data Hub</td>
+                            <td style={{ color: '#6b7280', fontSize: 12 }}>Click to open in Data Hub</td>
                           </tr>
                         ))}
                       </tbody>
