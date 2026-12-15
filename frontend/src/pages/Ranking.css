@@ -131,6 +131,44 @@
 }
 .rk-chart-tooltip-row span:first-child { color: #6b7280; }
 
+/* Screen/print swap for pie chart */
+.rk-pie-screen { display: block; }
+.rk-pie-print  { display: none; }
+
+/* Print-only classification summary table */
+.rk-pie-print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.rk-pie-print-table th,
+.rk-pie-print-table td {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  text-align: left;
+}
+.rk-pie-print-table th {
+  background: #f9fafb;
+  font-weight: 600;
+  color: #374151;
+}
+.rk-pie-print-table td:nth-child(2),
+.rk-pie-print-table td:nth-child(3) {
+  text-align: center;
+}
+.rk-pie-print-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+.rk-pie-print-total td {
+  font-weight: 700;
+  background: #f9fafb;
+}
+
 /* ── Print / PDF export ──────────────────────────────────────── */
 @media print {
   /* Remove scroll containers so the full content paints */
@@ -157,7 +195,7 @@
     display: none !important;
   }
 
-  /* Charts must not be clipped — let them grow to full natural height */
+  /* Charts must not be clipped */
   .rk-chart-view {
     display: block !important;
   }
@@ -171,23 +209,19 @@
     overflow: visible !important;
   }
 
-  /* Make Recharts SVGs scale to paper width instead of using fixed pixel size */
+  /* Bar chart SVG: scale to paper width */
   .rk-chart-box .recharts-wrapper,
   .rk-chart-box .recharts-responsive-container {
     width: 100% !important;
     overflow: visible !important;
   }
-
-  /* The SVG itself: preserve the viewBox Recharts sets, but let width scale */
   .rk-chart-box svg.recharts-surface {
     width: 100% !important;
     height: auto !important;
     overflow: visible !important;
   }
 
-  /* Pie chart: keep legend stacked below, not beside */
-  .rk-chart-box .recharts-legend-wrapper {
-    position: static !important;
-    width: 100% !important;
-  }
+  /* Pie: hide broken SVG, show static table instead */
+  .rk-pie-screen { display: none !important; }
+  .rk-pie-print  { display: block !important; }
 }
