@@ -131,42 +131,12 @@
 }
 .rk-chart-tooltip-row span:first-child { color: #6b7280; }
 
-/* Screen/print swap for pie chart */
-.rk-pie-screen { display: block; }
-.rk-pie-print  { display: none; }
-
-/* Print-only classification summary table */
-.rk-pie-print-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.rk-pie-print-table th,
-.rk-pie-print-table td {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid #e5e7eb;
-  text-align: left;
-}
-.rk-pie-print-table th {
-  background: #f9fafb;
-  font-weight: 600;
-  color: #374151;
-}
-.rk-pie-print-table td:nth-child(2),
-.rk-pie-print-table td:nth-child(3) {
-  text-align: center;
-}
-.rk-pie-print-dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: 0.5rem;
-  vertical-align: middle;
-}
-.rk-pie-print-total td {
-  font-weight: 700;
-  background: #f9fafb;
+/* Pie chart wrapper — centers the fixed-size SVG */
+.rk-pie-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.5rem 0;
 }
 
 /* ── Print / PDF export ──────────────────────────────────────── */
@@ -220,7 +190,8 @@
     overflow: visible !important;
   }
 
-  /* Pie: hide broken SVG, show static table instead */
-  .rk-pie-screen { display: none !important; }
-  .rk-pie-print  { display: block !important; }
+  /* Pie: center and ensure the fixed SVG fits on paper */
+  .rk-pie-wrap {
+    justify-content: flex-start;
+  }
 }

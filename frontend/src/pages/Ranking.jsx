@@ -212,74 +212,39 @@ function RankingChartView({ rankings }) {
         {pieData.length === 0 ? (
           <div className="rk-chart-empty">No data to display</div>
         ) : (
-          <>
-            {/* Interactive pie — screen only */}
-            <div className="rk-pie-screen">
-              <ResponsiveContainer width="100%" height={380}>
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="45%"
-                    outerRadius={110}
-                    innerRadius={52}
-                    paddingAngle={2}
-                    labelLine={false}
-                    label={PieLabel}
-                  >
-                    {pieData.map((entry, i) => (
-                      <Cell key={i} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<PieTooltipContent />} />
-                  <Legend
-                    iconType="circle"
-                    iconSize={10}
-                    verticalAlign="bottom"
-                    align="center"
-                    wrapperStyle={{ fontSize: 12, paddingTop: 16 }}
-                    formatter={(value, entry) => (
-                      <span style={{ color: '#374151' }}>
-                        {value} <span style={{ color: '#6b7280' }}>({entry.payload.value})</span>
-                      </span>
-                    )}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Print-only static summary — replaces the broken SVG pie */}
-            <div className="rk-pie-print">
-              <table className="rk-pie-print-table">
-                <thead>
-                  <tr>
-                    <th>Classification</th>
-                    <th>Count</th>
-                    <th>%</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pieData.map((d) => (
-                    <tr key={d.name}>
-                      <td>
-                        <span className="rk-pie-print-dot" style={{ background: d.color }} />
-                        {d.name}
-                      </td>
-                      <td>{d.value}</td>
-                      <td>{d.pct}%</td>
-                    </tr>
-                  ))}
-                  <tr className="rk-pie-print-total">
-                    <td>Total</td>
-                    <td>{total}</td>
-                    <td>100%</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </>
+          <div className="rk-pie-wrap">
+            <PieChart width={460} height={340}>
+              <Pie
+                data={pieData}
+                dataKey="value"
+                nameKey="name"
+                cx={230}
+                cy={150}
+                outerRadius={120}
+                innerRadius={58}
+                paddingAngle={2}
+                labelLine={false}
+                label={PieLabel}
+              >
+                {pieData.map((entry, i) => (
+                  <Cell key={i} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip content={<PieTooltipContent />} />
+              <Legend
+                iconType="circle"
+                iconSize={10}
+                verticalAlign="bottom"
+                align="center"
+                wrapperStyle={{ fontSize: 12 }}
+                formatter={(value, entry) => (
+                  <span style={{ color: '#374151' }}>
+                    {value} <span style={{ color: '#6b7280' }}>({entry.payload.value})</span>
+                  </span>
+                )}
+              />
+            </PieChart>
+          </div>
         )}
       </div>
     </div>
