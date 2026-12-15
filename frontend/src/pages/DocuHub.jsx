@@ -383,9 +383,63 @@ export default function DocuHub() {
           <div className="modal" style={{ maxWidth: 540, width: '95%' }} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3 style={{ margin: 0, fontSize: '1rem' }}>Document Info</h3>
-              <button className="btn btn-outline" onClick={() => setViewDoc(null)} style={{ padding: '4px 8px' }}>
-                <CloseIcon sx={{ fontSize: 16 }} />
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                {/* File actions */}
+                {(viewDoc.filePath || viewDoc.externalLink) && (
+                  <>
+                    <Tooltip title="Open file in new tab" arrow>
+                      <a
+                        href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
+                        target="_blank" rel="noreferrer"
+                        className="action-btn" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                      >
+                        <OpenInNewOutlinedIcon sx={{ fontSize: 18 }} />
+                      </a>
+                    </Tooltip>
+                    <Tooltip title="Download" arrow>
+                      <a
+                        href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
+                        download={viewDoc.documentName || 'document'}
+                        className="action-btn" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                      >
+                        <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />
+                      </a>
+                    </Tooltip>
+                  </>
+                )}
+                {!isViewer && (
+                  <>
+                    <Tooltip title="Edit" arrow>
+                      <button className="action-btn" onClick={() => { setViewDoc(null); openEdit(viewDoc); }}>
+                        <EditOutlinedIcon sx={{ fontSize: 18 }} />
+                      </button>
+                    </Tooltip>
+                    {!viewDoc.isArchived
+                      ? <Tooltip title="Archive" arrow>
+                          <button className="action-btn" onClick={() => { handleArchive(viewDoc._id); setViewDoc(null); }}>
+                            <ArchiveOutlinedIcon sx={{ fontSize: 18 }} />
+                          </button>
+                        </Tooltip>
+                      : <Tooltip title="Unarchive" arrow>
+                          <button className="action-btn" onClick={() => { handleUnarchive(viewDoc._id); setViewDoc(null); }}>
+                            <UnarchiveOutlinedIcon sx={{ fontSize: 18 }} />
+                          </button>
+                        </Tooltip>
+                    }
+                    <Tooltip title="Delete" arrow>
+                      <button className="action-btn" style={{ color: '#dc2626' }}
+                        onClick={() => { handleDelete(viewDoc._id); setViewDoc(null); }}>
+                        <DeleteOutlineOutlinedIcon sx={{ fontSize: 18 }} />
+                      </button>
+                    </Tooltip>
+                  </>
+                )}
+                <Tooltip title="Close" arrow>
+                  <button className="action-btn" onClick={() => setViewDoc(null)}>
+                    <CloseIcon sx={{ fontSize: 18 }} />
+                  </button>
+                </Tooltip>
+              </div>
             </div>
             <div style={{ padding: '1.25rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <div className="detail-row"><span>Name</span><strong>{viewDoc.documentName}</strong></div>
@@ -404,60 +458,6 @@ export default function DocuHub() {
                 </div>
               )}
               <div className="detail-row"><span>Last Modified</span><span>{new Date(viewDoc.updatedAt).toISOString().slice(0, 10)}</span></div>
-            </div>
-            <div style={{ padding: '0.75rem 1.5rem 1.25rem', display: 'flex', gap: '0.4rem', alignItems: 'center', borderTop: '1px solid #f3f4f6' }}>
-              {/* File actions */}
-              {(viewDoc.filePath || viewDoc.externalLink) && (
-                <>
-                  <Tooltip title="Open file in new tab" arrow>
-                    <a
-                      href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
-                      target="_blank" rel="noreferrer"
-                      className="action-btn" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
-                    >
-                      <OpenInNewOutlinedIcon sx={{ fontSize: 18 }} />
-                    </a>
-                  </Tooltip>
-                  <Tooltip title="Download" arrow>
-                    <a
-                      href={viewDoc.externalLink?.startsWith('http') ? viewDoc.externalLink : `${window.location.origin}/uploads/${viewDoc.filePath?.replace(/\\/g,'/').split('/').pop()}`}
-                      download={viewDoc.documentName || 'document'}
-                      className="action-btn" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
-                    >
-                      <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />
-                    </a>
-                  </Tooltip>
-                </>
-              )}
-              {/* Edit/archive/delete — staff and admin only */}
-              {!isViewer && (
-                <>
-                  <Tooltip title="Edit" arrow>
-                    <button className="action-btn" onClick={() => { setViewDoc(null); openEdit(viewDoc); }}>
-                      <EditOutlinedIcon sx={{ fontSize: 18 }} />
-                    </button>
-                  </Tooltip>
-                  {!viewDoc.isArchived
-                    ? <Tooltip title="Archive" arrow>
-                        <button className="action-btn" onClick={() => { handleArchive(viewDoc._id); setViewDoc(null); }}>
-                          <ArchiveOutlinedIcon sx={{ fontSize: 18 }} />
-                        </button>
-                      </Tooltip>
-                    : <Tooltip title="Unarchive" arrow>
-                        <button className="action-btn" onClick={() => { handleUnarchive(viewDoc._id); setViewDoc(null); }}>
-                          <UnarchiveOutlinedIcon sx={{ fontSize: 18 }} />
-                        </button>
-                      </Tooltip>
-                  }
-                  <Tooltip title="Delete" arrow>
-                    <button className="action-btn" style={{ color: '#dc2626' }}
-                      onClick={() => { handleDelete(viewDoc._id); setViewDoc(null); }}>
-                      <DeleteOutlineOutlinedIcon sx={{ fontSize: 18 }} />
-                    </button>
-                  </Tooltip>
-                </>
-              )}
-              <button className="btn btn-outline" onClick={() => setViewDoc(null)} style={{ marginLeft: 'auto' }}>Close</button>
             </div>
           </div>
         </div>
