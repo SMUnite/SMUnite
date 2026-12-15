@@ -210,14 +210,14 @@ function RankingChartView({ rankings }) {
         {pieData.length === 0 ? (
           <div className="rk-chart-empty">No data to display</div>
         ) : (
-          <ResponsiveContainer width="100%" height={320}>
+          <ResponsiveContainer width="100%" height={380}>
             <PieChart>
               <Pie
                 data={pieData}
                 dataKey="value"
                 nameKey="name"
                 cx="50%"
-                cy="50%"
+                cy="45%"
                 outerRadius={110}
                 innerRadius={52}
                 paddingAngle={2}
@@ -232,7 +232,9 @@ function RankingChartView({ rankings }) {
               <Legend
                 iconType="circle"
                 iconSize={10}
-                wrapperStyle={{ fontSize: 12 }}
+                verticalAlign="bottom"
+                align="center"
+                wrapperStyle={{ fontSize: 12, paddingTop: 16 }}
                 formatter={(value, entry) => (
                   <span style={{ color: '#374151' }}>
                     {value} <span style={{ color: '#6b7280' }}>({entry.payload.value})</span>
@@ -523,7 +525,7 @@ export default function Ranking({ embedded = false }) {
       <div className="filter-row">
         <input
           className="filter-search"
-          placeholder="Search institution\u2026"
+        placeholder="Search institution…"
           value={search}
           onChange={e => setSearch(e.target.value)}
         />

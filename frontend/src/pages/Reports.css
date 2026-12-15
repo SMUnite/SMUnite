@@ -261,6 +261,14 @@
 
 /* @media print removed — PDF export handled via jsPDF + html2canvas */
 
+@media print {
+  /* Hide global school year filter and tab bar — they add noise to the PDF */
+  .rpt-global-filter,
+  .rpt-tabbar {
+    display: none !important;
+  }
+}
+
 /* Responsive */
 @media (max-width: 860px) {
   .rpt-charts-row { flex-direction: column; }

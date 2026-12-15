@@ -147,9 +147,11 @@
     flex: none !important;
   }
 
-  /* Hide interactive chrome */
-  .rk-sticky-top .rk-view-toggle,
-  .rk-sticky-top button,
+  /* Hide ALL interactive chrome: header, filters, buttons, notices */
+  .rk-sticky-top {
+    display: none !important;
+  }
+
   .rk-filter-notice,
   .modal-overlay {
     display: none !important;
@@ -169,21 +171,23 @@
     overflow: visible !important;
   }
 
-  /* ResponsiveContainer uses an SVG wrapper; let it expand to natural size */
+  /* Make Recharts SVGs scale to paper width instead of using fixed pixel size */
+  .rk-chart-box .recharts-wrapper,
   .rk-chart-box .recharts-responsive-container {
     width: 100% !important;
-    height: auto !important;
     overflow: visible !important;
   }
 
-  .rk-chart-box svg {
-    overflow: visible !important;
+  /* The SVG itself: preserve the viewBox Recharts sets, but let width scale */
+  .rk-chart-box svg.recharts-surface {
     width: 100% !important;
     height: auto !important;
+    overflow: visible !important;
   }
 
-  /* Bar chart: give it enough vertical room for all entries */
-  .rk-chart-box:first-child .recharts-responsive-container {
-    min-height: 400px;
+  /* Pie chart: keep legend stacked below, not beside */
+  .rk-chart-box .recharts-legend-wrapper {
+    position: static !important;
+    width: 100% !important;
   }
 }
