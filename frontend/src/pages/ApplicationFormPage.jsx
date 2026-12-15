@@ -405,7 +405,6 @@ export default function ApplicationFormPage({ formType }) {
                 <input
                   className={`afp-name-first${errors.name ? ' afp-input-error' : ''}`}
                   placeholder="First Name *"
-                  required
                   value={form.firstName}
                   onChange={e => { set('firstName', e.target.value); if (e.target.value.trim()) setErrors(prev => { const n = {...prev}; delete n.name; return n; }); }}
                 />
@@ -418,7 +417,6 @@ export default function ApplicationFormPage({ formType }) {
                 <input
                   className={`afp-name-last${errors.name ? ' afp-input-error' : ''}`}
                   placeholder="Last Name *"
-                  required
                   value={form.lastName}
                   onChange={e => { set('lastName', e.target.value); if (e.target.value.trim()) setErrors(prev => { const n = {...prev}; delete n.name; return n; }); }}
                 />
@@ -441,7 +439,6 @@ export default function ApplicationFormPage({ formType }) {
               <input
                 id="afp-idNumber"
                 placeholder="Student ID / Employee ID / Passport No."
-                required
                 className={errors.idNumber ? 'afp-input-error' : ''}
                 value={form.idNumber}
                 onChange={e => { set('idNumber', e.target.value); if (e.target.value.trim()) setErrors(prev => { const n = {...prev}; delete n.idNumber; return n; }); }}
