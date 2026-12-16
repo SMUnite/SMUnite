@@ -96,17 +96,18 @@ All work on `main` branch | Deployed via Vercel (static dist/)
           pie chart replaced by classification table in PDF
 
 ================================================================
-⬜ REMAINING
+✅ REMAINING — ALL DONE
 ================================================================
 
-[ ] 1.  PWA manifest + service worker
+[x] 1.  PWA manifest + service worker
         - frontend/public/manifest.json
         - Service worker (sw.js) with offline fallback page
-        - App icons at multiple sizes (192x192, 512x512 minimum)
+        - App icons at multiple sizes (192x192, 512x512, 180x180 apple-touch)
         - <link rel="manifest"> in index.html
-        - Vite PWA plugin (vite-plugin-pwa) or manual SW registration
-        - Offline fallback: branded page shown when no connection
+        - Manual SW registration in main.jsx (no vite-plugin-pwa)
+        - Offline fallback: serves index.html shell when no connection
         - Makes app installable via "Add to Home Screen" on mobile + desktop
+        - Commit: 0614c737
 
 ================================================================
 NOTES FOR NEXT SESSION
