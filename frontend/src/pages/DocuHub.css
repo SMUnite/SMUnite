@@ -257,22 +257,160 @@
   .docuhub-body {
     flex-direction: column;
   }
+
+  /* Directory sidebar: horizontal scrollable chip row */
   .docuhub-sidebar {
     width: 100%;
     min-width: unset;
     border-right: none;
     border-bottom: 1px solid #e5e7eb;
-    max-height: 220px;
+    max-height: none;
+    padding: 10px 0;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 0;
+    scrollbar-width: none;
   }
+  .docuhub-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Section becomes inline in horizontal scroll */
+  .docuhub-sidebar .dh-section {
+    padding: 0 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .docuhub-sidebar .dh-section-title {
+    display: none;
+  }
+
+  /* Dir list: horizontal */
+  .dir-list {
+    flex-direction: row;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  /* Dir items become chips */
+  .dir-item {
+    white-space: nowrap;
+    border-radius: 20px;
+    background: #f3f4f6;
+    padding: 6px 12px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .dir-item.active {
+    background: #292974;
+    color: #fff;
+  }
+  .dir-item.active .dir-count {
+    color: rgba(255,255,255,0.75);
+  }
+
+  /* Storage info: hide on mobile */
+  .docuhub-sidebar .storage-info {
+    display: none;
+  }
+
   .dh-toolbar {
     flex-wrap: wrap;
     gap: 8px;
   }
   .dh-filters {
     flex-wrap: wrap;
+    width: 100%;
   }
+  .dh-filters select {
+    flex: 1;
+    min-width: 100px;
+  }
+  /* Export + Upload buttons: full width stacked */
+  .dh-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .dh-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Table: card layout */
   .docuhub-main .table-wrapper {
-    overflow-x: auto;
+    overflow-x: unset;
+    overflow-y: unset;
+  }
+  .docuhub-main table {
+    display: block;
+  }
+  .docuhub-main thead {
+    display: none;
+  }
+  .docuhub-main tbody {
+    display: block;
+  }
+  .docuhub-main tbody tr {
+    display: block;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .docuhub-main tbody td {
+    display: flex;
+    align-items: flex-start;
+    padding: 4px 0;
+    border-bottom: none;
+    font-size: 13px;
+    gap: 8px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    max-width: none;
+  }
+  .docuhub-main tbody td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    min-width: 70px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .docuhub-main tbody td:first-child {
+    font-weight: 700;
+    font-size: 14px;
+    border-bottom: 1px solid #f3f4f6;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+  }
+  .docuhub-main tbody td:first-child::before {
+    display: none;
+  }
+  .docuhub-main tbody td:last-child {
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
+    margin-top: 4px;
+  }
+  .docuhub-main tbody td:last-child::before {
+    display: none;
+  }
+  .doc-name,
+  .doc-partner {
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
   }
 }
 

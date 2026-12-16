@@ -277,18 +277,37 @@
 }
 
 @media (max-width: 768px) {
+  /* Tab bar: horizontally scrollable, no wrapping */
   .rpt-tabbar {
-    flex-wrap: wrap;
-    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0;
+    padding-bottom: 2px;
+  }
+  .rpt-tabbar::-webkit-scrollbar {
+    display: none;
   }
   .rpt-tab {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    font-size: 12px;
   }
+  /* Print/Save PDF button: full width */
+  .rpt-print-btn {
+    width: 100%;
+    justify-content: center;
+    margin: 6px 0 0;
+    order: 999;
+  }
+  /* Charts: full width, min-height 200px */
   .rpt-charts-row {
     flex-direction: column;
+    gap: 10px;
   }
   .rpt-chart-box {
     width: 100%;
+    min-height: 200px;
   }
 }
 

@@ -613,8 +613,127 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+
+  /* Filter bar: stack controls */
+  .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-search {
+    min-width: 0;
+    width: 100%;
+  }
+  .filter-row select {
+    width: 100%;
+  }
+
+  /* Header actions: full-width stacked buttons */
+  .partners-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .partners-header-actions {
+    width: 100%;
+  }
+  .partners-header-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Table → card layout on mobile */
   .partners-page > .card.partners-table-card .table-wrapper {
-    overflow-x: auto;
+    overflow-x: unset;
+    overflow-y: unset;
+  }
+
+  .partners-table-card table {
+    table-layout: auto;
+  }
+
+  /* Hide table header */
+  .partners-table-card thead {
+    display: none;
+  }
+
+  /* Each row becomes a card */
+  .partners-table-card tbody tr {
+    display: block;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .partners-table-card tbody tr:hover {
+    background: #f9fafb;
+  }
+
+  /* Each cell becomes a row with label */
+  .partners-table-card tbody td {
+    display: flex;
+    align-items: flex-start;
+    padding: 4px 0;
+    border-bottom: none;
+    white-space: normal;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    text-overflow: unset;
+    font-size: 13px;
+    gap: 8px;
+  }
+
+  /* Label for each cell using data-label attribute */
+  .partners-table-card tbody td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    min-width: 90px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  /* Institution name: bold, full width */
+  .partners-table-card tbody td:first-child {
+    font-weight: 700;
+    font-size: 14px;
+    border-bottom: 1px solid #f3f4f6;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+  }
+  .partners-table-card tbody td:first-child::before {
+    display: none;
+  }
+
+  /* Row actions: at the bottom */
+  .partners-table-card tbody td:last-child {
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
+    margin-top: 4px;
+  }
+  .partners-table-card tbody td:last-child::before {
+    display: none;
+  }
+
+  /* Tag lists can wrap */
+  .partners-table-card tbody td .tag-list {
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  /* Name link in card */
+  .td-name-link {
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    font-size: 14px;
   }
 }
 

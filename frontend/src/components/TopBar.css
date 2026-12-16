@@ -317,5 +317,53 @@
   .hamburger-btn {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
+  }
+
+  .topbar {
+    height: 56px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-title {
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 160px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* Hide user name and role text on mobile — avatar only */
+  .user-name,
+  .user-role,
+  .user-details {
+    display: none;
+  }
+
+  /* Notification dropdown — full-width on mobile */
+  .notif-dropdown {
+    width: calc(100vw - 24px);
+    right: 0;
+    left: auto;
+    max-width: 420px;
+  }
+
+  /* Search bar in topbar hidden on mobile (using page-level search) */
+  .search-bar {
+    display: none;
   }
 }

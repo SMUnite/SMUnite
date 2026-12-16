@@ -317,9 +317,99 @@
   }
   .applicants-toolbar {
     flex-wrap: wrap;
+    gap: 8px;
   }
+
+  /* Toolbar: full-width search */
+  .app-search {
+    min-width: 0;
+    flex: 0 0 100%;
+  }
+  .applicants-toolbar select {
+    flex: 1;
+    min-width: 120px;
+  }
+  .app-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Table → card layout on mobile */
   .applicants-page .table-wrapper {
-    overflow-x: auto;
+    overflow-x: unset;
+    overflow-y: unset;
+  }
+
+  .applicants-page table {
+    display: block;
+  }
+
+  /* Hide table header */
+  .applicants-page thead {
+    display: none;
+  }
+
+  .applicants-page tbody {
+    display: block;
+  }
+
+  /* Each row becomes a card */
+  .applicants-page tbody tr {
+    display: block;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .applicants-page tbody tr:hover {
+    background: #f9fafb;
+  }
+
+  /* Cells as label-value rows */
+  .applicants-page tbody td {
+    display: flex;
+    align-items: flex-start;
+    padding: 4px 0;
+    border-bottom: none;
+    font-size: 13px;
+    gap: 8px;
+    white-space: normal;
+  }
+  .applicants-page tbody td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    min-width: 90px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  /* Name row: bold, no label prefix */
+  .applicants-page tbody td:first-child {
+    font-weight: 700;
+    font-size: 14px;
+    border-bottom: 1px solid #f3f4f6;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+  }
+  .applicants-page tbody td:first-child::before {
+    display: none;
+  }
+
+  /* Actions row */
+  .applicants-page tbody td:last-child {
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
+    margin-top: 4px;
+  }
+  .applicants-page tbody td:last-child::before {
+    display: none;
   }
 }
 

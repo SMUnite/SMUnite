@@ -980,10 +980,50 @@ select.ev-field-error {
 @media (max-width: 768px) {
   .ev-toolbar {
     flex-wrap: wrap;
+    gap: 8px;
   }
   .ev-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  /* Toolbar: full-width search */
+  .ev-search {
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 0 100%;
+  }
+  .ev-toolbar select {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  /* Stat cards: 2-col grid, last odd card full-width */
+  .ev-stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ev-stat-grid .stat-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* Action buttons row: 2-col grid on mobile, Add Event full width */
+  .ev-header .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Event cards: full width */
+  .ev-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  /* Calendar: compressed on mobile */
+  .ev-cal-cell-num {
+    font-size: 11px;
+  }
+  .ev-cal-event-bar {
+    font-size: 9px;
   }
 }
 

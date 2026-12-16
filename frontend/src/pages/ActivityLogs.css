@@ -164,10 +164,29 @@
 }
 
 @media (max-width: 768px) {
-  .actlogs-stats { grid-template-columns: 1fr; }
+  /* Stat cards: 2-col on mobile */
+  .actlogs-stats { grid-template-columns: repeat(2, 1fr); }
   .feed-list { width: 100%; }
-  .actlogs-controls { flex-wrap: wrap; }
+  .actlogs-controls { flex-wrap: wrap; gap: 8px; }
   .actlogs-header { flex-direction: column; align-items: flex-start; }
+
+  /* Export button + search + filter: stack on mobile */
+  .actlogs-search input {
+    width: 100%;
+  }
+  .actlogs-search {
+    flex: 1;
+  }
+  .actlogs-controls select {
+    flex: 1;
+    min-width: 100px;
+  }
+  /* Export button full width */
+  .actlogs-header > .btn,
+  .actlogs-header .actlogs-controls .btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* Changes diff (before/after) */

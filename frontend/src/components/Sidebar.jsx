@@ -32,7 +32,7 @@ const navItems = [
   { path: '/reports',        label: 'IZN Data Analytics',         Icon: BarChartOutlinedIcon,        tour: 'nav-reports' },
 ];
 
-export default function Sidebar({ isOpen = false }) {
+export default function Sidebar({ isOpen = false, onClose }) {
   const { logout, user } = useAuth();
   const userRole = user?.role;
   const { startTour } = useTour();
@@ -51,6 +51,9 @@ export default function Sidebar({ isOpen = false }) {
 
   return (
     <aside className={`sidebar${isOpen ? ' open' : ''}`}>
+      <div className="sidebar-mobile-close">
+        <button className="sidebar-mobile-close-btn" onClick={onClose} aria-label="Close menu">✕</button>
+      </div>
       <div className="sidebar-logo">
         <img src="/SMUnite_Sidebar_Logo.png" alt="SMUnite" className="sidebar-logo-img" />
       </div>

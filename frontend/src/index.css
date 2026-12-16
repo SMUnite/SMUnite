@@ -454,6 +454,11 @@ tbody tr:last-child td { border-bottom: none; }
   .page-body {
     padding: 16px;
   }
+  /* When sidebar is open on mobile, main content doesn't shift */
+  .main-content {
+    flex: 1;
+    min-height: 0;
+  }
 }
 
 @media (max-width: 480px) {

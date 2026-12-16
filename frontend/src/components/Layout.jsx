@@ -21,7 +21,7 @@ export default function Layout() {
 
   return (
     <div className="app-layout">
-      <Sidebar isOpen={sidebarOpen} />
+      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
       <div
         className={`sidebar-overlay${sidebarOpen ? ' open' : ''}`}
         onClick={closeSidebar}

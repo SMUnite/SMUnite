@@ -504,4 +504,18 @@
   .ph-grid {
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   }
+  /* Adequate card padding */
+  .ph-card {
+    padding: 14px 16px;
+  }
+  /* Toolbar: search full width */
+  .ph-search {
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 0 100%;
+  }
+  .ph-toolbar select {
+    flex: 1;
+    min-width: 120px;
+  }
 }

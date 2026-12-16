@@ -371,6 +371,7 @@
 @media (max-width: 768px) {
   .mb-toolbar {
     flex-wrap: wrap;
+    gap: 8px;
   }
   .mb-header {
     flex-direction: column;
@@ -378,6 +379,25 @@
   }
   .mb-stat-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  /* Search + status filter: full width */
+  .mb-search {
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 0 100%;
+  }
+  .mb-toolbar select {
+    flex: 1;
+    min-width: 120px;
+  }
+  /* Add Membership button: full width */
+  .mb-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  /* Card grid: single column */
+  .mb-grid {
+    grid-template-columns: 1fr;
   }
 }
 

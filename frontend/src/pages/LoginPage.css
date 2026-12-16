@@ -411,6 +411,14 @@
   .login-left { padding: 24px; min-height: auto; }
   .login-right { width: 100%; min-width: unset; padding: 24px 16px; }
   .hero-title { font-size: 26px; }
+  /* Hide login globe on mobile — cap to 0 height */
+  .login-globe-container {
+    display: none;
+  }
+  /* Login card: proper padding */
+  .login-card {
+    padding: 28px 20px;
+  }
 }
 
 @media (max-width: 480px) {

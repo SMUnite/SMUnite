@@ -295,6 +295,41 @@
   .dash-region-card,
   .dash-activity-card,
   .dash-quick-card       { width: 100%; }
+
+  /* Welcome + search/export row: stack vertically, full width */
+  .dash-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .dash-header-right {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .dash-header-right .btn {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+  }
+  .dash-search-bar {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  /* Globe section: cap height */
+  .dash-globe-wrapper {
+    height: 200px;
+    min-height: 160px;
+  }
+
+  /* Charts: reduced height */
+  .dash-region-card {
+    min-height: 220px;
+  }
+  .dash-activity-card,
+  .dash-quick-card {
+    min-height: 180px;
+  }
 }
 @media (max-width: 480px) {
   .dashboard .stat-grid  { grid-template-columns: repeat(1, 1fr); }

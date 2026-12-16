@@ -190,3 +190,33 @@
     max-width: 360px;
   }
 }
+
+@media (max-width: 768px) {
+  /* Tour tooltip: always center on screen, max-width 90vw, fixed position centered */
+  .tour-tooltip {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90vw;
+    max-width: 360px;
+    z-index: 1003;
+  }
+  .tour-tooltip-center {
+    width: 90vw;
+    max-width: 360px;
+  }
+  /* Progress dots: smaller */
+  .tour-dot {
+    width: 5px;
+    height: 5px;
+  }
+  .tour-dot.active {
+    width: 14px;
+  }
+  /* Back/Skip/Next buttons: min 44px height */
+  .tour-btn {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+}
