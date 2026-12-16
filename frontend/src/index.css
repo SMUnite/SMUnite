@@ -446,30 +446,68 @@ tbody tr:last-child td { border-bottom: none; }
 @media (max-width: 768px) {
   .app-layout {
     flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
   }
   .main-content {
     margin-left: 0;
     width: 100%;
-  }
-  .page-body {
-    padding: 16px;
-  }
-  /* When sidebar is open on mobile, main content doesn't shift */
-  .main-content {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     min-height: 0;
   }
+  .page-body {
+    padding: 12px;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+  }
+
+  /* Global compact stat cards on mobile */
+  .stat-card {
+    padding: 10px 12px !important;
+    gap: 4px !important;
+  }
+  .stat-card .stat-icon { font-size: 18px !important; }
+  .stat-card .stat-label { font-size: 11px !important; margin-bottom: 1px !important; }
+  .stat-card .stat-value { font-size: 22px !important; line-height: 1.1 !important; }
+
+  /* Global compact page section cards */
+  .section-card, .page-section, .content-card {
+    padding: 12px !important;
+    margin-bottom: 10px !important;
+  }
+
+  /* Global compact buttons */
+  .btn { font-size: 12px !important; padding: 7px 12px !important; }
+  .btn-sm { font-size: 11px !important; padding: 5px 8px !important; }
+
+  /* Global compact form controls */
+  select, input[type="text"], input[type="search"] {
+    font-size: 13px !important;
+    padding: 7px 10px !important;
+  }
+
+  /* Global compact page title */
+  .page-title, h1 { font-size: 18px !important; }
+  .page-subtitle { font-size: 12px !important; }
 }
 
 @media (max-width: 480px) {
   .page-body {
-    padding: 12px;
+    padding: 10px;
   }
   .modal {
     padding: 8px;
-    max-height: 90vh;
+    max-height: 94vh;
     overflow-y: auto;
   }
+  .stat-card .stat-value { font-size: 20px !important; }
+  .btn { font-size: 11px !important; padding: 6px 10px !important; }
 }
 
 /* Sidebar overlay (mobile) */

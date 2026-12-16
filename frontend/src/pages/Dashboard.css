@@ -287,52 +287,55 @@
   .dashboard             { height: auto; }
 }
 @media (max-width: 768px) {
-  .dashboard .stat-grid  { grid-template-columns: repeat(2, 1fr); }
+  .dashboard { height: auto; overflow: visible; }
+  .dashboard .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .dashboard .stat-card {
+    padding: 10px 12px;
+  }
+  .dashboard .stat-card .stat-icon { font-size: 18px; }
+  .dashboard .stat-card .stat-label { font-size: 11px; }
+  .dashboard .stat-card .stat-value { font-size: 22px; }
   .dash-mid              { grid-template-columns: 1fr; flex-direction: column; }
   .dash-bottom-right     { grid-template-columns: 1fr; flex-direction: column; }
-  .dashboard             { height: auto; }
   .dash-map-card,
   .dash-region-card,
   .dash-activity-card,
   .dash-quick-card       { width: 100%; }
-
-  /* Welcome + search/export row: stack vertically, full width */
   .dash-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 6px;
   }
   .dash-header-right {
     width: 100%;
     flex-wrap: wrap;
+    gap: 6px;
   }
   .dash-header-right .btn {
     flex: 1;
     justify-content: center;
     min-width: 0;
+    font-size: 12px;
+    padding: 7px 10px;
   }
   .dash-search-bar {
     max-width: 100%;
     width: 100%;
   }
-
-  /* Globe section: cap height */
   .dash-globe-wrapper {
-    height: 200px;
-    min-height: 160px;
+    height: 180px;
+    min-height: 140px;
   }
-
-  /* Charts: reduced height */
-  .dash-region-card {
-    min-height: 220px;
-  }
-  .dash-activity-card,
-  .dash-quick-card {
-    min-height: 180px;
-  }
+  .dash-region-card { min-height: 200px; }
+  .dash-activity-card, .dash-quick-card { min-height: 160px; }
 }
 @media (max-width: 480px) {
-  .dashboard .stat-grid  { grid-template-columns: repeat(1, 1fr); }
+  .dashboard .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .dashboard .stat-card { padding: 8px 10px; }
+  .dashboard .stat-card .stat-value { font-size: 20px; }
 }
 
 /* Dashboard Search Bar */
