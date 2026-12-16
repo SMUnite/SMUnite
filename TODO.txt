@@ -1,0 +1,125 @@
+SMUnite Revamp — Task Checklist
+================================
+Last updated: December 2026
+All work on `main` branch | Deployed via Vercel (static dist/)
+
+================================================================
+✅ COMPLETED
+================================================================
+
+[x] 1.  Data Hub rename (DocuHub → Data Hub)
+[x] 2.  Partner Ranking System — embedded as tab in IZN Data Analytics
+[x] 3.  Navigation rename + reorder
+        (International Partners, International Membership, Partnership History,
+         Global Mobility Participant, Global Mobility Activities, Data Hub,
+         Activity Logs, IZN Data Analytics)
+[x] 4.  CHED Activities hidden from sidebar + all tabs (data preserved in DB)
+[x] 5.  Dashboard KPI — 8 cards with icons (CSS scoped under .dashboard)
+[x] 6.  Partner Management: Expiring Soon + Terminated statuses, staff
+        create/edit, country calling code, Preferred Communication
+[x] 7.  Data Hub file validation (PDF/DOC/DOCX only) + document archiving
+[x] 8.  Public forms split:
+        /apply          → landing page
+        /apply/student  → student form (EOMS-IZN-FO-003)
+        /apply/faculty  → faculty/staff form (EOMS-IZN-FO-004 Rev.01)
+        No login/dashboard links in any public form
+[x] 9.  Activity Logs: before/after values + ChangesDiff UI
+[x] 10. Record autofill in Applicants form
+[x] 11. Searchable CountrySelect + DialCodeSelect components
+[x] 12. "Outbound SMU Students" label (DB enum stays "Outbound Filipino Students")
+[x] 13. Global Map: institution search; National View removed
+        (isNational DB field preserved)
+[x] 14. Login page stats — 5 cards via /api/stats (no auth required):
+        International Partnerships, Inbound Faculty, Inbound Student,
+        Outbound Faculty, Outbound Student
+[x] 15. mobilityDirection field on Applicant model
+        (enum: ['Inbound','Outbound',null]) — Faculty Direction dropdown in forms
+[x] 16. Phone inputs sanitized (digits/spaces/hyphens/parens only)
+[x] 17. Membership Annual Fee: currency dropdown + numeric amount
+        (feeCurrency + feeAmount fields)
+[x] 18. RenewalHistory mouStatus enum includes 'Expiring Soon'
+[x] 19. Add Event form: required field red-glow validation
+[x] 20. Reports page: Partners + Participants year filters, per-institution
+        table, activity log before/after UI, calendar bar labels
+[x] 21. Partner detail Documents tab fetches /partners/:id/documents correctly
+[x] 22. Participation Trend: 2 most-recent year cards default; older
+        collapse/expand; school year dropdown filters client-side
+[x] 23. IZN Data Analytics: global school year filter, CHED tab removed,
+        Recharts cross-chart filtering, syncId, Brush zoom, animations,
+        school year validation on forms
+[x] 24. Bad school year data: server.js auto-nulls malformed schoolYear on
+        startup; frontend filters them from charts + dropdowns
+[x] 25. National Partner checkbox removed from Add/Edit Partner form
+        (isNational field preserved in DB)
+[x] 26. Activity logs: partner edits with before/after; logs added for
+        participations, documents, events, memberships
+[x] 27. Cross-module navigation: ?open=[id] deep links across Partners,
+        Applicants, Events, GlobalMap, Data Hub
+[x] 28. Faculty public form: 4 sections, split name fields
+        (Prefix / First / Middle / Last / Suffix), no signature block
+[x] 29. Partner Ranking:
+        - Default view is Chart (not List)
+        - Print/PDF: header+filters hidden, bar chart fixed-pixel SVG,
+          pie chart replaced by HTML classification table in print
+        - Classification table has color dots (print-color-adjust: exact)
+[x] 30. Participant detail panel:
+        - Events tab: rows clickable → navigates to /events?open=id
+        - Documents tab: rows clickable → navigates to /docuhub?open=id
+[x] 31. Data Hub (route: /docuhub):
+        - Table rows clickable → Document Info modal
+        - Modal actions (Open File, Download, Edit, Archive, Delete) as
+          icon buttons in modal header beside X — no footer Close button
+        - ?open=<docId> deep-link auto-opens that document's modal
+        - Partner name in modal → clickable → /partners?open=id
+        - Participant name in modal → clickable → /applicants?open=id
+[x] 32. Participant Info tab Awards section: derived from most recent
+        participation history record that has an awardReceived value
+[x] 33. Public events API (/api/applicationforms/public-events):
+        only returns Upcoming events — Ongoing excluded
+[x] 34. Public form status-check widgets:
+        - Student widget: ID input only, searches student records only
+        - Faculty widget: Faculty/Staff ID input only, searches faculty only
+        - Cross-type contamination prevented at backend
+[x] 35. Both public forms — Full Name split fields:
+        Prefix / First Name * / Middle Name / Last Name * / Suffix
+        with live name preview below
+[x] 36. Both public forms — Mandatory field red-border validation:
+        Name (First+Last), ID, Internationalization Activity
+        Fields glow red + show error message on submit if empty
+        (No HTML5 required attrs — pure JS validation)
+[x] 37. GlobalMap partner dialog Docs tab: items clickable → /docuhub?open=id
+[x] 38. Partners page Documents tab: rows clickable → /docuhub?open=id
+[x] 39. PDF / Print export:
+        - Reports: window.print() with print CSS
+          (school year filter + tab bar hidden in @media print)
+        - Ranking: bar chart SVG scales to paper width,
+          pie chart replaced by classification table in PDF
+
+================================================================
+⬜ REMAINING
+================================================================
+
+[ ] 1.  PWA manifest + service worker
+        - frontend/public/manifest.json
+        - Service worker (sw.js) with offline fallback page
+        - App icons at multiple sizes (192x192, 512x512 minimum)
+        - <link rel="manifest"> in index.html
+        - Vite PWA plugin (vite-plugin-pwa) or manual SW registration
+        - Offline fallback: branded page shown when no connection
+        - Makes app installable via "Add to Home Screen" on mobile + desktop
+
+================================================================
+NOTES FOR NEXT SESSION
+================================================================
+
+- Vercel serves frontend/dist/** as static files (NOT a build server).
+  Every change requires: npm run build in frontend/, git add -A, commit, push.
+- autosave hook triggers PostAgentTurn but does NOT auto-rebuild dist.
+  Always run the build manually before pushing.
+- jsPDF + html2canvas are PERMANENTLY BANNED — they cause a fatal Vite
+  TDZ bundle crash on the Reports page. Use window.print() instead.
+- Data Hub route in App.jsx is `/docuhub` — never use `/data-hub`.
+- Public form inputs must NOT have the HTML `required` attribute —
+  it intercepts form submit before our custom JS validation runs.
+- School year format: YYYY-YYYY with consecutive years only
+  (e.g. 2024-2025 valid, 2024-2027 invalid).

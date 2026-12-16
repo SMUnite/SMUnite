@@ -22,6 +22,9 @@
       }
     },
     { "src": "/SMUnite_User_Manual/(.*)", "dest": "frontend/dist/SMUnite_User_Manual/$1" },
+    { "src": "/manifest.json", "dest": "frontend/dist/manifest.json", "headers": { "Content-Type": "application/manifest+json" } },
+    { "src": "/sw.js", "dest": "frontend/dist/sw.js", "headers": { "Content-Type": "application/javascript", "Service-Worker-Allowed": "/" } },
+    { "src": "/apple-touch-icon.png", "dest": "frontend/dist/apple-touch-icon.png" },
     { "src": "/assets/(.*)", "dest": "frontend/dist/assets/$1" },
     { "src": "/(.*\\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|map|webm|mp4|pdf))", "dest": "frontend/dist/$1" },
     { "src": "/(.*)", "dest": "frontend/dist/index.html" }
