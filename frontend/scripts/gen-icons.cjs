@@ -1,7 +1,7 @@
 const sharp = require('sharp');
 const path = require('path');
 
-const src = path.join(__dirname, '..', 'public', 'SMUnite_Login_Logo.png');
+const src = path.join(__dirname, '..', 'public', 'SMUnite_PWA_Icon.png');
 const targets = [
   { out: '../public/icon-192.png', size: 192 },
   { out: '../public/icon-512.png', size: 512 },
